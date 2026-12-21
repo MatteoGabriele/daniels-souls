@@ -3,7 +3,7 @@ import { hurtPlayer } from './combat'
 import { setState } from './enemies'
 import type { Enemy } from './entities'
 import { boxOf, overlaps, stepBody } from './physics'
-import { fireNotes } from './saxNotes'
+import { fireNotes } from './shots'
 import type { World } from './world'
 
 const HOP_SPEED = -300
@@ -88,5 +88,6 @@ function chooseAttack(enemy: Enemy, distance: number): void {
 function quake(world: World, enemy: Enemy): void {
   world.shake = 8
   sounds.slam()
-  world.waves.push({ x: enemy.x - 10, y: enemy.y, direction: -1, time: 0 }, { x: enemy.x + 10, y: enemy.y, direction: 1, time: 0 })
+  const wave = (offset: number, direction: number) => ({ x: enemy.x + offset, y: enemy.y, direction, time: 0, life: 3, friendly: false, struck: new Set<Enemy>() })
+  world.waves.push(wave(-10, -1), wave(10, 1))
 }

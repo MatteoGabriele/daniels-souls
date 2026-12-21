@@ -37,7 +37,6 @@ export interface HudState {
   bossHealth: number
   bubble: Bubble
   bossBubble: Bubble
-  bouncerBubble: Bubble
   progress: number
   deathLine: string
   endStats: string
@@ -66,7 +65,6 @@ export function createHudState(): HudState {
     bossHealth: 1,
     bubble: hiddenBubble(),
     bossBubble: { ...hiddenBubble(), text: 'I am the solo.' },
-    bouncerBubble: hiddenBubble(),
     progress: 0,
     deathLine: '',
     endStats: '',

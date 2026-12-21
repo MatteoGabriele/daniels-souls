@@ -1,17 +1,16 @@
 import type { Enemy, Essence, Player, Smoke } from '../entities'
 import { drawSaxBoss, drawSaxWarningGlow } from './sax'
-import { drawHeldSword } from './sword'
+import { drawHeldSword, swordLean } from './sword'
 import { addGlow, drawRing, drawText, fillEllipse, fillRect, recolor } from '../pixel'
 import type { Stash } from '../state'
 import { drawGeorge, GEORGE_COLORS, LOOK_COLORS, type ArmPose, type LegPose, type Look } from '../sprites'
-import { cameraLens, drawFlash, drawPaparazzo, PAPARAZZO_COLORS, PAPARAZZO_WARNING_COLORS, type CameraArm } from './paparazzo'
+import { drawSkeleton, skeletonEyeGlow, type SkeletonPose } from './skeleton'
 
 type Ctx = CanvasRenderingContext2D
 
 const GHOST_COLORS = recolor(GEORGE_COLORS, '#8a7aff')
 const FLASH_COLORS = recolor(GEORGE_COLORS, '#ffffff')
-const PAPARAZZO_FLASH_COLORS = recolor(PAPARAZZO_COLORS, '#ffffff')
-const WARNING_STATES = new Set<Enemy['state']>(['windup', 'slamWindup', 'chargeWindup', 'blowWindup'])
+const WARNING_STATES = new Set<Enemy['state']>(['windup', 'tossWindup', 'slamWindup', 'chargeWindup', 'blowWindup'])
 
 const isWarning = (enemy: Enemy) => WARNING_STATES.has(enemy.state)
 
@@ -36,11 +35,12 @@ export function drawPlayer(ctx: Ctx, player: Player, clock: number, armed: boole
   const bob = walking && step ? -1 : 0
   const [arm, reach] = armPose(player)
   const palette = player.stunned > 0 ? FLASH_COLORS : LOOK_COLORS[look]
+  const lean = armed ? swordLean(player) * player.facing : 0
   drawGeorge(ctx, {
-    x: player.x, y: player.y + bob, facing: player.facing, legs: legPose(player, walking, step, armed),
+    x: player.x + lean, y: player.y + bob, facing: player.facing, legs: legPose(player, walking, step, armed),
     arm: armed ? 'grip' : arm, reach, palette, look,
   })
-  if (armed) drawHeldSword(ctx, player, palette, bob)
+  if (armed) drawHeldSword(ctx, player, palette, bob, clock)
   if (player.healTime > 0) drawHealingCross(ctx, player, clock)
 }
 
@@ -81,48 +81,35 @@ function drawHealingCross(ctx: Ctx, player: Player, clock: number): void {
   }
 }
 
-export function drawEnemy(ctx: Ctx, enemy: Enemy, clock: number, beat: number): void {
+export function drawEnemy(ctx: Ctx, enemy: Enemy, clock: number): void {
   const warning = isWarning(enemy)
   if (enemy.kind === 'sax') {
     drawSaxBoss(ctx, enemy, warning)
     if (enemy.state === 'stunned') drawDizzyStars(ctx, enemy, clock)
     return
   }
-  if (enemy.onGround) fillEllipse(ctx, enemy.x, enemy.y, 5, 1, 'rgba(0,0,0,.35)')
-  if (enemy.state === 'dance') {
-    drawDancingPaparazzo(ctx, enemy, beat)
-    return
-  }
-  const moving = ['walk', 'chase'].includes(enemy.state) && Math.abs(enemy.vx) > 1
-  const blink = warning && Math.floor(enemy.animTime * 12) % 2 === 0
-  drawPaparazzo(ctx, {
+  const awake = enemy.state !== 'dormant'
+  if (awake && enemy.onGround) fillEllipse(ctx, enemy.x, enemy.y, 5, 1, 'rgba(0,0,0,.35)')
+  const moving = Math.abs(enemy.vx) > 1
+  drawSkeleton(ctx, {
     x: enemy.x,
     y: enemy.y,
     facing: enemy.facing,
-    stepping: moving && Math.floor(enemy.animTime * 6) % 2 === 1,
-    arm: cameraArm(enemy),
-    palette: enemy.flash > 0 ? PAPARAZZO_FLASH_COLORS : blink ? PAPARAZZO_WARNING_COLORS : PAPARAZZO_COLORS,
+    stepping: moving && Math.floor(enemy.animTime * (enemy.state === 'charge' ? 14 : 5)) % 2 === 1,
+    pose: skeletonPose(enemy),
+    angry: warning,
+    flash: enemy.flash > 0,
+    rise: enemy.state === 'dormant' ? 0 : enemy.state === 'rise' ? Math.min(1, 1 - enemy.timer / 0.7) : 1,
+    slashT: enemy.state === 'charge' ? Math.min(1, (0.28 - enemy.timer) / 0.18) : 1,
   })
-  if (enemy.state === 'snap') drawFlash(ctx, enemy, Math.min(1, enemy.timer / 0.15))
 }
 
-function cameraArm(enemy: Enemy): CameraArm {
-  if (enemy.state === 'snap') return 'snap'
-  if (['chase', 'windup', 'recover'].includes(enemy.state)) return 'raised'
-  return 'rest'
-}
-
-function drawDancingPaparazzo(ctx: Ctx, enemy: Enemy, beat: number): void {
-  const count = Math.floor(beat)
-  const onBeat = beat - count < 0.2
-  drawPaparazzo(ctx, {
-    x: enemy.x,
-    y: enemy.y - (onBeat ? 1 : 0),
-    facing: Math.floor(count / 2) % 2 ? 1 : -1,
-    stepping: count % 2 === 1,
-    arm: count % 2 ? 'raised' : 'rest',
-    palette: enemy.flash > 0 ? PAPARAZZO_FLASH_COLORS : PAPARAZZO_COLORS,
-  })
+function skeletonPose(enemy: Enemy): SkeletonPose {
+  if (enemy.state === 'windup') return 'raise'
+  if (enemy.state === 'charge') return 'slash'
+  if (enemy.state === 'tossWindup') return 'throw'
+  if (enemy.state === 'recover' || enemy.state === 'hurt') return 'low'
+  return 'guard'
 }
 
 function drawDizzyStars(ctx: Ctx, enemy: Enemy, clock: number): void {
@@ -135,10 +122,7 @@ function drawDizzyStars(ctx: Ctx, enemy: Enemy, clock: number): void {
 export function drawWarningGlow(ctx: Ctx, enemy: Enemy): void {
   if (!isWarning(enemy)) return
   if (enemy.kind === 'sax') drawSaxWarningGlow(ctx, enemy)
-  else {
-    const lens = cameraLens(enemy)
-    addGlow(ctx, 'rgba(255,40,40,.7)', lens.x - enemy.facing * 3, lens.y - 2, 6)
-  }
+  else skeletonEyeGlow(ctx, enemy)
 }
 
 export function drawSmoke(ctx: Ctx, smoke: Smoke): void {

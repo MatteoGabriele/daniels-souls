@@ -1,19 +1,21 @@
 import { drawEnemy, drawEssence, drawPlayer, drawSmoke, drawStash, drawWarningGlow, lookOf } from './art/actors'
 import { bakeCity, bakeSky, CITY_WIDTH } from './art/backdrop'
 import { drawFaithAura, drawFaithBeam } from './art/faithLight'
-import { drawCrackedWall, drawVipCurtain } from './art/barriers'
-import { drawBouncer } from './art/bouncer'
-import { drawDanceFloor } from './art/danceFloor'
-import { drawNoteShot } from './art/sax'
+import { drawCrackedWall } from './art/barriers'
+import { drawPool } from './art/pool'
+import { drawShot } from './art/sax'
 import { drawDroppedSword } from './art/sword'
 import { bakeWorld } from './art/world'
 import type { View } from './camera'
 import { ROWS, TILE, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
-import { arena, exitDoor, jukeboxes, mirrorBall, vipCurtain } from './level'
-import { addGlow, drawText, fillEllipse, fillRect } from './pixel'
+import { arena, exitDoor, jukeboxes } from './level'
+import { addGlow, drawText, fillRect } from './pixel'
 import type { World } from './world'
 
 type Ctx = CanvasRenderingContext2D
+
+const BOSS_WAVE = ['#ff9ad0', '#ffe9f4']
+const SWORD_WAVE = ['#ffe27a', '#ffffff']
 
 export interface Scenery {
   sky: HTMLCanvasElement
@@ -31,9 +33,7 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   ctx.translate(-view.x, -view.y)
   drawSignsAndLights(ctx, world)
   drawGates(ctx, world)
-  drawDanceFloor(ctx, world.beat, world.save.floorLit)
-  drawVipCurtain(ctx, vipCurtain, world.save.floorLit)
-  drawBouncer(ctx, world.vipOpenedAt, world.beat, world.clock, world.save.floorLit)
+  drawPool(ctx, world.floats, world.clock)
   for (const wall of world.walls) drawCrackedWall(ctx, wall, world.clock)
   if (world.save.stash) drawStash(ctx, world.save.stash, world.clock, lookOf(world.save.hasSword))
   for (const particle of world.particles) {
@@ -41,11 +41,11 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   }
   for (const essence of world.essences) drawEssence(ctx, essence)
   if (world.blast) drawFaithBeam(ctx, world.blast)
-  for (const enemy of world.enemies) drawEnemy(ctx, enemy, world.clock, world.beat)
+  for (const enemy of world.enemies) drawEnemy(ctx, enemy, world.clock)
   const drop = world.save.swordDrop
   if (drop) drawDroppedSword(ctx, drop, world.clock)
   drawPlayer(ctx, world.player, world.clock, world.save.hasSword)
-  for (const note of world.notes) drawNoteShot(ctx, note)
+  for (const shot of world.shots) drawShot(ctx, shot)
   drawShockwaves(ctx, world)
   for (const enemy of world.enemies) drawWarningGlow(ctx, enemy)
   for (const smoke of world.smokes) drawSmoke(ctx, smoke)
@@ -78,7 +78,8 @@ function drawSignsAndLights(ctx: Ctx, world: World): void {
   addGlow(ctx, 'rgba(255,61,139,.35)', 78, 45, 70, 0.8)
   drawText(ctx, 'BAR', 66 * TILE + 40, 40, '#ffd0e6', 2)
   addGlow(ctx, 'rgba(255,61,139,.3)', 66 * TILE + 52, 44, 30)
-  drawMirrorBall(ctx, clock, world.save.floorLit)
+  drawText(ctx, 'POOL', 106 * TILE, 46, '#c8f6ff', 2)
+  addGlow(ctx, 'rgba(80,220,255,.3)', 106 * TILE + 15, 50, 30)
   jukeboxes.forEach((box, i) => {
     const color = i <= world.save.checkpoint ? 'rgba(255,170,60,.55)' : 'rgba(255,170,60,.25)'
     addGlow(ctx, color, box.x, box.y - 14, 20 + Math.sin(clock * 4 + i) * 2)
@@ -86,23 +87,6 @@ function drawSignsAndLights(ctx: Ctx, world: World): void {
   if (world.save.hordeCleared) {
     fillRect(ctx, '#06030a', exitDoor.x - 9, exitDoor.y - 28, 18, 28)
     addGlow(ctx, 'rgba(140,170,255,.5)', exitDoor.x, exitDoor.y - 14, 26)
-  }
-}
-
-function drawMirrorBall(ctx: Ctx, clock: number, lit: boolean): void {
-  const { x, y } = mirrorBall
-  fillRect(ctx, '#5a5a62', x, 0, 1, y - 6)
-  fillEllipse(ctx, x, y, 6, 6, '#b8bcc8')
-  for (let k = 0; k < 6; k++) {
-    const angle = clock * 2 + k
-    fillRect(ctx, '#ffffff', x + Math.cos(angle) * 5, y + Math.sin(angle * 1.3) * 5, 1, 1)
-  }
-  if (!lit) return
-  addGlow(ctx, 'rgba(255,255,255,.4)', x, y, 16)
-  for (let k = 0; k < 7; k++) {
-    const spotX = x + Math.sin(clock * 0.9 + k * 1.7) * 130
-    const spotY = 40 + ((k * 37 + clock * 12) % 110)
-    addGlow(ctx, ['rgba(255,80,160,.4)', 'rgba(80,200,255,.4)', 'rgba(255,220,80,.4)'][k % 3] ?? 'white', spotX, spotY, 6)
   }
 }
 
@@ -120,7 +104,8 @@ function drawShockwaves(ctx: Ctx, world: World): void {
     for (let i = 0; i < 7; i++) {
       const height = Math.max(1, 7 - i)
       const lift = Math.max(0, 7 - i) * (0.6 + 0.4 * Math.sin(world.clock * 30))
-      fillRect(ctx, i % 2 ? '#ff9ad0' : '#ffe9f4', wave.x - wave.direction * i, wave.y - 2 - lift, 1, height)
+      const colors = wave.friendly ? SWORD_WAVE : BOSS_WAVE
+      fillRect(ctx, colors[i % 2] ?? '#fff', wave.x - wave.direction * i, wave.y - 2 - lift, 1, height)
     }
   }
 }

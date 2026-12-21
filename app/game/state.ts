@@ -38,7 +38,7 @@ export interface SaveState {
   hasSword: boolean
   hordeCleared: boolean
   brokenWalls: number[]
-  floorLit: boolean
+  heardVoice: boolean
 }
 
 export const UPGRADES: Upgrade[] = [
@@ -63,7 +63,7 @@ export function createSaveState(): SaveState {
     hasSword: false,
     hordeCleared: false,
     brokenWalls: [],
-    floorLit: false,
+    heardVoice: false,
   }
 }
 

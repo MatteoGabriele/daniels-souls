@@ -2,14 +2,12 @@ import { setBossBeat } from './audio/music'
 import { sounds } from './audio/sounds'
 import { TILE } from './constants'
 import { createSaxBoss } from './entities'
-import { letIntoVip } from './danceFloor'
 import { startHorde } from './horde'
-import { arena, bouncer, exitDoor, jukeboxes, signs } from './level'
+import { arena, exitDoor, jukeboxes, signs } from './level'
 import { showToast, type World } from './world'
 
 export type Place = 'jukebox' | 'door' | null
 
-const BOUNCER_DISTANCE = 48
 const REMATCH_PAUSE = 1
 
 export function nearbyJukebox(world: World): number {
@@ -25,7 +23,6 @@ export function nearbyPlace(world: World): Place {
 
 export function updateInteractions(world: World): void {
   lightJukeboxes(world)
-  meetBouncer(world)
   enterArena(world)
   world.hud.prompt = promptText(world)
 }
@@ -38,10 +35,6 @@ function lightJukeboxes(world: World): void {
     sounds.jukebox()
     showToast(world, 'Jukebox lit. You will wake up here.')
   })
-}
-
-function meetBouncer(world: World): void {
-  if (!world.save.floorLit && Math.abs(world.player.x - bouncer.x) < BOUNCER_DISTANCE) letIntoVip(world)
 }
 
 function enterArena(world: World): void {
@@ -60,6 +53,7 @@ function summonBoss(world: World): void {
   world.hud.bossName = 'The Careless Whisperer'
   world.hud.bossVisible = true
   world.timers.bossBubble = 3.3
+  showToast(world, 'It plays the solo with your stolen voice.')
   sounds.shutter()
   sounds.bossArrives()
   setBossBeat(true)

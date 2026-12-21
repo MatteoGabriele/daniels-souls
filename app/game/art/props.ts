@@ -52,6 +52,15 @@ export function drawLounger(ctx: Ctx, x: number, floor: number): void {
   fillRect(ctx, '#9a9080', x + 16, floor - 3, 1, 3)
 }
 
+export function drawParasol(ctx: Ctx, x: number, floor: number): void {
+  fillRect(ctx, '#e8e0d0', x, floor - 26, 1, 26)
+  for (let i = 0; i < 9; i++) {
+    const half = 2 + i
+    fillRect(ctx, i % 2 ? '#ff6aa8' : '#ffe9f2', x - half, floor - 34 + i, half * 2 + 1, 1)
+  }
+  for (let k = -10; k <= 10; k += 5) fillRect(ctx, '#ffd84a', x + k, floor - 25, 1, 2)
+}
+
 export function drawFlamingo(ctx: Ctx, x: number, floor: number): void {
   fillEllipse(ctx, x, floor - 3, 8, 3, '#f27aa6')
   fillEllipse(ctx, x, floor - 3, 4, 1, '#2f6a7a')

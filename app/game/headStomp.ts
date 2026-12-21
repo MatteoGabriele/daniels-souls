@@ -2,6 +2,7 @@ import { sounds } from './audio/sounds'
 import { damageEnemy } from './combat'
 import type { Enemy } from './entities'
 import type { HeldActions } from './input'
+import { isAwake } from './skeleton'
 import { punchDamage } from './state'
 import { burst, type World } from './world'
 
@@ -13,7 +14,7 @@ function landsOnHead(world: World, enemy: Enemy, previousY: number): boolean {
   const player = world.player
   const head = enemy.y - enemy.height
   const reach = (player.width + enemy.width) / 2
-  return !enemy.dead && Math.abs(player.x - enemy.x) < reach && previousY <= head + HEAD_MARGIN && player.y >= head
+  return !enemy.dead && isAwake(enemy) && Math.abs(player.x - enemy.x) < reach && previousY <= head + HEAD_MARGIN && player.y >= head
 }
 
 export function checkHeadStomp(world: World, held: HeldActions, previousY: number): void {

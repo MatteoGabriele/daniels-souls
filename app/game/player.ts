@@ -39,6 +39,7 @@ function tickTimers(world: World, dt: number): void {
   player.stunned = Math.max(0, player.stunned - dt)
   player.jumpBuffer = Math.max(0, player.jumpBuffer - dt)
   player.coyoteTime = Math.max(0, player.coyoteTime - dt)
+  player.brandish = Math.max(0, player.brandish - dt)
 }
 
 function updateHeal(world: World, dt: number): void {

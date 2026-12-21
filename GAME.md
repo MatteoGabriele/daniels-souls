@@ -6,21 +6,25 @@ Read it before you change the game. Update it when the owner decides something n
 ## Idea
 
 Dark George is a soulslike parody in a short side-scrolling level. It has an 8-bit look and 8-bit sound.
-George is a pop singer who lost his voice. Each piece of his voice is a gold "Voice" fragment.
-Chapter One is "Club Tropicana": a night club with a deck, a bar, a roof and a boss.
-At the end, George leaves by the staff door with one piece of his voice back and a great sword on his shoulder.
+George is a pop singer who lost his voice. It broke into gold "Voice" fragments, and the club took them all. The club's dead regulars rise as skeletons and carry the pieces, and the boss plays the solo with his stolen voice.
+Chapter One is "Club Tropicana": a night club with a deck, a bar, a pool, a roof and a boss.
+At the end, George leaves by the staff door with his voice back piece by piece, tries one note, and carries a great sword on his shoulder.
+- **The game tells the story.** The start screen says that George lost his voice. When he wakes up, his bubble says "...?" and a toast says "Your voice is gone. Its pieces glow gold. Take them back." The first pickup says "A piece of your voice!". The boss toast says that it plays the solo with his stolen voice. The HUD labels the counter "Voice".
 The tone is funny but the look is dark, like a soulslike game.
 
 ## Level
 
-- One level, left to right: the deck, the bar, the roof, the boss arena and the staff door.
-- The staff door opens only when George has beaten the paparazzi horde.
+- One level, left to right: the deck, the bar, the pool, the roof, the boss arena and the staff door.
+- The staff door opens only when George has beaten the skeleton horde, the Bone Choir.
 - Signs teach each move where the player first needs it.
 - Gaps and broken glass cost one heart and put George back on the last safe ground.
 - Hidden Voice caches sit in hard places. The end screen counts how many the player found.
 - **Cracked wall.** A bricked-up wall closes the way from the deck into the bar. Punch it down: it takes about two combos and shows more cracks with each hit. George says "Freedom!" when it falls. It stays broken after a death.
-- **The VIP floor.** The bar ends at a VIP curtain. A fat bouncer in a black suit and sunglasses stands in front of it. There is no challenge: when George comes near, the bouncer says "You're on the list." and steps aside. The curtain opens, the floor lights up, George says "Too funky!" and confetti falls. This stays after a death.
-  - Paparazzi on the dance floor dance to the beat and snap photos on the beat until George comes near.
+- **The pool.** The bar opens onto an open-air pool terrace under the night sky, like the pool in the "Club Tropicana" video. It works like the lava pits in Mario, but it is water.
+  - Two stretches of water with a small tiled island in the middle. The island has a pink-and-white parasol.
+  - Sunbathers float on inflatable lilos and an inflatable flamingo. One lies in the sun, one sips a cocktail, one reads a magazine and one snores. The floats are platforms: they drift left and right, bob, and sink a little under George. The riders flail when he lands on them.
+  - Each gap opens and closes as the floats drift. At its best moment a plain jump crosses it. The double jump is not needed.
+  - If George falls in, he splashes, loses one heart and goes back to the last safe ground. He says "Glug!" and the toast says "The drinks are free. The pool is not." 
 
 ## Controls
 
@@ -43,9 +47,9 @@ Touch devices show buttons below the screen. A click or tap on the screen punche
 - **Punch.** Press punch again during a punch to chain a combo. The third hit is a hook that does more damage and knockback.
 - **Head stomp.** George lands on an enemy's head to hurt it, like in Mario. He bounces up a little. Hold jump to bounce higher. A stomp resets the double jump and the air dash. There is no stomp button.
 - **Dash.** A short burst with no damage. George can dash once in the air.
-- **Voice.** Defeated paparazzi leave smoke. Voice fragments fall out of the smoke. Voice is the currency.
+- **Voice.** Defeated skeletons leave smoke. Voice fragments fall out of the smoke. Voice is the currency.
 - **Death.** George drops all his Voice where he fell. Reach the spot to get it back. If he dies again first, it is lost forever. Enemies come back.
-- **Jukeboxes.** These are the checkpoints. Resting refills hearts and Faith crosses, brings the paparazzi back, and opens the upgrade menu.
+- **Jukeboxes.** These are the checkpoints. Resting refills hearts and Faith crosses, brings the skeletons back, and opens the upgrade menu.
 - **Faith crosses.** George has three heals: gold cross earrings, like his Faith-era look. The HUD shows them as three gold crosses. A heal takes time, and he can't move while he heals. A glowing gold cross floats over his head and light rises around him.
 - **Encore and Faith.** Each Voice fragment fills the Encore meter. When it is full, F releases Faith, the super move:
   - A beam of holy light falls from the sky onto George. A halo appears over his head. Light rays turn around him, a gold ring grows out and hits every enemy near him, and feathers drift down.
@@ -59,11 +63,13 @@ Touch devices show buttons below the screen. A click or tap on the screen punche
 
 ## Enemies
 
-- **Paparazzo.** A whole photographer: a dark fedora with a red band, a face with stubble, a trench coat and a camera in its hand.
-  - It walks with the camera down. When it sees George, it lifts the camera to its eye and follows him.
-  - Near George it stops. The red light on the camera blinks and the flash charges with a rising whine. Then it snaps a photo.
-  - The flash is a white cone in front of the camera. It hurts George only if he is in the cone. A dash goes through it, and a high jump goes over it.
-  - Three health. When it breaks, bits of coat, camera and lens glass fly out.
+- **Skeleton.** An undead soldier in the style of Demon's Souls, drawn original: a bone-white skull and ribs with a dark outline, a tattered dark red rag, a rusty sword and a round wooden shield with an iron rim and boss. The arms are separate bones that move the sword and the shield.
+  - It waits as a pile of bones with its skull, sword and shield on the floor. When George comes near, it rattles and rises out of the pile.
+  - It patrols and turns at edges and walls. When it sees George, it follows him with the shield up and the sword ready.
+  - **Shield.** While it walks or chases, the shield blocks punches from the front. George bounces back with a clank and sparks. Stomps, the sword, Faith and hits in the back always go through.
+  - **Lunge.** Near George it raises the sword over its head, its eyes glow red and its bones rattle. Then it lunges forward and slashes, with a dark red arc. Only the slash hurts. A dash goes through it, and a jump goes over it.
+  - After a lunge it drops the sword and shield low to recover. That is the time to hit it.
+  - Three health. When it falls, it collapses in a clatter of bones.
 - **The Careless Whisperer (boss).** A giant living golden saxophone, twice the size of George. Gates close around its arena. It says "I am the solo." Its eyes go red and it honks before every attack:
   - **Hop slam:** it hops at George and lands with shockwaves along the floor.
   - **Note volley:** it blows music notes from its bell. They arc at George and hurt on contact. At half health it blows five notes instead of three.
@@ -75,14 +81,25 @@ Touch devices show buttons below the screen. A click or tap on the screen punche
   - George takes it when he walks into it. A Faith wave of holy light falls on him (the beam, the halo and the "A-men" jingle). He flashes white and his outfit changes to his late-era look. He says "Edge of Heaven!".
 - **George with the sword.** His late-era look: short salt-and-pepper hair, a goatee, dark shades, a black suit, a dark red shirt and the gold cross earring.
   - He holds the sword like a knight: two hands on the grip in front of his waist, the blade up, and a wide stance when he stands still.
-  - The punch button slashes. The combo is a downward slash, a rising slash and a big overhead cleave. The arms move the sword. A pale arc follows the blade.
+  - When he takes the sword, he raises it straight up over his head with a glint running up the blade. He does it again when the horde is gone.
+  - At guard the blade breathes a little with his stance.
+  - The punch button slashes. The combo is a downward slash, a rising slash and a big overhead cleave. The arms move the sword.
+  - Each swing has three parts, like a real sword swing:
+    - A wind-up: the sword goes back, and a glint flashes on the tip.
+    - A fast strike: George steps into it and leans forward. A glowing crescent smear trails the blade, white at the edge.
+    - A follow-through past the target, then a return to guard.
+  - A hit stops time for a moment, shakes the screen, and leaves a white slash line and sparks on the enemy, with a steel "shing".
+  - The cleave smashes into the floor in front of him. Sparks and dust fly, the screen shakes, and a gold shockwave runs along the floor and hits enemies.
+  - The blade cuts thrown bones out of the air.
   - The sword reaches further and higher than a punch and does twice the damage. "I'm Your Man" makes it stronger too.
-- **The paparazzi horde.** A short time after George takes the sword, the dark music starts and the paparazzi come in over both gates.
-  - Three waves: 6, 8 and 10 paparazzi. Only 3, 4 and 5 are on the floor at the same time. They never stop the chase.
-  - A paparazzo never comes in at a gate when George stands near it.
-  - The boss bar shows "The Paparazzi" and how many are left.
+- **The Bone Choir.** A short time after George takes the sword, the dark music starts and skeletons climb in over both gates, already awake, each with a rattle.
+  - Three waves: 7, 10 and 13 skeletons. Only 4, 5 and 6 are on the floor at the same time. They never stop the chase.
+  - Horde skeletons are tougher: four health, a shorter wind-up before the lunge, and a faster lunge.
+  - From further away they throw spinning bones in an arc. A bone hurts on contact and clacks on the floor. A dash goes through it, and the sword cuts it.
+  - A skeleton never comes in at a gate when George stands near it.
+  - The boss bar shows "The Bone Choir" and how many are left.
   - If George dies, the horde starts again from wave 1 when he comes back into the arena.
-  - When the last one falls, George says "Freedom!", the gates open and the staff door opens.
+  - When the last one falls, George says "Freedom!" and raises the sword, the gates open and the staff door opens.
 
 ## Next chapter (not built yet)
 
@@ -138,7 +155,7 @@ Touch devices show buttons below the screen. A click or tap on the screen punche
 - George speaks in very short bubbles of 1 to 3 words, so they are easy to read in play. The lines are his signature words and song titles, like an ad-lib, for example "Wham!", "Jitterbug!", "Go-go!", "Faith, baby!" and "Choose life!".
 - He says a catchphrase on the first pickup of a string of Voice, and on every third pickup after that. He never says the same line twice in a row.
 - "Gotta have faith!" is kept for the Faith super move.
-- Other lines: "Heal the pain!" when he heals, "Careless no more!" when he gets his dropped Voice back, "Edge of Heaven!" when he takes the sword, and "Freedom!" when the horde is gone.
+- Other lines: "...?" when he wakes up with no voice, "Heal the pain!" when he heals, "Careless no more!" when he gets his dropped Voice back, "Glug!" when he falls in the pool, "Edge of Heaven!" when he takes the sword, and "Freedom!" when the horde is gone.
 
 ## Owner decisions
 
@@ -169,3 +186,10 @@ Add new decisions here, with the date.
 - 2026-12-21: The paparazzi are whole again, with heads. They hold the camera to the eye.
 - 2026-12-21: The boss no longer drops a sax. It becomes a soulslike great sword, "The Edge of Heaven". George holds it like a knight with two hands. Taking it starts a Faith wave and changes his outfit to his late-era look.
 - 2026-12-21: After the sword, a hard but fair horde of paparazzi comes in to dark, ominous George Michael-style music. George must beat them all to leave.
+- 2026-12-21: The bouncer and the disco are gone. An open-air pool from the "Club Tropicana" video takes their place. It works like Mario lava: sunbathers on inflatable lilos and a flamingo float are the platforms, and a fall in costs one heart.
+- 2026-12-21: The paparazzi are gone. The enemy is the Cabin Crew from the "Club Tropicana" video: a grinning flight attendant who charges with a drinks trolley after a cabin chime.
+- 2026-12-21: The horde at the end is harder: bigger waves, more enemies at once, faster charges and thrown projectiles.
+- 2026-12-21: The sword moves like a real sword: a wind-up, a fast strike with a smear, a follow-through and hit-stop. The cleave smashes the floor. George raises the sword when he takes it.
+- 2026-12-21: The game must say that George lost his voice, so that the ending makes sense.
+- 2026-12-21: The cabin crew are gone: the reference was not clear in pixel art. Enemies must be human and easy to read at a glance. The enemy is now a lifeguard who blows his whistle and charges, and throws rescue rings in the horde.
+- 2026-12-21: The lifeguards are gone. The enemies are skeletons again, like in Demon's Souls: they rise from bone piles, block punches with a shield and lunge with a rusty sword. The horde is the Bone Choir.

@@ -9,6 +9,7 @@ export interface AttackStyle {
   damage: number
   knockback: number
   finisherKnockback: number
+  lunge: number
   box: (player: Player) => Box
 }
 
@@ -19,6 +20,7 @@ const PUNCH: AttackStyle = {
   damage: 1,
   knockback: 90,
   finisherKnockback: 160,
+  lunge: 40,
   box: (player) => {
     const front = player.facing > 0 ? player.x : player.x - 18
     return { left: front, top: player.y - 17, right: front + 18, bottom: player.y - 4 }
@@ -26,17 +28,20 @@ const PUNCH: AttackStyle = {
 }
 
 export const SWORD: AttackStyle = {
-  durations: [0.3, 0.3, 0.46],
-  strikeFrom: 0.28,
-  strikeTo: 0.62,
+  durations: [0.34, 0.32, 0.58],
+  strikeFrom: 0.36,
+  strikeTo: 0.58,
   damage: 2,
   knockback: 150,
   finisherKnockback: 250,
+  lunge: 90,
   box: (player) => {
-    const front = player.facing > 0 ? player.x - 4 : player.x - 30
-    return { left: front, top: player.y - 36, right: front + 34, bottom: player.y }
+    const front = player.facing > 0 ? player.x - 4 : player.x - 32
+    return { left: front, top: player.y - 38, right: front + 36, bottom: player.y + 2 }
   },
 }
+
+export const FOLLOW_END = 0.8
 
 export const attackStyle = (save: SaveState) => (save.hasSword ? SWORD : PUNCH)
 

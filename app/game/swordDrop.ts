@@ -46,12 +46,13 @@ function takeSword(world: World, drop: SwordDrop): void {
   world.save.swordDrop = null
   world.save.hasSword = true
   player.stunned = TRANSFORM_TIME
+  player.brandish = TRANSFORM_TIME + 0.4
   player.vx = 0
   player.attack = null
   player.facing = player.x < drop.x ? 1 : -1
   sounds.swordDraw()
   castFaith(world)
   say(world, 'Edge of Heaven!', 2)
-  showToast(world, 'The Edge of Heaven. A new look. Here comes the press.')
+  showToast(world, 'The Edge of Heaven. A new look. The dead are rising.')
   startHorde(world)
 }

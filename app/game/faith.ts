@@ -1,6 +1,7 @@
 import { duckMusic } from './audio/music'
 import { sounds } from './audio/sounds'
 import { damageEnemy } from './combat'
+import { isAwake } from './skeleton'
 import { encoreGoal, punchDamage } from './state'
 import { burst, say, type World } from './world'
 
@@ -51,7 +52,7 @@ export function updateBlast(world: World, dt: number): void {
   if (blast.time > HIT_TIME) return
   const radius = blastRadius(blast.time)
   for (const enemy of world.enemies) {
-    if (enemy.dead || blast.struck.has(enemy)) continue
+    if (enemy.dead || !isAwake(enemy) || blast.struck.has(enemy)) continue
     if (Math.hypot(enemy.x - blast.x, enemy.y - enemy.height / 2 - blast.y) > radius) continue
     blast.struck.add(enemy)
     damageEnemy(world, enemy, 4 + punchDamage(world.save), Math.sign(enemy.x - blast.x) || 1, 200)

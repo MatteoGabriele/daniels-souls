@@ -6,7 +6,11 @@ function saxTone(start: number, pitch: number, duration: number, volume: number)
   tone('triangle', note(pitch - 12), note(pitch - 12), start, duration, volume, undefined, { hold: 0.6 })
 }
 
-const PANEL_NOTES = [64, 66, 68, 71, 73, 76]
+function rattle(start: number, clicks: number): void {
+  for (let i = 0; i < clicks; i++) {
+    tone(0.125, note(86 + (i % 3) * 3), note(86 + (i % 3) * 3), start + i * 0.045, 0.025, 0.04)
+  }
+}
 
 export const sounds = {
   jump: () => playNow((t) => tone(0.5, note(60), note(67), t, 0.09, 0.05, undefined, { slide: 0.07 })),
@@ -22,18 +26,39 @@ export const sounds = {
     tone(0.5, 1400, 700, t, 0.05, 0.06)
     kick(t, undefined, 0.3)
   }),
-  cameraSmash: () => playNow((t) => {
-    for (let i = 0; i < 6; i++) {
-      noise(t + i * 0.045, 0.025, 0.18)
-      tone(0.25, 1200 + Math.random() * 900, 600, t + i * 0.045, 0.03, 0.04)
-    }
+  skeletonDown: () => playNow((t) => {
+    ;[84, 81, 77, 74, 69, 65].forEach((pitch, i) => tone(0.125, note(pitch), note(pitch), t + i * 0.05, 0.05, 0.05))
+    noise(t, 0.05, 0.15)
+    kick(t + 0.3, undefined, 0.3)
   }),
-  flashCharge: () => playNow((t) => tone('triangle', 900, 3400, t, 0.42, 0.035, undefined, { slide: 0.4 })),
-  cameraSnap: () => playNow((t) => {
-    noise(t, 0.012, 0.35)
-    tone(0.125, 2600, 1800, t, 0.03, 0.05)
-    noise(t + 0.07, 0.02, 0.22)
+  skeletonRise: () => playNow((t) => {
+    rattle(t, 8)
+    tone(0.5, note(40), note(52), t, 0.6, 0.06, undefined, { slide: 0.6 })
   }),
+  boneRattle: () => playNow((t) => rattle(t, 6)),
+  boneLunge: () => playNow((t) => {
+    noise(t, 0.12, 0.18)
+    tone('triangle', 420, 90, t, 0.12, 0.1, undefined, { hold: 0.2 })
+  }),
+  shieldBlock: () => playNow((t) => {
+    kick(t, undefined, 0.3)
+    noise(t, 0.04, 0.2)
+    for (const detune of [0.98, 1.03]) tone(0.125, note(76) * detune, note(76) * detune, t, 0.18, 0.04, undefined, { hold: 0.1 })
+  }),
+  boneThrow: () => playNow((t) => noise(t, 0.12, 0.08)),
+  boneClack: () => playNow((t) => {
+    tone(0.125, note(91), note(91), t, 0.04, 0.05)
+    tone(0.125, note(86), note(86), t + 0.05, 0.04, 0.04)
+  }),
+  boneSwarm: () => playNow((t) => {
+    for (let i = 0; i < 3; i++) rattle(t + i * 0.2, 5)
+  }),
+  splash: () => playNow((t) => {
+    noise(t, 0.45, 0.3)
+    tone('triangle', 300, 60, t, 0.35, 0.12, undefined, { slide: 0.3 })
+    for (let i = 0; i < 4; i++) tone(0.5, note(76 + i * 3), note(70 + i * 3), t + 0.12 + i * 0.06, 0.06, 0.03)
+  }),
+  floatSqueak: () => playNow((t) => tone(0.25, note(74), note(81), t, 0.12, 0.04, undefined, { slide: 0.1, vibrato: 30, vibratoRate: 30 })),
   hurt: () => playNow((t) => {
     tone(0.5, 330, 110, t, 0.22, 0.1)
     noise(t, 0.08, 0.15, true)
@@ -83,15 +108,21 @@ export const sounds = {
   }),
   swordSwing: (combo: number) => playNow((t) => {
     const heavy = combo === 2
-    noise(t, heavy ? 0.18 : 0.11, heavy ? 0.2 : 0.14)
-    tone('triangle', heavy ? 260 : 340, 70, t, heavy ? 0.22 : 0.13, 0.12, undefined, { hold: 0.2 })
+    const swing = t + (heavy ? 0.2 : 0.11)
+    tone(0.125, 900, 1500, t, heavy ? 0.2 : 0.11, 0.015, undefined, { slide: heavy ? 0.2 : 0.11 })
+    noise(swing, heavy ? 0.16 : 0.1, heavy ? 0.24 : 0.17)
+    tone('triangle', heavy ? 260 : 340, 70, swing, heavy ? 0.2 : 0.12, 0.12, undefined, { hold: 0.2 })
   }),
-  pressSwarm: () => playNow((t) => {
-    for (let i = 0; i < 10; i++) {
-      const at = t + i * 0.07 + Math.random() * 0.03
-      noise(at, 0.012, 0.25)
-      tone(0.125, 2600, 1800, at, 0.03, 0.04)
-    }
+  swordHit: (heavy: boolean) => playNow((t) => {
+    kick(t, undefined, heavy ? 0.7 : 0.45)
+    noise(t, 0.06, 0.25)
+    for (const detune of [0.99, 1.01]) tone(0.125, note(91) * detune, note(86) * detune, t, heavy ? 0.35 : 0.2, 0.03, undefined, { hold: 0.1 })
+  }),
+  swordSlam: () => playNow((t) => {
+    kick(t, undefined, 0.9)
+    noise(t, 0.4, 0.3, true)
+    tone('triangle', 120, 40, t, 0.4, 0.15, undefined, { hold: 0.3 })
+    ;[88, 95].forEach((pitch, i) => tone(0.125, note(pitch), note(pitch), t + i * 0.02, 0.5, 0.025, undefined, { hold: 0.05 }))
   }),
   jukebox: () => playNow((t) => organ(t, [64, 68, 71, 76], 0.9, undefined, 0.05)),
   recover: () => playNow((t) => {
@@ -104,11 +135,6 @@ export const sounds = {
     kick(t + 0.25, undefined, 0.6)
   }),
   door: () => playNow((t) => organ(t, [64, 68, 71, 76], 1.4, undefined, 0.05)),
-  floorLit: () => playNow((t) => {
-    PANEL_NOTES.forEach((pitch, i) => tone(0.25, note(pitch + 12), note(pitch + 12), t + i * 0.06, 0.1, 0.06))
-    organ(t + 0.38, [64, 68, 71, 76], 1.2, undefined, 0.05)
-    noise(t + 0.38, 0.4, 0.12)
-  }),
   wallCrack: () => playNow((t) => {
     kick(t, undefined, 0.5)
     noise(t, 0.08, 0.3, true)

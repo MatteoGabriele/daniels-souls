@@ -3,14 +3,15 @@ import { sounds } from './audio/sounds'
 import { initAudio, setMuted } from './audio/synth'
 import { BEAT } from './audio/tempo'
 import { currentView, followPlayer } from './camera'
-import { checkHazards, collectVoice, queuePunch, startPunch, updateAttack, updateShockwaveHits } from './combat'
+import { collectVoice, queuePunch, startPunch, updateAttack, updateShockwaveHits } from './combat'
 import { MAX_FRAME_TIME, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
 import { updateEffects } from './effects'
 import { updateEnemies } from './enemies'
 import { releaseFaith, updateBlast } from './faith'
 import type { HudState } from './hud'
+import { checkHazards } from './hazards'
 import { checkHeadStomp } from './headStomp'
-import { updateNotes } from './saxNotes'
+import { updateShots } from './shots'
 import { updateSwordDrop } from './swordDrop'
 import { updateHorde } from './horde'
 import { refreshUpgrades, syncHud, tickHudTimers } from './hudSync'
@@ -19,11 +20,12 @@ import { nearbyJukebox, nearbyPlace, updateInteractions } from './interactions'
 import { voiceCaches } from './level'
 import { startDash, startHeal, updatePlayer } from './player'
 import { context2d } from './pixel'
+import { rideFloats, updateFloats } from './pool'
 import { bakeScenery, renderWorld } from './render'
 import { createSaveState, encoreGoal, maxHealth, UPGRADES, upgradeCost, type UpgradeId } from './state'
 import { createWorld, resetLevel, say, showToast, type World } from './world'
 
-const DEATH_LINES = ['Your feet lost the beat.', 'The paparazzi got the shot.', 'Careless. Very careless.', 'Even the jukebox winced.']
+const DEATH_LINES = ['Your feet lost the beat.', 'Bones: 1. George: 0.', 'Careless. Very careless.', 'Even the jukebox winced.']
 const DEATH_PAUSE = 2.6
 
 export interface Game {
@@ -67,8 +69,10 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
       world.freeze -= dt
       return
     }
+    updateFloats(world, dt)
     const previousY = world.player.y
     updatePlayer(world, held, dt)
+    rideFloats(world, previousY)
     checkHeadStomp(world, held, previousY)
     updateAttack(world, dt)
     checkHazards(world)
@@ -79,7 +83,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     updateEnemies(world, dt)
     updateBlast(world, dt)
     updateShockwaveHits(world)
-    updateNotes(world, dt)
+    updateShots(world, dt)
     updateEffects(world, dt)
     if (world.player.dead) die()
   }
@@ -144,7 +148,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
   function finish(): void {
     const save = world.save
     const hidden = voiceCaches.reduce((total, cache) => total + cache.count, 0)
-    hud.endStats = `Paparazzi stopped: ${save.kills} · Voice: ${save.voice} · Hidden Voice found: ${save.foundVoice.length}/${hidden} · Lost forever: ${save.lostForever}`
+    hud.endStats = `Skeletons stopped: ${save.kills} · Voice: ${save.voice} · Hidden Voice found: ${save.foundVoice.length}/${hidden} · Lost forever: ${save.lostForever}`
     hud.mode = 'end'
     setMusicSection('organ')
     sounds.door()
@@ -203,11 +207,18 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
   }
 
   function begin(): void {
+    const firstTime = hud.mode === 'start'
     initAudio()
     startMusic()
     setMusicPaused(false)
     hud.mode = 'play'
     lastTime = performance.now()
+    if (firstTime) wakeUp()
+  }
+
+  function wakeUp(): void {
+    say(world, '...?', 2)
+    showToast(world, 'Your voice is gone. Its pieces glow gold. Take them back.')
   }
 
   function pause(): void {
@@ -221,6 +232,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     world = createWorld(createSaveState(), hud)
     setMusicSection('intro')
     hud.mode = 'play'
+    wakeUp()
   }
 
   function toggleMusic(): void {

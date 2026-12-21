@@ -96,6 +96,7 @@ function onTouchPress(action: Action): void {
       <ScreenOverlay v-if="hud.mode === 'start'">
         <GameLogo />
         <p class="chapter">Chapter One: Club Tropicana</p>
+        <p>George has lost his voice. It broke into gold pieces, and the club took every one. Take it back.</p>
         <KeyGuide />
         <button type="button" @click="begin">Wake up</button>
       </ScreenOverlay>
@@ -118,8 +119,8 @@ function onTouchPress(action: Action): void {
 
       <ScreenOverlay v-else-if="hud.mode === 'end'" title="End of Chapter One">
         <p>
-          George walks out of the staff door into the cold. He has one piece of his voice back, and he sings one note.
-          It's terrible. It's wonderful. The Edge of Heaven rests on his shoulder, and no camera follows him. The rest of his voice is out there somewhere.
+          George walks out of the staff door into the cold. Piece by piece, his voice is back, and he tries one note.
+          It cracks. It's terrible. It's wonderful. The Edge of Heaven rests on his shoulder, and nothing rattles behind him. The rest of his voice is out there somewhere.
         </p>
         <p class="stats">{{ hud.endStats }}</p>
         <button type="button" @click="restart">Play again</button>

@@ -68,6 +68,6 @@ function updateWaves(world: World, dt: number): void {
     const col = Math.floor((wave.x + wave.direction * 4) / TILE)
     const blocked = isSolid(col, Math.floor((wave.y - 4) / TILE), world.blocked)
     const grounded = isFloor(col, Math.floor((wave.y + 1) / TILE), world.blocked)
-    return !blocked && grounded && wave.time < 3
+    return !blocked && grounded && wave.time < wave.life
   })
 }

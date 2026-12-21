@@ -1,16 +1,16 @@
 import { COLS, ROWS, TILE, WORLD_HEIGHT, WORLD_WIDTH } from '../constants'
 import { areaAt, exitDoor, floorY, jukeboxes, signs, tileAt, type Area } from '../level'
-import { fillEllipse, fillRect, seededRandom } from '../pixel'
+import { fillRect, seededRandom } from '../pixel'
 import { createCanvas } from './backdrop'
 import { applyLighting } from './lighting'
-import { drawFlamingo, drawJukebox, drawLounger, drawPalm, drawSignpost, drawStaffDoor } from './props'
+import { drawFlamingo, drawJukebox, drawLounger, drawPalm, drawParasol, drawSignpost, drawStaffDoor } from './props'
 
 type Ctx = CanvasRenderingContext2D
 
-const AREA_INDEX: Record<Area, number> = { deck: 0, bar: 1, roof: 2 }
-const BLOCK_FILL = ['#5a3a40', '#3a2228', '#3a2a32']
-const BLOCK_SHADE = ['#523438', '#341e24', '#34262c']
-const BLOCK_EDGE = ['#4a2e34', '#2a1820', '#2a2028']
+const AREA_INDEX: Record<Area, number> = { deck: 0, bar: 1, pool: 2, roof: 3 }
+const BLOCK_FILL = ['#5a3a40', '#3a2228', '#4a5a6a', '#3a2a32']
+const BLOCK_SHADE = ['#523438', '#341e24', '#42525e', '#34262c']
+const BLOCK_EDGE = ['#4a2e34', '#2a1820', '#3a4854', '#2a2028']
 
 export function bakeWorld(): HTMLCanvasElement {
   const [canvas, ctx] = createCanvas(WORLD_WIDTH, WORLD_HEIGHT)
@@ -39,17 +39,24 @@ function drawWalls(ctx: Ctx): void {
     fillRect(ctx, '#2a1830', 20 + i * 40, 70, 18, 26)
     fillRect(ctx, '#3a5a8a', 23 + i * 40, 74, 2, 8)
   }
-  drawBrickWall(ctx, 61, 131, 0, '#2a1d2b', '#22172a')
-  fillRect(ctx, '#3a2410', 61 * TILE, 0, 70 * TILE, 8)
+  drawBrickWall(ctx, 61, 96, 0, '#2a1d2b', '#22172a')
+  fillRect(ctx, '#3a2410', 61 * TILE, 0, 35 * TILE, 8)
+  drawPoolWall(ctx, 96, 131)
   for (let i = 0; i < 30; i++) fillRect(ctx, ['#3a8a4a', '#c0263a', '#e8c050', '#5a7ad0'][i % 4] ?? '#fff', 64 * TILE + 4 + i * 4, 62 + (i % 2) * 28, 2, 7)
-  for (const col of [99, 119]) {
-    fillRect(ctx, '#141018', col * TILE, 112, 16, 48)
-    for (let k = 0; k < 3; k++) fillEllipse(ctx, col * TILE + 8, 120 + k * 13, 4, 4, '#2a2430')
-  }
   drawBrickWall(ctx, 161, 211, 40, '#3a2a32', '#2e2028')
   fillRect(ctx, '#5a5a62', 137 * TILE, 20, 26, 40)
   fillRect(ctx, '#6a6a72', 137 * TILE, 20, 26, 3)
   fillRect(ctx, '#4a3a40', 145 * TILE, 50, 12, 62)
+}
+
+function drawPoolWall(ctx: Ctx, fromCol: number, toCol: number): void {
+  const left = fromCol * TILE
+  const width = (toCol - fromCol) * TILE
+  const top = (ROWS - 2) * TILE - 34
+  fillRect(ctx, '#d8d0c8', left, top, width, 34)
+  fillRect(ctx, '#f0ece4', left, top, width, 2)
+  for (let x = left + 6; x < left + width; x += 22) fillRect(ctx, '#2f6a7a', x, top + 10, 12, 8)
+  for (let x = left; x < left + width; x += 4) fillRect(ctx, x % 8 ? '#ff6aa8' : '#ffe9f2', x, top + 26, 4, 2)
 }
 
 function drawTile(ctx: Ctx, col: number, row: number, random: () => number): void {
@@ -66,6 +73,10 @@ function drawTile(ctx: Ctx, col: number, row: number, random: () => number): voi
     if (exposed) drawSurface(ctx, area, col, x, y, random)
   } else if (tile === '=') {
     drawPlatform(ctx, area, col, x, y)
+  } else if (tile === '~' && row === ROWS - 2) {
+    fillRect(ctx, '#7ac8e0', x, y, TILE, 8)
+    fillRect(ctx, '#5aa8c8', x, y + 3, TILE, 1)
+    fillRect(ctx, '#5aa8c8', x + (col % 2) * 8, y, 1, 8)
   } else if (tile === '^') {
     for (let k = 0; k < 5; k++) {
       const shardX = x + 1 + k * 3
@@ -84,6 +95,11 @@ function drawSurface(ctx: Ctx, area: Area, col: number, x: number, y: number, ra
     fillRect(ctx, '#d8b4aa', x, y, TILE, 5)
     fillRect(ctx, '#f0d4cc', x, y, TILE, 1)
     fillRect(ctx, '#a8847c', x + 8, y, 1, 5)
+  } else if (area === 'pool') {
+    fillRect(ctx, '#e8f0f4', x, y, TILE, 5)
+    fillRect(ctx, '#ffffff', x, y, TILE, 1)
+    fillRect(ctx, '#4a9ac0', x, y + 4, TILE, 1)
+    fillRect(ctx, '#b8c8d0', x + 8, y + 1, 1, 3)
   } else if (area === 'bar') {
     fillRect(ctx, '#8a5a34', x, y, TILE, 4)
     fillRect(ctx, '#a87444', x, y, TILE, 1)
@@ -118,8 +134,9 @@ function drawPlatform(ctx: Ctx, area: Area, col: number, x: number, y: number): 
 
 function drawProps(ctx: Ctx): void {
   drawFlamingo(ctx, 27 * TILE, floorY(28))
-  for (const col of [8, 24, 47, 58]) drawPalm(ctx, col * TILE, floorY(col))
-  for (const col of [11, 52]) drawLounger(ctx, col * TILE, floorY(col))
+  for (const col of [8, 24, 47, 58, 97, 124, 129]) drawPalm(ctx, col * TILE, floorY(col))
+  for (const col of [11, 52, 125]) drawLounger(ctx, col * TILE, floorY(col))
+  drawParasol(ctx, 111 * TILE, floorY(111))
   for (const sign of signs) drawSignpost(ctx, sign.x, sign.y)
   for (const box of jukeboxes) drawJukebox(ctx, box.x, box.y)
   drawStaffDoor(ctx, exitDoor.x, exitDoor.y)

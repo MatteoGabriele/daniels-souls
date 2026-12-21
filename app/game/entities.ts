@@ -1,4 +1,4 @@
-import { floorY, isOnDanceFloor, type Point } from './level'
+import { floorY, type Point } from './level'
 import type { Body } from './physics'
 import { MAX_CROSSES, TILE } from './constants'
 
@@ -9,6 +9,8 @@ export interface Attack {
   struck: Set<Enemy>
   wallStruck: boolean
   queued: boolean
+  lunged: boolean
+  impact: boolean
 }
 
 export interface Player extends Body {
@@ -24,6 +26,7 @@ export interface Player extends Body {
   jumpBuffer: number
   crosses: number
   healTime: number
+  brandish: number
   walkTime: number
   trail: Point[]
   safeSpot: Point
@@ -33,11 +36,11 @@ export interface Player extends Body {
 }
 
 export type EnemyState =
-  | 'walk' | 'dance' | 'chase' | 'windup' | 'snap' | 'recover' | 'hurt'
-  | 'drop' | 'slamWindup' | 'hop' | 'chargeWindup' | 'charge' | 'blowWindup' | 'stunned'
+  | 'dormant' | 'rise' | 'walk' | 'chase' | 'windup' | 'charge' | 'tossWindup' | 'recover' | 'hurt'
+  | 'drop' | 'slamWindup' | 'hop' | 'chargeWindup' | 'blowWindup' | 'stunned'
 
 export interface Enemy extends Body {
-  kind: 'paparazzo' | 'sax'
+  kind: 'skeleton' | 'sax'
   facing: number
   health: number
   maxHealth: number
@@ -86,6 +89,9 @@ export interface Particle extends Point {
 export interface Shockwave extends Point {
   direction: number
   time: number
+  life: number
+  friendly: boolean
+  struck: Set<Enemy>
 }
 
 export interface FaithBlast extends Point {
@@ -93,9 +99,11 @@ export interface FaithBlast extends Point {
   struck: Set<Enemy>
 }
 
-export interface NoteShot extends Point {
+export interface Shot extends Point {
+  kind: 'note' | 'bone'
   vx: number
   vy: number
+  gravity: number
   time: number
 }
 
@@ -108,22 +116,25 @@ export function createPlayer(spot: Point, health: number): Player {
   return {
     x: spot.x, y: spot.y, width: 8, height: 18, vx: 0, vy: 0, onGround: false, hitWall: 0,
     facing: 1, health, invulnerable: 1, stunned: 0, dashTime: 0, dashCooldown: 0, airDashReady: true,
-    airJumps: 0, coyoteTime: 0, jumpBuffer: 0, crosses: MAX_CROSSES, healTime: 0, walkTime: 0, trail: [],
+    airJumps: 0, coyoteTime: 0, jumpBuffer: 0, crosses: MAX_CROSSES, healTime: 0, brandish: 0, walkTime: 0, trail: [],
     safeSpot: { ...spot }, attack: null, dead: false, wasOnGround: true,
   }
 }
 
-export function createPaparazzo(col: number): Enemy {
+export function createSkeleton(col: number): Enemy {
   return {
     x: col * TILE + 8, y: floorY(col), width: 8, height: 18, vx: 0, vy: 0, onGround: true, hitWall: 0,
-    kind: 'paparazzo', facing: Math.random() < 0.5 ? -1 : 1, health: 3, maxHealth: 3, state: isOnDanceFloor(col) ? 'dance' : 'walk',
+    kind: 'skeleton', facing: Math.random() < 0.5 ? -1 : 1, health: 3, maxHealth: 3, state: 'dormant',
     timer: 0, cooldown: 0, flash: 0, animTime: Math.random() * 3, struckPlayer: false, hunting: false, dead: false,
   }
 }
 
-export function createHordePaparazzo(x: number, facing: number): Enemy {
+export function createHordeSkeleton(x: number, facing: number): Enemy {
   const col = Math.floor(x / TILE)
-  return { ...createPaparazzo(col), x, y: floorY(col) - 40, onGround: false, vx: facing * 60, vy: -120, facing, state: 'chase', cooldown: 1.2, hunting: true }
+  return {
+    ...createSkeleton(col), x, y: floorY(col) - 40, onGround: false, vx: facing * 60, vy: -120, facing,
+    state: 'chase', cooldown: 0.9, hunting: true, health: 4, maxHealth: 4,
+  }
 }
 
 export function createSaxBoss(x: number): Enemy {

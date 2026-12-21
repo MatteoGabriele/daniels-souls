@@ -1,4 +1,4 @@
-import { attackProgress, SWORD } from '../attacks'
+import { attackProgress, FOLLOW_END, SWORD } from '../attacks'
 import type { Attack, Player } from '../entities'
 import { addGlow, drawSprite, fillEllipse, fillRect, type Palette, type SpriteRows } from '../pixel'
 import type { SwordDrop } from '../state'
@@ -15,45 +15,82 @@ interface Hold {
   blade: number
 }
 
+interface Swing {
+  wind: Hold
+  strike: Hold
+  follow: Hold
+}
+
+interface Stance {
+  hold: Hold
+  smear: { from: number; strength: number } | null
+  glint: number
+}
+
 const GRIP = 4
 const BLADE = 22
 const GUARD_WIDTH = 3
-const ARM_LENGTH = 5
+const ARM_LENGTH = 6
 const BURIED = 6
+const REACH = 3 + BLADE
+const MAX_TRAIL = 2.4
 
 const STEEL = { edge: '#aeb6ca', fuller: '#fff0b8', tip: '#ffffff', guard: '#f2b632', guardShade: '#8a5a14', grip: '#4a2a18', pommel: '#ffd84a' }
 
-const GUARD: Hold = { arm: 0.9, blade: -1.35 }
-const SWINGS: [wind: Hold, strike: Hold][] = [
-  [{ arm: -1.2, blade: -2.1 }, { arm: 0.6, blade: 0.3 }],
-  [{ arm: 1, blade: 0.45 }, { arm: -0.9, blade: -1.7 }],
-  [{ arm: -1.5, blade: -2.7 }, { arm: 0.7, blade: 0.35 }],
+const GUARD: Hold = { arm: 0.9, blade: -1.15 }
+const RAISED: Hold = { arm: -1.65, blade: -1.57 }
+const SWINGS: Swing[] = [
+  { wind: { arm: -1.5, blade: -2.7 }, strike: { arm: 0.6, blade: 0.85 }, follow: { arm: 1.1, blade: 1.45 } },
+  { wind: { arm: 1.3, blade: 2.3 }, strike: { arm: -0.9, blade: -1.35 }, follow: { arm: -1.2, blade: -1.9 } },
+  { wind: { arm: -1.85, blade: -2.55 }, strike: { arm: 0.5, blade: 0.25 }, follow: { arm: 0.55, blade: 0.3 } },
 ]
 
 const lerp = (from: number, to: number, t: number) => from + (to - from) * t
 const mix = (from: Hold, to: Hold, t: number): Hold => ({ arm: lerp(from.arm, to.arm, t), blade: lerp(from.blade, to.blade, t) })
+const easeInOut = (t: number) => t * t * (3 - 2 * t)
+const easeOut = (t: number) => 1 - (1 - t) ** 3
 const direction = (facing: number, angle: number): Point => ({ x: facing * Math.cos(angle), y: Math.sin(angle) })
 const plot = (ctx: Ctx, color: string, x: number, y: number) => fillRect(ctx, color, x, y, 1, 1)
 
-function currentHold(attack: Attack | null): { hold: Hold; sweepFrom: number | null } {
-  const swing = attack ? SWINGS[attack.combo] : undefined
-  if (!attack || !swing) return { hold: GUARD, sweepFrom: null }
-  const [wind, strike] = swing
+function swingStance(attack: Attack, swing: Swing): Stance {
   const t = attackProgress(attack)
-  if (t < SWORD.strikeFrom) return { hold: mix(GUARD, wind, t / SWORD.strikeFrom), sweepFrom: null }
-  if (t < SWORD.strikeTo) {
-    const swingT = (t - SWORD.strikeFrom) / (SWORD.strikeTo - SWORD.strikeFrom)
-    return { hold: mix(wind, strike, 1 - (1 - swingT) ** 2), sweepFrom: wind.blade }
+  const { strikeFrom, strikeTo } = SWORD
+  if (t < strikeFrom) {
+    const windT = t / strikeFrom
+    return { hold: mix(GUARD, swing.wind, easeInOut(windT)), smear: null, glint: windT > 0.7 ? (windT - 0.7) / 0.3 : 0 }
   }
-  return { hold: mix(strike, GUARD, (t - SWORD.strikeTo) / (1 - SWORD.strikeTo)), sweepFrom: null }
+  if (t < strikeTo) {
+    const strikeT = easeOut((t - strikeFrom) / (strikeTo - strikeFrom))
+    return { hold: mix(swing.wind, swing.strike, strikeT), smear: { from: swing.wind.blade, strength: 1 }, glint: 0 }
+  }
+  if (t < FOLLOW_END) {
+    const followT = (t - strikeTo) / (FOLLOW_END - strikeTo)
+    return { hold: mix(swing.strike, swing.follow, easeOut(followT)), smear: { from: swing.wind.blade, strength: 1 - followT }, glint: 0 }
+  }
+  return { hold: mix(swing.follow, GUARD, easeInOut((t - FOLLOW_END) / (1 - FOLLOW_END))), smear: null, glint: 0 }
 }
 
-export function drawHeldSword(ctx: Ctx, player: Player, palette: Palette, bob: number): void {
+function currentStance(player: Player, clock: number): Stance {
+  const swing = player.attack ? SWINGS[player.attack.combo] : undefined
+  if (player.attack && swing) return swingStance(player.attack, swing)
+  if (player.brandish > 0) return { hold: RAISED, smear: null, glint: (clock * 1.5) % 1 }
+  return { hold: { arm: GUARD.arm, blade: GUARD.blade + Math.sin(clock * 2.4) * 0.04 }, smear: null, glint: 0 }
+}
+
+export function swordLean(player: Player): number {
+  const attack = player.attack
+  if (!attack) return 0
+  const t = attackProgress(attack)
+  return t > SWORD.strikeFrom && t < FOLLOW_END ? 1 : 0
+}
+
+export function drawHeldSword(ctx: Ctx, player: Player, palette: Palette, bob: number, clock: number): void {
   const facing = player.facing
+  const lean = swordLean(player) * facing
   const shoulderY = player.y + bob - 8.5
-  const front: Point = { x: player.x + facing * 2.5, y: shoulderY }
-  const back: Point = { x: player.x - facing * 1.5, y: shoulderY }
-  const { hold, sweepFrom } = currentHold(player.attack)
+  const front: Point = { x: player.x + lean + facing * 2.5, y: shoulderY }
+  const back: Point = { x: player.x + lean - facing * 1.5, y: shoulderY }
+  const { hold, smear, glint } = currentStance(player, clock)
   const arm = direction(facing, hold.arm)
   const blade = direction(facing, hold.blade)
   const hands: Point = { x: front.x + arm.x * ARM_LENGTH, y: front.y + arm.y * ARM_LENGTH }
@@ -61,12 +98,19 @@ export function drawHeldSword(ctx: Ctx, player: Player, palette: Palette, bob: n
   const sleeve = palette.k ?? '#000'
   const skin = palette.s ?? '#fff'
 
-  if (sweepFrom !== null) drawSmear(ctx, hands, facing, sweepFrom, hold.blade)
+  if (smear) drawSmear(ctx, hands, facing, smear.from, hold.blade, smear.strength)
   drawLimb(ctx, back, lowHand, sleeve)
   drawSword(ctx, hands, blade, 0)
   drawLimb(ctx, front, hands, palette.K ?? sleeve)
   plot(ctx, skin, lowHand.x, lowHand.y)
   plot(ctx, skin, hands.x, hands.y)
+  if (glint > 0) drawGlint(ctx, { x: hands.x + blade.x * REACH * Math.min(1, glint + 0.4), y: hands.y + blade.y * REACH * Math.min(1, glint + 0.4) })
+}
+
+function drawGlint(ctx: Ctx, at: Point): void {
+  addGlow(ctx, 'rgba(255,250,220,.8)', at.x, at.y, 8)
+  fillRect(ctx, '#ffffff', at.x - 2, at.y, 5, 1)
+  fillRect(ctx, '#ffffff', at.x, at.y - 2, 1, 5)
 }
 
 function drawLimb(ctx: Ctx, from: Point, to: Point, color: string): void {
@@ -105,15 +149,22 @@ function drawSword(ctx: Ctx, hilt: Point, blade: Point, buried: number): void {
   addGlow(ctx, 'rgba(255,233,168,.22)', glowX, glowY, 12)
 }
 
-function drawSmear(ctx: Ctx, hands: Point, facing: number, from: number, to: number): void {
-  const samples = Math.ceil(Math.abs(to - from) * 8)
-  for (let k = 0; k < samples; k++) {
-    const t = k / samples
-    const ray = direction(facing, lerp(from, to, t))
-    ctx.globalAlpha = 0.06 + 0.3 * t
-    for (let r = 14; r <= 3 + BLADE; r++) plot(ctx, r > BLADE - 1 ? '#ffffff' : '#fff0b8', hands.x + ray.x * r, hands.y + ray.y * r)
+function drawSmear(ctx: Ctx, hands: Point, facing: number, from: number, to: number, strength: number): void {
+  const tail = Math.max(-MAX_TRAIL, Math.min(MAX_TRAIL, from - to))
+  const samples = Math.ceil(Math.abs(tail) * REACH * 1.3)
+  ctx.globalCompositeOperation = 'lighter'
+  for (let k = 0; k <= samples; k++) {
+    const t = samples ? k / samples : 1
+    const ray = direction(facing, to + tail * (1 - t))
+    const inner = Math.round(lerp(REACH - 1, 7, t * t))
+    ctx.globalAlpha = strength * t * t * 0.9
+    for (let r = inner; r <= REACH + 1; r++) {
+      const color = r >= REACH ? '#ffffff' : r >= REACH - 3 ? '#fff0c0' : '#a8803a'
+      plot(ctx, color, hands.x + ray.x * r, hands.y + ray.y * r)
+    }
   }
   ctx.globalAlpha = 1
+  ctx.globalCompositeOperation = 'source-over'
 }
 
 const ARROW: SpriteRows = ['#######', '.#####.', '..###..', '...#...']

@@ -1,6 +1,6 @@
 import { ROWS, TILE } from '../constants'
 import { WALL_HEALTH, type Wall } from '../entities'
-import { drawText, fillRect } from '../pixel'
+import { fillRect } from '../pixel'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -32,19 +32,4 @@ function drawCrack(ctx: Ctx, x: number, y: number, seed: number): void {
     fillRect(ctx, '#140a0a', x + 7 + offset, y - i, 1, 1)
     if (i % 3 === 0) fillRect(ctx, '#140a0a', x + 8 + offset, y - i, 1, 1)
   }
-}
-
-export function drawVipCurtain(ctx: Ctx, col: number, open: boolean): void {
-  const x = col * TILE
-  fillRect(ctx, '#c9a040', x - 2, 0, TILE + 4, 3)
-  if (open) {
-    fillRect(ctx, '#7a0e22', x + TILE - 5, 3, 5, FLOOR - 3)
-    fillRect(ctx, '#5a0818', x + TILE - 3, 3, 1, FLOOR - 3)
-    fillRect(ctx, '#e8c050', x + TILE - 6, 90, 7, 2)
-    return
-  }
-  fillRect(ctx, '#7a0e22', x, 3, TILE, FLOOR - 3)
-  for (let fold = 2; fold < TILE; fold += 4) fillRect(ctx, '#5a0818', x + fold, 3, 1, FLOOR - 3)
-  fillRect(ctx, '#e8c050', x + 1, FLOOR - 52, TILE - 2, 9)
-  drawText(ctx, 'VIP', x + 2, FLOOR - 50, '#5a0818')
 }

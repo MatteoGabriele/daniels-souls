@@ -41,7 +41,7 @@ watch(
       <i v-for="marker in MARKERS" :key="marker.left" :class="marker.kind" :style="{ left: marker.left }" />
       <i class="me" :style="{ left: `${hud.progress * 100}%` }" />
     </div>
-    <div ref="voiceCounter" class="voice">{{ hud.voice }}</div>
+    <div ref="voiceCounter" class="voice"><small>Voice</small>{{ hud.voice }}</div>
     <div class="crosses" :aria-label="`${hud.crosses} Faith crosses`">
       <i v-for="i in MAX_CROSSES" :key="i" :class="{ empty: i > hud.crosses }" />
     </div>
@@ -53,7 +53,6 @@ watch(
     </div>
     <SpeechBubble :bubble="hud.bubble" loud />
     <SpeechBubble :bubble="hud.bossBubble" speaker="The Careless Whisperer" />
-    <SpeechBubble :bubble="hud.bouncerBubble" speaker="The Bouncer" />
   </div>
 </template>
 
@@ -137,6 +136,12 @@ watch(
   border-radius: 50%;
   background: radial-gradient(#fff6c8 0 30%, #f2b632 34% 60%, #0000 64%);
   box-shadow: 0 0 1.4cqw #f2b632;
+}
+
+.voice small {
+  order: -1;
+  font-size: max(10px, 2cqw);
+  color: #c9b48a;
 }
 
 .voice.pop {

@@ -15,7 +15,7 @@ const LIGHTS: Light[] = [
   ...jukeboxes.map((box): Light => ({ x: box.x, y: box.y - 14, radius: 90, strength: 0.7, tint: [80, 40, 0] })),
   { x: 120, y: 44, radius: 140, strength: 0.5, tint: [80, 0, 40] },
   { x: 68 * TILE, y: 50, radius: 130, strength: 0.45, tint: [70, 10, 40] },
-  { x: 109 * TILE, y: 30, radius: 170, strength: 0.5, tint: [40, 10, 70] },
+  { x: 111 * TILE, y: 150, radius: 170, strength: 0.5, tint: [0, 40, 60] },
   { x: exitDoor.x, y: exitDoor.y - 40, radius: 70, strength: 0.4, tint: [20, 20, 40] },
   { x: 90 * TILE, y: 40, radius: 90, strength: 0.25, tint: [20, 30, 50] },
 ]

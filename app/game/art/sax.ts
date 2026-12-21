@@ -1,4 +1,5 @@
-import type { Enemy, NoteShot } from '../entities'
+import type { Enemy, Shot } from '../entities'
+import { drawBone } from './skeleton'
 import { addGlow, drawSprite, fillEllipse, recolor, type Palette, type SpriteRows } from '../pixel'
 
 type Ctx = CanvasRenderingContext2D
@@ -63,7 +64,11 @@ export function drawSaxWarningGlow(ctx: Ctx, enemy: Enemy): void {
   addGlow(ctx, 'rgba(255,40,40,.7)', eyeX, enemy.y - 40, 16)
 }
 
-export function drawNoteShot(ctx: Ctx, note: NoteShot): void {
-  addGlow(ctx, 'rgba(255,120,200,.45)', note.x, note.y - 3, 6)
-  drawSprite(ctx, NOTE, NOTE_COLORS, note.x - 2, note.y - 6)
+export function drawShot(ctx: Ctx, shot: Shot): void {
+  if (shot.kind === 'bone') {
+    drawBone(ctx, shot.x, shot.y - 3, Math.floor(shot.time * 12) % 2 === 0)
+    return
+  }
+  addGlow(ctx, 'rgba(255,120,200,.45)', shot.x, shot.y - 3, 6)
+  drawSprite(ctx, NOTE, NOTE_COLORS, shot.x - 2, shot.y - 6)
 }
