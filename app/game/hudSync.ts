@@ -24,10 +24,10 @@ export function syncHud(world: World, view: View): void {
   hud.tapes = player.tapes
   hud.progress = player.x / WORLD_WIDTH
   placeBubble(hud.bubble, player.x - view.x, player.y - 26 - view.y)
-  const boss = world.enemies.find((enemy) => enemy.kind === 'bouncer')
+  const boss = world.enemies.find((enemy) => enemy.kind === 'sax')
   if (!boss) return
   hud.bossHealth = Math.max(0, boss.health / boss.maxHealth)
-  placeBubble(hud.bossBubble, boss.x - view.x, boss.y - 34 - view.y)
+  placeBubble(hud.bossBubble, boss.x - view.x, boss.y - boss.height - 6 - view.y)
 }
 
 function placeBubble(bubble: Bubble, x: number, y: number): void {

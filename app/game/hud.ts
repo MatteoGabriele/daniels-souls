@@ -61,7 +61,7 @@ export function createHudState(): HudState {
     bossVisible: false,
     bossHealth: 1,
     bubble: hiddenBubble(),
-    bossBubble: { ...hiddenBubble(), text: "You're not on the list." },
+    bossBubble: { ...hiddenBubble(), text: 'I am the solo.' },
     progress: 0,
     deathLine: '',
     endStats: '',

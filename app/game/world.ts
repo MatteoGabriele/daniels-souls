@@ -1,5 +1,5 @@
 import { TILE, VIEW_WIDTH, WORLD_WIDTH } from './constants'
-import { createPlayer, createSkeleton, type Enemy, type Essence, type FloatingText, type FaithBlast, type Particle, type Player, type Shockwave, type Smoke } from './entities'
+import { createPlayer, createSkeleton, type Enemy, type Essence, type FloatingText, type FaithBlast, type NoteShot, type Particle, type Player, type Shockwave, type Smoke } from './entities'
 import type { HudState } from './hud'
 import { floorY, jukeboxes, skeletonSpawns, voiceCaches } from './level'
 import { maxHealth, type SaveState } from './state'
@@ -14,6 +14,7 @@ export interface World {
   particles: Particle[]
   waves: Shockwave[]
   floaters: FloatingText[]
+  notes: NoteShot[]
   blast: FaithBlast | null
   gatesClosed: boolean
   cameraX: number
@@ -26,7 +27,7 @@ export interface World {
 export function createWorld(save: SaveState, hud: HudState): World {
   const world: World = {
     save, hud, player: createPlayer({ x: 0, y: 0 }, maxHealth(save)), enemies: [], smokes: [], essences: [],
-    particles: [], waves: [], floaters: [], blast: null, gatesClosed: false, cameraX: 0, shake: 0, freeze: 0,
+    particles: [], waves: [], floaters: [], notes: [], blast: null, gatesClosed: false, cameraX: 0, shake: 0, freeze: 0,
     clock: 0, timers: { toast: 0, bubble: 0, bossBubble: 0 },
   }
   resetLevel(world)
@@ -41,6 +42,7 @@ export function resetLevel(world: World): void {
   world.smokes = []
   world.particles = []
   world.waves = []
+  world.notes = []
   world.blast = null
   world.gatesClosed = false
   world.cameraX = Math.max(0, Math.min(WORLD_WIDTH - VIEW_WIDTH, world.player.x - 140))

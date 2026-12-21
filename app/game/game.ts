@@ -9,6 +9,8 @@ import { updateEnemies } from './enemies'
 import { releaseFaith, updateBlast } from './faith'
 import type { HudState } from './hud'
 import { checkHeadStomp } from './headStomp'
+import { updateNotes } from './saxNotes'
+import { collectSax } from './saxPickup'
 import { refreshUpgrades, syncHud, tickHudTimers } from './hudSync'
 import type { Action, HeldActions } from './input'
 import { nearbyJukebox, nearbyPlace, updateInteractions } from './interactions'
@@ -69,10 +71,12 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     updateAttack(world, dt)
     checkHazards(world)
     collectVoice(world)
+    collectSax(world)
     updateInteractions(world)
     updateEnemies(world, dt)
     updateBlast(world, dt)
     updateShockwaveHits(world)
+    updateNotes(world, dt)
     updateEffects(world, dt)
     if (world.player.dead) die()
   }

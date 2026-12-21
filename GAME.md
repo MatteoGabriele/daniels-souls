@@ -13,7 +13,8 @@ The tone is funny but the look is dark, like a soulslike game.
 
 ## Level
 
-- One level, left to right: the deck, the bar, the roof, the Bouncer's arena and the staff door.
+- One level, left to right: the deck, the bar, the roof, the boss arena and the staff door.
+- The staff door opens only when George carries the Golden Sax.
 - Signs teach each move where the player first needs it.
 - Gaps and broken glass cost one heart and put George back on the last safe ground.
 - Hidden Voice caches sit in hard places. The end screen counts how many the player found.
@@ -56,7 +57,16 @@ Touch devices show buttons below the screen. A click or tap on the screen punche
 ## Enemies
 
 - **Skeleton.** Walks, then chases George. Its eyes go red before it lunges, and it hurts only during the lunge. Three health.
-- **The Bouncer (boss).** Gates close around his arena. He slams the floor and sends shockwaves along it. He charges and gets stunned when he hits a wall. At half health he attacks faster.
+- **The Careless Whisperer (boss).** A giant living golden saxophone, twice the size of George. Gates close around its arena. It says "I am the solo." Its eyes go red and it honks before every attack:
+  - **Hop slam:** it hops at George and lands with shockwaves along the floor.
+  - **Note volley:** it blows music notes from its bell. They arc at George and hurt on contact. At half health it blows five notes instead of three.
+  - **Slide charge:** it slides across the arena and gets dizzy when it hits a wall.
+  - At half health it attacks faster. George can punch it or stomp its head.
+- **The Golden Sax.** When the boss dies, it drops a normal-size golden sax. George picks it up, says "Mine now, baby!" and wears it on his back. In Chapter One it does nothing.
+
+## Next chapter (not built yet)
+
+- The Golden Sax becomes George's weapon in Chapter Two. Do not build Chapter Two until the owner asks.
 
 ## Camera
 
@@ -68,13 +78,13 @@ Touch devices show buttons below the screen. A click or tap on the screen punche
 ## Sound and music
 
 - All sound is made in code with the 8-bit synth. Never use real songs or melodies.
-- The music must have the vibe of a late-80s gospel-rockabilly pop hit, so the player thinks "oh, I see what you did". It must never copy that song's melody, lyrics or chord sequence. The vibe comes from parts no one owns:
-  - A church organ intro with a pedal bass. In the last intro bar the organ stops halfway, two claps play, and then the guitar comes in.
-  - A Bo Diddley beat (16th steps 0, 3, 6, 10, 12) played as loud acoustic-style strums with slapback echo. Muted chops fill the steps between, with downstrokes and upstrokes.
-  - Floor toms on the beat pattern, handclaps on 2 and 4, a 16th-note shaker and a short bass on the beat pattern.
-  - B major at 96 BPM with almost no swing. Main bars: B B A B E E B F#. Intro and jukebox organ: B G#m E F#.
-  - An original pentatonic lead with slapback echo, on every second loop.
-  - Every fourth loop is an organ and clap break.
+- The level music matches the chapter: a sunny 80s poolside pop groove, like a Club Tropicana-era hit. It must never copy a real song.
+  - A major at 116 BPM with a light swing. Main bars: Amaj7 Amaj7 Dmaj7 Dmaj7 Bm7 C#m7 Dmaj7 E.
+  - Congas, an offbeat cowbell, a shaker, a kick on 1 and 3, and claps on 2 and 4.
+  - An octave-jumping disco bass and offbeat brass-style chord stabs.
+  - One catchy, original sax-style hook. It is the main melody and plays on most loops. Every fourth loop it has an octave harmony.
+  - Every third of four loops is a breakdown with a marimba arpeggio instead of the hook.
+- The Faith flavour (a church organ with a pedal bass) stays in the intro and at the jukebox. The intro organ stops halfway through its last bar before the groove comes in.
 - The Voice pickup sound is the game's signature sound, like the coin sound in Mario, but it is not a coin:
   - It is George singing: a short thin "bip", then a jump of an octave to a held "AAH". The held note scoops up into pitch and has an 8-bit vibrato.
   - The pitch comes from the chord that is playing, and the sound waits for the next 32nd note of the music, so the wait is very short.
@@ -113,4 +123,6 @@ Add new decisions here, with the date.
 - 2026-12-21: The Voice pickup sound must be memorable and easy to tell apart, like the Mario coin sound, but sung, not a coin.
 - 2026-12-21: George's lines are short (3 to 4 words), funny riffs on his classics' titles.
 - 2026-12-21: The super move is "Faith", not "Freedom". It looks holy and plays a short "gotta have faith" jingle that is original. The Faith upgrade is renamed "Praying for Time".
+- 2026-12-21: The owner wanted a catchy melody and a different vibe. The level music is now a sunny Club Tropicana-style groove with a sax-style hook. The Faith flavour stays in the organ intro, the jukebox and the super move jingle.
+- 2026-12-21: The boss is a giant saxophone, "The Careless Whisperer". After the win George wears the Golden Sax. It becomes his weapon in the next chapter, which is not built yet.
 - 2026-12-21: Voice pickup sounds follow the music, sound good when many happen together, and more Voice makes the music richer.

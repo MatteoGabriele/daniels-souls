@@ -72,7 +72,7 @@ export function damageEnemy(world: World, enemy: Enemy, amount: number, directio
     defeatEnemy(world, enemy)
     return
   }
-  if (enemy.kind === 'bouncer') return
+  if (enemy.kind === 'sax') return
   enemy.state = 'hurt'
   enemy.timer = 0.25
   enemy.vx = direction * knockback
@@ -80,7 +80,7 @@ export function damageEnemy(world: World, enemy: Enemy, amount: number, directio
 }
 
 function defeatEnemy(world: World, enemy: Enemy): void {
-  const big = enemy.kind === 'bouncer'
+  const big = enemy.kind === 'sax'
   enemy.dead = true
   world.save.kills++
   sounds.bones()
@@ -94,17 +94,18 @@ function defeatEnemy(world: World, enemy: Enemy): void {
     x: enemy.x, y: enemy.y, time: 0, voice: big ? 8 : Math.random() < 0.3 ? 2 : 1,
     puffs: Array.from({ length: big ? 26 : 14 }, () => ({ angle: Math.random() * Math.PI * 2, radius: 4 + Math.random() * (big ? 16 : 9), size: 2 + Math.random() * 2 })),
   })
-  if (big) bouncerDefeated(world)
+  if (big) saxDefeated(world, enemy)
 }
 
-function bouncerDefeated(world: World): void {
+function saxDefeated(world: World, enemy: Enemy): void {
   world.save.bossDefeated = true
+  world.save.saxDrop = { x: enemy.x, y: enemy.y }
   world.gatesClosed = false
   setBossBeat(false)
   world.hud.bossVisible = false
   world.hud.bossBubble.visible = false
   window.setTimeout(() => {
-    showToast(world, 'The shutters lift. The staff door is open.')
+    showToast(world, 'The shutters lift. A golden sax lies on the floor.')
     sounds.shutter()
     sounds.door()
   }, 900)

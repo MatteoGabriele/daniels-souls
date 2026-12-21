@@ -1,4 +1,5 @@
 import type { Enemy, Essence, Player, Smoke } from '../entities'
+import { drawSaxBoss, drawSaxWarningGlow, drawWornSax } from './sax'
 import { addGlow, drawRing, drawText, fillEllipse, fillRect, recolor } from '../pixel'
 import type { Stash } from '../state'
 import { BONE_COLORS, BONE_WARNING_COLORS, drawGeorge, drawSkeleton, GEORGE_COLORS, type ArmPose, type LegPose } from '../sprites'
@@ -8,11 +9,11 @@ type Ctx = CanvasRenderingContext2D
 const GHOST_COLORS = recolor(GEORGE_COLORS, '#8a7aff')
 const FLASH_COLORS = recolor(GEORGE_COLORS, '#ffffff')
 const BONE_FLASH_COLORS = recolor(BONE_COLORS, '#ffffff')
-const WARNING_STATES = new Set<Enemy['state']>(['windup', 'slamWindup', 'chargeWindup'])
+const WARNING_STATES = new Set<Enemy['state']>(['windup', 'slamWindup', 'chargeWindup', 'blowWindup'])
 
 const isWarning = (enemy: Enemy) => WARNING_STATES.has(enemy.state)
 
-export function drawPlayer(ctx: Ctx, player: Player, clock: number): void {
+export function drawPlayer(ctx: Ctx, player: Player, clock: number, wearsSax: boolean): void {
   if (player.dead) {
     drawFallenGeorge(ctx, player)
     return
@@ -29,6 +30,7 @@ export function drawPlayer(ctx: Ctx, player: Player, clock: number): void {
   const step = Math.floor(player.walkTime * 9) % 2
   const bob = walking && step ? -1 : 0
   const [arm, reach] = armPose(player)
+  if (wearsSax) drawWornSax(ctx, player.x, player.y + bob, player.facing)
   drawGeorge(ctx, {
     x: player.x, y: player.y + bob, facing: player.facing, legs: legPose(player, walking, step), arm, reach,
     palette: player.stunned > 0 ? FLASH_COLORS : GEORGE_COLORS,
@@ -65,10 +67,13 @@ function drawCassette(ctx: Ctx, x: number, y: number): void {
 }
 
 export function drawEnemy(ctx: Ctx, enemy: Enemy, clock: number): void {
-  const big = enemy.kind === 'bouncer'
-  const scale = big ? 2 : 1
-  if (enemy.onGround) fillEllipse(ctx, enemy.x, enemy.y, 5 * scale, scale, 'rgba(0,0,0,.35)')
   const warning = isWarning(enemy)
+  if (enemy.kind === 'sax') {
+    drawSaxBoss(ctx, enemy, warning)
+    if (enemy.state === 'stunned') drawDizzyStars(ctx, enemy, clock)
+    return
+  }
+  if (enemy.onGround) fillEllipse(ctx, enemy.x, enemy.y, 5, 1, 'rgba(0,0,0,.35)')
   const moving = ['walk', 'chase', 'charge'].includes(enemy.state) && Math.abs(enemy.vx) > 1
   const wobble = warning ? (Math.floor(enemy.animTime * 30) % 2 ? 1 : -1) : 0
   drawSkeleton(ctx, {
@@ -78,8 +83,7 @@ export function drawEnemy(ctx: Ctx, enemy: Enemy, clock: number): void {
     stepping: moving && Math.floor(enemy.animTime * (enemy.state === 'charge' ? 14 : 6)) % 2 === 1,
     arm: warning ? 'raised' : enemy.state === 'lunge' || enemy.state === 'charge' ? 'lunge' : 'rest',
     palette: enemy.flash > 0 ? BONE_FLASH_COLORS : warning ? BONE_WARNING_COLORS : BONE_COLORS,
-    scale,
-    bouncer: big,
+    scale: 1,
   })
   if (enemy.state === 'stunned') drawDizzyStars(ctx, enemy, clock)
   if (enemy.state === 'lunge') fillRect(ctx, '#ffffff88', enemy.x - enemy.facing * 8, enemy.y - 8, 3, 1)
@@ -94,8 +98,8 @@ function drawDizzyStars(ctx: Ctx, enemy: Enemy, clock: number): void {
 
 export function drawWarningGlow(ctx: Ctx, enemy: Enemy): void {
   if (!isWarning(enemy)) return
-  const scale = enemy.kind === 'bouncer' ? 2 : 1
-  addGlow(ctx, 'rgba(255,40,40,.7)', enemy.x, enemy.y - 11 * scale, 6 * scale)
+  if (enemy.kind === 'sax') drawSaxWarningGlow(ctx, enemy)
+  else addGlow(ctx, 'rgba(255,40,40,.7)', enemy.x, enemy.y - 11, 6)
 }
 
 export function drawSmoke(ctx: Ctx, smoke: Smoke): void {

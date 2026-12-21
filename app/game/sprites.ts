@@ -112,7 +112,6 @@ export interface SkeletonPose {
   arm: BoneArm
   palette: Palette
   scale: number
-  bouncer: boolean
 }
 
 const BONE_WIDTH = 10
@@ -131,10 +130,6 @@ export function drawSkeleton(ctx: CanvasRenderingContext2D, pose: SkeletonPose):
   drawSprite(ctx, pose.stepping ? BONE_LEGS.step : BONE_LEGS.stand, pose.palette, left, top + BONE_TOP.length * s, flip, s)
 
   const bone = pose.palette.w ?? '#fff'
-  if (pose.bouncer) {
-    dot(2, 7, '#16161c', 6, 4)
-    dot(3, 2, '#0a0a0e', 6, 1)
-  }
   if (pose.arm === 'rest') dot(8, 7, bone, 1, 4)
   if (pose.arm === 'raised') dot(8, 3, bone, 1, 5)
   if (pose.arm === 'lunge') dot(8, 7, bone, 4, 1)

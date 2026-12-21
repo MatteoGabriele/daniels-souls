@@ -33,10 +33,10 @@ export interface Player extends Body {
 
 export type EnemyState =
   | 'walk' | 'chase' | 'windup' | 'lunge' | 'recover' | 'hurt'
-  | 'drop' | 'slamWindup' | 'chargeWindup' | 'charge' | 'stunned'
+  | 'drop' | 'slamWindup' | 'hop' | 'chargeWindup' | 'charge' | 'blowWindup' | 'stunned'
 
 export interface Enemy extends Body {
-  kind: 'skeleton' | 'bouncer'
+  kind: 'skeleton' | 'sax'
   facing: number
   health: number
   maxHealth: number
@@ -83,6 +83,12 @@ export interface FaithBlast extends Point {
   struck: Set<Enemy>
 }
 
+export interface NoteShot extends Point {
+  vx: number
+  vy: number
+  time: number
+}
+
 export interface FloatingText extends Point {
   text: string
   time: number
@@ -105,10 +111,10 @@ export function createSkeleton(col: number): Enemy {
   }
 }
 
-export function createBouncer(x: number): Enemy {
+export function createSaxBoss(x: number): Enemy {
   return {
-    x, y: -10, width: 16, height: 28, vx: 0, vy: 0, onGround: false, hitWall: 0,
-    kind: 'bouncer', facing: -1, health: 26, maxHealth: 26, state: 'drop',
+    x, y: -10, width: 28, height: 54, vx: 0, vy: 0, onGround: false, hitWall: 0,
+    kind: 'sax', facing: -1, health: 26, maxHealth: 26, state: 'drop',
     timer: 0, cooldown: 1.4, flash: 0, animTime: 0, struckPlayer: false, dead: false,
   }
 }

@@ -1,6 +1,11 @@
 import { playFaithJingle } from './faithJingle'
 import { kick, midiToFrequency as note, noise, organ, playNow, tone } from './synth'
 
+function saxTone(start: number, pitch: number, duration: number, volume: number): void {
+  tone(0.25, note(pitch - 1), note(pitch), start, duration, volume, undefined, { slide: 0.04, hold: 0.7, vibrato: duration > 0.3 ? 6 : 0, vibratoRate: 5.5, vibratoDelay: 0.15 })
+  tone('triangle', note(pitch - 12), note(pitch - 12), start, duration, volume, undefined, { hold: 0.6 })
+}
+
 export const sounds = {
   jump: () => playNow((t) => tone(0.5, note(60), note(67), t, 0.09, 0.05, undefined, { slide: 0.07 })),
   doubleJump: () => playNow((t) => tone(0.25, note(67), note(76), t, 0.1, 0.05, undefined, { slide: 0.08 })),
@@ -47,7 +52,17 @@ export const sounds = {
     noise(t, 0.35, 0.25, true)
   }),
   bossArrives: () => playNow((t) => {
-    ;[40, 41, 40, 39].forEach((pitch, i) => tone(0.5, note(pitch), note(pitch), t + i * 0.18, 0.17, 0.1))
+    ;[52, 51, 50, 45].forEach((pitch, i) => saxTone(t + i * 0.22, pitch, i === 3 ? 0.7 : 0.2, 0.09))
+  }),
+  honk: () => playNow((t) => {
+    noise(t, 0.08, 0.05)
+    saxTone(t + 0.04, 40, 0.35, 0.1)
+  }),
+  saxBlast: () => playNow((t) => {
+    ;[64, 67, 71].forEach((pitch, i) => saxTone(t + i * 0.06, pitch, 0.12, 0.06))
+  }),
+  saxRiff: () => playNow((t) => {
+    ;[69, 72, 74, 75, 76, 81].forEach((pitch, i) => saxTone(t + i * 0.09, pitch, i === 5 ? 0.6 : 0.1, 0.06))
   }),
   jukebox: () => playNow((t) => organ(t, [64, 68, 71, 76], 0.9, undefined, 0.05)),
   recover: () => playNow((t) => {

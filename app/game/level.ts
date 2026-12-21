@@ -97,7 +97,7 @@ export const signs: Sign[] = [
   [62, "Land on a skeleton's head to stomp it. Hold jump to bounce higher."],
   [87, 'Broken glass. Jump it.'],
   [150, 'Something glitters up there. Too high, for now.'],
-  [158, 'Behind the shutter: the Bouncer.'],
+  [158, 'Behind the shutter, something golden hums.'],
 ].map(([col, text]) => ({ ...atColumn(Number(col)), text: String(text) }))
 
 export const arena = { left: 162, right: 190 }

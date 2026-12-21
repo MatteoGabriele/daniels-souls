@@ -46,11 +46,11 @@ watch(
     <div class="toast" :class="{ on: hud.toastVisible }">{{ hud.toast }}</div>
     <div v-if="hud.prompt" class="prompt">{{ hud.prompt }}</div>
     <div v-if="hud.bossVisible" class="boss">
-      The Bouncer
+      The Careless Whisperer
       <i :style="{ '--health': `${hud.bossHealth * 100}%` }" />
     </div>
     <SpeechBubble :bubble="hud.bubble" loud />
-    <SpeechBubble :bubble="hud.bossBubble" speaker="The Bouncer" />
+    <SpeechBubble :bubble="hud.bossBubble" speaker="The Careless Whisperer" />
   </div>
 </template>
 

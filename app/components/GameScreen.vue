@@ -119,7 +119,7 @@ function onTouchPress(action: Action): void {
       <ScreenOverlay v-else-if="hud.mode === 'end'" title="End of Chapter One">
         <p>
           George walks out of the staff door into the cold. He has one piece of his voice back, and he sings one note.
-          It's terrible. It's wonderful. The rest of his voice is out there somewhere.
+          It's terrible. It's wonderful. The Golden Sax hums on his back. It wants to play. The rest of his voice is out there somewhere.
         </p>
         <p class="stats">{{ hud.endStats }}</p>
         <button type="button" @click="restart">Play again</button>

@@ -1,6 +1,7 @@
 import { drawEnemy, drawEssence, drawPlayer, drawSmoke, drawStash, drawWarningGlow } from './art/actors'
 import { bakeCity, bakeSky, CITY_WIDTH } from './art/backdrop'
 import { drawFaithAura, drawFaithBeam } from './art/faithLight'
+import { drawDroppedSax, drawNoteShot } from './art/sax'
 import { bakeWorld } from './art/world'
 import type { View } from './camera'
 import { ROWS, TILE, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
@@ -33,7 +34,10 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   for (const essence of world.essences) drawEssence(ctx, essence)
   if (world.blast) drawFaithBeam(ctx, world.blast)
   for (const enemy of world.enemies) drawEnemy(ctx, enemy, world.clock)
-  drawPlayer(ctx, world.player, world.clock)
+  const drop = world.save.saxDrop
+  if (drop) drawDroppedSax(ctx, drop.x, drop.y, world.clock)
+  drawPlayer(ctx, world.player, world.clock, world.save.hasSax)
+  for (const note of world.notes) drawNoteShot(ctx, note)
   drawShockwaves(ctx, world)
   for (const enemy of world.enemies) drawWarningGlow(ctx, enemy)
   for (const smoke of world.smokes) drawSmoke(ctx, smoke)

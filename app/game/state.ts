@@ -23,6 +23,8 @@ export interface SaveState {
   encore: number
   checkpoint: number
   foundVoice: number[]
+  saxDrop: { x: number; y: number } | null
+  hasSax: boolean
 }
 
 export const UPGRADES: Upgrade[] = [
@@ -43,6 +45,8 @@ export function createSaveState(): SaveState {
     encore: 0,
     checkpoint: 0,
     foundVoice: [],
+    saxDrop: null,
+    hasSax: false,
   }
 }
 
