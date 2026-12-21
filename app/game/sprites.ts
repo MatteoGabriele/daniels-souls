@@ -18,24 +18,6 @@ const GEORGE_TOP: SpriteRows = [
   '..kkkkkkk...',
 ]
 
-const LATE_TOP: SpriteRows = [
-  '............',
-  '...hHHHH....',
-  '..hHHYHYH...',
-  '..hHHHHHHH..',
-  '..hHHsssss..',
-  '..hHsaaaaa..',
-  '..hssagGGa..',
-  '..ssssssss..',
-  '..esssbbs...',
-  '.eeesbbbM...',
-  '..ekkwwk....',
-  '..kKkwwKk...',
-  '..kKkwwKk...',
-  '..kKkwwKk...',
-  '..kkkkkkk...',
-]
-
 const GEORGE_LEGS = {
   stand: ['...jjjjj....', '...jjjJj....', '...jj.jj....', '...jj.jj....', '..ooo.ooo...'],
   stepA: ['...jjjjj....', '..jjj.jjj...', '..jj...jj...', '.jj.....jj..', '.oo.....ooo.'],
@@ -46,7 +28,7 @@ const GEORGE_LEGS = {
 
 export type LegPose = keyof typeof GEORGE_LEGS
 export type ArmPose = 'rest' | 'jab' | 'hook' | 'grip'
-export type Look = 'faith' | 'late'
+export type Look = 'faith' | 'shorts'
 
 export const GEORGE_COLORS: Palette = {
   Y: '#f3d08a', H: '#c98f4a', h: '#7a4a22', s: '#ebb48a', a: '#e8c050', g: '#2a2230', G: '#8fd8ff',
@@ -54,14 +36,26 @@ export const GEORGE_COLORS: Palette = {
   j: '#4a6ea8', J: '#2e4a78', o: '#6a4426',
 }
 
-const LATE_COLORS: Palette = {
-  Y: '#c8c2ca', H: '#6a6268', h: '#3a3236', s: '#ebb48a', a: '#0e0e12', g: '#0e0e12', G: '#5a4a78',
-  b: '#2a201c', M: '#a65a48', e: '#ffd84a', k: '#1c1c26', K: '#4a4a5e', w: '#7a1a28',
-  j: '#2a2a36', J: '#1a1a22', o: '#0a0a0e',
+const SHORTS_COLORS: Palette = { ...GEORGE_COLORS, W: '#f6f2ea', V: '#c8c2b8', o: '#f2efe6' }
+
+const SHORTS_ROWS = 2
+
+function toShorts(rows: SpriteRows): SpriteRows {
+  return rows.map((row, i) => (i < SHORTS_ROWS ? row.replace(/j/g, 'W').replace(/J/g, 'V') : row.replace(/[jJ]/g, 's')))
 }
 
-export const LOOK_COLORS: Record<Look, Palette> = { faith: GEORGE_COLORS, late: LATE_COLORS }
-const LOOK_TOPS: Record<Look, SpriteRows> = { faith: GEORGE_TOP, late: LATE_TOP }
+const LOOK_LEGS: Record<Look, Record<LegPose, SpriteRows>> = {
+  faith: GEORGE_LEGS,
+  shorts: {
+    stand: toShorts(GEORGE_LEGS.stand),
+    stepA: toShorts(GEORGE_LEGS.stepA),
+    stepB: toShorts(GEORGE_LEGS.stepB),
+    air: toShorts(GEORGE_LEGS.air),
+    stance: toShorts(GEORGE_LEGS.stance),
+  },
+}
+
+export const LOOK_COLORS: Record<Look, Palette> = { faith: GEORGE_COLORS, shorts: SHORTS_COLORS }
 
 export interface GeorgePose {
   x: number
@@ -81,9 +75,8 @@ export function drawGeorge(ctx: CanvasRenderingContext2D, pose: GeorgePose): voi
   const left = pose.x - GEORGE_WIDTH / 2
   const top = pose.y - 20
   const flip = pose.facing < 0
-  const body = LOOK_TOPS[pose.look]
-  drawSprite(ctx, body, pose.palette, left, top, flip)
-  drawSprite(ctx, GEORGE_LEGS[pose.legs], pose.palette, left, top + body.length, flip)
+  drawSprite(ctx, GEORGE_TOP, pose.palette, left, top, flip)
+  drawSprite(ctx, LOOK_LEGS[pose.look][pose.legs], pose.palette, left, top + GEORGE_TOP.length, flip)
   if (pose.arm !== 'grip') drawGeorgeArm(ctx, pose, left, top, flip)
 }
 

@@ -20,24 +20,6 @@ export function drawPalm(ctx: Ctx, x: number, y: number): void {
   }
 }
 
-export function drawJukebox(ctx: Ctx, centerX: number, floor: number): void {
-  const x = centerX - 8
-  const y = floor - 22
-  fillEllipse(ctx, centerX, floor, 10, 2, '#00000066')
-  fillRect(ctx, '#6b3418', x, y + 5, 16, 17)
-  fillRect(ctx, '#4a2210', x, y + 5, 2, 17)
-  fillRect(ctx, '#8a4a24', x + 14, y + 5, 2, 17)
-  fillEllipse(ctx, centerX, y + 5, 8, 5, '#6b3418')
-  fillEllipse(ctx, centerX, y + 5, 6, 4, '#e8432e')
-  fillEllipse(ctx, centerX, y + 5, 4, 3, '#f7a531')
-  fillEllipse(ctx, centerX, y + 6, 2, 1, '#6b3418')
-  fillRect(ctx, '#ffcf6a', x + 3, y + 9, 10, 6)
-  fillRect(ctx, '#fff5d2', x + 4, y + 10, 2, 1)
-  fillRect(ctx, '#2a140a', x + 3, y + 16, 10, 5)
-  fillRect(ctx, '#4a2a14', x + 4, y + 17, 8, 1)
-  fillRect(ctx, '#4a2a14', x + 4, y + 19, 8, 1)
-}
-
 export function drawSignpost(ctx: Ctx, x: number, floor: number): void {
   fillRect(ctx, '#5a3a20', x - 1, floor - 14, 2, 14)
   fillRect(ctx, '#8a5a30', x - 6, floor - 17, 12, 7)

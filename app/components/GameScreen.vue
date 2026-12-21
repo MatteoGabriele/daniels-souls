@@ -8,15 +8,27 @@ const frame = ref<HTMLElement | null>(null)
 const screen = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
 const game = shallowRef<Game | null>(null)
+const introStep = ref<'title' | 'story'>('title')
 
 onMounted(() => {
   if (canvas.value) game.value = createGame(canvas.value, hud)
+  window.addEventListener('keydown', onPageKeyDown)
+  focusScreen()
 })
 
-onBeforeUnmount(() => game.value?.destroy())
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onPageKeyDown)
+  game.value?.destroy()
+})
 
 function focusScreen(): void {
   screen.value?.focus()
+}
+
+function showStory(): void {
+  introStep.value = 'story'
+  game.value?.playStoryMusic()
+  focusScreen()
 }
 
 function begin(): void {
@@ -44,15 +56,30 @@ function onKeyDown(event: KeyboardEvent): void {
     closeMenu()
     return
   }
-  if ((hud.mode === 'start' || hud.mode === 'pause') && event.code === 'Enter' && event.target === screen.value) {
+  if (isEnter(event) && event.target === screen.value && advanceScreen()) {
     event.preventDefault()
-    begin()
     return
   }
   const action = KEY_ACTIONS[event.code]
   if (!action || hud.mode !== 'play') return
   event.preventDefault()
   game.value?.press(action)
+}
+
+function isEnter(event: KeyboardEvent): boolean {
+  return event.code === 'Enter' || event.code === 'NumpadEnter'
+}
+
+function advanceScreen(): boolean {
+  if (hud.mode === 'start' && introStep.value === 'title') showStory()
+  else if (hud.mode === 'start' || hud.mode === 'pause') begin()
+  else return false
+  return true
+}
+
+function onPageKeyDown(event: KeyboardEvent): void {
+  if (event.target !== document.body || !isEnter(event)) return
+  if (advanceScreen()) event.preventDefault()
 }
 
 function onKeyUp(event: KeyboardEvent): void {
@@ -74,6 +101,10 @@ function onPointerDown(event: PointerEvent): void {
 }
 
 function onTouchPress(action: Action): void {
+  if (hud.mode === 'start' && introStep.value === 'title') {
+    showStory()
+    return
+  }
   if (hud.mode === 'start' || hud.mode === 'pause') begin()
   game.value?.press(action)
 }
@@ -93,13 +124,9 @@ function onTouchPress(action: Action): void {
       <canvas ref="canvas" @pointerdown="onPointerDown" />
       <GameHud :hud="hud" />
 
-      <ScreenOverlay v-if="hud.mode === 'start'">
-        <GameLogo />
-        <p class="chapter">Chapter One: Club Tropicana</p>
-        <p>George has lost his voice. It broke into gold pieces, and the club took every one. Take it back.</p>
-        <KeyGuide />
-        <button type="button" @click="begin">Wake up</button>
-      </ScreenOverlay>
+      <TitleScreen v-if="hud.mode === 'start' && introStep === 'title'" @start="showStory" />
+
+      <StoryScreen v-else-if="hud.mode === 'start'" @wake="begin" />
 
       <ScreenOverlay v-else-if="hud.mode === 'pause'" title="Paused">
         <button type="button" @click="begin">Keep going</button>
@@ -111,7 +138,7 @@ function onTouchPress(action: Action): void {
 
       <UpgradeMenu
         v-else-if="hud.mode === 'menu'"
-        :voice="hud.voice"
+        :souls="hud.souls"
         :upgrades="hud.upgrades"
         @buy="game?.buyUpgrade($event)"
         @close="closeMenu"
@@ -119,8 +146,10 @@ function onTouchPress(action: Action): void {
 
       <ScreenOverlay v-else-if="hud.mode === 'end'" title="End of Chapter One">
         <p>
-          George walks out of the staff door into the cold. Piece by piece, his voice is back, and he tries one note.
-          It cracks. It's terrible. It's wonderful. The Edge of Heaven rests on his shoulder, and nothing rattles behind him. The rest of his voice is out there somewhere.
+          George kicks open the staff door. The dark thins, and a grey dawn creeps over the sea. His soul is back. He tries one note.
+        </p>
+        <p>
+          It cracks. It's terrible. It's wonderful. It's soul. The bones lie still, but some of his soul is still out there.
         </p>
         <p class="stats">{{ hud.endStats }}</p>
         <button type="button" @click="restart">Play again</button>
@@ -179,13 +208,6 @@ canvas {
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
-}
-
-.chapter.chapter {
-  font: 600 max(13px, 2.4cqw) Cinzel, serif;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--gold);
 }
 
 .stats {

@@ -1,30 +1,36 @@
-import { drawEnemy, drawEssence, drawPlayer, drawSmoke, drawStash, drawWarningGlow, lookOf } from './art/actors'
-import { bakeCity, bakeSky, CITY_WIDTH } from './art/backdrop'
+import { drawEnemy, drawPlayer, drawSmoke, drawStash, drawWarningGlow, lookOf } from './art/actors'
+import { drawEssence } from './art/soul'
+import { bakeCoast, bakeSky, COAST_WIDTH } from './art/backdrop'
 import { drawFaithAura, drawFaithBeam } from './art/faithLight'
-import { drawCrackedWall } from './art/barriers'
 import { drawPool } from './art/pool'
-import { drawShot } from './art/sax'
+import { drawShot } from './art/skeleton'
 import { drawDroppedSword } from './art/sword'
+import { drawGrave, drawRisingGeorge } from './art/grave'
+import { drawJukeboxState } from './art/jukebox'
+import { drawJukeboxPunch } from './art/jukeboxPunch'
+import { isLightingJukebox, isLit } from './jukebox'
 import { bakeWorld } from './art/world'
 import type { View } from './camera'
 import { ROWS, TILE, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
-import { arena, exitDoor, jukeboxes } from './level'
+import { arena, exitDoor, jukeboxes, YARD_END } from './level'
 import { addGlow, drawText, fillRect } from './pixel'
+import { isRising } from './rise'
 import type { World } from './world'
 
 type Ctx = CanvasRenderingContext2D
 
 const BOSS_WAVE = ['#ff9ad0', '#ffe9f4']
 const SWORD_WAVE = ['#ffe27a', '#ffffff']
+const FADE_TIME = 1.2
 
 export interface Scenery {
   sky: HTMLCanvasElement
-  city: HTMLCanvasElement
+  coast: HTMLCanvasElement
   world: HTMLCanvasElement
 }
 
 export function bakeScenery(): Scenery {
-  return { sky: bakeSky(), city: bakeCity(), world: bakeWorld() }
+  return { sky: bakeSky(), coast: bakeCoast(), world: bakeWorld() }
 }
 
 export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View): void {
@@ -34,7 +40,6 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   drawSignsAndLights(ctx, world)
   drawGates(ctx, world)
   drawPool(ctx, world.floats, world.clock)
-  for (const wall of world.walls) drawCrackedWall(ctx, wall, world.clock)
   if (world.save.stash) drawStash(ctx, world.save.stash, world.clock, lookOf(world.save.hasSword))
   for (const particle of world.particles) {
     if (particle.floor !== null) fillRect(ctx, particle.color, particle.x, particle.y, particle.size, 1)
@@ -44,7 +49,11 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   for (const enemy of world.enemies) drawEnemy(ctx, enemy, world.clock)
   const drop = world.save.swordDrop
   if (drop) drawDroppedSword(ctx, drop, world.clock)
-  drawPlayer(ctx, world.player, world.clock, world.save.hasSword)
+  drawGrave(ctx, world.rise)
+  const look = lookOf(world.save.hasSword)
+  if (world.rise && isRising(world)) drawRisingGeorge(ctx, world.rise, look)
+  else if (world.jukeboxFx && isLightingJukebox(world) && !world.save.hasSword) drawJukeboxPunch(ctx, world.player, world.jukeboxFx)
+  else drawPlayer(ctx, world.player, world.clock, world.save.hasSword)
   for (const shot of world.shots) drawShot(ctx, shot)
   drawShockwaves(ctx, world)
   for (const enemy of world.enemies) drawWarningGlow(ctx, enemy)
@@ -52,19 +61,26 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   for (const particle of world.particles) {
     if (particle.floor === null) fillRect(ctx, particle.color, particle.x, particle.y, 1, 1)
   }
-  for (const essence of world.essences) addGlow(ctx, 'rgba(255,200,80,.55)', essence.x, essence.y - 5, 10)
   if (world.blast) drawFaithAura(ctx, world.blast, world.player)
   for (const floater of world.floaters) drawText(ctx, floater.text, floater.x - 3, floater.y - floater.time * 14, '#ffe27a')
   ctx.setTransform(1, 0, 0, 1, 0, 0)
+  if (world.rise?.story) drawFade(ctx, world.rise.time)
+}
+
+function drawFade(ctx: Ctx, time: number): void {
+  if (time >= FADE_TIME) return
+  ctx.globalAlpha = 1 - time / FADE_TIME
+  fillRect(ctx, '#000', 0, 0, VIEW_WIDTH, VIEW_HEIGHT)
+  ctx.globalAlpha = 1
 }
 
 function drawBackdrop(ctx: Ctx, scenery: Scenery, view: View): void {
   ctx.drawImage(scenery.sky, 0, view.y, VIEW_WIDTH, VIEW_HEIGHT, 0, 0, VIEW_WIDTH, VIEW_HEIGHT)
-  const offset = Math.round(view.x * 0.25) % CITY_WIDTH
-  const firstWidth = Math.min(CITY_WIDTH - offset, VIEW_WIDTH)
-  ctx.drawImage(scenery.city, offset, view.y, firstWidth, VIEW_HEIGHT, 0, 0, firstWidth, VIEW_HEIGHT)
+  const offset = Math.round(view.x * 0.25) % COAST_WIDTH
+  const firstWidth = Math.min(COAST_WIDTH - offset, VIEW_WIDTH)
+  ctx.drawImage(scenery.coast, offset, view.y, firstWidth, VIEW_HEIGHT, 0, 0, firstWidth, VIEW_HEIGHT)
   if (firstWidth < VIEW_WIDTH) {
-    ctx.drawImage(scenery.city, 0, view.y, VIEW_WIDTH - firstWidth, VIEW_HEIGHT, firstWidth, 0, VIEW_WIDTH - firstWidth, VIEW_HEIGHT)
+    ctx.drawImage(scenery.coast, 0, view.y, VIEW_WIDTH - firstWidth, VIEW_HEIGHT, firstWidth, 0, VIEW_WIDTH - firstWidth, VIEW_HEIGHT)
   }
   ctx.drawImage(scenery.world, view.x, view.y, VIEW_WIDTH, VIEW_HEIGHT, 0, 0, VIEW_WIDTH, VIEW_HEIGHT)
 }
@@ -72,17 +88,16 @@ function drawBackdrop(ctx: Ctx, scenery: Scenery, view: View): void {
 function drawSignsAndLights(ctx: Ctx, world: World): void {
   const clock = world.clock
   const flicker = Math.floor(clock * 7) % 17 === 0
-  drawText(ctx, 'CLUB TROP', 22, 40, '#ffd0e6', 2)
-  drawText(ctx, 'I', 22 + 9 * 8, 40, flicker ? '#ffd0e6' : '#5a2a3a', 2)
-  drawText(ctx, 'CANA', 22 + 10 * 8, 40, '#ffd0e6', 2)
-  addGlow(ctx, 'rgba(255,61,139,.35)', 78, 45, 70, 0.8)
-  drawText(ctx, 'BAR', 66 * TILE + 40, 40, '#ffd0e6', 2)
-  addGlow(ctx, 'rgba(255,61,139,.3)', 66 * TILE + 52, 44, 30)
-  drawText(ctx, 'POOL', 106 * TILE, 46, '#c8f6ff', 2)
-  addGlow(ctx, 'rgba(80,220,255,.3)', 106 * TILE + 15, 50, 30)
+  drawText(ctx, 'CLUB TROP', YARD_END + 22, 40, '#ffd0e6', 2)
+  drawText(ctx, 'I', YARD_END + 22 + 9 * 8, 40, flicker ? '#ffd0e6' : '#5a2a3a', 2)
+  drawText(ctx, 'CANA', YARD_END + 22 + 10 * 8, 40, '#ffd0e6', 2)
+  addGlow(ctx, 'rgba(255,61,139,.35)', YARD_END + 78, 45, 50, 0.4)
+  drawText(ctx, 'BAR', 82 * TILE + 40, 40, '#ffd0e6', 2)
+  addGlow(ctx, 'rgba(255,61,139,.3)', 82 * TILE + 52, 44, 24, 0.6)
+  drawText(ctx, 'POOL', 122 * TILE, 46, '#c8f6ff', 2)
+  addGlow(ctx, 'rgba(80,220,255,.3)', 122 * TILE + 15, 50, 24, 0.6)
   jukeboxes.forEach((box, i) => {
-    const color = i <= world.save.checkpoint ? 'rgba(255,170,60,.55)' : 'rgba(255,170,60,.25)'
-    addGlow(ctx, color, box.x, box.y - 14, 20 + Math.sin(clock * 4 + i) * 2)
+    drawJukeboxState(ctx, box, isLit(world.save, i), clock, world.jukeboxFx?.index === i ? world.jukeboxFx : null)
   })
   if (world.save.hordeCleared) {
     fillRect(ctx, '#06030a', exitDoor.x - 9, exitDoor.y - 28, 18, 28)

@@ -1,8 +1,9 @@
 import { setBossBeat } from './audio/music'
 import { sounds } from './audio/sounds'
 import { TILE } from './constants'
-import { createSaxBoss } from './entities'
+import { createBoneKing } from './entities'
 import { startHorde } from './horde'
+import { autoLightJukebox, isLit } from './jukebox'
 import { arena, exitDoor, jukeboxes, signs } from './level'
 import { showToast, type World } from './world'
 
@@ -16,25 +17,15 @@ export function nearbyJukebox(world: World): number {
 }
 
 export function nearbyPlace(world: World): Place {
-  if (nearbyJukebox(world) >= 0) return 'jukebox'
+  if (isLit(world.save, nearbyJukebox(world))) return 'jukebox'
   if (world.save.hordeCleared && Math.abs(world.player.x - exitDoor.x) < 14) return 'door'
   return null
 }
 
 export function updateInteractions(world: World): void {
-  lightJukeboxes(world)
+  autoLightJukebox(world)
   enterArena(world)
   world.hud.prompt = promptText(world)
-}
-
-function lightJukeboxes(world: World): void {
-  const player = world.player
-  jukeboxes.forEach((box, i) => {
-    if (i <= world.save.checkpoint || Math.abs(player.x - box.x) > 24 || Math.abs(player.y - box.y) > 24) return
-    world.save.checkpoint = i
-    sounds.jukebox()
-    showToast(world, 'Jukebox lit. You will wake up here.')
-  })
 }
 
 function enterArena(world: World): void {
@@ -49,11 +40,11 @@ function enterArena(world: World): void {
 
 function summonBoss(world: World): void {
   world.gatesClosed = true
-  world.enemies.push(createSaxBoss(180 * TILE))
-  world.hud.bossName = 'The Careless Whisperer'
+  world.enemies.push(createBoneKing(196 * TILE))
+  world.hud.bossName = 'The Careless King'
   world.hud.bossVisible = true
   world.timers.bossBubble = 3.3
-  showToast(world, 'It plays the solo with your stolen voice.')
+  showToast(world, 'It wears your stolen soul as a crown.')
   sounds.shutter()
   sounds.bossArrives()
   setBossBeat(true)
@@ -61,7 +52,7 @@ function summonBoss(world: World): void {
 
 function promptText(world: World): string {
   const place = nearbyPlace(world)
-  if (place === 'jukebox') return 'E · Rest at the jukebox'
+  if (place === 'jukebox') return 'E · Rest and spend Souls'
   if (place === 'door') return 'E · Leave the club'
   const player = world.player
   return signs.find((sign) => Math.abs(player.x - sign.x) < 18 && Math.abs(player.y - sign.y) < 32)?.text ?? ''

@@ -174,7 +174,7 @@ export function drawDroppedSword(ctx: Ctx, drop: SwordDrop, clock: number): void
   if (!drop.landed) {
     const blade = direction(1, drop.spin)
     const hilt: Point = { x: drop.x - blade.x * 12, y: drop.y - 12 - blade.y * 12 }
-    addGlow(ctx, 'rgba(255,220,120,.6)', drop.x, drop.y - 12, 24)
+    addGlow(ctx, 'rgba(255,220,120,.4)', drop.x, drop.y - 12, 20)
     drawSword(ctx, hilt, blade, 0)
     return
   }
@@ -184,7 +184,7 @@ export function drawDroppedSword(ctx: Ctx, drop: SwordDrop, clock: number): void
   ctx.globalAlpha = 1
   fillEllipse(ctx, drop.x, drop.floor, 7, 1, 'rgba(0,0,0,.5)')
   for (const dx of [-5, -3, 3, 4]) fillRect(ctx, '#15121a', drop.x + dx, drop.floor + (dx % 2 ? 1 : 0), 2, 1)
-  addGlow(ctx, 'rgba(255,210,90,.7)', drop.x, hilt.y + 6, 24 + Math.round(Math.sin(clock * 4) * 2) * 2)
+  addGlow(ctx, 'rgba(255,210,90,.45)', drop.x, hilt.y + 6, 20 + Math.round(Math.sin(clock * 4) * 2) * 2)
   drawSword(ctx, hilt, { x: 0, y: 1 }, BURIED)
   drawSparkles(ctx, drop.x, hilt.y + 8, clock)
   drawSprite(ctx, ARROW, ARROW_COLORS, drop.x - 3, hilt.y - 14 - Math.round(Math.abs(Math.sin(clock * 5)) * 3))

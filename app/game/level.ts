@@ -11,7 +11,7 @@ export interface Sign extends Point {
   text: string
 }
 
-export interface VoiceCache {
+export interface SoulCache {
   id: number
   col: number
   count: number
@@ -45,35 +45,35 @@ function water(from: number, to: number): void {
 }
 
 ground(0, 0, 12)
-ground(0, 18, 2)
-ground(22, 25, 2)
-ground(26, 31, 1)
-ground(32, 34, 2)
-ground(35, 40, 3)
-platform(42, 43, 7)
-ground(45, 60, 2)
+ground(0, 34, 2)
+ground(38, 41, 2)
+ground(42, 47, 1)
+ground(48, 50, 2)
+ground(51, 56, 3)
+platform(58, 59, 7)
+ground(61, 76, 2)
 
-ground(61, 99, 2)
-platform(64, 71, 8)
-platform(78, 80, 7)
-platform(83, 85, 6)
-brokenGlass(90, 94, 2)
-platform(91, 93, 8)
-water(100, 109)
-ground(110, 111, 2)
-water(112, 121)
-ground(122, 130, 2)
+ground(77, 115, 2)
+platform(80, 87, 8)
+platform(94, 96, 7)
+platform(99, 101, 6)
+brokenGlass(107, 109, 2)
+platform(107, 109, 8)
+water(116, 125)
+ground(126, 127, 2)
+water(128, 137)
+ground(138, 146, 2)
 
-ground(131, 134, 3)
-ground(135, 138, 4)
-ground(139, 142, 5)
-platform(144, 145, 6)
-platform(147, 148, 5)
-ground(149, 160, 5)
-platform(152, 155, 2)
+ground(147, 150, 3)
+ground(151, 154, 4)
+ground(155, 158, 5)
+platform(160, 161, 6)
+platform(163, 164, 5)
+ground(165, 176, 5)
+platform(168, 171, 2)
 
-ground(161, 211, 2)
-ground(211, 211, 12)
+ground(177, 227, 2)
+ground(227, 227, 12)
 
 export function tileAt(col: number, row: number): Tile {
   return grid[row]?.[col] ?? '.'
@@ -89,11 +89,11 @@ export function floorY(col: number): number {
 
 const atColumn = (col: number): Point => ({ x: col * TILE + 8, y: floorY(col) })
 
-export const jukeboxes: Point[] = [3, 74, 159].map(atColumn)
+export const jukeboxes: Point[] = [19, 90, 175].map(atColumn)
 
-export const skeletonSpawns: number[] = [15, 29, 38, 49, 56, 68, 79, 97, 126, 136, 140, 152, 157]
+export const graveSpot: Point = atColumn(6)
 
-export const crackedWalls: number[] = [61]
+export const skeletonSpawns: number[] = [31, 45, 54, 65, 72, 84, 95, 113, 142, 152, 156, 168, 173]
 
 export const WATER_Y = (ROWS - 2) * TILE + 8
 
@@ -113,38 +113,40 @@ export interface FloatPath {
 }
 
 export const poolFloats: FloatPath[] = [
-  { kind: 'lilo', rider: 'sunbather', center: 1636, amplitude: 12, width: 30, speed: 1.1, phase: 0 },
-  { kind: 'flamingo', rider: 'cocktail', center: 1716, amplitude: 14, width: 28, speed: 1.1, phase: Math.PI },
-  { kind: 'lilo', rider: 'reader', center: 1826, amplitude: 10, width: 26, speed: 1.4, phase: 0.5 },
-  { kind: 'lilo', rider: 'sleeper', center: 1900, amplitude: 16, width: 34, speed: 1.4, phase: 0.5 + Math.PI },
+  { kind: 'lilo', rider: 'sunbather', center: 1892, amplitude: 12, width: 30, speed: 1.1, phase: 0 },
+  { kind: 'flamingo', rider: 'cocktail', center: 1972, amplitude: 14, width: 28, speed: 1.1, phase: Math.PI },
+  { kind: 'lilo', rider: 'reader', center: 2082, amplitude: 10, width: 26, speed: 1.4, phase: 0.5 },
+  { kind: 'lilo', rider: 'sleeper', center: 2156, amplitude: 16, width: 34, speed: 1.4, phase: 0.5 + Math.PI },
 ]
 
-export const voiceCaches: VoiceCache[] = [[28, 1], [84, 2], [147, 1], [152, 2], [153, 2], [154, 2], [155, 2]].map(
+export const soulCaches: SoulCache[] = [[44, 1], [100, 2], [163, 1], [168, 2], [169, 2], [170, 2], [171, 2]].map(
   ([col = 0, count = 1], id) => ({ id, col, count }),
 )
 
 export const signs: Sign[] = [
-  [6, 'A / D or arrows to walk. Space to jump.'],
-  [12, 'J or X to punch. Shields block punches. Strike after a lunge, or stomp.'],
-  [17, 'Mind the gap. Falling hurts.'],
-  [36, 'K or Shift to dash. You can dash straight through an attack.'],
-  [60, 'A cracked wall. Punch it down.'],
-  [63, 'Land on a head to stomp it. Hold jump to bounce higher.'],
-  [87, 'Broken glass. Jump it.'],
-  [98, 'The pool. Ride the floats. Do not fall in.'],
-  [150, 'Something glitters up there. Too high, for now.'],
-  [158, 'Behind the shutter, something golden hums.'],
+  [9, 'A / D or arrows to walk. Space to jump.'],
+  [28, 'J or X to punch. Shields block punches. Strike after a lunge, or stomp.'],
+  [33, 'Mind the gap. Falling hurts.'],
+  [52, 'K or Shift to dash. You can dash straight through an attack.'],
+  [79, 'Land on a head to stomp it. Hold jump to bounce higher.'],
+  [103, 'Broken glass. Jump it.'],
+  [114, 'The pool. Ride the floats. Do not fall in.'],
+  [166, 'Something glitters up there. Too high, for now.'],
+  [174, 'Behind the shutter, something golden hums.'],
 ].map(([col, text]) => ({ ...atColumn(Number(col)), text: String(text) }))
 
-export const arena = { left: 162, right: 190 }
+export const arena = { left: 178, right: 206 }
 
-export const exitDoor: Point = atColumn(200)
+export const exitDoor: Point = atColumn(216)
 
-export type Area = 'deck' | 'bar' | 'pool' | 'roof'
+export const YARD_END = 16 * TILE
+
+export type Area = 'yard' | 'deck' | 'bar' | 'pool' | 'roof'
 
 export function areaAt(x: number): Area {
-  if (x < 61 * TILE) return 'deck'
-  if (x < 96 * TILE) return 'bar'
-  if (x < 131 * TILE) return 'pool'
+  if (x < YARD_END) return 'yard'
+  if (x < 77 * TILE) return 'deck'
+  if (x < 112 * TILE) return 'bar'
+  if (x < 147 * TILE) return 'pool'
   return 'roof'
 }

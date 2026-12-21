@@ -14,8 +14,36 @@ export function checkHazards(world: World): void {
   const row = Math.floor((player.y - 4) / TILE)
   const left = Math.floor((player.x - 2) / TILE)
   const right = Math.floor((player.x + 2) / TILE)
-  const onGlass = row >= 0 && row < ROWS && (tileAt(left, row) === '^' || tileAt(right, row) === '^')
-  if (onGlass || player.y > WORLD_HEIGHT + 30) fallBackToSafety(world)
+  const leftGlass = row >= 0 && row < ROWS && tileAt(left, row) === '^'
+  const rightGlass = row >= 0 && row < ROWS && tileAt(right, row) === '^'
+  if (player.onGround && leftGlass !== rightGlass) stopAtGlass(world, rightGlass ? right * TILE - 3 : (left + 1) * TILE + 2)
+  else if (leftGlass || rightGlass) cutOnGlass(world)
+  else if (player.y > WORLD_HEIGHT + 30) fallBackToSafety(world)
+}
+
+function stopAtGlass(world: World, edgeX: number): void {
+  const player = world.player
+  player.x = edgeX
+  player.vx = 0
+  player.dashTime = 0
+}
+
+function cutOnGlass(world: World): void {
+  const player = world.player
+  const away = player.x < player.safeSpot.x ? 1 : -1
+  player.vx = away * 110
+  player.vy = -240
+  player.onGround = false
+  player.stunned = 0.5
+  player.attack = null
+  player.dashTime = 0
+  if (player.invulnerable > 0) return
+  player.health -= 1
+  player.invulnerable = 1.2
+  world.shake = 3
+  sounds.hurt()
+  say(world, 'Ouch! Glass!', 1)
+  if (player.health <= 0) player.dead = true
 }
 
 function fallInPool(world: World): void {

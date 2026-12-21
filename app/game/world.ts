@@ -1,9 +1,11 @@
 import { TILE, VIEW_WIDTH, WORLD_WIDTH } from './constants'
-import { createPlayer, createSkeleton, WALL_HEALTH, type Enemy, type Essence, type FloatingText, type FaithBlast, type Particle, type Player, type Shockwave, type Shot, type Smoke, type Wall } from './entities'
+import { createPlayer, createSkeleton, type Enemy, type Essence, type FloatingText, type FaithBlast, type Particle, type Player, type Shockwave, type Shot, type Smoke } from './entities'
 import type { Horde } from './horde'
 import type { HudState } from './hud'
+import type { JukeboxFx } from './jukebox'
+import type { Rise } from './rise'
 import { isBarrier } from './barriers'
-import { crackedWalls, floorY, jukeboxes, skeletonSpawns, voiceCaches } from './level'
+import { floorY, graveSpot, jukeboxes, skeletonSpawns, soulCaches, type Point } from './level'
 import type { Blocked } from './physics'
 import { createFloats, type PoolFloat } from './pool'
 import { maxHealth, type SaveState } from './state'
@@ -21,7 +23,8 @@ export interface World {
   shots: Shot[]
   blast: FaithBlast | null
   horde: Horde | null
-  walls: Wall[]
+  rise: Rise | null
+  jukeboxFx: JukeboxFx | null
   floats: PoolFloat[]
   gatesClosed: boolean
   blocked: Blocked
@@ -36,7 +39,7 @@ export interface World {
 export function createWorld(save: SaveState, hud: HudState): World {
   const world: World = {
     save, hud, player: createPlayer({ x: 0, y: 0 }, maxHealth(save)), enemies: [], smokes: [], essences: [],
-    particles: [], waves: [], floaters: [], shots: [], blast: null, horde: null, walls: [], floats: createFloats(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, freeze: 0,
+    particles: [], waves: [], floaters: [], shots: [], blast: null, horde: null, rise: null, jukeboxFx: null, floats: createFloats(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, freeze: 0,
     clock: 0, timers: { toast: 0, bubble: 0, bossBubble: 0 },
   }
   world.blocked = (col, row) => isBarrier(world, col, row)
@@ -45,11 +48,9 @@ export function createWorld(save: SaveState, hud: HudState): World {
 }
 
 export function resetLevel(world: World): void {
-  const spot = jukeboxes[world.save.checkpoint] ?? jukeboxes[0] ?? { x: 24, y: 160 }
-  world.player = createPlayer({ x: spot.x + 16, y: spot.y }, maxHealth(world.save))
+  world.player = createPlayer(respawnSpot(world.save), maxHealth(world.save))
   world.enemies = skeletonSpawns.map(createSkeleton)
   world.essences = createCacheEssences(world.save)
-  world.walls = crackedWalls.filter((col) => !world.save.brokenWalls.includes(col)).map((col) => ({ col, health: WALL_HEALTH, hitAt: -1 }))
   world.smokes = []
   world.particles = []
   world.waves = []
@@ -62,8 +63,13 @@ export function resetLevel(world: World): void {
   world.hud.bossBubble.visible = false
 }
 
+function respawnSpot(save: SaveState): Point {
+  const box = jukeboxes[save.checkpoint]
+  return box ? { x: box.x + 16, y: box.y } : { ...graveSpot }
+}
+
 function createCacheEssences(save: SaveState): Essence[] {
-  return voiceCaches.flatMap((cache) =>
+  return soulCaches.flatMap((cache) =>
     Array.from({ length: cache.count }, (_, i) => ({
       x: cache.col * TILE + 4 + i * 8,
       y: floorY(cache.col),
@@ -73,13 +79,13 @@ function createCacheEssences(save: SaveState): Essence[] {
       cacheKey: cache.id * 10 + i,
       gone: false,
     })),
-  ).filter((essence) => essence.cacheKey === null || !save.foundVoice.includes(essence.cacheKey))
+  ).filter((essence) => essence.cacheKey === null || !save.foundSouls.includes(essence.cacheKey))
 }
 
-export function showToast(world: World, text: string): void {
+export function showToast(world: World, text: string, seconds = 2.8): void {
   world.hud.toast = text
   world.hud.toastVisible = true
-  world.timers.toast = 2.8
+  world.timers.toast = seconds
 }
 
 export function say(world: World, text: string, seconds = 1.1): void {

@@ -21,7 +21,7 @@ export function drawFaithBeam(ctx: Ctx, blast: FaithBlast): void {
     fillRect(ctx, Math.abs(dx) < 2 ? '#ffffff' : '#ffe9a8', blast.x + dx, 0, 1, bottom)
   }
   ctx.globalAlpha = 1
-  addGlow(ctx, 'rgba(255,240,190,.7)', blast.x, bottom, 26, strength)
+  addGlow(ctx, 'rgba(255,240,190,.45)', blast.x, bottom, 22, strength)
 }
 
 export function drawFaithAura(ctx: Ctx, blast: FaithBlast, player: Player): void {
@@ -36,7 +36,7 @@ export function drawFaithAura(ctx: Ctx, blast: FaithBlast, player: Player): void
   }
   drawRing(ctx, player.x, player.y - 23, 5, '#ffe27a', 0.35)
   addGlow(ctx, 'rgba(255,226,122,.6)', player.x, player.y - 23, 10, strength)
-  addGlow(ctx, 'rgba(255,250,220,.5)', blast.x, blast.y, Math.max(2, radius * 0.5), Math.max(0, 1 - blast.time * 2))
+  addGlow(ctx, 'rgba(255,250,220,.3)', blast.x, blast.y, Math.max(2, radius * 0.5), Math.max(0, 1 - blast.time * 2))
 }
 
 function drawRays(ctx: Ctx, blast: FaithBlast, strength: number): void {

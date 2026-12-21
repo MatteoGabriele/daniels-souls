@@ -19,14 +19,14 @@ export function syncHud(world: World, view: View): void {
   const { hud, save, player } = world
   hud.health = Math.max(0, player.health)
   hud.maxHealth = maxHealth(save)
-  hud.voice = save.voice
+  hud.souls = save.souls
   hud.encore = save.encore
   hud.encoreGoal = encoreGoal(save)
   hud.crosses = player.crosses
   hud.progress = player.x / WORLD_WIDTH
   placeBubble(hud.bubble, player.x - view.x, player.y - 26 - view.y)
   if (world.horde) hud.bossHealth = hordeLeft(world)
-  const boss = world.enemies.find((enemy) => enemy.kind === 'sax')
+  const boss = world.enemies.find((enemy) => enemy.kind === 'boneKing')
   if (!boss) return
   hud.bossHealth = Math.max(0, boss.health / boss.maxHealth)
   placeBubble(hud.bossBubble, boss.x - view.x, boss.y - boss.height - 6 - view.y)
@@ -49,7 +49,7 @@ export function refreshUpgrades(world: World): void {
       level: save.upgrades[upgrade.id],
       maxLevel: upgrade.costs.length,
       cost,
-      affordable: cost !== null && save.voice >= cost,
+      affordable: cost !== null && save.souls >= cost,
     }
   })
 }

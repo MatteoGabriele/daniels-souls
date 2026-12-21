@@ -3,7 +3,7 @@ import { sounds } from './audio/sounds'
 import { initAudio, setMuted } from './audio/synth'
 import { BEAT } from './audio/tempo'
 import { currentView, followPlayer } from './camera'
-import { collectVoice, queuePunch, startPunch, updateAttack, updateShockwaveHits } from './combat'
+import { collectSouls, queuePunch, startPunch, updateAttack, updateShockwaveHits } from './combat'
 import { MAX_FRAME_TIME, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
 import { updateEffects } from './effects'
 import { updateEnemies } from './enemies'
@@ -17,10 +17,12 @@ import { updateHorde } from './horde'
 import { refreshUpgrades, syncHud, tickHudTimers } from './hudSync'
 import type { Action, HeldActions } from './input'
 import { nearbyJukebox, nearbyPlace, updateInteractions } from './interactions'
-import { voiceCaches } from './level'
+import { soulCaches } from './level'
 import { startDash, startHeal, updatePlayer } from './player'
 import { context2d } from './pixel'
 import { rideFloats, updateFloats } from './pool'
+import { isLightingJukebox, updateJukeboxFx } from './jukebox'
+import { isRising, skipRise, startRise, updateRise } from './rise'
 import { bakeScenery, renderWorld } from './render'
 import { createSaveState, encoreGoal, maxHealth, UPGRADES, upgradeCost, type UpgradeId } from './state'
 import { createWorld, resetLevel, say, showToast, type World } from './world'
@@ -33,6 +35,7 @@ export interface Game {
   release: (action: Action) => void
   pointerPunch: (screenX: number) => void
   begin: () => void
+  playStoryMusic: () => void
   pause: () => void
   buyUpgrade: (id: UpgradeId) => void
   closeMenu: () => void
@@ -65,6 +68,13 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
       return
     }
     if (hud.mode !== 'play') return
+    updateRise(world, dt)
+    updateJukeboxFx(world, dt)
+    if (isRising(world) || isLightingJukebox(world)) {
+      updateFloats(world, dt)
+      updateEffects(world, dt)
+      return
+    }
     if (world.freeze > 0) {
       world.freeze -= dt
       return
@@ -76,7 +86,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     checkHeadStomp(world, held, previousY)
     updateAttack(world, dt)
     checkHazards(world)
-    collectVoice(world)
+    collectSouls(world)
     updateSwordDrop(world, dt)
     updateInteractions(world)
     updateHorde(world, dt)
@@ -115,11 +125,11 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     const messages: string[] = []
     if (save.stash) {
       save.lostForever += save.stash.amount
-      messages.push(`${save.stash.amount} Voice lost forever.`)
+      messages.push(`${save.stash.amount} Souls lost forever.`)
     }
-    save.stash = save.voice > 0 ? { x: world.player.x, y: world.player.y, amount: save.voice } : null
-    if (save.stash) messages.push('Your Voice waits where you fell.')
-    save.voice = 0
+    save.stash = save.souls > 0 ? { x: world.player.x, y: world.player.y, amount: save.souls } : null
+    if (save.stash) messages.push('Your Souls wait where you fell.')
+    save.souls = 0
     save.encore = 0
     const inHorde = world.horde !== null
     resetLevel(world)
@@ -127,6 +137,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     if (inHorde) setMusicSection('main')
     setMusicVolume(0.5)
     hud.mode = 'play'
+    startRise(world, false)
     if (messages.length) showToast(world, messages.join(' '))
   }
 
@@ -147,8 +158,8 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
 
   function finish(): void {
     const save = world.save
-    const hidden = voiceCaches.reduce((total, cache) => total + cache.count, 0)
-    hud.endStats = `Skeletons stopped: ${save.kills} · Voice: ${save.voice} · Hidden Voice found: ${save.foundVoice.length}/${hidden} · Lost forever: ${save.lostForever}`
+    const hidden = soulCaches.reduce((total, cache) => total + cache.count, 0)
+    hud.endStats = `Skeletons stopped: ${save.kills} · Souls: ${save.souls} · Hidden Souls found: ${save.foundSouls.length}/${hidden} · Lost forever: ${save.lostForever}`
     hud.mode = 'end'
     setMusicSection('organ')
     sounds.door()
@@ -157,7 +168,8 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
   function press(action: Action): void {
     if (held.has(action)) return
     held.add(action)
-    if (hud.mode !== 'play' || world.player.dead) return
+    if (hud.mode === 'play' && isRising(world)) skipRise(world)
+    if (hud.mode !== 'play' || world.player.dead || isRising(world) || isLightingJukebox(world)) return
     const player = world.player
     if (action === 'jump') player.jumpBuffer = 0.12
     if (action === 'punch') {
@@ -178,6 +190,10 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
 
   function pointerPunch(screenX: number): void {
     if (hud.mode !== 'play') return
+    if (isRising(world)) {
+      skipRise(world)
+      return
+    }
     const player = world.player
     if (player.attack) {
       queuePunch(world)
@@ -192,8 +208,8 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     const save = world.save
     const upgrade = UPGRADES.find((option) => option.id === id)
     const cost = upgrade ? upgradeCost(save, upgrade) : undefined
-    if (cost === undefined || save.voice < cost) return
-    save.voice -= cost
+    if (cost === undefined || save.souls < cost) return
+    save.souls -= cost
     save.upgrades[id]++
     world.player.health = maxHealth(save)
     sounds.jukebox()
@@ -206,19 +222,22 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     setMusicSection('main')
   }
 
+  function playStoryMusic(): void {
+    initAudio()
+    startMusic()
+    setMusicSection('organ')
+    setMusicPaused(false)
+  }
+
   function begin(): void {
     const firstTime = hud.mode === 'start'
     initAudio()
     startMusic()
     setMusicPaused(false)
+    if (firstTime) setMusicSection('intro')
     hud.mode = 'play'
     lastTime = performance.now()
-    if (firstTime) wakeUp()
-  }
-
-  function wakeUp(): void {
-    say(world, '...?', 2)
-    showToast(world, 'Your voice is gone. Its pieces glow gold. Take them back.')
+    if (firstTime) startRise(world, true)
   }
 
   function pause(): void {
@@ -232,7 +251,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     world = createWorld(createSaveState(), hud)
     setMusicSection('intro')
     hud.mode = 'play'
-    wakeUp()
+    startRise(world, true)
   }
 
   function toggleMusic(): void {
@@ -252,6 +271,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     release: (action) => held.delete(action),
     pointerPunch,
     begin,
+    playStoryMusic,
     pause,
     buyUpgrade,
     closeMenu,

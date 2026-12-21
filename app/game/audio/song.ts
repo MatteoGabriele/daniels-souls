@@ -1,12 +1,15 @@
+import { playBell } from './bell'
 import { playDrums } from './drums'
 import { midiToFrequency, noise, organ, strum, tone } from './synth'
 import { STEP, STEPS_PER_BAR, SWING } from './tempo'
 import { playVoiceLayers } from './voiceLayers'
 
 export const CHORDS = {
-  E: [40, 56, 59, 64, 68],
+  Em: [40, 55, 59, 64, 67],
+  C: [48, 55, 60, 64, 67],
+  Am: [45, 57, 60, 64, 69],
+  B7: [47, 59, 63, 66, 69],
   A: [45, 57, 61, 64, 69],
-  B: [47, 59, 63, 66, 71],
   Csm: [49, 56, 61, 64, 68],
   Fsm: [42, 54, 57, 61, 66],
   Gs7: [44, 56, 60, 63, 66],
@@ -15,28 +18,28 @@ export const CHORDS = {
 export type ChordName = keyof typeof CHORDS
 export type Phrase = [step: number, note: number, length: number][]
 
-export const INTRO_BARS: ChordName[] = ['E', 'A', 'E', 'B']
-export const MAIN_BARS: ChordName[] = ['E', 'E', 'A', 'E', 'Csm', 'A', 'B', 'B']
+export const INTRO_BARS: ChordName[] = ['Em', 'Am', 'Em', 'B7']
+export const MAIN_BARS: ChordName[] = ['Em', 'Em', 'C', 'Am', 'Em', 'C', 'B7', 'B7']
 
 const HOOK: Phrase[] = [
-  [[0, 71, 2], [3, 74, 1], [4, 76, 3], [8, 74, 1], [9, 71, 1], [10, 69, 2], [12, 71, 4]],
-  [[3, 64, 1], [4, 67, 1], [5, 68, 3], [10, 64, 2], [12, 71, 4]],
-  [[0, 73, 2], [3, 76, 1], [4, 78, 3], [8, 76, 1], [9, 73, 1], [10, 71, 2], [12, 73, 4]],
-  [[3, 64, 1], [4, 67, 1], [5, 68, 3], [10, 71, 2], [12, 64, 4]],
-  [[0, 73, 4], [4, 76, 2], [6, 73, 2], [8, 80, 4], [12, 78, 2], [14, 76, 2]],
-  [[0, 73, 3], [3, 71, 1], [4, 69, 4], [10, 73, 1], [11, 76, 1], [12, 78, 4]],
-  [[0, 78, 2], [2, 75, 2], [4, 78, 2], [6, 81, 6], [12, 78, 2], [14, 75, 2]],
-  [[0, 76, 3], [3, 75, 1], [4, 71, 4], [10, 66, 1], [11, 68, 1]],
+  [[0, 71, 2], [2, 72, 1], [3, 71, 1], [4, 67, 3], [8, 64, 2], [10, 67, 2], [12, 71, 4]],
+  [[2, 74, 1], [3, 72, 1], [4, 71, 4], [10, 67, 1], [11, 69, 1], [12, 71, 4]],
+  [[0, 72, 3], [3, 71, 1], [4, 72, 2], [6, 76, 6], [12, 74, 2], [14, 72, 2]],
+  [[0, 71, 4], [4, 69, 2], [6, 67, 2], [8, 69, 8]],
+  [[0, 79, 4], [4, 78, 2], [6, 76, 2], [8, 71, 6], [14, 72, 2]],
+  [[0, 76, 3], [3, 74, 1], [4, 72, 4], [10, 71, 1], [11, 72, 1], [12, 76, 4]],
+  [[0, 75, 4], [4, 78, 2], [6, 81, 6], [12, 78, 2], [14, 75, 2]],
+  [[0, 71, 6], [6, 69, 2], [8, 66, 6]],
 ]
 
 const SOLO: Phrase[] = [
-  [[0, 83, 6], [6, 80, 2], [8, 78, 8]],
-  [[0, 76, 4], [4, 78, 2], [6, 76, 2], [8, 71, 8]],
-  [[0, 81, 6], [6, 80, 2], [8, 76, 8]],
-  [[0, 78, 4], [4, 76, 2], [6, 74, 2], [8, 76, 8]],
-  [[0, 80, 6], [6, 78, 2], [8, 76, 4], [12, 73, 4]],
-  [[0, 76, 6], [6, 73, 2], [8, 69, 8]],
-  [[0, 75, 4], [4, 78, 4], [8, 81, 6], [14, 80, 2]],
+  [[0, 83, 6], [6, 79, 2], [8, 78, 8]],
+  [[0, 76, 4], [4, 79, 2], [6, 78, 2], [8, 71, 8]],
+  [[0, 84, 6], [6, 83, 2], [8, 79, 8]],
+  [[0, 81, 4], [4, 79, 2], [6, 76, 2], [8, 72, 8]],
+  [[0, 79, 6], [6, 78, 2], [8, 76, 4], [12, 71, 4]],
+  [[0, 76, 6], [6, 72, 2], [8, 67, 8]],
+  [[0, 75, 4], [4, 78, 4], [8, 81, 6], [14, 79, 2]],
   [[0, 78, 12]],
 ]
 
@@ -56,7 +59,7 @@ export interface SongPosition {
 
 export function chordFor(bars: ChordName[], bar: number): readonly number[] {
   const index = ((bar % bars.length) + bars.length) % bars.length
-  return CHORDS[bars[index] ?? 'E']
+  return CHORDS[bars[index] ?? 'Em']
 }
 
 export function playOrganBar(time: number, position: SongPosition, lastIntroBar: boolean): void {
@@ -76,6 +79,8 @@ export function playGroove(time: number, position: SongPosition): void {
   const breakdown = loop % 4 === 2 && position.voiceLevel < 0.75
 
   playDrums(time, swung, step, position.bossBeat, breakdown, output)
+  if (step === 0) organ(time, chord.slice(1, 4), STEP * STEPS_PER_BAR * 0.98, output, 0.018)
+  if (step === 0 && bar === 0) playBell(time, chord, echo, 0.05)
   playVoiceLayers({ time, swung, step, chord, level: position.voiceLevel, output, echo })
   if (breakdown) {
     playBreakdown(time, chord, bar, step, output, echo)
@@ -85,7 +90,6 @@ export function playGroove(time: number, position: SongPosition): void {
   if (JUNGLE_STRUM_STEPS.includes(step)) playStrum(swung, chord, step, echo)
   playLead(HOOK, swung, bar, step, loop % 4 === 3, echo)
   if (bar === MAIN_BARS.length - 1 && step === 12 && loop % 2 === 1) playShout(time, output)
-  if (bar === 0 && step === 0) noise(time, 0.3, 0.06, true, output)
 }
 
 function playBreakdown(time: number, chord: readonly number[], bar: number, step: number, output?: AudioNode, echo?: AudioNode): void {

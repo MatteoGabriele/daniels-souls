@@ -1,116 +1,21 @@
-import { context2d, type SpriteRows } from '../pixel'
+import { context2d } from '../pixel'
+import { GLYPH_HEIGHT, GLYPHS } from './logoFont'
 
-const GLYPHS: Record<string, SpriteRows> = {
-  D: [
-    '########..',
-    '.##....##.',
-    '.##.....##',
-    '.##.....##',
-    '.##.....##',
-    '.##.....##',
-    '.##.....##',
-    '.##.....##',
-    '.##.....##',
-    '.##.....##',
-    '.##....##.',
-    '########..',
-  ],
-  A: [
-    '....##....',
-    '....##....',
-    '...#.##...',
-    '...#.##...',
-    '..#...##..',
-    '..#...##..',
-    '..######..',
-    '.#.....##.',
-    '.#.....##.',
-    '.#.....##.',
-    '#......##.',
-    '###...####',
-  ],
-  R: [
-    '########..',
-    '.##....##.',
-    '.##.....##',
-    '.##.....##',
-    '.##....##.',
-    '.######...',
-    '.##..##...',
-    '.##...##..',
-    '.##...##..',
-    '.##....##.',
-    '.##....##.',
-    '####...###',
-  ],
-  K: [
-    '####..###',
-    '.##....#.',
-    '.##...#..',
-    '.##..#...',
-    '.##.#....',
-    '.####....',
-    '.##.##...',
-    '.##..##..',
-    '.##..##..',
-    '.##...##.',
-    '.##...##.',
-    '####..###',
-  ],
-  G: [
-    '..######.',
-    '.##....##',
-    '##......#',
-    '##.......',
-    '##.......',
-    '##.......',
-    '##...####',
-    '##.....##',
-    '##.....##',
-    '.##....##',
-    '.##...###',
-    '..####..#',
-  ],
-  E: [
-    '#########',
-    '.##.....#',
-    '.##......',
-    '.##......',
-    '.##...#..',
-    '.######..',
-    '.##...#..',
-    '.##......',
-    '.##......',
-    '.##......',
-    '.##.....#',
-    '#########',
-  ],
-  O: [
-    '..#####..',
-    '.##...##.',
-    '##.....##',
-    '##.....##',
-    '##.....##',
-    '##.....##',
-    '##.....##',
-    '##.....##',
-    '##.....##',
-    '##.....##',
-    '.##...##.',
-    '..#####..',
-  ],
-}
-
-const GLYPH_HEIGHT = 12
 const LETTER_GAP = 2
-const WORD_GAP = 8
-const PADDING = 3
-const SWASH_GAP = 3
-const FILL = ['#fffaf0', '#f4ead6', '#ebdfc6', '#e0d2b6', '#d4c4a6', '#c8b696', '#bba886', '#ad9a78', '#9f8c6b', '#917e5f', '#837153', '#746448']
+const WORD_GAP = 9
+const LINE_REACH = 34
+const LINE_ROW = 8
+const PADDING = 4
+const FILL = ['#fffaf0', '#fbf2e2', '#f6ead4', '#f0e1c6', '#e9d7b7', '#e1cca8', '#d8c09a', '#cfb48b', '#c5a77d', '#ba9a70', '#ae8c63', '#a17e57', '#93704c', '#856342', '#775639']
 const OUTLINE = '#0a0406'
-const SHADOW = '#5a0c14'
+const SHADOW = '#6e1608'
+const GLOW = '#ff6a1a'
+const LINE = '#f0e1c6'
+const SPARK = '#fff6dc'
+const GLOW_RINGS = [[3, 0.08], [2, 0.12]] as const
 
 type Ctx = CanvasRenderingContext2D
+type Dot = (x: number, y: number) => void
 
 function textWidth(text: string): number {
   return [...text].reduce((width, char, i) => {
@@ -120,7 +25,7 @@ function textWidth(text: string): number {
   }, 0)
 }
 
-function forEachPixel(text: string, draw: (x: number, y: number) => void): void {
+function forEachPixel(text: string, draw: Dot): void {
   let left = 0
   for (const char of text) {
     const glyph = GLYPHS[char]
@@ -135,31 +40,59 @@ function forEachPixel(text: string, draw: (x: number, y: number) => void): void 
   }
 }
 
-function drawSwash(ctx: Ctx, width: number, y: number): void {
-  const center = width / 2
-  for (let x = 0; x < width; x++) {
-    const fade = 1 - Math.abs(x - center) / center
-    if (fade <= 0.04) continue
-    ctx.globalAlpha = Math.min(1, fade * 1.6)
-    ctx.fillStyle = FILL[Math.round((1 - fade) * (FILL.length - 1))] ?? '#fff'
-    ctx.fillRect(PADDING + x, y, 1, 1)
+function spread(text: string, radius: number): [number, number][] {
+  const points = new Map<string, [number, number]>()
+  forEachPixel(text, (x, y) => {
+    for (let dy = -radius; dy <= radius; dy++) {
+      for (let dx = -radius; dx <= radius; dx++) {
+        if (dx * dx + dy * dy <= radius * radius + 1) points.set(`${x + dx},${y + dy}`, [x + dx, y + dy])
+      }
+    }
+  })
+  return [...points.values()]
+}
+
+function drawLine(ctx: Ctx, left: number, width: number, y: number): void {
+  const center = left + width / 2
+  for (let x = left; x < left + width; x++) {
+    ctx.globalAlpha = Math.min(1, (1 - Math.abs(x - center) / (width / 2)) * 2.2)
+    ctx.fillStyle = LINE
+    ctx.fillRect(x, y, 1, 1)
   }
   ctx.globalAlpha = 1
 }
 
+function drawSpark(ctx: Ctx, x: number, y: number): void {
+  ctx.fillStyle = LINE
+  ctx.globalAlpha = 0.55
+  ctx.fillRect(x - 2, y, 5, 1)
+  ctx.fillRect(x, y - 2, 1, 5)
+  ctx.globalAlpha = 1
+  ctx.fillStyle = SPARK
+  ctx.fillRect(x - 1, y, 3, 1)
+  ctx.fillRect(x, y - 1, 1, 3)
+}
+
 export function drawLogo(canvas: HTMLCanvasElement, text: string): void {
   const width = textWidth(text)
-  canvas.width = width + PADDING * 2
-  canvas.height = GLYPH_HEIGHT + SWASH_GAP + 1 + PADDING * 2
+  const left = PADDING + LINE_REACH
+  canvas.width = width + left * 2
+  canvas.height = GLYPH_HEIGHT + PADDING * 2 + 1
   const ctx = context2d(canvas)
   const dot = (color: string, x: number, y: number) => {
     ctx.fillStyle = color
-    ctx.fillRect(PADDING + x, PADDING + y, 1, 1)
+    ctx.fillRect(left + x, PADDING + y, 1, 1)
   }
-  forEachPixel(text, (x, y) => {
-    for (let dy = -1; dy <= 2; dy++) for (let dx = -1; dx <= 1; dx++) dot(OUTLINE, x + dx, y + dy)
-  })
+  const lineY = PADDING + LINE_ROW
+  drawLine(ctx, PADDING, canvas.width - PADDING * 2, lineY)
+  drawSpark(ctx, PADDING + 9, lineY)
+  drawSpark(ctx, canvas.width - PADDING - 10, lineY)
+  for (const [radius, alpha] of GLOW_RINGS) {
+    ctx.globalAlpha = alpha
+    for (const [x, y] of spread(text, radius)) dot(GLOW, x, y)
+  }
+  ctx.globalAlpha = 1
+  for (const [x, y] of spread(text, 1)) dot(OUTLINE, x, y)
   forEachPixel(text, (x, y) => dot(SHADOW, x, y + 1))
   forEachPixel(text, (x, y) => dot(FILL[y] ?? '#fff', x, y))
-  drawSwash(ctx, width, PADDING + GLYPH_HEIGHT + SWASH_GAP)
 }

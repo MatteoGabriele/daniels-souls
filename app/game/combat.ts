@@ -1,6 +1,6 @@
 import { setBossBeat } from './audio/music'
 import { sounds } from './audio/sounds'
-import { playVoiceChime } from './audio/voiceChime'
+import { playSoulChime } from './audio/soulChime'
 import { sayCatchphrase } from './catchphrases'
 import { TILE } from './constants'
 import type { Attack, Enemy, Essence, Shockwave } from './entities'
@@ -12,7 +12,6 @@ import { cutShots } from './shots'
 import { encoreGoal, punchDamage } from './state'
 import { launchSword } from './swordDrop'
 import { cleaveImpact, slashMark } from './swordFx'
-import { strikeWalls } from './walls'
 import { burst, say, showToast, type World } from './world'
 
 export function startPunch(world: World, combo = 0): void {
@@ -20,7 +19,7 @@ export function startPunch(world: World, combo = 0): void {
   if (player.healTime > 0) return
   turnToNearbyEnemy(world)
   const duration = attackStyle(world.save).durations[combo] ?? 0.22
-  player.attack = { combo, timeLeft: duration, duration, struck: new Set(), wallStruck: false, queued: false, lunged: false, impact: false }
+  player.attack = { combo, timeLeft: duration, duration, struck: new Set(), queued: false, lunged: false, impact: false }
   if (world.save.hasSword) sounds.swordSwing(combo)
   else sounds.swing(combo)
 }
@@ -64,7 +63,6 @@ function strike(world: World, attack: Attack): void {
   const hitbox = attackStyle(world.save).box(world.player)
   strikeEnemies(world, attack, hitbox)
   if (world.save.hasSword) cutShots(world, hitbox)
-  if (!attack.wallStruck) attack.wallStruck = strikeWalls(world, hitbox, comboDamage(world, attack))
 }
 
 function finishStrike(world: World, attack: Attack): void {
@@ -109,7 +107,7 @@ export function damageEnemy(world: World, enemy: Enemy, amount: number, directio
     defeatEnemy(world, enemy)
     return
   }
-  if (enemy.kind === 'sax') return
+  if (enemy.kind === 'boneKing') return
   enemy.state = 'hurt'
   enemy.timer = 0.25
   enemy.vx = direction * knockback
@@ -117,7 +115,7 @@ export function damageEnemy(world: World, enemy: Enemy, amount: number, directio
 }
 
 function defeatEnemy(world: World, enemy: Enemy): void {
-  const big = enemy.kind === 'sax'
+  const big = enemy.kind === 'boneKing'
   enemy.dead = true
   world.save.kills++
   if (big) sounds.slam()
@@ -129,14 +127,14 @@ function defeatEnemy(world: World, enemy: Enemy): void {
     })
   }
   world.smokes.push({
-    x: enemy.x, y: enemy.y, time: 0, voice: big ? 8 : Math.random() < 0.3 ? 2 : 1,
+    x: enemy.x, y: enemy.y, time: 0, souls: big ? 8 : 1,
     puffs: Array.from({ length: big ? 26 : 14 }, () => ({ angle: Math.random() * Math.PI * 2, radius: 4 + Math.random() * (big ? 16 : 9), size: 2 + Math.random() * 2 })),
   })
   if (big) bossDefeated(world, enemy)
 }
 
 function debrisColor(big: boolean): string {
-  if (big) return Math.random() < 0.7 ? '#f2b632' : '#7a4a10'
+  if (big) return Math.random() < 0.7 ? '#e0d8c0' : '#f2b632'
   return ['#e0d8c0', '#e0d8c0', '#b8b098', '#5a1a1a', '#8a7a6a', '#6a4a2a'][Math.floor(Math.random() * 6)] ?? '#e0d8c0'
 }
 
@@ -151,7 +149,7 @@ function bossDefeated(world: World, enemy: Enemy): void {
   setBossBeat(false)
   world.hud.bossVisible = false
   world.hud.bossBubble.visible = false
-  showToast(world, 'Your stolen notes fall out. The brass melts into a blade.')
+  showToast(world, 'Your stolen soul pours out. The crown melts into a blade.')
 }
 
 export function hurtPlayer(world: World, fromX: number, amount = 1): void {
@@ -185,7 +183,7 @@ function waveHitsEnemies(world: World, wave: Shockwave): void {
   }
 }
 
-export function collectVoice(world: World): void {
+export function collectSouls(world: World): void {
   const player = world.player
   world.essences = world.essences.filter((essence) => {
     const close = Math.abs(essence.x - player.x) < 10 && essence.y - 4 > player.y - 24 && essence.y - 4 < player.y + 4
@@ -195,9 +193,9 @@ export function collectVoice(world: World): void {
   })
   const stash = world.save.stash
   if (stash && Math.abs(stash.x - player.x) < 12 && Math.abs(stash.y - player.y) < 20) {
-    world.save.voice += stash.amount
+    world.save.souls += stash.amount
     world.save.stash = null
-    showToast(world, `${stash.amount} Voice recovered.`)
+    showToast(world, `${stash.amount} Souls recovered.`)
     say(world, 'Careless no more!', 1.2)
     sounds.recover()
   }
@@ -207,16 +205,16 @@ function pickUpEssence(world: World, essence: Essence): void {
   const save = world.save
   const goal = encoreGoal(save)
   const wasReady = save.encore >= goal
-  save.voice++
+  save.souls++
   save.encore = Math.min(goal, save.encore + 1)
-  if (essence.cacheKey !== null && !save.foundVoice.includes(essence.cacheKey)) save.foundVoice.push(essence.cacheKey)
-  const streak = playVoiceChime(world.clock)
+  if (essence.cacheKey !== null && !save.foundSouls.includes(essence.cacheKey)) save.foundSouls.push(essence.cacheKey)
+  const streak = playSoulChime(world.clock)
   if (streak % 3 === 0) sayCatchphrase(world)
   world.floaters.push({ x: world.player.x, y: world.player.y - 26, text: '+1', time: 0 })
   burst(world, essence.x, essence.y - 5, '#ffe27a', 10, 50)
-  world.hud.voicePulse++
-  if (!save.heardVoice) {
-    save.heardVoice = true
-    showToast(world, 'A piece of your voice! Spend Voice at a jukebox.')
-  } else if (!wasReady && save.encore >= goal) showToast(world, 'Encore ready. Press F for Faith.')
+  world.hud.soulPulse++
+  if (!save.heardSoul) {
+    save.heardSoul = true
+    showToast(world, 'A piece of your soul! Spend Souls at a jukebox.')
+  } else if (!wasReady && save.encore >= goal) showToast(world, 'Faith ready. Press F.')
 }

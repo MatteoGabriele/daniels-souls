@@ -2,6 +2,7 @@
 import { MAX_CROSSES, TILE, WORLD_WIDTH } from '~/game/constants'
 import type { HudState } from '~/game/hud'
 import { arena, exitDoor, jukeboxes } from '~/game/level'
+import { drawSoulIcon } from '~/game/art/soul'
 
 const props = defineProps<{ hud: HudState }>()
 
@@ -13,12 +14,17 @@ const MARKERS = [
 ]
 
 const encoreReady = computed(() => props.hud.encore >= props.hud.encoreGoal)
-const voiceCounter = ref<HTMLElement | null>(null)
+const soulCounter = ref<HTMLElement | null>(null)
+const soulIcon = ref<HTMLCanvasElement | null>(null)
+
+onMounted(() => {
+  if (soulIcon.value) drawSoulIcon(soulIcon.value)
+})
 
 watch(
-  () => props.hud.voicePulse,
+  () => props.hud.soulPulse,
   () => {
-    const element = voiceCounter.value
+    const element = soulCounter.value
     if (!element) return
     element.classList.remove('pop')
     void element.offsetWidth
@@ -28,20 +34,24 @@ watch(
 </script>
 
 <template>
-  <div class="hud">
+  <div class="hud" :class="{ cinematic: hud.cinematic }">
+    <i class="bar top" aria-hidden="true" />
+    <i class="bar bottom" aria-hidden="true" />
+    <p class="caption" :class="{ on: hud.caption }" aria-live="polite">{{ hud.caption }}</p>
+    <small class="skip">Press any key to skip</small>
     <div class="hearts" :aria-label="`${hud.health} of ${hud.maxHealth} hearts`">
       <span v-for="i in hud.maxHealth" :key="i" :class="{ empty: i > hud.health }">♥</span>
     </div>
     <div class="encore" :class="{ ready: encoreReady }">
-      <span>Encore</span>
+      <span>Faith</span>
       <b><i :style="{ width: `${(hud.encore / hud.encoreGoal) * 100}%` }" /></b>
-      <em>F · FAITH!</em>
+      <em>Press F</em>
     </div>
     <div class="progress" aria-hidden="true">
       <i v-for="marker in MARKERS" :key="marker.left" :class="marker.kind" :style="{ left: marker.left }" />
       <i class="me" :style="{ left: `${hud.progress * 100}%` }" />
     </div>
-    <div ref="voiceCounter" class="voice"><small>Voice</small>{{ hud.voice }}</div>
+    <div ref="soulCounter" class="souls"><small>Souls</small><canvas ref="soulIcon" aria-hidden="true" />{{ hud.souls }}</div>
     <div class="crosses" :aria-label="`${hud.crosses} Faith crosses`">
       <i v-for="i in MAX_CROSSES" :key="i" :class="{ empty: i > hud.crosses }" />
     </div>
@@ -52,7 +62,7 @@ watch(
       <i :style="{ '--health': `${hud.bossHealth * 100}%` }" />
     </div>
     <SpeechBubble :bubble="hud.bubble" loud />
-    <SpeechBubble :bubble="hud.bossBubble" speaker="The Careless Whisperer" />
+    <SpeechBubble :bubble="hud.bossBubble" speaker="The Careless King" />
   </div>
 </template>
 
@@ -118,7 +128,7 @@ watch(
   visibility: visible;
 }
 
-.voice {
+.souls {
   position: absolute;
   right: 3cqw;
   top: 2.8cqw;
@@ -129,22 +139,19 @@ watch(
   color: #ffe9a8;
 }
 
-.voice::before {
-  content: '';
-  width: 2.4cqw;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(#fff6c8 0 30%, #f2b632 34% 60%, #0000 64%);
-  box-shadow: 0 0 1.4cqw #f2b632;
+.souls canvas {
+  width: 2.1cqw;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 0.8cqw #f2b632);
 }
 
-.voice small {
+.souls small {
   order: -1;
   font-size: max(10px, 2cqw);
   color: #c9b48a;
 }
 
-.voice.pop {
+.souls.pop {
   animation: pop 0.25s;
 }
 
@@ -217,6 +224,71 @@ watch(
   background: #8fd8ff;
   box-shadow: 0 0 1cqw #8fd8ff;
   border: max(1px, 0.3cqw) solid #fff;
+}
+
+.bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  background: #000;
+  transition: height 0.6s ease;
+}
+
+.bar.top {
+  top: 0;
+}
+
+.bar.bottom {
+  bottom: 0;
+}
+
+.cinematic .bar {
+  height: 11%;
+}
+
+:is(.hearts, .encore, .progress, .souls, .crosses) {
+  transition: opacity 0.6s;
+}
+
+.cinematic :is(.hearts, .encore, .progress, .souls, .crosses, .toast, .prompt) {
+  opacity: 0;
+}
+
+.caption {
+  position: absolute;
+  left: 50%;
+  top: 2.6%;
+  width: 84%;
+  margin: 0;
+  transform: translateX(-50%);
+  text-align: center;
+  font: italic max(14px, 2.8cqw)/1.3 Spectral, serif;
+  letter-spacing: 0.04em;
+  color: #f4ead6;
+  text-shadow: 0 0 1.2cqw #000, 0 0 0.4cqw #000;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+
+.caption.on {
+  opacity: 1;
+}
+
+.skip {
+  position: absolute;
+  left: 6cqw;
+  bottom: 3.6%;
+  font: max(10px, 1.6cqw) VT323, monospace;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #c9b48f;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.cinematic .skip {
+  opacity: 0.6;
 }
 
 .toast {

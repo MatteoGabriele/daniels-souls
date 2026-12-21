@@ -1,11 +1,6 @@
 import { playFaithJingle } from './faithJingle'
 import { kick, midiToFrequency as note, noise, organ, playNow, tone } from './synth'
 
-function saxTone(start: number, pitch: number, duration: number, volume: number): void {
-  tone(0.25, note(pitch - 1), note(pitch), start, duration, volume, undefined, { slide: 0.04, hold: 0.7, vibrato: duration > 0.3 ? 6 : 0, vibratoRate: 5.5, vibratoDelay: 0.15 })
-  tone('triangle', note(pitch - 12), note(pitch - 12), start, duration, volume, undefined, { hold: 0.6 })
-}
-
 function rattle(start: number, clicks: number): void {
   for (let i = 0; i < clicks; i++) {
     tone(0.125, note(86 + (i % 3) * 3), note(86 + (i % 3) * 3), start + i * 0.045, 0.025, 0.04)
@@ -81,14 +76,16 @@ export const sounds = {
     noise(t, 0.35, 0.25, true)
   }),
   bossArrives: () => playNow((t) => {
-    ;[52, 51, 50, 45].forEach((pitch, i) => saxTone(t + i * 0.22, pitch, i === 3 ? 0.7 : 0.2, 0.09))
+    ;[0, 0.9].forEach((offset) => {
+      kick(t + offset, undefined, 0.8)
+      organ(t + offset, [28, 35, 40], 0.8, undefined, 0.05)
+    })
+    rattle(t + 1.8, 10)
   }),
-  honk: () => playNow((t) => {
-    noise(t, 0.08, 0.05)
-    saxTone(t + 0.04, 40, 0.35, 0.1)
-  }),
-  saxBlast: () => playNow((t) => {
-    ;[64, 67, 71].forEach((pitch, i) => saxTone(t + i * 0.06, pitch, 0.12, 0.06))
+  kingRoar: () => playNow((t) => {
+    rattle(t, 6)
+    tone('triangle', note(40), note(33), t, 0.4, 0.12, undefined, { slide: 0.35, hold: 0.6 })
+    noise(t, 0.3, 0.06)
   }),
   swordPop: () => playNow((t) => {
     tone(0.25, note(52), note(88), t, 0.4, 0.06, undefined, { slide: 0.35 })
@@ -134,13 +131,28 @@ export const sounds = {
     noise(t, 0.3, 0.3, true)
     kick(t + 0.25, undefined, 0.6)
   }),
-  door: () => playNow((t) => organ(t, [64, 68, 71, 76], 1.4, undefined, 0.05)),
-  wallCrack: () => playNow((t) => {
-    kick(t, undefined, 0.5)
-    noise(t, 0.08, 0.3, true)
+  tombRumble: () => playNow((t) => {
+    noise(t, 1.4, 0.1, true)
+    tone('triangle', 55, 40, t, 1.4, 0.16, undefined, { hold: 0.8, vibrato: 6, vibratoRate: 18 })
   }),
-  wallCrumble: () => playNow((t) => {
+  tombCrack: () => playNow((t) => {
+    noise(t, 0.06, 0.2, false)
+    tone(0.5, 900, 300, t, 0.05, 0.04, undefined, { hold: 0.1 })
+  }),
+  tombShatter: () => playNow((t) => {
+    noise(t, 0.5, 0.3, true)
     kick(t, undefined, 0.8)
-    for (let i = 0; i < 8; i++) noise(t + i * 0.06, 0.08, 0.25 - i * 0.025, true)
+    ;[0.05, 0.12, 0.2, 0.31].forEach((delay, i) => noise(t + delay, 0.04, 0.12 - i * 0.02, false))
   }),
+  jukeboxHit: () => playNow((t) => {
+    kick(t, undefined, 0.6)
+    noise(t, 0.08, 0.2, true)
+    for (let i = 1; i < 7; i++) noise(t + 0.05 + i * 0.06 + Math.random() * 0.03, 0.015, 0.06, false)
+  }),
+  jukeboxOn: () => playNow((t) => {
+    tone(0.5, note(40), note(52), t, 0.25, 0.05, undefined, { slide: 0.2 })
+    organ(t + 0.05, [52, 59, 64, 67, 71], 1.6, undefined, 0.05)
+    ;[64, 67, 71, 76, 79, 83].forEach((pitch, i) => tone(0.125, note(pitch), note(pitch), t + 0.1 + i * 0.07, 0.3, 0.05))
+  }),
+  door: () => playNow((t) => organ(t, [64, 68, 71, 76], 1.4, undefined, 0.05)),
 }

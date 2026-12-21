@@ -1,15 +1,16 @@
 import { sounds } from './audio/sounds'
 import { hurtPlayer } from './combat'
+import { KING_CHARGE_TIME } from './constants'
 import { setState } from './enemies'
 import type { Enemy } from './entities'
 import { boxOf, overlaps, stepBody } from './physics'
-import { fireNotes } from './shots'
+import { throwBoneVolley } from './shots'
 import type { World } from './world'
 
 const HOP_SPEED = -300
 const SLIDE_SPEED = 175
 
-export function updateSax(world: World, enemy: Enemy, dt: number): void {
+export function updateBoneKing(world: World, enemy: Enemy, dt: number): void {
   const player = world.player
   const dx = player.x - enemy.x
   const pace = enemy.health < enemy.maxHealth / 2 ? 0.65 : 1
@@ -42,17 +43,17 @@ export function updateSax(world: World, enemy: Enemy, dt: number): void {
         if (Math.abs(player.x - enemy.x) < 34 && Math.abs(player.y - enemy.y) < 40) hurtPlayer(world, enemy.x, 2)
       }
       break
-    case 'blowWindup':
+    case 'tossWindup':
       enemy.vx = 0
       if (enemy.timer <= 0) {
-        fireNotes(world, enemy, enemy.health < enemy.maxHealth / 2 ? 5 : 3)
+        throwBoneVolley(world, enemy, enemy.health < enemy.maxHealth / 2 ? 5 : 3)
         setState(enemy, 'recover', 0.9)
       }
       break
     case 'chargeWindup':
       enemy.vx = 0
       if (enemy.timer <= 0) {
-        setState(enemy, 'charge', 1.4)
+        setState(enemy, 'charge', KING_CHARGE_TIME, sounds.boneLunge)
         enemy.facing = Math.sign(dx) || 1
       }
       break
@@ -80,9 +81,9 @@ export function updateSax(world: World, enemy: Enemy, dt: number): void {
 function chooseAttack(enemy: Enemy, distance: number): void {
   enemy.vx = 0
   const roll = Math.random()
-  if (distance < 50 || roll < 0.35) setState(enemy, 'slamWindup', 0.6, sounds.honk)
-  else if (roll < 0.7) setState(enemy, 'blowWindup', 0.7, sounds.honk)
-  else setState(enemy, 'chargeWindup', 0.6, sounds.honk)
+  if (distance < 50 || roll < 0.35) setState(enemy, 'slamWindup', 0.6, sounds.kingRoar)
+  else if (roll < 0.7) setState(enemy, 'tossWindup', 0.7, sounds.kingRoar)
+  else setState(enemy, 'chargeWindup', 0.6, sounds.kingRoar)
 }
 
 function quake(world: World, enemy: Enemy): void {

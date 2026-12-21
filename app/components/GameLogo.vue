@@ -28,7 +28,7 @@ onMounted(() => {
   position: relative;
   display: grid;
   place-items: center;
-  width: 70cqw;
+  width: 84cqw;
   padding: 3cqw 0 1cqw;
 }
 
@@ -38,9 +38,9 @@ h1 {
 }
 
 canvas {
-  width: 62cqw;
+  width: 80cqw;
   image-rendering: pixelated;
-  filter: drop-shadow(0 0 2.4cqw #ff5a1a33);
+  filter: drop-shadow(0 0 2.4cqw #ff5a1a40);
 }
 
 .label {

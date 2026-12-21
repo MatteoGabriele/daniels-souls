@@ -127,6 +127,6 @@ function rememberSafeSpot(world: World): void {
   const left = Math.floor((player.x - 4) / TILE)
   const right = Math.floor((player.x + 4) / TILE)
   const firm = isFloor(left, row, world.blocked) && isFloor(right, row, world.blocked)
-  const nearGlass = row > 0 && row <= ROWS && (tileAt(left, row - 1) === '^' || tileAt(right, row - 1) === '^')
+  const nearGlass = row > 0 && row <= ROWS && [left - 1, left, right, right + 1].some((col) => tileAt(col, row - 1) === '^')
   if (firm && !nearGlass) player.safeSpot = { x: player.x, y: player.y }
 }

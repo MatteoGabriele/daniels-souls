@@ -7,7 +7,6 @@ export interface Attack {
   timeLeft: number
   duration: number
   struck: Set<Enemy>
-  wallStruck: boolean
   queued: boolean
   lunged: boolean
   impact: boolean
@@ -37,10 +36,10 @@ export interface Player extends Body {
 
 export type EnemyState =
   | 'dormant' | 'rise' | 'walk' | 'chase' | 'windup' | 'charge' | 'tossWindup' | 'recover' | 'hurt'
-  | 'drop' | 'slamWindup' | 'hop' | 'chargeWindup' | 'blowWindup' | 'stunned'
+  | 'drop' | 'slamWindup' | 'hop' | 'chargeWindup' | 'stunned'
 
 export interface Enemy extends Body {
-  kind: 'skeleton' | 'sax'
+  kind: 'skeleton' | 'boneKing'
   facing: number
   health: number
   maxHealth: number
@@ -54,17 +53,9 @@ export interface Enemy extends Body {
   dead: boolean
 }
 
-export const WALL_HEALTH = 6
-
-export interface Wall {
-  col: number
-  health: number
-  hitAt: number
-}
-
 export interface Smoke extends Point {
   time: number
-  voice: number
+  souls: number
   puffs: { angle: number; radius: number; size: number }[]
 }
 
@@ -100,7 +91,6 @@ export interface FaithBlast extends Point {
 }
 
 export interface Shot extends Point {
-  kind: 'note' | 'bone'
   vx: number
   vy: number
   gravity: number
@@ -137,10 +127,10 @@ export function createHordeSkeleton(x: number, facing: number): Enemy {
   }
 }
 
-export function createSaxBoss(x: number): Enemy {
+export function createBoneKing(x: number): Enemy {
   return {
-    x, y: -10, width: 28, height: 54, vx: 0, vy: 0, onGround: false, hitWall: 0,
-    kind: 'sax', facing: -1, health: 26, maxHealth: 26, state: 'drop',
+    x, y: -10, width: 16, height: 34, vx: 0, vy: 0, onGround: false, hitWall: 0,
+    kind: 'boneKing', facing: -1, health: 26, maxHealth: 26, state: 'drop',
     timer: 0, cooldown: 1.4, flash: 0, animTime: 0, struckPlayer: false, hunting: true, dead: false,
   }
 }

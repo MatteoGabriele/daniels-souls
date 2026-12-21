@@ -27,7 +27,7 @@ function singVoice(note: number, time: number, echo: AudioNode): void {
   tone('triangle', top, top, time + 0.05, 0.25, 0.08, undefined, { hold: 0.2 })
 }
 
-export function playVoiceChime(time: number): number {
+export function playSoulChime(time: number): number {
   streak = time - lastPickupTime < STREAK_WINDOW ? streak + 1 : 0
   lastPickupTime = time
   const bus = getBus()

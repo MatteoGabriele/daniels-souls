@@ -18,8 +18,8 @@ function updateSmokes(world: World, dt: number): void {
   world.smokes = world.smokes.filter((smoke) => {
     smoke.time += dt
     if (smoke.time < SMOKE_TIME) return true
-    for (let i = 0; i < smoke.voice; i++) {
-      world.essences.push({ x: smoke.x + (i - (smoke.voice - 1) / 2) * 7, y: smoke.y - 12, vy: -40, onGround: false, age: 0, cacheKey: null, gone: false })
+    for (let i = 0; i < smoke.souls; i++) {
+      world.essences.push({ x: smoke.x + (i - (smoke.souls - 1) / 2) * 7, y: smoke.y - 12, vy: -40, onGround: false, age: 0, cacheKey: null, gone: false })
     }
     return false
   })

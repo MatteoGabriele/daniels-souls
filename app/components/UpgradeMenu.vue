@@ -2,7 +2,7 @@
 import type { UpgradeOption } from '~/game/hud'
 import type { UpgradeId } from '~/game/state'
 
-defineProps<{ voice: number; upgrades: UpgradeOption[] }>()
+defineProps<{ souls: number; upgrades: UpgradeOption[] }>()
 const emit = defineEmits<{ buy: [id: UpgradeId]; close: [] }>()
 
 const closeButton = ref<HTMLButtonElement | null>(null)
@@ -13,14 +13,14 @@ function levelMarks(option: UpgradeOption): string {
 }
 
 function costLabel(option: UpgradeOption): string {
-  return option.cost === null ? `${option.effect} · maxed` : `${option.effect} · ${option.cost} Voice`
+  return option.cost === null ? `${option.effect} · maxed` : `${option.effect} · ${option.cost} Souls`
 }
 </script>
 
 <template>
   <ScreenOverlay title="The jukebox">
     <p>Hearts and Faith crosses refilled. The dead rise again.</p>
-    <span class="wallet">Voice to spend: {{ voice }}</span>
+    <span class="wallet">Souls to spend: {{ souls }}</span>
     <div class="options">
       <button
         v-for="option in upgrades"

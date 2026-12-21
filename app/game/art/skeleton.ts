@@ -1,3 +1,4 @@
+import type { Shot } from '../entities'
 import { addGlow, drawSprite, fillEllipse, fillRect, recolor, type Palette, type SpriteRows } from '../pixel'
 
 type Ctx = CanvasRenderingContext2D
@@ -56,7 +57,8 @@ interface Hold {
   blade: number
 }
 
-const HEIGHT = BODY.length + LEGS.stand.length
+export const SKELETON_HEIGHT = BODY.length + LEGS.stand.length
+const HEIGHT = SKELETON_HEIGHT
 const WIDTH = BODY[0]?.length ?? 0
 const ARM = 6
 const BLADE = 11
@@ -92,7 +94,7 @@ export function drawSkeleton(ctx: Ctx, look: SkeletonLook): void {
   ctx.restore()
 }
 
-function drawStandingSkeleton(ctx: Ctx, look: SkeletonLook): void {
+export function drawStandingSkeleton(ctx: Ctx, look: SkeletonLook): void {
   const flip = look.facing < 0
   const left = Math.round(look.x - WIDTH / 2)
   const top = look.y - HEIGHT
@@ -189,4 +191,8 @@ function drawBonePile(ctx: Ctx, x: number, floor: number): void {
 
 export function skeletonEyeGlow(ctx: Ctx, look: { x: number; y: number; facing: number }): void {
   addGlow(ctx, 'rgba(255,40,40,.7)', look.x + look.facing * 1.5, look.y - HEIGHT + 2, 6)
+}
+
+export function drawShot(ctx: Ctx, shot: Shot): void {
+  drawBone(ctx, shot.x, shot.y - 3, Math.floor(shot.time * 12) % 2 === 0)
 }

@@ -5,31 +5,30 @@ import type { Enemy, Shot } from './entities'
 import { isFloor, overlaps, type Box } from './physics'
 import { burst, type World } from './world'
 
-const NOTE_GRAVITY = 260
-const NOTE_FLIGHT = 0.9
 const BONE_GRAVITY = 420
 const BONE_FLIGHT = 0.75
+const VOLLEY_SPREAD = 26
 const MAX_AGE = 3
 
-export function fireNotes(world: World, enemy: Enemy, count: number): void {
-  const bellX = enemy.x - enemy.facing * 12
-  const bellY = enemy.y - 26
-  const spread = (count - 1) / 2
-  for (let i = 0; i < count; i++) {
-    const targetX = world.player.x + (i - spread) * 26
-    world.shots.push({ kind: 'note', x: bellX, y: bellY, vx: (targetX - bellX) / NOTE_FLIGHT, vy: -190 - Math.abs(i - spread) * 20, gravity: NOTE_GRAVITY, time: 0 })
-  }
-  sounds.saxBlast()
+function launchBone(world: World, x: number, y: number, targetX: number, flight: number): void {
+  const rise = world.player.y - 8 - y
+  const vy = (rise - 0.5 * BONE_GRAVITY * flight ** 2) / flight
+  world.shots.push({ x, y, vx: (targetX - x) / flight, vy, gravity: BONE_GRAVITY, time: 0 })
 }
 
 export function throwBone(world: World, enemy: Enemy): void {
-  const player = world.player
-  const x = enemy.x - enemy.facing * 2
-  const y = enemy.y - 21
-  const rise = player.y - 8 - y
-  const vy = (rise - 0.5 * BONE_GRAVITY * BONE_FLIGHT ** 2) / BONE_FLIGHT
-  world.shots.push({ kind: 'bone', x, y, vx: (player.x - x) / BONE_FLIGHT, vy, gravity: BONE_GRAVITY, time: 0 })
+  launchBone(world, enemy.x - enemy.facing * 2, enemy.y - 21, world.player.x, BONE_FLIGHT)
   sounds.boneThrow()
+}
+
+export function throwBoneVolley(world: World, enemy: Enemy, count: number): void {
+  const spread = (count - 1) / 2
+  for (let i = 0; i < count; i++) {
+    const offset = i - spread
+    launchBone(world, enemy.x + enemy.facing * 2, enemy.y - 36, world.player.x + offset * VOLLEY_SPREAD, 0.9 + Math.abs(offset) * 0.1)
+  }
+  sounds.boneThrow()
+  sounds.boneRattle()
 }
 
 export function updateShots(world: World, dt: number): void {
@@ -60,7 +59,6 @@ export function cutShots(world: World, hitbox: Box): void {
 }
 
 function breakShot(world: World, shot: Shot): void {
-  if (shot.kind !== 'bone') return
   burst(world, shot.x, shot.y - 2, '#e0d8c0', 6, 60, 300)
   sounds.boneClack()
 }

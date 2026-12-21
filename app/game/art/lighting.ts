@@ -1,5 +1,6 @@
 import { TILE } from '../constants'
-import { areaAt, exitDoor, jukeboxes } from '../level'
+import { exitDoor, graveSpot } from '../level'
+import { BACK_DOOR_X, GATE_X } from './yard'
 
 interface Light {
   x: number
@@ -9,15 +10,20 @@ interface Light {
   tint: [number, number, number]
 }
 
+const SUNSET_LIGHT = 0.32
+const MAX_LIGHT = 0.95
+const SUNSET_TINT: [number, number, number] = [12, 4, 26]
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
 const LIGHTS: Light[] = [
-  ...jukeboxes.map((box): Light => ({ x: box.x, y: box.y - 14, radius: 90, strength: 0.7, tint: [80, 40, 0] })),
-  { x: 120, y: 44, radius: 140, strength: 0.5, tint: [80, 0, 40] },
-  { x: 68 * TILE, y: 50, radius: 130, strength: 0.45, tint: [70, 10, 40] },
-  { x: 111 * TILE, y: 150, radius: 170, strength: 0.5, tint: [0, 40, 60] },
-  { x: exitDoor.x, y: exitDoor.y - 40, radius: 70, strength: 0.4, tint: [20, 20, 40] },
-  { x: 90 * TILE, y: 40, radius: 90, strength: 0.25, tint: [20, 30, 50] },
+  { x: BACK_DOOR_X, y: 124, radius: 70, strength: 0.4, tint: [50, 26, 0] },
+  { x: GATE_X, y: 130, radius: 60, strength: 0.4, tint: [46, 24, 0] },
+  { x: graveSpot.x, y: graveSpot.y - 10, radius: 40, strength: 0.12, tint: [10, 14, 40] },
+  { x: 16 * TILE + 80, y: 44, radius: 90, strength: 0.12, tint: [50, 0, 30] },
+  { x: 84 * TILE, y: 60, radius: 110, strength: 0.15, tint: [50, 20, 0] },
+  { x: 102 * TILE, y: 40, radius: 100, strength: 0.12, tint: [40, 20, 6] },
+  { x: 127 * TILE, y: 150, radius: 150, strength: 0.12, tint: [0, 20, 30] },
+  { x: exitDoor.x, y: exitDoor.y - 40, radius: 60, strength: 0.25, tint: [14, 14, 30] },
 ]
 
 export function applyLighting(ctx: CanvasRenderingContext2D, width: number, height: number): void {
@@ -25,10 +31,11 @@ export function applyLighting(ctx: CanvasRenderingContext2D, width: number, heig
   const light = new Float32Array(width * height)
   const tint = new Float32Array(width * height * 3)
   for (let i = 0; i < light.length; i++) {
-    light[i] = areaAt(i % width) === 'bar' ? 0.42 : 0.55
-    tint[i * 3] = 4
-    tint[i * 3 + 1] = 8
-    tint[i * 3 + 2] = 24
+    const y = Math.floor(i / width)
+    light[i] = SUNSET_LIGHT + (y / height) * 0.08
+    tint[i * 3] = SUNSET_TINT[0]
+    tint[i * 3 + 1] = SUNSET_TINT[1]
+    tint[i * 3 + 2] = SUNSET_TINT[2]
   }
   for (const source of LIGHTS) addLight(source, light, tint, width, height)
   shade(image.data, light, tint, width)
@@ -59,7 +66,7 @@ function shade(pixels: Uint8ClampedArray, light: Float32Array, tint: Float32Arra
     const x = i % width
     const y = Math.floor(i / width)
     const dither = ((BAYER[(y & 3) * 4 + (x & 3)] ?? 0) / 16 - 0.5) * 0.16
-    const level = Math.max(0, Math.round(((light[i] ?? 0) + dither) * 8) / 8)
+    const level = Math.max(0, Math.min(MAX_LIGHT, Math.round(((light[i] ?? 0) + dither) * 8) / 8))
     for (let channel = 0; channel < 3; channel++) {
       pixels[p + channel] = (pixels[p + channel] ?? 0) * level + (tint[i * 3 + channel] ?? 0)
     }

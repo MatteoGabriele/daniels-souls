@@ -1,6 +1,6 @@
 import { updateSkeleton } from './skeleton'
 import type { Enemy } from './entities'
-import { updateSax } from './saxBoss'
+import { updateBoneKing } from './boneKing'
 import type { World } from './world'
 
 export function updateEnemies(world: World, dt: number): void {
@@ -9,7 +9,7 @@ export function updateEnemies(world: World, dt: number): void {
     enemy.timer -= dt
     enemy.cooldown -= dt
     enemy.animTime += dt
-    if (enemy.kind === 'sax') updateSax(world, enemy, dt)
+    if (enemy.kind === 'boneKing') updateBoneKing(world, enemy, dt)
     else updateSkeleton(world, enemy, dt)
   }
   world.enemies = world.enemies.filter((enemy) => !enemy.dead)

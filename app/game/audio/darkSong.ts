@@ -1,3 +1,4 @@
+import { playBell } from './bell'
 import { chordLadder } from './harmony'
 import { chordFor, playLead, type ChordName, type Phrase, type SongPosition } from './song'
 import { clap, kick, midiToFrequency, noise, organ, tone } from './synth'
@@ -58,13 +59,5 @@ function playDrone(time: number, chord: readonly number[], output?: AudioNode, e
       const frequency = midiToFrequency(note) * detune
       tone(0.5, frequency, frequency, time, BAR_LENGTH, 0.008, echo, { attack: 0.4, hold: 0.8, vibrato: 2.5, vibratoRate: 4.5, vibratoDelay: 0.4 })
     }
-  }
-}
-
-function playBell(time: number, chord: readonly number[], echo?: AudioNode): void {
-  const root = chord[0] ?? 49
-  for (const [note, volume] of [[root + 24, 0.07], [root + 36, 0.03], [root + 43, 0.015]] as const) {
-    const frequency = midiToFrequency(note)
-    tone('triangle', frequency, frequency, time, 2.2, volume, echo, { hold: 0.02 })
   }
 }

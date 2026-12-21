@@ -10,7 +10,7 @@ interface Span {
   right: number
 }
 
-const WATER = { surface: '#bff4ff', top: '#3ab8d8', middle: '#1a8ab0', deep: '#0e5a80' }
+const WATER = { surface: '#9ad0e0', top: '#1e5a78', middle: '#123e5a', deep: '#0a2238' }
 const LILO_STRIPES = [['#ff6aa8', '#ffe9f2'], ['#ffd84a', '#4a9ae8'], ['#7ae87a', '#ffffff']]
 const SKIN = '#ebb48a'
 
@@ -40,8 +40,8 @@ function drawWater(ctx: Ctx, span: Span, clock: number): void {
   for (let x = span.left; x < span.right; x++) {
     const wave = Math.round(Math.sin(x * 0.25 + clock * 3) * 0.7)
     fillRect(ctx, WATER.surface, x, WATER_Y + wave, 1, 1)
-    if (Math.sin(x * 0.11 - clock * 1.7) > 0.93) fillRect(ctx, '#ffffff', x, WATER_Y + 2, 1, 1)
-    if (Math.sin(x * 0.07 + clock * 1.1) > 0.9) fillRect(ctx, '#5ad0ec', x, WATER_Y + 7 + (x % 3), 1, 1)
+    if (Math.sin(x * 0.11 - clock * 1.7) > 0.93) fillRect(ctx, '#c86a40', x, WATER_Y + 2, 1, 1)
+    if (Math.sin(x * 0.07 + clock * 1.1) > 0.9) fillRect(ctx, '#3a8aa8', x, WATER_Y + 7 + (x % 3), 1, 1)
   }
 }
 

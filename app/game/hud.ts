@@ -24,13 +24,15 @@ export interface HudState {
   mode: GameMode
   health: number
   maxHealth: number
-  voice: number
-  voicePulse: number
+  souls: number
+  soulPulse: number
   encore: number
   encoreGoal: number
   crosses: number
   toast: string
   toastVisible: boolean
+  caption: string
+  cinematic: boolean
   prompt: string
   bossVisible: boolean
   bossName: string
@@ -52,19 +54,21 @@ export function createHudState(): HudState {
     mode: 'start',
     health: 5,
     maxHealth: 5,
-    voice: 0,
-    voicePulse: 0,
+    souls: 0,
+    soulPulse: 0,
     encore: 0,
     encoreGoal: 8,
     crosses: MAX_CROSSES,
     toast: '',
     toastVisible: false,
+    caption: '',
+    cinematic: false,
     prompt: '',
     bossVisible: false,
     bossName: '',
     bossHealth: 1,
     bubble: hiddenBubble(),
-    bossBubble: { ...hiddenBubble(), text: 'I am the solo.' },
+    bossBubble: { ...hiddenBubble(), text: 'Kneel, careless one.' },
     progress: 0,
     deathLine: '',
     endStats: '',

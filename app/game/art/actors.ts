@@ -1,20 +1,20 @@
-import type { Enemy, Essence, Player, Smoke } from '../entities'
-import { drawSaxBoss, drawSaxWarningGlow } from './sax'
+import type { Enemy, Player, Smoke } from '../entities'
+import { drawBoneKing, drawBoneKingGlow } from './boneKing'
 import { drawHeldSword, swordLean } from './sword'
-import { addGlow, drawRing, drawText, fillEllipse, fillRect, recolor } from '../pixel'
+import { addGlow, drawText, fillEllipse, fillRect, recolor } from '../pixel'
 import type { Stash } from '../state'
-import { drawGeorge, GEORGE_COLORS, LOOK_COLORS, type ArmPose, type LegPose, type Look } from '../sprites'
+import { drawGeorge, LOOK_COLORS, type ArmPose, type LegPose, type Look } from '../sprites'
 import { drawSkeleton, skeletonEyeGlow, type SkeletonPose } from './skeleton'
 
 type Ctx = CanvasRenderingContext2D
 
-const GHOST_COLORS = recolor(GEORGE_COLORS, '#8a7aff')
-const FLASH_COLORS = recolor(GEORGE_COLORS, '#ffffff')
-const WARNING_STATES = new Set<Enemy['state']>(['windup', 'tossWindup', 'slamWindup', 'chargeWindup', 'blowWindup'])
+const GHOST_COLORS = recolor(LOOK_COLORS.shorts, '#8a7aff')
+const FLASH_COLORS = recolor(LOOK_COLORS.shorts, '#ffffff')
+const WARNING_STATES = new Set<Enemy['state']>(['windup', 'tossWindup', 'slamWindup', 'chargeWindup'])
 
 const isWarning = (enemy: Enemy) => WARNING_STATES.has(enemy.state)
 
-export const lookOf = (armed: boolean): Look => (armed ? 'late' : 'faith')
+export const lookOf = (armed: boolean): Look => (armed ? 'shorts' : 'faith')
 
 export function drawPlayer(ctx: Ctx, player: Player, clock: number, armed: boolean): void {
   const look = lookOf(armed)
@@ -69,8 +69,8 @@ function drawFallenGeorge(ctx: Ctx, player: Player, look: Look): void {
 function drawHealingCross(ctx: Ctx, player: Player, clock: number): void {
   const x = Math.round(player.x)
   const y = Math.round(player.y - 32 - Math.sin(clock * 6))
-  addGlow(ctx, 'rgba(255,220,120,.7)', x, y + 4, 14)
-  addGlow(ctx, 'rgba(255,240,200,.35)', x, player.y - 10, 18)
+  addGlow(ctx, 'rgba(255,220,120,.45)', x, y + 4, 12)
+  addGlow(ctx, 'rgba(255,240,200,.2)', x, player.y - 10, 16)
   fillRect(ctx, '#7a5a1a', x - 1, y - 2, 3, 1)
   fillRect(ctx, '#f2b632', x, y, 1, 9)
   fillRect(ctx, '#f2b632', x - 2, y + 2, 5, 1)
@@ -83,8 +83,8 @@ function drawHealingCross(ctx: Ctx, player: Player, clock: number): void {
 
 export function drawEnemy(ctx: Ctx, enemy: Enemy, clock: number): void {
   const warning = isWarning(enemy)
-  if (enemy.kind === 'sax') {
-    drawSaxBoss(ctx, enemy, warning)
+  if (enemy.kind === 'boneKing') {
+    drawBoneKing(ctx, enemy, warning)
     if (enemy.state === 'stunned') drawDizzyStars(ctx, enemy, clock)
     return
   }
@@ -120,9 +120,8 @@ function drawDizzyStars(ctx: Ctx, enemy: Enemy, clock: number): void {
 }
 
 export function drawWarningGlow(ctx: Ctx, enemy: Enemy): void {
-  if (!isWarning(enemy)) return
-  if (enemy.kind === 'sax') drawSaxWarningGlow(ctx, enemy)
-  else skeletonEyeGlow(ctx, enemy)
+  if (enemy.kind === 'boneKing') drawBoneKingGlow(ctx, enemy, isWarning(enemy))
+  else if (isWarning(enemy)) skeletonEyeGlow(ctx, enemy)
 }
 
 export function drawSmoke(ctx: Ctx, smoke: Smoke): void {
@@ -144,26 +143,6 @@ export function drawSmoke(ctx: Ctx, smoke: Smoke): void {
     fillEllipse(ctx, x, y, size, size, color)
   })
   ctx.globalAlpha = 1
-}
-
-export function drawEssence(ctx: Ctx, essence: Essence): void {
-  const bob = essence.onGround ? Math.sin(essence.age * 4) * 1.5 : 0
-  const landing = essence.onGround ? Math.max(0, 1 - essence.age / 0.35) : 0
-  const y = essence.y - 5 + bob
-  if (landing > 0) {
-    ctx.globalAlpha = 0.35
-    drawRing(ctx, essence.x, essence.y, 3 + landing * 8, '#f2d070')
-    ctx.globalAlpha = 1
-  }
-  if (essence.onGround) fillEllipse(ctx, essence.x, essence.y, 4, 1, 'rgba(0,0,0,.35)')
-  fillEllipse(ctx, essence.x, y, 3, 3, '#f2b632')
-  fillEllipse(ctx, essence.x, y, 2, 2, '#fff6c8')
-  fillRect(ctx, '#7a4a10', essence.x + 1, y - 3, 1, 3)
-  fillRect(ctx, '#7a4a10', essence.x - 1, y - 1, 2, 2)
-  if (Math.floor((essence.age + essence.x) * 6) % 5 === 0) {
-    fillRect(ctx, '#ffffff', essence.x + 3, y - 5, 1, 3)
-    fillRect(ctx, '#ffffff', essence.x + 2, y - 4, 3, 1)
-  }
 }
 
 export function drawStash(ctx: Ctx, stash: Stash, clock: number, look: Look): void {

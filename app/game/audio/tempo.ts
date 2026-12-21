@@ -1,4 +1,4 @@
-const BEATS_PER_MINUTE = 100
+const BEATS_PER_MINUTE = 92
 
 export const STEP = 60 / BEATS_PER_MINUTE / 4
 export const SWING = 0.12

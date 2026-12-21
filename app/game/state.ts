@@ -25,7 +25,7 @@ export interface SwordDrop {
 }
 
 export interface SaveState {
-  voice: number
+  souls: number
   upgrades: Record<UpgradeId, number>
   kills: number
   stash: Stash | null
@@ -33,37 +33,37 @@ export interface SaveState {
   lostForever: number
   encore: number
   checkpoint: number
-  foundVoice: number[]
+  litJukeboxes: number[]
+  foundSouls: number[]
   swordDrop: SwordDrop | null
   hasSword: boolean
   hordeCleared: boolean
-  brokenWalls: number[]
-  heardVoice: boolean
+  heardSoul: boolean
 }
 
 export const UPGRADES: Upgrade[] = [
   { id: 'fist', name: "I'm Your Man", effect: 'Harder punches', costs: [4, 8, 14] },
   { id: 'heart', name: 'Heal the Pain', effect: '+1 heart', costs: [4, 8, 14] },
-  { id: 'time', name: 'Praying for Time', effect: 'Encore fills faster', costs: [5, 10, 16] },
+  { id: 'time', name: 'Praying for Time', effect: 'Faith fills faster', costs: [5, 10, 16] },
   { id: 'speed', name: 'Fastlove', effect: 'Lv1 double jump · Lv2 speed', costs: [6, 12] },
 ]
 
 export function createSaveState(): SaveState {
   return {
-    voice: 0,
+    souls: 0,
     upgrades: { fist: 0, heart: 0, time: 0, speed: 0 },
     kills: 0,
     stash: null,
     bossDefeated: false,
     lostForever: 0,
     encore: 0,
-    checkpoint: 0,
-    foundVoice: [],
+    checkpoint: -1,
+    litJukeboxes: [],
+    foundSouls: [],
     swordDrop: null,
     hasSword: false,
     hordeCleared: false,
-    brokenWalls: [],
-    heardVoice: false,
+    heardSoul: false,
   }
 }
 
