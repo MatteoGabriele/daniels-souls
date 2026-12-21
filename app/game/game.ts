@@ -1,0 +1,241 @@
+import { setBossBeat, setMusicEnabled, setMusicPaused, setMusicSection, setMusicVolume, setVoiceLevel, startMusic } from './audio/music'
+import { sounds } from './audio/sounds'
+import { initAudio, setMuted } from './audio/synth'
+import { currentView, followPlayer } from './camera'
+import { checkHazards, collectVoice, queuePunch, startPunch, updateAttack, updateShockwaveHits } from './combat'
+import { MAX_FRAME_TIME, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
+import { updateEffects } from './effects'
+import { updateEnemies } from './enemies'
+import { releaseFaith, updateBlast } from './faith'
+import type { HudState } from './hud'
+import { checkHeadStomp } from './headStomp'
+import { refreshUpgrades, syncHud, tickHudTimers } from './hudSync'
+import type { Action, HeldActions } from './input'
+import { nearbyJukebox, nearbyPlace, updateInteractions } from './interactions'
+import { voiceCaches } from './level'
+import { startDash, startHeal, updatePlayer } from './player'
+import { context2d } from './pixel'
+import { bakeScenery, renderWorld } from './render'
+import { createSaveState, encoreGoal, maxHealth, UPGRADES, upgradeCost, type UpgradeId } from './state'
+import { createWorld, resetLevel, say, showToast, type World } from './world'
+
+const DEATH_LINES = ['Your feet lost the beat.', 'The skeletons kept better time.', 'Careless. Very careless.', 'Even the jukebox winced.']
+const DEATH_PAUSE = 2.6
+
+export interface Game {
+  press: (action: Action) => void
+  release: (action: Action) => void
+  pointerPunch: (screenX: number) => void
+  begin: () => void
+  pause: () => void
+  buyUpgrade: (id: UpgradeId) => void
+  closeMenu: () => void
+  restart: () => void
+  toggleMusic: () => void
+  toggleSound: () => void
+  destroy: () => void
+}
+
+export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
+  const ctx = context2d(canvas)
+  canvas.width = VIEW_WIDTH
+  canvas.height = VIEW_HEIGHT
+  ctx.imageSmoothingEnabled = false
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const scenery = bakeScenery()
+  const held: HeldActions = new Set()
+  let world: World = createWorld(createSaveState(), hud)
+  let deathTimer = 0
+  let lastTime = performance.now()
+  let frameId = 0
+
+  function update(dt: number): void {
+    world.clock += dt
+    tickHudTimers(world, dt)
+    if (hud.mode === 'dead') {
+      updateEffects(world, dt)
+      if ((deathTimer -= dt) <= 0) respawn()
+      return
+    }
+    if (hud.mode !== 'play') return
+    if (world.freeze > 0) {
+      world.freeze -= dt
+      return
+    }
+    const previousY = world.player.y
+    updatePlayer(world, held, dt)
+    checkHeadStomp(world, held, previousY)
+    updateAttack(world, dt)
+    checkHazards(world)
+    collectVoice(world)
+    updateInteractions(world)
+    updateEnemies(world, dt)
+    updateBlast(world, dt)
+    updateShockwaveHits(world)
+    updateEffects(world, dt)
+    if (world.player.dead) die()
+  }
+
+  function frame(now: number): void {
+    const dt = Math.min(MAX_FRAME_TIME, (now - lastTime) / 1000)
+    lastTime = now
+    update(dt)
+    followPlayer(world)
+    const view = currentView(world, reduceMotion.matches)
+    renderWorld(ctx, scenery, world, view)
+    syncHud(world, view)
+    setVoiceLevel(world.save.encore / encoreGoal(world.save))
+    frameId = requestAnimationFrame(frame)
+  }
+
+  function die(): void {
+    hud.mode = 'dead'
+    hud.deathLine = DEATH_LINES[Math.floor(Math.random() * DEATH_LINES.length)] ?? ''
+    deathTimer = DEATH_PAUSE
+    held.clear()
+    sounds.death()
+    setMusicVolume(0.12)
+  }
+
+  function respawn(): void {
+    const save = world.save
+    const messages: string[] = []
+    if (save.stash) {
+      save.lostForever += save.stash.amount
+      messages.push(`${save.stash.amount} Voice lost forever.`)
+    }
+    save.stash = save.voice > 0 ? { x: world.player.x, y: world.player.y, amount: save.voice } : null
+    if (save.stash) messages.push('Your Voice waits where you fell.')
+    save.voice = 0
+    save.encore = 0
+    resetLevel(world)
+    setBossBeat(false)
+    setMusicVolume(0.5)
+    hud.mode = 'play'
+    if (messages.length) showToast(world, messages.join(' '))
+  }
+
+  function openMenu(): void {
+    const index = nearbyJukebox(world)
+    if (index < 0) return
+    const { x, y } = world.player
+    world.save.checkpoint = index
+    resetLevel(world)
+    world.player.x = x
+    world.player.y = y
+    held.clear()
+    hud.mode = 'menu'
+    refreshUpgrades(world)
+    setMusicSection('organ')
+    sounds.jukebox()
+  }
+
+  function finish(): void {
+    const save = world.save
+    const hidden = voiceCaches.reduce((total, cache) => total + cache.count, 0)
+    hud.endStats = `Skeletons broken: ${save.kills} · Voice: ${save.voice} · Hidden Voice found: ${save.foundVoice.length}/${hidden} · Lost forever: ${save.lostForever}`
+    hud.mode = 'end'
+    setMusicSection('organ')
+    sounds.door()
+  }
+
+  function press(action: Action): void {
+    if (held.has(action)) return
+    held.add(action)
+    if (hud.mode !== 'play' || world.player.dead) return
+    const player = world.player
+    if (action === 'jump') player.jumpBuffer = 0.12
+    if (action === 'punch') {
+      if (player.attack) queuePunch(world)
+      else startPunch(world)
+    }
+    if (action === 'dash') startDash(world, held)
+    if (action === 'faith') releaseFaith(world)
+    if (action === 'heal' && startHeal(world)) say(world, 'Heal the pain!', 0.9)
+    if (action === 'interact') interact()
+  }
+
+  function interact(): void {
+    const place = nearbyPlace(world)
+    if (place === 'jukebox') openMenu()
+    if (place === 'door') finish()
+  }
+
+  function pointerPunch(screenX: number): void {
+    if (hud.mode !== 'play') return
+    const player = world.player
+    if (player.attack) {
+      queuePunch(world)
+      return
+    }
+    const worldX = screenX * VIEW_WIDTH + world.cameraX
+    player.facing = worldX < player.x ? -1 : 1
+    startPunch(world)
+  }
+
+  function buyUpgrade(id: UpgradeId): void {
+    const save = world.save
+    const upgrade = UPGRADES.find((option) => option.id === id)
+    const cost = upgrade ? upgradeCost(save, upgrade) : undefined
+    if (cost === undefined || save.voice < cost) return
+    save.voice -= cost
+    save.upgrades[id]++
+    world.player.health = maxHealth(save)
+    sounds.jukebox()
+    if (id === 'speed' && save.upgrades.speed === 1) showToast(world, 'Double jump: press jump again in the air.')
+    refreshUpgrades(world)
+  }
+
+  function closeMenu(): void {
+    hud.mode = 'play'
+    setMusicSection('main')
+  }
+
+  function begin(): void {
+    initAudio()
+    startMusic()
+    setMusicPaused(false)
+    hud.mode = 'play'
+    lastTime = performance.now()
+  }
+
+  function pause(): void {
+    held.clear()
+    if (hud.mode !== 'play') return
+    hud.mode = 'pause'
+    setMusicPaused(true)
+  }
+
+  function restart(): void {
+    world = createWorld(createSaveState(), hud)
+    setMusicSection('intro')
+    hud.mode = 'play'
+  }
+
+  function toggleMusic(): void {
+    hud.musicOn = !hud.musicOn
+    setMusicEnabled(hud.musicOn)
+  }
+
+  function toggleSound(): void {
+    hud.soundOn = !hud.soundOn
+    setMuted(!hud.soundOn)
+  }
+
+  frameId = requestAnimationFrame(frame)
+
+  return {
+    press,
+    release: (action) => held.delete(action),
+    pointerPunch,
+    begin,
+    pause,
+    buyUpgrade,
+    closeMenu,
+    restart,
+    toggleMusic,
+    toggleSound,
+    destroy: () => cancelAnimationFrame(frameId),
+  }
+}

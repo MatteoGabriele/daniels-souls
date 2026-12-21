@@ -1,0 +1,37 @@
+import { TILE, VIEW_HEIGHT, VIEW_WIDTH, WORLD_HEIGHT, WORLD_WIDTH } from './constants'
+import { arena } from './level'
+import type { World } from './world'
+
+export interface View {
+  x: number
+  y: number
+}
+
+const ZONE_LEFT = VIEW_WIDTH * 0.32
+const ZONE_RIGHT = VIEW_WIDTH * 0.68
+const CATCH_UP = 0.25
+
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
+
+function cameraLimits(world: World): [number, number] {
+  if (!world.gatesClosed) return [0, WORLD_WIDTH - VIEW_WIDTH]
+  return [arena.left * TILE, (arena.right + 1) * TILE - VIEW_WIDTH]
+}
+
+export function followPlayer(world: World): void {
+  const screenX = world.player.x - world.cameraX
+  let target = world.cameraX
+  if (screenX < ZONE_LEFT) target = world.player.x - ZONE_LEFT
+  if (screenX > ZONE_RIGHT) target = world.player.x - ZONE_RIGHT
+  const [min, max] = cameraLimits(world)
+  world.cameraX += (clamp(target, min, max) - world.cameraX) * CATCH_UP
+}
+
+export function currentView(world: World, reduceMotion: boolean): View {
+  const shake = reduceMotion ? 0 : world.shake
+  const jitter = () => (shake ? (Math.random() * 2 - 1) * shake : 0)
+  return {
+    x: Math.round(clamp(world.cameraX + jitter(), 0, WORLD_WIDTH - VIEW_WIDTH)),
+    y: Math.round(clamp(world.player.y - 120, 0, WORLD_HEIGHT - VIEW_HEIGHT) + jitter() * 0.5),
+  }
+}

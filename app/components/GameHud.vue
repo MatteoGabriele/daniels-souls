@@ -1,0 +1,254 @@
+<script setup lang="ts">
+import { TILE, WORLD_WIDTH } from '~/game/constants'
+import type { HudState } from '~/game/hud'
+import { arena, exitDoor, jukeboxes } from '~/game/level'
+
+const props = defineProps<{ hud: HudState }>()
+
+const percent = (x: number) => `${(x / WORLD_WIDTH) * 100}%`
+const MARKERS = [
+  ...jukeboxes.map((box) => ({ kind: 'jukebox', left: percent(box.x) })),
+  { kind: 'boss', left: percent(((arena.left + arena.right) / 2) * TILE) },
+  { kind: 'door', left: percent(exitDoor.x) },
+]
+
+const encoreReady = computed(() => props.hud.encore >= props.hud.encoreGoal)
+const voiceCounter = ref<HTMLElement | null>(null)
+
+watch(
+  () => props.hud.voicePulse,
+  () => {
+    const element = voiceCounter.value
+    if (!element) return
+    element.classList.remove('pop')
+    void element.offsetWidth
+    element.classList.add('pop')
+  },
+)
+</script>
+
+<template>
+  <div class="hud">
+    <div class="hearts" :aria-label="`${hud.health} of ${hud.maxHealth} hearts`">
+      <span v-for="i in hud.maxHealth" :key="i" :class="{ empty: i > hud.health }">♥</span>
+    </div>
+    <div class="encore" :class="{ ready: encoreReady }">
+      <span>Encore</span>
+      <b><i :style="{ width: `${(hud.encore / hud.encoreGoal) * 100}%` }" /></b>
+      <em>F · FAITH!</em>
+    </div>
+    <div class="progress" aria-hidden="true">
+      <i v-for="marker in MARKERS" :key="marker.left" :class="marker.kind" :style="{ left: marker.left }" />
+      <i class="me" :style="{ left: `${hud.progress * 100}%` }" />
+    </div>
+    <div ref="voiceCounter" class="voice">{{ hud.voice }}</div>
+    <div class="tapes">Mixtapes ×{{ hud.tapes }}</div>
+    <div class="toast" :class="{ on: hud.toastVisible }">{{ hud.toast }}</div>
+    <div v-if="hud.prompt" class="prompt">{{ hud.prompt }}</div>
+    <div v-if="hud.bossVisible" class="boss">
+      The Bouncer
+      <i :style="{ '--health': `${hud.bossHealth * 100}%` }" />
+    </div>
+    <SpeechBubble :bubble="hud.bubble" loud />
+    <SpeechBubble :bubble="hud.bossBubble" speaker="The Bouncer" />
+  </div>
+</template>
+
+<style scoped>
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font: max(11px, 2.4cqw)/1 VT323, monospace;
+  color: var(--ink);
+  text-shadow: 0.3cqw 0.3cqw 0 #000;
+}
+
+.hearts {
+  position: absolute;
+  left: 3cqw;
+  top: 2.6cqw;
+  font-size: max(14px, 3.6cqw);
+  letter-spacing: 0.1em;
+  color: var(--blood);
+}
+
+.hearts .empty {
+  color: #4a2a30;
+}
+
+.encore {
+  position: absolute;
+  left: 3cqw;
+  top: 7.6cqw;
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+}
+
+.encore b {
+  position: relative;
+  display: block;
+  width: 20cqw;
+  height: 1.6cqw;
+  background: #000a;
+  border: max(1px, 0.3cqw) solid #0c0608;
+  box-shadow: 0 0 0 max(1px, 0.2cqw) #6a5a4a;
+}
+
+.encore b i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #b88a2a, #ffe27a);
+}
+
+.encore em {
+  font-style: normal;
+  color: #ffe27a;
+  visibility: hidden;
+}
+
+.encore.ready b {
+  box-shadow: 0 0 0 max(1px, 0.2cqw) #ffe27a, 0 0 2cqw #ffd04a;
+}
+
+.encore.ready em {
+  visibility: visible;
+}
+
+.voice {
+  position: absolute;
+  right: 3cqw;
+  top: 2.8cqw;
+  display: flex;
+  gap: 1cqw;
+  align-items: center;
+  font-size: max(14px, 3.6cqw);
+  color: #ffe9a8;
+}
+
+.voice::before {
+  content: '';
+  width: 2.4cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(#fff6c8 0 30%, #f2b632 34% 60%, #0000 64%);
+  box-shadow: 0 0 1.4cqw #f2b632;
+}
+
+.voice.pop {
+  animation: pop 0.25s;
+}
+
+@keyframes pop {
+  50% {
+    transform: scale(1.35);
+  }
+}
+
+.tapes {
+  position: absolute;
+  right: 3cqw;
+  top: 8cqw;
+  color: #e8e0cc;
+}
+
+.progress {
+  position: absolute;
+  left: 30cqw;
+  right: 30cqw;
+  top: 3.6cqw;
+  height: 0.5cqw;
+  min-height: 2px;
+  background: #f0e6d244;
+}
+
+.progress i {
+  position: absolute;
+  top: 50%;
+  width: 1.4cqw;
+  height: 1.4cqw;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+
+.progress .jukebox {
+  background: var(--gold);
+}
+
+.progress .boss {
+  background: var(--blood);
+  border-radius: 2px;
+}
+
+.progress .door {
+  width: 1cqw;
+  height: 1.8cqw;
+  background: var(--ink);
+  border-radius: 1px;
+}
+
+.progress .me {
+  width: 2cqw;
+  height: 2cqw;
+  background: #8fd8ff;
+  box-shadow: 0 0 1cqw #8fd8ff;
+  border: max(1px, 0.3cqw) solid #fff;
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  top: 15%;
+  width: 80%;
+  transform: translateX(-50%);
+  text-align: center;
+  font: italic max(12px, 2.8cqw)/1.3 Spectral, serif;
+  color: #f4ead6;
+  text-shadow: 0 0 1cqw #000, 0 0 0.3cqw #000;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.toast.on {
+  opacity: 1;
+}
+
+.prompt {
+  position: absolute;
+  left: 50%;
+  top: 24%;
+  max-width: 80cqw;
+  transform: translateX(-50%);
+  text-align: center;
+  padding: 0.4em 0.7em;
+  background: #000b;
+  border: max(1px, 0.25cqw) solid #c9b48a88;
+}
+
+.boss {
+  position: absolute;
+  left: 18cqw;
+  right: 18cqw;
+  bottom: 5cqw;
+  font: max(12px, 2.6cqw)/1.2 Cinzel, serif;
+  color: #efe4cf;
+}
+
+.boss i {
+  position: relative;
+  display: block;
+  height: 1.2cqw;
+  margin-top: 0.6cqw;
+  background: #000a;
+  border: max(1px, 0.25cqw) solid #5a4a3a;
+}
+
+.boss i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: var(--health);
+  background: linear-gradient(#c0263a, #7a0e1c);
+}
+</style>

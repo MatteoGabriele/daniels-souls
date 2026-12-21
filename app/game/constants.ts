@@ -1,0 +1,11 @@
+export const VIEW_WIDTH = 320
+export const VIEW_HEIGHT = 180
+export const TILE = 16
+export const ROWS = 12
+export const COLS = 212
+export const WORLD_WIDTH = COLS * TILE
+export const WORLD_HEIGHT = ROWS * TILE
+export const GRAVITY = 980
+export const JUMP_SPEED = 318
+export const MAX_FALL_SPEED = 430
+export const MAX_FRAME_TIME = 0.033

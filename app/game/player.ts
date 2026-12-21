@@ -1,0 +1,131 @@
+import { sounds } from './audio/sounds'
+import { JUMP_SPEED, ROWS, TILE } from './constants'
+import { horizontalInput, type HeldActions } from './input'
+import { tileAt } from './level'
+import { isFloor, stepBody } from './physics'
+import { hasDoubleJump, maxHealth, speedBonus } from './state'
+import type { World } from './world'
+
+const RUN_SPEED = 92
+const DASH_SPEED = 240
+const GROUND_ACCELERATION = 1100
+const AIR_ACCELERATION = 700
+
+const runSpeed = (world: World) => RUN_SPEED * speedBonus(world.save)
+
+export function updatePlayer(world: World, held: HeldActions, dt: number): void {
+  const player = world.player
+  tickTimers(world, dt)
+  if (player.onGround) {
+    player.coyoteTime = 0.1
+    player.airJumps = 0
+    player.airDashReady = true
+  }
+
+  if (player.healTime > 0) updateHeal(world, dt)
+  else if (player.dashTime > 0) updateDash(world, dt)
+  else if (player.stunned <= 0) updateControl(world, held, dt)
+
+  stepBody(player, dt, world.gatesClosed, player.dashTime <= 0)
+  if (player.onGround && !player.wasOnGround) sounds.land()
+  player.wasOnGround = player.onGround
+  rememberSafeSpot(world)
+}
+
+function tickTimers(world: World, dt: number): void {
+  const player = world.player
+  player.invulnerable = Math.max(0, player.invulnerable - dt)
+  player.dashCooldown = Math.max(0, player.dashCooldown - dt)
+  player.stunned = Math.max(0, player.stunned - dt)
+  player.jumpBuffer = Math.max(0, player.jumpBuffer - dt)
+  player.coyoteTime = Math.max(0, player.coyoteTime - dt)
+}
+
+function updateHeal(world: World, dt: number): void {
+  const player = world.player
+  player.vx = 0
+  player.healTime -= dt
+  if (player.healTime > 0) return
+  player.healTime = 0
+  player.health = Math.min(maxHealth(world.save), player.health + 2)
+  sounds.heal()
+}
+
+function updateDash(world: World, dt: number): void {
+  const player = world.player
+  player.dashTime -= dt
+  player.vx = player.facing * DASH_SPEED * speedBonus(world.save)
+  player.vy = 0
+  player.trail.push({ x: player.x, y: player.y })
+  if (player.trail.length > 4) player.trail.shift()
+  if (player.dashTime > 0) return
+  player.trail = []
+  player.vx = player.facing * runSpeed(world) * 0.5
+}
+
+function updateControl(world: World, held: HeldActions, dt: number): void {
+  const player = world.player
+  const direction = horizontalInput(held)
+  const rooted = player.attack !== null && player.onGround
+  if (direction !== 0 && !rooted) player.facing = direction
+  const target = direction * runSpeed(world) * (rooted ? 0.35 : 1)
+  const acceleration = (player.onGround ? GROUND_ACCELERATION : AIR_ACCELERATION) * dt
+  player.vx += Math.max(-acceleration, Math.min(acceleration, target - player.vx))
+  if (direction !== 0) player.walkTime += dt
+  if (player.jumpBuffer > 0) tryJump(world)
+  if (!held.has('jump') && player.vy < -120) player.vy *= 0.82
+}
+
+function tryJump(world: World): void {
+  const player = world.player
+  if (player.coyoteTime > 0) {
+    player.vy = -JUMP_SPEED
+    player.coyoteTime = 0
+    player.jumpBuffer = 0
+    sounds.jump()
+    return
+  }
+  if (!hasDoubleJump(world.save) || player.airJumps > 0) return
+  player.vy = -JUMP_SPEED * 0.9
+  player.airJumps = 1
+  player.jumpBuffer = 0
+  sounds.doubleJump()
+  for (let i = 0; i < 8; i++) {
+    world.particles.push({ x: player.x, y: player.y, vx: (Math.random() - 0.5) * 80, vy: 20 + Math.random() * 30, life: 0.3, color: '#ffe9a8', gravity: 0, floor: null, size: 1 })
+  }
+}
+
+export function startDash(world: World, held: HeldActions): void {
+  const player = world.player
+  if (player.dashCooldown > 0 || player.healTime > 0) return
+  if (!player.onGround && !player.airDashReady) return
+  const direction = horizontalInput(held)
+  if (direction !== 0) player.facing = direction
+  player.dashTime = 0.18
+  player.dashCooldown = 0.45
+  player.invulnerable = Math.max(player.invulnerable, 0.2)
+  player.attack = null
+  if (!player.onGround) player.airDashReady = false
+  sounds.dash()
+}
+
+export function startHeal(world: World): boolean {
+  const player = world.player
+  if (!player.onGround || player.tapes <= 0 || player.healTime > 0) return false
+  if (player.health >= maxHealth(world.save)) return false
+  player.healTime = 0.6
+  player.tapes--
+  sounds.tape()
+  return true
+}
+
+function rememberSafeSpot(world: World): void {
+  const player = world.player
+  if (!player.onGround || player.dead) return
+  const row = Math.floor((player.y + 1) / TILE)
+  const left = Math.floor((player.x - 4) / TILE)
+  const right = Math.floor((player.x + 4) / TILE)
+  const firm = isFloor(left, row, world.gatesClosed) && isFloor(right, row, world.gatesClosed)
+  const nearGlass = row > 0 && row <= ROWS && (tileAt(left, row - 1) === '^' || tileAt(right, row - 1) === '^')
+  if (firm && !nearGlass) player.safeSpot = { x: player.x, y: player.y }
+}
