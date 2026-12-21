@@ -18,21 +18,50 @@ const GEORGE_TOP: SpriteRows = [
   '..kkkkkkk...',
 ]
 
+const LATE_TOP: SpriteRows = [
+  '............',
+  '...hHHHH....',
+  '..hHHYHYH...',
+  '..hHHHHHHH..',
+  '..hHHsssss..',
+  '..hHsaaaaa..',
+  '..hssagGGa..',
+  '..ssssssss..',
+  '..esssbbs...',
+  '.eeesbbbM...',
+  '..ekkwwk....',
+  '..kKkwwKk...',
+  '..kKkwwKk...',
+  '..kKkwwKk...',
+  '..kkkkkkk...',
+]
+
 const GEORGE_LEGS = {
   stand: ['...jjjjj....', '...jjjJj....', '...jj.jj....', '...jj.jj....', '..ooo.ooo...'],
   stepA: ['...jjjjj....', '..jjj.jjj...', '..jj...jj...', '.jj.....jj..', '.oo.....ooo.'],
   stepB: ['...jjjjj....', '...jjjjj....', '...jjjj.....', '...jjjj.....', '...oooo.....'],
   air: ['...jjjjj....', '..jjjjjjj...', '.jjj...jjj..', '.oo.....oo..', '............'],
+  stance: ['...jjjjj....', '..jjjJjjj...', '..jj...jj...', '.jj.....jj..', '.ooo....ooo.'],
 } satisfies Record<string, SpriteRows>
 
 export type LegPose = keyof typeof GEORGE_LEGS
-export type ArmPose = 'rest' | 'jab' | 'hook'
+export type ArmPose = 'rest' | 'jab' | 'hook' | 'grip'
+export type Look = 'faith' | 'late'
 
 export const GEORGE_COLORS: Palette = {
   Y: '#f3d08a', H: '#c98f4a', h: '#7a4a22', s: '#ebb48a', a: '#e8c050', g: '#2a2230', G: '#8fd8ff',
   b: '#8c6a54', M: '#a65a48', e: '#ffd84a', k: '#1b1920', K: '#4a4658', w: '#f2efe6',
   j: '#4a6ea8', J: '#2e4a78', o: '#6a4426',
 }
+
+const LATE_COLORS: Palette = {
+  Y: '#c8c2ca', H: '#6a6268', h: '#3a3236', s: '#ebb48a', a: '#0e0e12', g: '#0e0e12', G: '#5a4a78',
+  b: '#2a201c', M: '#a65a48', e: '#ffd84a', k: '#1c1c26', K: '#4a4a5e', w: '#7a1a28',
+  j: '#2a2a36', J: '#1a1a22', o: '#0a0a0e',
+}
+
+export const LOOK_COLORS: Record<Look, Palette> = { faith: GEORGE_COLORS, late: LATE_COLORS }
+const LOOK_TOPS: Record<Look, SpriteRows> = { faith: GEORGE_TOP, late: LATE_TOP }
 
 export interface GeorgePose {
   x: number
@@ -42,6 +71,7 @@ export interface GeorgePose {
   arm: ArmPose
   reach: number
   palette: Palette
+  look: Look
 }
 
 const GEORGE_WIDTH = 12
@@ -51,9 +81,10 @@ export function drawGeorge(ctx: CanvasRenderingContext2D, pose: GeorgePose): voi
   const left = pose.x - GEORGE_WIDTH / 2
   const top = pose.y - 20
   const flip = pose.facing < 0
-  drawSprite(ctx, GEORGE_TOP, pose.palette, left, top, flip)
-  drawSprite(ctx, GEORGE_LEGS[pose.legs], pose.palette, left, top + GEORGE_TOP.length, flip)
-  drawGeorgeArm(ctx, pose, left, top, flip)
+  const body = LOOK_TOPS[pose.look]
+  drawSprite(ctx, body, pose.palette, left, top, flip)
+  drawSprite(ctx, GEORGE_LEGS[pose.legs], pose.palette, left, top + body.length, flip)
+  if (pose.arm !== 'grip') drawGeorgeArm(ctx, pose, left, top, flip)
 }
 
 function drawGeorgeArm(ctx: CanvasRenderingContext2D, pose: GeorgePose, left: number, top: number, flip: boolean): void {
@@ -78,59 +109,4 @@ function drawGeorgeArm(ctx: CanvasRenderingContext2D, pose: GeorgePose, left: nu
   }
   const fistRow = 11 - lift(length)
   for (const [col, row] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) dot(SHOULDER_COL + length + col, fistRow + row, skin)
-}
-
-const BONE_TOP: SpriteRows = [
-  '..wwwww...',
-  '.wwwwwww..',
-  '.wwwEwwE..',
-  '.wwwwwwwn.',
-  '..wdwdwd..',
-  '...wwww...',
-  '....rr....',
-  '..wwwwww..',
-  '..wdwwdw..',
-  '..wwwwww..',
-  '...wwww...',
-]
-
-const BONE_LEGS = {
-  stand: ['...w..w...', '...w..w...', '..ww..ww..'],
-  step: ['...w..w...', '..w....w..', '.ww....ww.'],
-} satisfies Record<string, SpriteRows>
-
-export const BONE_COLORS: Palette = { w: '#e8e2cc', d: '#9a947e', E: '#1a1018', n: '#3a3028', r: '#c0263a' }
-export const BONE_WARNING_COLORS: Palette = { ...BONE_COLORS, E: '#ff3030' }
-
-export type BoneArm = 'rest' | 'raised' | 'lunge'
-
-export interface SkeletonPose {
-  x: number
-  y: number
-  facing: number
-  stepping: boolean
-  arm: BoneArm
-  palette: Palette
-  scale: number
-}
-
-const BONE_WIDTH = 10
-const BONE_HEIGHT = BONE_TOP.length + 3
-
-export function drawSkeleton(ctx: CanvasRenderingContext2D, pose: SkeletonPose): void {
-  const s = pose.scale
-  const left = pose.x - (BONE_WIDTH / 2) * s
-  const top = pose.y - BONE_HEIGHT * s
-  const flip = pose.facing < 0
-  const dot = (col: number, row: number, color: string, width = 1, height = 1) => {
-    const drawCol = flip ? BONE_WIDTH - col - width : col
-    fillRect(ctx, color, left + drawCol * s, top + row * s, width * s, height * s)
-  }
-  drawSprite(ctx, BONE_TOP, pose.palette, left, top, flip, s)
-  drawSprite(ctx, pose.stepping ? BONE_LEGS.step : BONE_LEGS.stand, pose.palette, left, top + BONE_TOP.length * s, flip, s)
-
-  const bone = pose.palette.w ?? '#fff'
-  if (pose.arm === 'rest') dot(8, 7, bone, 1, 4)
-  if (pose.arm === 'raised') dot(8, 3, bone, 1, 5)
-  if (pose.arm === 'lunge') dot(8, 7, bone, 4, 1)
 }

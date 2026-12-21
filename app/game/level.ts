@@ -83,7 +83,19 @@ const atColumn = (col: number): Point => ({ x: col * TILE + 8, y: floorY(col) })
 
 export const jukeboxes: Point[] = [3, 74, 159].map(atColumn)
 
-export const skeletonSpawns: number[] = [15, 29, 38, 49, 56, 68, 79, 100, 106, 111, 116, 126, 136, 140, 152, 157]
+export const paparazzoSpawns: number[] = [15, 29, 38, 49, 56, 68, 79, 102, 108, 113, 126, 136, 140, 152, 157]
+
+export const crackedWalls: number[] = [61]
+
+export const danceFloor = { left: 100, panelWidth: 3, panels: 6 }
+
+export const vipCurtain = 118
+
+export const bouncer: Point = { x: (vipCurtain - 1) * TILE + 10, y: floorY(vipCurtain - 1) }
+
+export const mirrorBall: Point = { x: 109 * TILE + 8, y: 22 }
+
+export const isOnDanceFloor = (col: number) => col >= danceFloor.left && col < vipCurtain
 
 export const voiceCaches: VoiceCache[] = [[28, 1], [84, 2], [147, 1], [152, 2], [153, 2], [154, 2], [155, 2]].map(
   ([col = 0, count = 1], id) => ({ id, col, count }),
@@ -91,11 +103,13 @@ export const voiceCaches: VoiceCache[] = [[28, 1], [84, 2], [147, 1], [152, 2], 
 
 export const signs: Sign[] = [
   [6, 'A / D or arrows to walk. Space to jump.'],
-  [12, 'J or X to punch. Skeletons lunge when their eyes go red.'],
+  [12, 'J or X to punch. A red light on a camera means a flash.'],
   [17, 'Mind the gap. Falling hurts.'],
   [36, 'K or Shift to dash. You can dash straight through an attack.'],
-  [62, "Land on a skeleton's head to stomp it. Hold jump to bounce higher."],
+  [60, 'A cracked wall. Punch it down.'],
+  [63, 'Land on a head to stomp it. Hold jump to bounce higher.'],
   [87, 'Broken glass. Jump it.'],
+  [98, 'VIP floor. Ahead.'],
   [150, 'Something glitters up there. Too high, for now.'],
   [158, 'Behind the shutter, something golden hums.'],
 ].map(([col, text]) => ({ ...atColumn(Number(col)), text: String(text) }))

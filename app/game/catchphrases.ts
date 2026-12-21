@@ -1,21 +1,21 @@
 import { say, type World } from './world'
 
 const CATCHPHRASES = [
+  'Wham!',
+  'Jitterbug!',
+  'Go-go!',
+  'Faith, baby!',
+  'Have faith!',
+  'Freedom!',
+  'Ooh, careless!',
+  'Choose life!',
   "I'm your man!",
-  'Careless? Me? Never!',
-  'Wake me up!',
-  'Freedom, baby!',
-  'Too funky, darling!',
-  'Fastlove, coming through!',
-  'Club Tropicana, darling!',
-  'One more try!',
-  'Go-go, George!',
-  'Last Christmas? Not today.',
-  'Everything she wants!',
-  'Jitterbug, baby!',
-  'Father Figure, ooh!',
-  'Outside? Not yet!',
-  'Monkey business!',
+  'Too funky!',
+  'Fastlove!',
+  'Father Figure!',
+  'Yeah, baby!',
+  'Sax solo!',
+  'Shake it, George!',
 ]
 
 export function sayCatchphrase(world: World): void {

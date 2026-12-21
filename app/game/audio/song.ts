@@ -1,37 +1,48 @@
 import { playDrums } from './drums'
-import { midiToFrequency, noise, organ, tone } from './synth'
+import { midiToFrequency, noise, organ, strum, tone } from './synth'
 import { STEP, STEPS_PER_BAR, SWING } from './tempo'
 import { playVoiceLayers } from './voiceLayers'
 
 export const CHORDS = {
-  A: [45, 57, 61, 64, 68],
-  Fsm: [42, 54, 57, 61, 64],
-  D: [50, 62, 66, 69, 73],
-  Bm: [47, 59, 62, 66, 69],
-  Csm: [49, 61, 64, 68, 71],
-  E: [40, 59, 64, 68, 71],
+  E: [40, 56, 59, 64, 68],
+  A: [45, 57, 61, 64, 69],
+  B: [47, 59, 63, 66, 71],
+  Csm: [49, 56, 61, 64, 68],
+  Fsm: [42, 54, 57, 61, 66],
+  Gs7: [44, 56, 60, 63, 66],
 } as const
 
-type ChordName = keyof typeof CHORDS
-type Phrase = [step: number, note: number, length: number][]
+export type ChordName = keyof typeof CHORDS
+export type Phrase = [step: number, note: number, length: number][]
 
-export const INTRO_BARS: ChordName[] = ['A', 'Fsm', 'D', 'E']
-export const MAIN_BARS: ChordName[] = ['A', 'A', 'D', 'D', 'Bm', 'Csm', 'D', 'E']
+export const INTRO_BARS: ChordName[] = ['E', 'A', 'E', 'B']
+export const MAIN_BARS: ChordName[] = ['E', 'E', 'A', 'E', 'Csm', 'A', 'B', 'B']
 
 const HOOK: Phrase[] = [
-  [[2, 73, 1], [3, 76, 1], [4, 78, 4], [10, 76, 1], [11, 78, 1], [12, 81, 4]],
-  [[0, 80, 2], [2, 78, 2], [4, 76, 6], [12, 73, 2], [14, 71, 2]],
-  [[2, 74, 1], [3, 78, 1], [4, 81, 4], [10, 78, 1], [11, 81, 1], [12, 85, 4]],
-  [[0, 83, 2], [2, 81, 2], [4, 78, 6], [12, 76, 4]],
-  [[2, 74, 1], [3, 76, 1], [4, 78, 2], [6, 81, 2], [8, 78, 4], [12, 76, 4]],
-  [[0, 76, 2], [2, 73, 2], [4, 76, 2], [6, 80, 2], [8, 76, 4], [12, 73, 4]],
-  [[2, 73, 1], [3, 76, 1], [4, 78, 4], [10, 81, 1], [11, 83, 1], [12, 85, 4]],
-  [[0, 83, 4], [4, 80, 4], [8, 76, 8]],
+  [[0, 71, 2], [3, 74, 1], [4, 76, 3], [8, 74, 1], [9, 71, 1], [10, 69, 2], [12, 71, 4]],
+  [[3, 64, 1], [4, 67, 1], [5, 68, 3], [10, 64, 2], [12, 71, 4]],
+  [[0, 73, 2], [3, 76, 1], [4, 78, 3], [8, 76, 1], [9, 73, 1], [10, 71, 2], [12, 73, 4]],
+  [[3, 64, 1], [4, 67, 1], [5, 68, 3], [10, 71, 2], [12, 64, 4]],
+  [[0, 73, 4], [4, 76, 2], [6, 73, 2], [8, 80, 4], [12, 78, 2], [14, 76, 2]],
+  [[0, 73, 3], [3, 71, 1], [4, 69, 4], [10, 73, 1], [11, 76, 1], [12, 78, 4]],
+  [[0, 78, 2], [2, 75, 2], [4, 78, 2], [6, 81, 6], [12, 78, 2], [14, 75, 2]],
+  [[0, 76, 3], [3, 75, 1], [4, 71, 4], [10, 66, 1], [11, 68, 1]],
 ]
 
-const BASS_STEPS: Record<number, number> = { 0: 0, 3: 12, 4: 0, 6: 12, 8: 0, 11: 12, 12: 0, 14: 12 }
-const STAB_STEPS = [3, 6, 10]
-const MARIMBA_ORDER = [0, 2, 1, 3, 2, 4, 3, 1]
+const SOLO: Phrase[] = [
+  [[0, 83, 6], [6, 80, 2], [8, 78, 8]],
+  [[0, 76, 4], [4, 78, 2], [6, 76, 2], [8, 71, 8]],
+  [[0, 81, 6], [6, 80, 2], [8, 76, 8]],
+  [[0, 78, 4], [4, 76, 2], [6, 74, 2], [8, 76, 8]],
+  [[0, 80, 6], [6, 78, 2], [8, 76, 4], [12, 73, 4]],
+  [[0, 76, 6], [6, 73, 2], [8, 69, 8]],
+  [[0, 75, 4], [4, 78, 4], [8, 81, 6], [14, 80, 2]],
+  [[0, 78, 12]],
+]
+
+const JUNGLE_STRUM_STEPS = [0, 3, 6, 10, 12]
+const BOOGIE_MAJOR = [0, 4, 7, 9, 10, 9, 7, 4]
+const BOOGIE_MINOR = [0, 3, 7, 8, 10, 8, 7, 3]
 
 export interface SongPosition {
   step: number
@@ -45,7 +56,7 @@ export interface SongPosition {
 
 export function chordFor(bars: ChordName[], bar: number): readonly number[] {
   const index = ((bar % bars.length) + bars.length) % bars.length
-  return CHORDS[bars[index] ?? 'A']
+  return CHORDS[bars[index] ?? 'E']
 }
 
 export function playOrganBar(time: number, position: SongPosition, lastIntroBar: boolean): void {
@@ -54,7 +65,7 @@ export function playOrganBar(time: number, position: SongPosition, lastIntroBar:
   if (step !== 0) return
   const length = STEP * STEPS_PER_BAR * (lastIntroBar ? 0.5 : 0.98)
   organ(time, chord.slice(1), length, output, 0.05)
-  const pedal = midiToFrequency(chord[0] ?? 45)
+  const pedal = midiToFrequency(chord[0] ?? 40)
   tone('triangle', pedal, pedal, time, length, 0.12, output, { attack: 0.2, hold: 0.85 })
 }
 
@@ -62,50 +73,63 @@ export function playGroove(time: number, position: SongPosition): void {
   const { step, bar, loop, output, echo } = position
   const swung = time + (step % 2 ? STEP * SWING : 0)
   const chord = chordFor(MAIN_BARS, bar)
-  const breakdown = loop % 4 === 2
+  const breakdown = loop % 4 === 2 && position.voiceLevel < 0.75
 
-  playDrums(time, swung, step, position.bossBeat, output)
+  playDrums(time, swung, step, position.bossBeat, breakdown, output)
   playVoiceLayers({ time, swung, step, chord, level: position.voiceLevel, output, echo })
-  playBass(swung, chord, step, output)
-  if (STAB_STEPS.includes(step)) playStab(swung, chord, output)
-  if (breakdown) playMarimba(swung, chord, step, echo)
-  else playHook(swung, bar, step, loop % 4 === 3 || position.voiceLevel >= 0.75, echo)
-  if (bar === MAIN_BARS.length - 1 && step === 14) noise(time, 0.25, 0.1, true, output)
-}
-
-function playBass(time: number, chord: readonly number[], step: number, output?: AudioNode): void {
-  const octave = BASS_STEPS[step]
-  if (octave === undefined) return
-  const root = chord[0] ?? 45
-  const frequency = midiToFrequency(36 + ((root - 36) % 12) + octave)
-  tone('triangle', frequency, frequency, time, STEP * 1.1, octave ? 0.15 : 0.22, output, { hold: 0.5 })
-}
-
-function playStab(time: number, chord: readonly number[], output?: AudioNode): void {
-  for (const note of chord.slice(1)) {
-    const frequency = midiToFrequency(note)
-    tone(0.25, frequency, frequency, time, STEP * 1.4, 0.016, output, { hold: 0.35 })
+  if (breakdown) {
+    playBreakdown(time, chord, bar, step, output, echo)
+    return
   }
+  playBoogieBass(swung, chord, step, output)
+  if (JUNGLE_STRUM_STEPS.includes(step)) playStrum(swung, chord, step, echo)
+  playLead(HOOK, swung, bar, step, loop % 4 === 3, echo)
+  if (bar === MAIN_BARS.length - 1 && step === 12 && loop % 2 === 1) playShout(time, output)
+  if (bar === 0 && step === 0) noise(time, 0.3, 0.06, true, output)
 }
 
-function playMarimba(time: number, chord: readonly number[], step: number, echo?: AudioNode): void {
-  const notes = chord.slice(1)
-  const note = (notes[MARIMBA_ORDER[step % MARIMBA_ORDER.length] ?? 0] ?? 64) + 12
-  const frequency = midiToFrequency(note)
-  tone('triangle', frequency, frequency, time, STEP * 0.9, 0.06, echo, { hold: 0.1 })
+function playBreakdown(time: number, chord: readonly number[], bar: number, step: number, output?: AudioNode, echo?: AudioNode): void {
+  if (step === 0) {
+    const root = midiToFrequency(chord[0] ?? 40)
+    tone('triangle', root, root, time, STEP * 15, 0.14, output, { attack: 0.05, hold: 0.8 })
+    for (const note of chord.slice(1)) {
+      const frequency = midiToFrequency(note)
+      tone(0.5, frequency, frequency, time, STEP * 15, 0.012, output, { attack: 0.3, hold: 0.8 })
+    }
+  }
+  playLead(SOLO, time, bar, step, false, echo)
 }
 
-function playHook(time: number, bar: number, step: number, harmony: boolean, echo?: AudioNode): void {
-  for (const [noteStep, note, length] of HOOK[bar] ?? []) {
+function playBoogieBass(time: number, chord: readonly number[], step: number, output?: AudioNode): void {
+  if (step % 2 !== 0) return
+  const root = chord[0] ?? 40
+  const minor = chord.some((note) => (note - root) % 12 === 3)
+  const pattern = minor ? BOOGIE_MINOR : BOOGIE_MAJOR
+  const frequency = midiToFrequency(36 + ((root - 36) % 12) + (pattern[step / 2] ?? 0))
+  tone('triangle', frequency, frequency, time, STEP * 1.6, step % 4 === 0 ? 0.2 : 0.15, output, { hold: 0.5 })
+}
+
+function playStrum(time: number, chord: readonly number[], step: number, echo?: AudioNode): void {
+  const accent = step === 0 || step === 12
+  strum(time, chord.slice(1), echo, accent ? 0.022 : 0.015, accent ? 0.14 : 0.08, 0.125, 0.01)
+}
+
+export function playLead(phrases: Phrase[], time: number, bar: number, step: number, harmony: boolean, echo?: AudioNode): void {
+  for (const [noteStep, note, length] of phrases[bar] ?? []) {
     if (noteStep !== step) continue
     playSaxNote(time, note, STEP * length, 0.05, echo)
-    if (harmony) playSaxNote(time, note + 12, STEP * length, 0.02, echo)
+    if (harmony) playSaxNote(time, note - 5, STEP * length, 0.025, echo)
   }
 }
 
 function playSaxNote(time: number, note: number, length: number, volume: number, echo?: AudioNode): void {
   const target = midiToFrequency(note)
   const body = midiToFrequency(note - 12)
-  tone(0.25, midiToFrequency(note - 1), target, time, length, volume, echo, { slide: 0.035, hold: 0.7, vibrato: 5, vibratoRate: 5.5, vibratoDelay: Math.min(0.2, length * 0.5) })
+  tone(0.25, midiToFrequency(note - 1), target, time, length, volume, echo, { slide: 0.04, hold: 0.7, vibrato: 6, vibratoRate: 5.5, vibratoDelay: Math.min(0.22, length * 0.5) })
   tone('triangle', body, body, time, length, volume * 0.8, undefined, { hold: 0.7 })
+}
+
+function playShout(time: number, output?: AudioNode): void {
+  for (const [from, to] of [[620, 420], [470, 320], [930, 640]] as const) tone(0.5, from, to, time, 0.16, 0.035, output, { hold: 0.4 })
+  noise(time, 0.06, 0.08, false, output)
 }

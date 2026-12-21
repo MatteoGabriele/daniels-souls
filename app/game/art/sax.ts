@@ -35,17 +35,6 @@ const SAX_BOSS: SpriteRows = [
   '......gggggg......',
 ]
 
-const SMALL_SAX: SpriteRows = [
-  'k....',
-  '.n...',
-  '.GG..',
-  '.GH..',
-  '.GH..',
-  '.GH.H',
-  '.GHGG',
-  '..GG.',
-]
-
 const NOTE: SpriteRows = ['..#..', '..##.', '..#.#', '..#..', '###..', '##...']
 
 const SAX_COLORS: Palette = {
@@ -77,15 +66,4 @@ export function drawSaxWarningGlow(ctx: Ctx, enemy: Enemy): void {
 export function drawNoteShot(ctx: Ctx, note: NoteShot): void {
   addGlow(ctx, 'rgba(255,120,200,.45)', note.x, note.y - 3, 6)
   drawSprite(ctx, NOTE, NOTE_COLORS, note.x - 2, note.y - 6)
-}
-
-export function drawWornSax(ctx: Ctx, x: number, y: number, facing: number): void {
-  drawSprite(ctx, SMALL_SAX, SAX_COLORS, x - facing * 7 - 2, y - 21, facing < 0)
-}
-
-export function drawDroppedSax(ctx: Ctx, x: number, y: number, clock: number): void {
-  const bob = Math.round(Math.sin(clock * 3) * 1.5)
-  addGlow(ctx, 'rgba(255,210,90,.55)', x, y - 6, 14)
-  fillEllipse(ctx, x, y, 4, 1, 'rgba(0,0,0,.35)')
-  drawSprite(ctx, SMALL_SAX, SAX_COLORS, x - 2, y - 11 + bob)
 }

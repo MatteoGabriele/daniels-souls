@@ -120,7 +120,6 @@ function drawProps(ctx: Ctx): void {
   drawFlamingo(ctx, 27 * TILE, floorY(28))
   for (const col of [8, 24, 47, 58]) drawPalm(ctx, col * TILE, floorY(col))
   for (const col of [11, 52]) drawLounger(ctx, col * TILE, floorY(col))
-  for (let col = 100; col <= 118; col++) fillRect(ctx, col % 2 ? '#3a2a5a' : '#5a3a7a', col * TILE, floorY(col), TILE, 4)
   for (const sign of signs) drawSignpost(ctx, sign.x, sign.y)
   for (const box of jukeboxes) drawJukebox(ctx, box.x, box.y)
   drawStaffDoor(ctx, exitDoor.x, exitDoor.y)

@@ -3,19 +3,23 @@ import { sounds } from './audio/sounds'
 import { playVoiceChime } from './audio/voiceChime'
 import { sayCatchphrase } from './catchphrases'
 import { ROWS, TILE, WORLD_HEIGHT } from './constants'
-import type { Enemy, Essence } from './entities'
-import { tileAt } from './level'
+import type { Attack, Enemy, Essence } from './entities'
+import { arena, tileAt } from './level'
+import { attackProgress, attackStyle } from './attacks'
 import { boxOf, overlaps, type Box } from './physics'
 import { encoreGoal, punchDamage } from './state'
+import { launchSword } from './swordDrop'
+import { strikeWalls } from './walls'
 import { burst, say, showToast, type World } from './world'
 
 export function startPunch(world: World, combo = 0): void {
   const player = world.player
   if (player.healTime > 0) return
   turnToNearbyEnemy(world)
-  const duration = combo === 2 ? 0.3 : 0.22
-  player.attack = { combo, timeLeft: duration, duration, struck: new Set(), queued: false }
-  sounds.swing(combo)
+  const duration = attackStyle(world.save).durations[combo] ?? 0.22
+  player.attack = { combo, timeLeft: duration, duration, struck: new Set(), wallStruck: false, queued: false }
+  if (world.save.hasSword) sounds.swordSwing(combo)
+  else sounds.swing(combo)
 }
 
 function turnToNearbyEnemy(world: World): void {
@@ -37,27 +41,29 @@ export function updateAttack(world: World, dt: number): void {
   const attack = player.attack
   if (!attack) return
   attack.timeLeft -= dt
-  const elapsed = attack.duration - attack.timeLeft
-  if (elapsed > 0.04 && elapsed < 0.15) strikeEnemies(world, attackBox(world))
+  const style = attackStyle(world.save)
+  const progress = attackProgress(attack)
+  if (progress > style.strikeFrom && progress < style.strikeTo) strike(world, attack)
   if (attack.timeLeft > 0) return
   player.attack = null
   if (attack.queued && attack.combo < 2) startPunch(world, attack.combo + 1)
 }
 
-function attackBox(world: World): Box {
-  const player = world.player
-  const front = player.facing > 0 ? player.x : player.x - 18
-  return { left: front, top: player.y - 17, right: front + 18, bottom: player.y - 4 }
+function strike(world: World, attack: Attack): void {
+  const hitbox = attackStyle(world.save).box(world.player)
+  strikeEnemies(world, attack, hitbox)
+  if (!attack.wallStruck) attack.wallStruck = strikeWalls(world, hitbox, comboDamage(world, attack))
 }
 
-function strikeEnemies(world: World, hitbox: Box): void {
+const comboDamage = (world: World, attack: Attack) => punchDamage(world.save) * attackStyle(world.save).damage * (attack.combo === 2 ? 1.5 : 1)
+
+function strikeEnemies(world: World, attack: Attack, hitbox: Box): void {
   const player = world.player
-  const attack = player.attack
-  if (!attack) return
+  const style = attackStyle(world.save)
   for (const enemy of world.enemies) {
     if (enemy.dead || attack.struck.has(enemy) || !overlaps(hitbox, boxOf(enemy))) continue
     attack.struck.add(enemy)
-    damageEnemy(world, enemy, punchDamage(world.save) * (attack.combo === 2 ? 1.5 : 1), player.facing, attack.combo === 2 ? 160 : 90)
+    damageEnemy(world, enemy, comboDamage(world, attack), player.facing, attack.combo === 2 ? style.finisherKnockback : style.knockback)
   }
 }
 
@@ -83,32 +89,37 @@ function defeatEnemy(world: World, enemy: Enemy): void {
   const big = enemy.kind === 'sax'
   enemy.dead = true
   world.save.kills++
-  sounds.bones()
+  sounds.cameraSmash()
   for (let i = 0; i < (big ? 20 : 10); i++) {
     world.particles.push({
       x: enemy.x + (Math.random() - 0.5) * 8, y: enemy.y - 8, vx: (Math.random() - 0.5) * 120, vy: -60 - Math.random() * 60,
-      life: 1.6 + Math.random(), color: Math.random() < 0.7 ? '#e8e2cc' : '#9a947e', gravity: 300, floor: enemy.y, size: Math.random() < 0.5 ? 2 : 1,
+      life: 1.6 + Math.random(), color: debrisColor(big), gravity: 300, floor: enemy.y, size: Math.random() < 0.5 ? 2 : 1,
     })
   }
   world.smokes.push({
     x: enemy.x, y: enemy.y, time: 0, voice: big ? 8 : Math.random() < 0.3 ? 2 : 1,
     puffs: Array.from({ length: big ? 26 : 14 }, () => ({ angle: Math.random() * Math.PI * 2, radius: 4 + Math.random() * (big ? 16 : 9), size: 2 + Math.random() * 2 })),
   })
-  if (big) saxDefeated(world, enemy)
+  if (big) bossDefeated(world, enemy)
 }
 
-function saxDefeated(world: World, enemy: Enemy): void {
+function debrisColor(big: boolean): string {
+  if (big) return Math.random() < 0.7 ? '#f2b632' : '#7a4a10'
+  return ['#8a7450', '#1b1920', '#8fd8ff', '#c0263a'][Math.floor(Math.random() * 4)] ?? '#8a7450'
+}
+
+function bossDefeated(world: World, enemy: Enemy): void {
   world.save.bossDefeated = true
-  world.save.saxDrop = { x: enemy.x, y: enemy.y }
-  world.gatesClosed = false
+  const arenaCenter = ((arena.left + arena.right) / 2) * TILE
+  world.save.swordDrop = launchSword(enemy.x, enemy.y, Math.sign(arenaCenter - enemy.x) || 1)
+  world.freeze = 0.25
+  world.shake = 10
+  burst(world, enemy.x, enemy.y - 30, '#ffffff', 30, 140)
+  sounds.swordPop()
   setBossBeat(false)
   world.hud.bossVisible = false
   world.hud.bossBubble.visible = false
-  window.setTimeout(() => {
-    showToast(world, 'The shutters lift. A golden sax lies on the floor.')
-    sounds.shutter()
-    sounds.door()
-  }, 900)
+  showToast(world, 'The brass melts into a blade. Take it.')
 }
 
 export function hurtPlayer(world: World, fromX: number, amount = 1): void {

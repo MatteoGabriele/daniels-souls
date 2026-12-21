@@ -8,4 +8,5 @@ export const WORLD_HEIGHT = ROWS * TILE
 export const GRAVITY = 980
 export const JUMP_SPEED = 318
 export const MAX_FALL_SPEED = 430
+export const MAX_CROSSES = 3
 export const MAX_FRAME_TIME = 0.033

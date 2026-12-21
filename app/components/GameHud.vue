@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { TILE, WORLD_WIDTH } from '~/game/constants'
+import { MAX_CROSSES, TILE, WORLD_WIDTH } from '~/game/constants'
 import type { HudState } from '~/game/hud'
 import { arena, exitDoor, jukeboxes } from '~/game/level'
 
@@ -42,15 +42,18 @@ watch(
       <i class="me" :style="{ left: `${hud.progress * 100}%` }" />
     </div>
     <div ref="voiceCounter" class="voice">{{ hud.voice }}</div>
-    <div class="tapes">Mixtapes ×{{ hud.tapes }}</div>
+    <div class="crosses" :aria-label="`${hud.crosses} Faith crosses`">
+      <i v-for="i in MAX_CROSSES" :key="i" :class="{ empty: i > hud.crosses }" />
+    </div>
     <div class="toast" :class="{ on: hud.toastVisible }">{{ hud.toast }}</div>
     <div v-if="hud.prompt" class="prompt">{{ hud.prompt }}</div>
     <div v-if="hud.bossVisible" class="boss">
-      The Careless Whisperer
+      {{ hud.bossName }}
       <i :style="{ '--health': `${hud.bossHealth * 100}%` }" />
     </div>
     <SpeechBubble :bubble="hud.bubble" loud />
     <SpeechBubble :bubble="hud.bossBubble" speaker="The Careless Whisperer" />
+    <SpeechBubble :bubble="hud.bouncerBubble" speaker="The Bouncer" />
   </div>
 </template>
 
@@ -146,11 +149,26 @@ watch(
   }
 }
 
-.tapes {
+.crosses {
   position: absolute;
   right: 3cqw;
   top: 8cqw;
-  color: #e8e0cc;
+  display: flex;
+  gap: 1cqw;
+}
+
+.crosses i {
+  width: 2cqw;
+  height: 3cqw;
+  background:
+    linear-gradient(#fff6c8, #f2b632) 50% 0 / 30% 100% no-repeat,
+    linear-gradient(90deg, #f2b632, #fff6c8, #f2b632) 0 30% / 100% 26% no-repeat;
+  filter: drop-shadow(0 0 0.8cqw #f2b632aa);
+}
+
+.crosses .empty {
+  opacity: 0.25;
+  filter: grayscale(1);
 }
 
 .progress {

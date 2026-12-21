@@ -33,7 +33,7 @@ function updateEssences(world: World, dt: number): void {
     const nextY = essence.y + essence.vy * dt
     const col = Math.floor(essence.x / TILE)
     const row = Math.floor(nextY / TILE)
-    if (essence.vy > 0 && isFloor(col, row, world.gatesClosed) && essence.y <= row * TILE + 1) {
+    if (essence.vy > 0 && isFloor(col, row, world.blocked) && essence.y <= row * TILE + 1) {
       essence.y = row * TILE
       essence.onGround = true
       essence.age = 0
@@ -66,8 +66,8 @@ function updateWaves(world: World, dt: number): void {
     wave.time += dt
     wave.x += wave.direction * WAVE_SPEED * dt
     const col = Math.floor((wave.x + wave.direction * 4) / TILE)
-    const blocked = isSolid(col, Math.floor((wave.y - 4) / TILE), world.gatesClosed)
-    const grounded = isFloor(col, Math.floor((wave.y + 1) / TILE), world.gatesClosed)
+    const blocked = isSolid(col, Math.floor((wave.y - 4) / TILE), world.blocked)
+    const grounded = isFloor(col, Math.floor((wave.y + 1) / TILE), world.blocked)
     return !blocked && grounded && wave.time < 3
   })
 }

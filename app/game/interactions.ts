@@ -2,10 +2,15 @@ import { setBossBeat } from './audio/music'
 import { sounds } from './audio/sounds'
 import { TILE } from './constants'
 import { createSaxBoss } from './entities'
-import { arena, exitDoor, jukeboxes, signs } from './level'
+import { letIntoVip } from './danceFloor'
+import { startHorde } from './horde'
+import { arena, bouncer, exitDoor, jukeboxes, signs } from './level'
 import { showToast, type World } from './world'
 
 export type Place = 'jukebox' | 'door' | null
+
+const BOUNCER_DISTANCE = 48
+const REMATCH_PAUSE = 1
 
 export function nearbyJukebox(world: World): number {
   const player = world.player
@@ -14,12 +19,13 @@ export function nearbyJukebox(world: World): number {
 
 export function nearbyPlace(world: World): Place {
   if (nearbyJukebox(world) >= 0) return 'jukebox'
-  if (world.save.hasSax && Math.abs(world.player.x - exitDoor.x) < 14) return 'door'
+  if (world.save.hordeCleared && Math.abs(world.player.x - exitDoor.x) < 14) return 'door'
   return null
 }
 
 export function updateInteractions(world: World): void {
   lightJukeboxes(world)
+  meetBouncer(world)
   enterArena(world)
   world.hud.prompt = promptText(world)
 }
@@ -34,12 +40,24 @@ function lightJukeboxes(world: World): void {
   })
 }
 
+function meetBouncer(world: World): void {
+  if (!world.save.floorLit && Math.abs(world.player.x - bouncer.x) < BOUNCER_DISTANCE) letIntoVip(world)
+}
+
 function enterArena(world: World): void {
   const x = world.player.x
-  if (world.gatesClosed || world.save.bossDefeated) return
-  if (x < (arena.left + 4) * TILE || x > arena.right * TILE) return
+  if (world.gatesClosed || x < (arena.left + 4) * TILE || x > arena.right * TILE) return
+  if (!world.save.bossDefeated) summonBoss(world)
+  else if (world.save.hasSword && !world.save.hordeCleared) {
+    startHorde(world, REMATCH_PAUSE)
+    sounds.shutter()
+  }
+}
+
+function summonBoss(world: World): void {
   world.gatesClosed = true
   world.enemies.push(createSaxBoss(180 * TILE))
+  world.hud.bossName = 'The Careless Whisperer'
   world.hud.bossVisible = true
   world.timers.bossBubble = 3.3
   sounds.shutter()

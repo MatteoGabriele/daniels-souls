@@ -26,7 +26,7 @@ export function updatePlayer(world: World, held: HeldActions, dt: number): void 
   else if (player.dashTime > 0) updateDash(world, dt)
   else if (player.stunned <= 0) updateControl(world, held, dt)
 
-  stepBody(player, dt, world.gatesClosed, player.dashTime <= 0)
+  stepBody(player, dt, world.blocked, player.dashTime <= 0)
   if (player.onGround && !player.wasOnGround) sounds.land()
   player.wasOnGround = player.onGround
   rememberSafeSpot(world)
@@ -111,11 +111,11 @@ export function startDash(world: World, held: HeldActions): void {
 
 export function startHeal(world: World): boolean {
   const player = world.player
-  if (!player.onGround || player.tapes <= 0 || player.healTime > 0) return false
+  if (!player.onGround || player.crosses <= 0 || player.healTime > 0) return false
   if (player.health >= maxHealth(world.save)) return false
   player.healTime = 0.6
-  player.tapes--
-  sounds.tape()
+  player.crosses--
+  sounds.crossChime()
   return true
 }
 
@@ -125,7 +125,7 @@ function rememberSafeSpot(world: World): void {
   const row = Math.floor((player.y + 1) / TILE)
   const left = Math.floor((player.x - 4) / TILE)
   const right = Math.floor((player.x + 4) / TILE)
-  const firm = isFloor(left, row, world.gatesClosed) && isFloor(right, row, world.gatesClosed)
+  const firm = isFloor(left, row, world.blocked) && isFloor(right, row, world.blocked)
   const nearGlass = row > 0 && row <= ROWS && (tileAt(left, row - 1) === '^' || tileAt(right, row - 1) === '^')
   if (firm && !nearGlass) player.safeSpot = { x: player.x, y: player.y }
 }

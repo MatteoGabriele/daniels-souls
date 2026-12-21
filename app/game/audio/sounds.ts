@@ -6,6 +6,8 @@ function saxTone(start: number, pitch: number, duration: number, volume: number)
   tone('triangle', note(pitch - 12), note(pitch - 12), start, duration, volume, undefined, { hold: 0.6 })
 }
 
+const PANEL_NOTES = [64, 66, 68, 71, 73, 76]
+
 export const sounds = {
   jump: () => playNow((t) => tone(0.5, note(60), note(67), t, 0.09, 0.05, undefined, { slide: 0.07 })),
   doubleJump: () => playNow((t) => tone(0.25, note(67), note(76), t, 0.1, 0.05, undefined, { slide: 0.08 })),
@@ -20,14 +22,17 @@ export const sounds = {
     tone(0.5, 1400, 700, t, 0.05, 0.06)
     kick(t, undefined, 0.3)
   }),
-  bones: () => playNow((t) => {
+  cameraSmash: () => playNow((t) => {
     for (let i = 0; i < 6; i++) {
       noise(t + i * 0.045, 0.025, 0.18)
       tone(0.25, 1200 + Math.random() * 900, 600, t + i * 0.045, 0.03, 0.04)
     }
   }),
-  rattle: () => playNow((t) => {
-    for (let i = 0; i < 3; i++) noise(t + i * 0.05, 0.02, 0.12)
+  flashCharge: () => playNow((t) => tone('triangle', 900, 3400, t, 0.42, 0.035, undefined, { slide: 0.4 })),
+  cameraSnap: () => playNow((t) => {
+    noise(t, 0.012, 0.35)
+    tone(0.125, 2600, 1800, t, 0.03, 0.05)
+    noise(t + 0.07, 0.02, 0.22)
   }),
   hurt: () => playNow((t) => {
     tone(0.5, 330, 110, t, 0.22, 0.1)
@@ -43,9 +48,8 @@ export const sounds = {
   heal: () => playNow((t) => {
     ;[72, 76, 79, 84].forEach((pitch, i) => tone(0.25, note(pitch), note(pitch), t + i * 0.05, 0.12, 0.07))
   }),
-  tape: () => playNow((t) => {
-    noise(t, 0.02, 0.25)
-    tone(0.5, 200, 300, t + 0.04, 0.25, 0.04)
+  crossChime: () => playNow((t) => {
+    ;[84, 91, 96].forEach((pitch, i) => tone('triangle', note(pitch), note(pitch), t + i * 0.08, 0.4, 0.05))
   }),
   slam: () => playNow((t) => {
     kick(t, undefined, 0.7)
@@ -61,8 +65,33 @@ export const sounds = {
   saxBlast: () => playNow((t) => {
     ;[64, 67, 71].forEach((pitch, i) => saxTone(t + i * 0.06, pitch, 0.12, 0.06))
   }),
-  saxRiff: () => playNow((t) => {
-    ;[69, 72, 74, 75, 76, 81].forEach((pitch, i) => saxTone(t + i * 0.09, pitch, i === 5 ? 0.6 : 0.1, 0.06))
+  swordPop: () => playNow((t) => {
+    tone(0.25, note(52), note(88), t, 0.4, 0.06, undefined, { slide: 0.35 })
+    ;[76, 80, 83, 88].forEach((pitch, i) => tone(0.125, note(pitch), note(pitch), t + 0.05 + i * 0.07, 0.1, 0.04))
+    noise(t, 0.25, 0.12)
+  }),
+  swordPlant: () => playNow((t) => {
+    kick(t, undefined, 0.8)
+    noise(t, 0.18, 0.25, true)
+    ;[88, 95].forEach((pitch) => {
+      for (const detune of [0.99, 1.01]) tone(0.125, note(pitch) * detune, note(pitch) * detune, t, 0.7, 0.025, undefined, { hold: 0.05 })
+    })
+  }),
+  swordDraw: () => playNow((t) => {
+    tone(0.125, 1800, 3800, t, 0.3, 0.05, undefined, { slide: 0.25 })
+    noise(t, 0.2, 0.12)
+  }),
+  swordSwing: (combo: number) => playNow((t) => {
+    const heavy = combo === 2
+    noise(t, heavy ? 0.18 : 0.11, heavy ? 0.2 : 0.14)
+    tone('triangle', heavy ? 260 : 340, 70, t, heavy ? 0.22 : 0.13, 0.12, undefined, { hold: 0.2 })
+  }),
+  pressSwarm: () => playNow((t) => {
+    for (let i = 0; i < 10; i++) {
+      const at = t + i * 0.07 + Math.random() * 0.03
+      noise(at, 0.012, 0.25)
+      tone(0.125, 2600, 1800, at, 0.03, 0.04)
+    }
   }),
   jukebox: () => playNow((t) => organ(t, [64, 68, 71, 76], 0.9, undefined, 0.05)),
   recover: () => playNow((t) => {
@@ -75,4 +104,17 @@ export const sounds = {
     kick(t + 0.25, undefined, 0.6)
   }),
   door: () => playNow((t) => organ(t, [64, 68, 71, 76], 1.4, undefined, 0.05)),
+  floorLit: () => playNow((t) => {
+    PANEL_NOTES.forEach((pitch, i) => tone(0.25, note(pitch + 12), note(pitch + 12), t + i * 0.06, 0.1, 0.06))
+    organ(t + 0.38, [64, 68, 71, 76], 1.2, undefined, 0.05)
+    noise(t + 0.38, 0.4, 0.12)
+  }),
+  wallCrack: () => playNow((t) => {
+    kick(t, undefined, 0.5)
+    noise(t, 0.08, 0.3, true)
+  }),
+  wallCrumble: () => playNow((t) => {
+    kick(t, undefined, 0.8)
+    for (let i = 0; i < 8; i++) noise(t + i * 0.06, 0.08, 0.25 - i * 0.025, true)
+  }),
 }

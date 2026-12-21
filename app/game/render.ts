@@ -1,11 +1,15 @@
-import { drawEnemy, drawEssence, drawPlayer, drawSmoke, drawStash, drawWarningGlow } from './art/actors'
+import { drawEnemy, drawEssence, drawPlayer, drawSmoke, drawStash, drawWarningGlow, lookOf } from './art/actors'
 import { bakeCity, bakeSky, CITY_WIDTH } from './art/backdrop'
 import { drawFaithAura, drawFaithBeam } from './art/faithLight'
-import { drawDroppedSax, drawNoteShot } from './art/sax'
+import { drawCrackedWall, drawVipCurtain } from './art/barriers'
+import { drawBouncer } from './art/bouncer'
+import { drawDanceFloor } from './art/danceFloor'
+import { drawNoteShot } from './art/sax'
+import { drawDroppedSword } from './art/sword'
 import { bakeWorld } from './art/world'
 import type { View } from './camera'
 import { ROWS, TILE, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
-import { arena, exitDoor, floorY, jukeboxes } from './level'
+import { arena, exitDoor, jukeboxes, mirrorBall, vipCurtain } from './level'
 import { addGlow, drawText, fillEllipse, fillRect } from './pixel'
 import type { World } from './world'
 
@@ -27,16 +31,20 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   ctx.translate(-view.x, -view.y)
   drawSignsAndLights(ctx, world)
   drawGates(ctx, world)
-  if (world.save.stash) drawStash(ctx, world.save.stash, world.clock)
+  drawDanceFloor(ctx, world.beat, world.save.floorLit)
+  drawVipCurtain(ctx, vipCurtain, world.save.floorLit)
+  drawBouncer(ctx, world.vipOpenedAt, world.beat, world.clock, world.save.floorLit)
+  for (const wall of world.walls) drawCrackedWall(ctx, wall, world.clock)
+  if (world.save.stash) drawStash(ctx, world.save.stash, world.clock, lookOf(world.save.hasSword))
   for (const particle of world.particles) {
     if (particle.floor !== null) fillRect(ctx, particle.color, particle.x, particle.y, particle.size, 1)
   }
   for (const essence of world.essences) drawEssence(ctx, essence)
   if (world.blast) drawFaithBeam(ctx, world.blast)
-  for (const enemy of world.enemies) drawEnemy(ctx, enemy, world.clock)
-  const drop = world.save.saxDrop
-  if (drop) drawDroppedSax(ctx, drop.x, drop.y, world.clock)
-  drawPlayer(ctx, world.player, world.clock, world.save.hasSax)
+  for (const enemy of world.enemies) drawEnemy(ctx, enemy, world.clock, world.beat)
+  const drop = world.save.swordDrop
+  if (drop) drawDroppedSword(ctx, drop, world.clock)
+  drawPlayer(ctx, world.player, world.clock, world.save.hasSword)
   for (const note of world.notes) drawNoteShot(ctx, note)
   drawShockwaves(ctx, world)
   for (const enemy of world.enemies) drawWarningGlow(ctx, enemy)
@@ -70,30 +78,31 @@ function drawSignsAndLights(ctx: Ctx, world: World): void {
   addGlow(ctx, 'rgba(255,61,139,.35)', 78, 45, 70, 0.8)
   drawText(ctx, 'BAR', 66 * TILE + 40, 40, '#ffd0e6', 2)
   addGlow(ctx, 'rgba(255,61,139,.3)', 66 * TILE + 52, 44, 30)
-  drawMirrorBall(ctx, clock)
-  for (let k = 0; k < 5; k++) {
-    const x = 100 * TILE + ((clock * 40 + k * 61) % (19 * TILE))
-    const color = ['rgba(255,80,160,.35)', 'rgba(80,200,255,.35)', 'rgba(255,220,80,.35)'][k % 3] ?? 'white'
-    addGlow(ctx, color, x, floorY(110) - 2, 14)
-  }
+  drawMirrorBall(ctx, clock, world.save.floorLit)
   jukeboxes.forEach((box, i) => {
     const color = i <= world.save.checkpoint ? 'rgba(255,170,60,.55)' : 'rgba(255,170,60,.25)'
     addGlow(ctx, color, box.x, box.y - 14, 20 + Math.sin(clock * 4 + i) * 2)
   })
-  if (world.save.bossDefeated) {
+  if (world.save.hordeCleared) {
     fillRect(ctx, '#06030a', exitDoor.x - 9, exitDoor.y - 28, 18, 28)
     addGlow(ctx, 'rgba(140,170,255,.5)', exitDoor.x, exitDoor.y - 14, 26)
   }
 }
 
-function drawMirrorBall(ctx: Ctx, clock: number): void {
-  const x = 109 * TILE + 8
-  const y = 22
+function drawMirrorBall(ctx: Ctx, clock: number, lit: boolean): void {
+  const { x, y } = mirrorBall
   fillRect(ctx, '#5a5a62', x, 0, 1, y - 6)
   fillEllipse(ctx, x, y, 6, 6, '#b8bcc8')
   for (let k = 0; k < 6; k++) {
     const angle = clock * 2 + k
     fillRect(ctx, '#ffffff', x + Math.cos(angle) * 5, y + Math.sin(angle * 1.3) * 5, 1, 1)
+  }
+  if (!lit) return
+  addGlow(ctx, 'rgba(255,255,255,.4)', x, y, 16)
+  for (let k = 0; k < 7; k++) {
+    const spotX = x + Math.sin(clock * 0.9 + k * 1.7) * 130
+    const spotY = 40 + ((k * 37 + clock * 12) % 110)
+    addGlow(ctx, ['rgba(255,80,160,.4)', 'rgba(80,200,255,.4)', 'rgba(255,220,80,.4)'][k % 3] ?? 'white', spotX, spotY, 6)
   }
 }
 

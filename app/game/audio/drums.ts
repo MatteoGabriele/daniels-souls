@@ -1,15 +1,23 @@
 import { clap, kick, noise, tone } from './synth'
 
-const CONGA_STEPS: Record<number, [from: number, to: number]> = { 3: [230, 190], 6: [170, 130], 10: [230, 190], 14: [170, 130] }
+const JUNGLE_STEPS = [0, 3, 6, 10, 12]
 
-export function playDrums(time: number, swung: number, step: number, bossBeat: boolean, output?: AudioNode): void {
-  if (step === 0 || step === 8 || (bossBeat && (step === 4 || step === 12))) kick(time, output)
-  if (step === 4 || step === 12) clap(time, output)
-  const conga = CONGA_STEPS[step]
-  if (conga) tone('triangle', conga[0], conga[1], swung, 0.12, 0.2, output, { hold: 0.15 })
-  if (step === 6 || step === 14) {
-    tone(0.5, 810, 810, swung, 0.06, 0.018, output, { hold: 0.2 })
-    tone(0.5, 540, 540, swung, 0.06, 0.012, output, { hold: 0.2 })
+export function playDrums(time: number, swung: number, step: number, bossBeat: boolean, breakdown: boolean, output?: AudioNode): void {
+  if (breakdown) {
+    if (step === 4 || step === 12) playSnap(time, output)
+    if (step === 0) kick(time, output, 0.3)
+    return
   }
-  noise(swung, 0.02, step % 2 ? 0.018 : 0.04, false, output)
+  if (step === 0 || step === 8 || (bossBeat && (step === 4 || step === 12))) kick(time, output)
+  if (step === 4 || step === 12) {
+    clap(time, output)
+    playSnap(time, output)
+  }
+  if (JUNGLE_STEPS.includes(step)) tone('triangle', 150, 105, swung, 0.13, 0.16, output, { hold: 0.15 })
+  noise(swung, 0.03, step % 4 === 2 ? 0.05 : 0.018, false, output)
+}
+
+function playSnap(time: number, output?: AudioNode): void {
+  noise(time, 0.025, 0.12, false, output)
+  tone(0.5, 2200, 1500, time, 0.02, 0.02, output, { hold: 0.1 })
 }

@@ -1,3 +1,4 @@
+import { MAX_CROSSES } from './constants'
 import type { UpgradeId } from './state'
 
 export type GameMode = 'start' | 'play' | 'pause' | 'dead' | 'menu' | 'end'
@@ -27,14 +28,16 @@ export interface HudState {
   voicePulse: number
   encore: number
   encoreGoal: number
-  tapes: number
+  crosses: number
   toast: string
   toastVisible: boolean
   prompt: string
   bossVisible: boolean
+  bossName: string
   bossHealth: number
   bubble: Bubble
   bossBubble: Bubble
+  bouncerBubble: Bubble
   progress: number
   deathLine: string
   endStats: string
@@ -54,14 +57,16 @@ export function createHudState(): HudState {
     voicePulse: 0,
     encore: 0,
     encoreGoal: 8,
-    tapes: 3,
+    crosses: MAX_CROSSES,
     toast: '',
     toastVisible: false,
     prompt: '',
     bossVisible: false,
+    bossName: '',
     bossHealth: 1,
     bubble: hiddenBubble(),
     bossBubble: { ...hiddenBubble(), text: 'I am the solo.' },
+    bouncerBubble: hiddenBubble(),
     progress: 0,
     deathLine: '',
     endStats: '',

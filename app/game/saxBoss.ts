@@ -74,7 +74,7 @@ export function updateSax(world: World, enemy: Enemy, dt: number): void {
       }
       break
   }
-  stepBody(enemy, dt, world.gatesClosed)
+  stepBody(enemy, dt, world.blocked)
 }
 
 function chooseAttack(enemy: Enemy, distance: number): void {

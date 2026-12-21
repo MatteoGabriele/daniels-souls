@@ -31,7 +31,7 @@ export function updateNotes(world: World, dt: number): void {
       hurtPlayer(world, note.x)
       return false
     }
-    const landed = note.vy > 0 && isFloor(Math.floor(note.x / TILE), Math.floor(note.y / TILE), world.gatesClosed)
+    const landed = note.vy > 0 && isFloor(Math.floor(note.x / TILE), Math.floor(note.y / TILE), world.blocked)
     return !landed && note.time < MAX_AGE && note.y < WORLD_HEIGHT
   })
 }

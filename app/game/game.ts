@@ -1,6 +1,7 @@
-import { setBossBeat, setMusicEnabled, setMusicPaused, setMusicSection, setMusicVolume, setVoiceLevel, startMusic } from './audio/music'
+import { musicBeat, setBossBeat, setMusicEnabled, setMusicPaused, setMusicSection, setMusicVolume, setVoiceLevel, startMusic } from './audio/music'
 import { sounds } from './audio/sounds'
 import { initAudio, setMuted } from './audio/synth'
+import { BEAT } from './audio/tempo'
 import { currentView, followPlayer } from './camera'
 import { checkHazards, collectVoice, queuePunch, startPunch, updateAttack, updateShockwaveHits } from './combat'
 import { MAX_FRAME_TIME, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
@@ -10,7 +11,8 @@ import { releaseFaith, updateBlast } from './faith'
 import type { HudState } from './hud'
 import { checkHeadStomp } from './headStomp'
 import { updateNotes } from './saxNotes'
-import { collectSax } from './saxPickup'
+import { updateSwordDrop } from './swordDrop'
+import { updateHorde } from './horde'
 import { refreshUpgrades, syncHud, tickHudTimers } from './hudSync'
 import type { Action, HeldActions } from './input'
 import { nearbyJukebox, nearbyPlace, updateInteractions } from './interactions'
@@ -21,7 +23,7 @@ import { bakeScenery, renderWorld } from './render'
 import { createSaveState, encoreGoal, maxHealth, UPGRADES, upgradeCost, type UpgradeId } from './state'
 import { createWorld, resetLevel, say, showToast, type World } from './world'
 
-const DEATH_LINES = ['Your feet lost the beat.', 'The skeletons kept better time.', 'Careless. Very careless.', 'Even the jukebox winced.']
+const DEATH_LINES = ['Your feet lost the beat.', 'The paparazzi got the shot.', 'Careless. Very careless.', 'Even the jukebox winced.']
 const DEATH_PAUSE = 2.6
 
 export interface Game {
@@ -71,8 +73,9 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     updateAttack(world, dt)
     checkHazards(world)
     collectVoice(world)
-    collectSax(world)
+    updateSwordDrop(world, dt)
     updateInteractions(world)
+    updateHorde(world, dt)
     updateEnemies(world, dt)
     updateBlast(world, dt)
     updateShockwaveHits(world)
@@ -85,6 +88,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     const dt = Math.min(MAX_FRAME_TIME, (now - lastTime) / 1000)
     lastTime = now
     update(dt)
+    world.beat = musicBeat() ?? world.clock / BEAT
     followPlayer(world)
     const view = currentView(world, reduceMotion.matches)
     renderWorld(ctx, scenery, world, view)
@@ -113,8 +117,10 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     if (save.stash) messages.push('Your Voice waits where you fell.')
     save.voice = 0
     save.encore = 0
+    const inHorde = world.horde !== null
     resetLevel(world)
     setBossBeat(false)
+    if (inHorde) setMusicSection('main')
     setMusicVolume(0.5)
     hud.mode = 'play'
     if (messages.length) showToast(world, messages.join(' '))
@@ -138,7 +144,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
   function finish(): void {
     const save = world.save
     const hidden = voiceCaches.reduce((total, cache) => total + cache.count, 0)
-    hud.endStats = `Skeletons broken: ${save.kills} · Voice: ${save.voice} · Hidden Voice found: ${save.foundVoice.length}/${hidden} · Lost forever: ${save.lostForever}`
+    hud.endStats = `Paparazzi stopped: ${save.kills} · Voice: ${save.voice} · Hidden Voice found: ${save.foundVoice.length}/${hidden} · Lost forever: ${save.lostForever}`
     hud.mode = 'end'
     setMusicSection('organ')
     sounds.door()

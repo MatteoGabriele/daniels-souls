@@ -13,13 +13,17 @@ const JINGLE_TIME = 2.1
 export const blastRadius = (time: number) => (time / BLAST_GROW_TIME) * BLAST_RADIUS
 
 export function releaseFaith(world: World): void {
-  const player = world.player
   if (world.save.encore < encoreGoal(world.save)) return
   world.save.encore = 0
+  castFaith(world)
+  say(world, 'Gotta have faith!', 2)
+}
+
+export function castFaith(world: World): void {
+  const player = world.player
   player.invulnerable = Math.max(player.invulnerable, 1)
   world.blast = { x: player.x, y: player.y - 10, time: 0, struck: new Set() }
   world.shake = 6
-  say(world, 'Gotta have faith!', 2)
   sounds.faith()
   duckMusic(JINGLE_TIME)
   burst(world, player.x, player.y - 10, '#fff6d8', 24, 160)

@@ -1,12 +1,13 @@
-import { floorY, type Point } from './level'
+import { floorY, isOnDanceFloor, type Point } from './level'
 import type { Body } from './physics'
-import { TILE } from './constants'
+import { MAX_CROSSES, TILE } from './constants'
 
 export interface Attack {
   combo: number
   timeLeft: number
   duration: number
   struck: Set<Enemy>
+  wallStruck: boolean
   queued: boolean
 }
 
@@ -21,7 +22,7 @@ export interface Player extends Body {
   airJumps: number
   coyoteTime: number
   jumpBuffer: number
-  tapes: number
+  crosses: number
   healTime: number
   walkTime: number
   trail: Point[]
@@ -32,11 +33,11 @@ export interface Player extends Body {
 }
 
 export type EnemyState =
-  | 'walk' | 'chase' | 'windup' | 'lunge' | 'recover' | 'hurt'
+  | 'walk' | 'dance' | 'chase' | 'windup' | 'snap' | 'recover' | 'hurt'
   | 'drop' | 'slamWindup' | 'hop' | 'chargeWindup' | 'charge' | 'blowWindup' | 'stunned'
 
 export interface Enemy extends Body {
-  kind: 'skeleton' | 'sax'
+  kind: 'paparazzo' | 'sax'
   facing: number
   health: number
   maxHealth: number
@@ -46,7 +47,16 @@ export interface Enemy extends Body {
   flash: number
   animTime: number
   struckPlayer: boolean
+  hunting: boolean
   dead: boolean
+}
+
+export const WALL_HEALTH = 6
+
+export interface Wall {
+  col: number
+  health: number
+  hitAt: number
 }
 
 export interface Smoke extends Point {
@@ -98,23 +108,28 @@ export function createPlayer(spot: Point, health: number): Player {
   return {
     x: spot.x, y: spot.y, width: 8, height: 18, vx: 0, vy: 0, onGround: false, hitWall: 0,
     facing: 1, health, invulnerable: 1, stunned: 0, dashTime: 0, dashCooldown: 0, airDashReady: true,
-    airJumps: 0, coyoteTime: 0, jumpBuffer: 0, tapes: 3, healTime: 0, walkTime: 0, trail: [],
+    airJumps: 0, coyoteTime: 0, jumpBuffer: 0, crosses: MAX_CROSSES, healTime: 0, walkTime: 0, trail: [],
     safeSpot: { ...spot }, attack: null, dead: false, wasOnGround: true,
   }
 }
 
-export function createSkeleton(col: number): Enemy {
+export function createPaparazzo(col: number): Enemy {
   return {
-    x: col * TILE + 8, y: floorY(col), width: 8, height: 14, vx: 0, vy: 0, onGround: true, hitWall: 0,
-    kind: 'skeleton', facing: Math.random() < 0.5 ? -1 : 1, health: 3, maxHealth: 3, state: 'walk',
-    timer: 0, cooldown: 0, flash: 0, animTime: Math.random() * 3, struckPlayer: false, dead: false,
+    x: col * TILE + 8, y: floorY(col), width: 8, height: 18, vx: 0, vy: 0, onGround: true, hitWall: 0,
+    kind: 'paparazzo', facing: Math.random() < 0.5 ? -1 : 1, health: 3, maxHealth: 3, state: isOnDanceFloor(col) ? 'dance' : 'walk',
+    timer: 0, cooldown: 0, flash: 0, animTime: Math.random() * 3, struckPlayer: false, hunting: false, dead: false,
   }
+}
+
+export function createHordePaparazzo(x: number, facing: number): Enemy {
+  const col = Math.floor(x / TILE)
+  return { ...createPaparazzo(col), x, y: floorY(col) - 40, onGround: false, vx: facing * 60, vy: -120, facing, state: 'chase', cooldown: 1.2, hunting: true }
 }
 
 export function createSaxBoss(x: number): Enemy {
   return {
     x, y: -10, width: 28, height: 54, vx: 0, vy: 0, onGround: false, hitWall: 0,
     kind: 'sax', facing: -1, health: 26, maxHealth: 26, state: 'drop',
-    timer: 0, cooldown: 1.4, flash: 0, animTime: 0, struckPlayer: false, dead: false,
+    timer: 0, cooldown: 1.4, flash: 0, animTime: 0, struckPlayer: false, hunting: true, dead: false,
   }
 }

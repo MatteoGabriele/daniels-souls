@@ -1,5 +1,5 @@
 import { COLS, GRAVITY, MAX_FALL_SPEED, ROWS, TILE } from './constants'
-import { arena, tileAt } from './level'
+import { tileAt } from './level'
 
 export interface Body {
   x: number
@@ -19,28 +19,29 @@ export interface Box {
   bottom: number
 }
 
-export function isSolid(col: number, row: number, gatesClosed: boolean): boolean {
+export type Blocked = (col: number, row: number) => boolean
+
+export function isSolid(col: number, row: number, blocked: Blocked): boolean {
   if (col < 0 || col >= COLS) return true
   if (row < 0 || row >= ROWS) return false
-  if (tileAt(col, row) === '#') return true
-  return gatesClosed && (col === arena.left || col === arena.right) && row < ROWS - 2
+  return tileAt(col, row) === '#' || blocked(col, row)
 }
 
 function isOneWay(col: number, row: number): boolean {
   return tileAt(col, row) === '='
 }
 
-export function isFloor(col: number, row: number, gatesClosed: boolean): boolean {
-  return isSolid(col, row, gatesClosed) || isOneWay(col, row)
+export function isFloor(col: number, row: number, blocked: Blocked): boolean {
+  return isSolid(col, row, blocked) || isOneWay(col, row)
 }
 
-export function stepBody(body: Body, dt: number, gatesClosed: boolean, gravity = true): void {
+export function stepBody(body: Body, dt: number, blocked: Blocked, gravity = true): void {
   if (gravity) body.vy = Math.min(body.vy + GRAVITY * dt, MAX_FALL_SPEED)
-  moveHorizontally(body, dt, gatesClosed)
-  moveVertically(body, dt, gatesClosed)
+  moveHorizontally(body, dt, blocked)
+  moveVertically(body, dt, blocked)
 }
 
-function moveHorizontally(body: Body, dt: number, gatesClosed: boolean): void {
+function moveHorizontally(body: Body, dt: number, blocked: Blocked): void {
   const half = body.width / 2
   const topRow = Math.floor((body.y - body.height + 1) / TILE)
   const bottomRow = Math.floor((body.y - 1) / TILE)
@@ -50,7 +51,7 @@ function moveHorizontally(body: Body, dt: number, gatesClosed: boolean): void {
     const direction = Math.sign(body.vx)
     const col = Math.floor((nextX + direction * half) / TILE)
     for (let row = topRow; row <= bottomRow; row++) {
-      if (!isSolid(col, row, gatesClosed)) continue
+      if (!isSolid(col, row, blocked)) continue
       nextX = direction > 0 ? col * TILE - half - 0.01 : (col + 1) * TILE + half + 0.01
       body.vx = 0
       body.hitWall = direction
@@ -60,7 +61,7 @@ function moveHorizontally(body: Body, dt: number, gatesClosed: boolean): void {
   body.x = nextX
 }
 
-function moveVertically(body: Body, dt: number, gatesClosed: boolean): void {
+function moveVertically(body: Body, dt: number, blocked: Blocked): void {
   const half = body.width / 2
   const leftCol = Math.floor((body.x - half + 1) / TILE)
   const rightCol = Math.floor((body.x + half - 1) / TILE)
@@ -70,7 +71,7 @@ function moveVertically(body: Body, dt: number, gatesClosed: boolean): void {
     if (body.vy >= 0) {
       const row = Math.floor(nextY / TILE)
       const landsOnPlatform = isOneWay(col, row) && body.y <= row * TILE + 0.5
-      if (isSolid(col, row, gatesClosed) || landsOnPlatform) {
+      if (isSolid(col, row, blocked) || landsOnPlatform) {
         nextY = row * TILE
         body.vy = 0
         body.onGround = true
@@ -78,7 +79,7 @@ function moveVertically(body: Body, dt: number, gatesClosed: boolean): void {
       }
     } else {
       const row = Math.floor((nextY - body.height) / TILE)
-      if (isSolid(col, row, gatesClosed)) {
+      if (isSolid(col, row, blocked)) {
         nextY = (row + 1) * TILE + body.height
         body.vy = 0
         break
@@ -88,10 +89,10 @@ function moveVertically(body: Body, dt: number, gatesClosed: boolean): void {
   body.y = nextY
 }
 
-export function hasFloorAhead(body: Body, direction: number, gatesClosed: boolean): boolean {
+export function hasFloorAhead(body: Body, direction: number, blocked: Blocked): boolean {
   const col = Math.floor((body.x + direction * (body.width / 2 + 2)) / TILE)
   const row = Math.floor((body.y + 1) / TILE)
-  return isFloor(col, row, gatesClosed)
+  return isFloor(col, row, blocked)
 }
 
 export function boxOf(body: Body): Box {

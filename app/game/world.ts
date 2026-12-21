@@ -1,7 +1,10 @@
 import { TILE, VIEW_WIDTH, WORLD_WIDTH } from './constants'
-import { createPlayer, createSkeleton, type Enemy, type Essence, type FloatingText, type FaithBlast, type NoteShot, type Particle, type Player, type Shockwave, type Smoke } from './entities'
+import { createPaparazzo, createPlayer, WALL_HEALTH, type Enemy, type Essence, type FloatingText, type FaithBlast, type NoteShot, type Particle, type Player, type Shockwave, type Smoke, type Wall } from './entities'
+import type { Horde } from './horde'
 import type { HudState } from './hud'
-import { floorY, jukeboxes, skeletonSpawns, voiceCaches } from './level'
+import { isBarrier } from './barriers'
+import { crackedWalls, floorY, jukeboxes, paparazzoSpawns, voiceCaches } from './level'
+import type { Blocked } from './physics'
 import { maxHealth, type SaveState } from './state'
 
 export interface World {
@@ -16,20 +19,26 @@ export interface World {
   floaters: FloatingText[]
   notes: NoteShot[]
   blast: FaithBlast | null
+  horde: Horde | null
+  walls: Wall[]
+  vipOpenedAt: number | null
   gatesClosed: boolean
+  blocked: Blocked
+  beat: number
   cameraX: number
   shake: number
   freeze: number
   clock: number
-  timers: { toast: number; bubble: number; bossBubble: number }
+  timers: { toast: number; bubble: number; bossBubble: number; bouncerBubble: number }
 }
 
 export function createWorld(save: SaveState, hud: HudState): World {
   const world: World = {
     save, hud, player: createPlayer({ x: 0, y: 0 }, maxHealth(save)), enemies: [], smokes: [], essences: [],
-    particles: [], waves: [], floaters: [], notes: [], blast: null, gatesClosed: false, cameraX: 0, shake: 0, freeze: 0,
-    clock: 0, timers: { toast: 0, bubble: 0, bossBubble: 0 },
+    particles: [], waves: [], floaters: [], notes: [], blast: null, horde: null, walls: [], vipOpenedAt: null, gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, freeze: 0,
+    clock: 0, timers: { toast: 0, bubble: 0, bossBubble: 0, bouncerBubble: 0 },
   }
+  world.blocked = (col, row) => isBarrier(world, col, row)
   resetLevel(world)
   return world
 }
@@ -37,17 +46,21 @@ export function createWorld(save: SaveState, hud: HudState): World {
 export function resetLevel(world: World): void {
   const spot = jukeboxes[world.save.checkpoint] ?? jukeboxes[0] ?? { x: 24, y: 160 }
   world.player = createPlayer({ x: spot.x + 16, y: spot.y }, maxHealth(world.save))
-  world.enemies = skeletonSpawns.map(createSkeleton)
+  world.enemies = paparazzoSpawns.map(createPaparazzo)
   world.essences = createCacheEssences(world.save)
+  world.walls = crackedWalls.filter((col) => !world.save.brokenWalls.includes(col)).map((col) => ({ col, health: WALL_HEALTH, hitAt: -1 }))
+  world.vipOpenedAt = null
   world.smokes = []
   world.particles = []
   world.waves = []
   world.notes = []
   world.blast = null
+  world.horde = null
   world.gatesClosed = false
   world.cameraX = Math.max(0, Math.min(WORLD_WIDTH - VIEW_WIDTH, world.player.x - 140))
   world.hud.bossVisible = false
   world.hud.bossBubble.visible = false
+  world.hud.bouncerBubble.visible = false
 }
 
 function createCacheEssences(save: SaveState): Essence[] {

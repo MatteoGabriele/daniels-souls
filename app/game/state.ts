@@ -13,6 +13,17 @@ export interface Stash {
   amount: number
 }
 
+export interface SwordDrop {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  spin: number
+  floor: number
+  landed: boolean
+  age: number
+}
+
 export interface SaveState {
   voice: number
   upgrades: Record<UpgradeId, number>
@@ -23,8 +34,11 @@ export interface SaveState {
   encore: number
   checkpoint: number
   foundVoice: number[]
-  saxDrop: { x: number; y: number } | null
-  hasSax: boolean
+  swordDrop: SwordDrop | null
+  hasSword: boolean
+  hordeCleared: boolean
+  brokenWalls: number[]
+  floorLit: boolean
 }
 
 export const UPGRADES: Upgrade[] = [
@@ -45,8 +59,11 @@ export function createSaveState(): SaveState {
     encore: 0,
     checkpoint: 0,
     foundVoice: [],
-    saxDrop: null,
-    hasSax: false,
+    swordDrop: null,
+    hasSword: false,
+    hordeCleared: false,
+    brokenWalls: [],
+    floorLit: false,
   }
 }
 
