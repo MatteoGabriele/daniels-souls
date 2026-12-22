@@ -13,7 +13,7 @@ import { splatter } from './splatter'
 import { encoreGoal, punchDamage } from './state'
 import { launchSword } from './swordDrop'
 import { cleaveImpact, slashMark } from './swordFx'
-import { startMonologue } from './monologue'
+import { FIRST_SOUL_LINES, startMonologue } from './monologue'
 import { startRecovery } from './recovery'
 import { burst, showToast, type World } from './world'
 
@@ -190,6 +190,6 @@ function pickUpEssence(world: World, essence: Essence): void {
   world.hud.soulPulse++
   if (!save.heardSoul) {
     save.heardSoul = true
-    startMonologue(world)
+    startMonologue(world, FIRST_SOUL_LINES)
   } else if (!wasReady && save.encore >= goal) showToast(world, 'Nitro ready. Press F.')
 }

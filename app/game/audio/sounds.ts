@@ -46,6 +46,14 @@ export const sounds = {
     tone('triangle', note(83), note(83), t, 0.1, 0.06)
     tone('triangle', note(88), note(88), t + 0.1, 0.25, 0.05)
   }),
+  scan: () => playNow((t) => {
+    tone(0.25, note(60), note(84), t, 1.5, 0.02, undefined, { slide: 1.5, vibrato: 10, vibratoRate: 18 })
+    beeps(t, [84, 84, 86, 86, 88, 88, 91], 0.2, 0.02)
+  }),
+  aiDetected: () => playNow((t) => {
+    beeps(t, [88, 79, 88, 79], 0.12, 0.04)
+    noise(t + 0.48, 0.18, 0.1)
+  }),
   typeKey: () => playNow((t) => tone(0.125, note(79 + Math.floor(Math.random() * 3)), note(79), t, 0.02, 0.025)),
   prThrow: () => playNow((t) => {
     noise(t, 0.1, 0.08)
@@ -158,7 +166,7 @@ export const sounds = {
     tone('triangle', 120, 40, t, 0.4, 0.15, undefined, { hold: 0.3 })
     ;[88, 95].forEach((pitch, i) => tone(0.125, note(pitch), note(pitch), t + i * 0.02, 0.5, 0.025, undefined, { hold: 0.05 }))
   }),
-  terminal: () => playNow((t) => organ(t, [64, 68, 71, 76], 0.9, undefined, 0.05)),
+  confirm: () => playNow((t) => beeps(t, [76, 83], 0.05, 0.02)),
   recover: () => playNow((t) => {
     kick(t, undefined, 0.7)
     noise(t, 0.9, 0.08, true)

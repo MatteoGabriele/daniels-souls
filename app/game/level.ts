@@ -10,6 +10,7 @@ export interface Point {
 
 export interface Sign extends Point {
   text: string
+  doubleJumpText?: string
 }
 
 export interface SoulCache {
@@ -171,16 +172,16 @@ export const soulCaches: SoulCache[] = [[34, 2], [79, 2], [152, 1], [189, 2], [1
   ([col = 0, count = 1], id) => ({ id, col, count }),
 )
 
-export const signs: Sign[] = [
+export const signs: Sign[] = ([
   [9, 'Walk with A / D or the arrows. Jump with Space.'],
   [21, 'Punch with J or X. Hit an agent right after its lunge.'],
   [44, 'Tap a direction twice to dash. A dash goes through attacks.'],
   [91, 'Land on a head to stomp it. Hold jump to bounce higher.'],
   [130, 'Lava from the Forge. Jump across: a fall costs one heart.'],
   [146, 'Jump on the slabs to cross. A fall costs one heart.'],
-  [187, 'Something glitters up there. Too high, for now.'],
+  [187, 'Something glitters up there. Too high, for now.', 'Something glitters up there. Jump twice to reach it.'],
   [203, 'The data center. The cable ends here.'],
-].map(([col, text]) => ({ ...atColumn(Number(col)), text: String(text) }))
+] satisfies [number, string, string?][]).map(([col, text, doubleJumpText]) => ({ ...atColumn(col), text, doubleJumpText }))
 
 export function signNear(point: Point): Sign | undefined {
   return signs.find((sign) => Math.abs(point.x - sign.x) < 18 && Math.abs(point.y - sign.y) < 32)

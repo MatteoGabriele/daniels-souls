@@ -3,7 +3,7 @@ import type { Particle } from './entities'
 import { isFloor, isSolid } from './physics'
 import type { World } from './world'
 
-const SMOKE_TIME = 1.2
+export const SMOKE_TIME = 0.35
 const WAVE_SPEED = 135
 
 export function updateEffects(world: World, dt: number): void {

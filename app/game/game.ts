@@ -21,6 +21,7 @@ import { createDoubleTap, type Action, type HeldActions } from './input'
 import { nearbyTerminal, nearbyPlace, updateInteractions } from './interactions'
 import { soulCaches } from './level'
 import { advanceMonologue, updateMonologue } from './monologue'
+import { approachInput, isHoldingDaniel, updateDisguise } from './disguise'
 import { startDash, startHeal, updatePlayer } from './player'
 import { context2d } from './pixel'
 import { rideSlabs, updateSlabs } from './slabs'
@@ -87,6 +88,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
       return
     }
     if (isRising(world) || isLightingTerminal(world)) {
+      updateMonologue(world, dt)
       updateSlabs(world, dt)
       updateEffects(world, dt)
       return
@@ -95,15 +97,17 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
       world.freeze -= dt
       return
     }
-    if (world.monologue) {
+    updateDisguise(world, dt)
+    if (world.monologue || isHoldingDaniel(world)) {
       updateMonologue(world, dt)
-      updatePlayer(world, still, dt)
+      updatePlayer(world, world.monologue ? still : approachInput(world), dt)
       updateEffects(world, dt)
       return
     }
     updateSlabs(world, dt)
     const previousY = world.player.y
     updatePlayer(world, held, dt)
+    if (Math.abs(world.player.vx) > 10) hud.walked = true
     rideSlabs(world, previousY)
     checkHeadStomp(world, held, previousY)
     updateAttack(world, dt)
@@ -193,7 +197,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     hud.mode = 'menu'
     refreshUpgrades(world)
     setMusicSection('organ')
-    sounds.terminal()
+    sounds.confirm()
   }
 
   function finish(): void {
@@ -205,14 +209,17 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
   }
 
   function press(action: Action): void {
-    if (held.has(action) || hud.cinematic) return
-    held.add(action)
-    if (hud.mode !== 'play' || world.player.dead || world.unplug !== null || isRising(world) || isLightingTerminal(world)) return
-    const player = world.player
-    if (world.monologue) {
+    if (held.has(action)) return
+    if (world.monologue && hud.mode === 'play') {
+      held.add(action)
       if (action === 'advance') advanceMonologue(world)
       return
     }
+    if (hud.cinematic) return
+    held.add(action)
+    if (hud.mode !== 'play' || world.player.dead || world.unplug !== null || isRising(world) || isLightingTerminal(world)) return
+    const player = world.player
+    if (isHoldingDaniel(world)) return
     if (action === 'jump') player.jumpBuffer = 0.12
     if (action === 'punch') {
       if (player.attack) queuePunch(world)
@@ -234,7 +241,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
   function pointerPunch(screenX: number): void {
     if (hud.mode !== 'play') return
     if (hud.cinematic || world.unplug !== null || isRising(world)) return
-    if (world.monologue) return
+    if (world.monologue || isHoldingDaniel(world)) return
     const player = world.player
     if (player.attack) {
       queuePunch(world)
@@ -253,8 +260,8 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     save.souls -= cost
     save.upgrades[id]++
     world.player.health = maxHealth(save)
-    sounds.terminal()
-    if (id === 'speed' && save.upgrades.speed === 1) showToast(world, 'Double jump: press jump again in the air.')
+    sounds.confirm()
+    if (id === 'jump') showToast(world, 'Double jump: press jump again in the air.')
     refreshUpgrades(world)
   }
 

@@ -5,80 +5,77 @@ import type { UpgradeId } from '~/game/state'
 defineProps<{ souls: number; upgrades: UpgradeOption[] }>()
 const emit = defineEmits<{ buy: [id: UpgradeId]; close: [] }>()
 
-const closeButton = ref<HTMLButtonElement | null>(null)
-onMounted(() => closeButton.value?.focus())
-
 function levelMarks(option: UpgradeOption): string {
   return '▮'.repeat(option.level) + '▯'.repeat(option.maxLevel - option.level)
 }
 
 function costLabel(option: UpgradeOption): string {
-  return option.cost === null ? `${option.effect} · maxed` : `${option.effect} · ${option.cost} Souls`
+  return option.cost === null ? 'maxed' : `${option.cost} Souls`
+}
+
+function buy(option: UpgradeOption): void {
+  if (option.affordable) emit('buy', option.id)
 }
 </script>
 
 <template>
-  <ScreenOverlay title="Reforge">
-    <p>Hearts and hotfixes refilled. Feed your Souls to the Forge. The dead rise again.</p>
-    <span class="wallet">Souls to spend: {{ souls }}</span>
-    <div class="options">
+  <TerminalWindow title="~/campus/bonfire — reforge">
+    <p class="command">$ reforge</p>
+    <p class="wallet">Souls available: {{ souls }}</p>
+    <p>Hearts and heals refilled. The dead rise again.</p>
+    <p>Feed your Souls to the Forge.</p>
+    <div class="choices">
       <button
         v-for="option in upgrades"
         :key="option.id"
         type="button"
-        class="option"
-        :disabled="!option.affordable"
-        @click="emit('buy', option.id)"
+        :class="{ locked: !option.affordable }"
+        :aria-disabled="!option.affordable"
+        @click="buy(option)"
       >
-        <b>{{ option.name }} {{ levelMarks(option) }}</b>
-        <span>{{ costLabel(option) }}</span>
+        <span class="name">{{ option.name }}</span>
+        <span class="marks">{{ levelMarks(option) }}</span>
+        <span class="effect">{{ option.effect }}</span>
+        <span class="cost">{{ costLabel(option) }}</span>
       </button>
+      <button type="button" @click="emit('close')">exit</button>
     </div>
-    <button ref="closeButton" type="button" class="leave" @click="emit('close')">Back to it</button>
-  </ScreenOverlay>
+  </TerminalWindow>
 </template>
 
 <style scoped>
-.wallet {
-  padding: 0.4em 0.7em;
-  background: #000b;
-  border: max(1px, 0.25cqw) solid #c9b48a88;
+.choices button {
+  white-space: nowrap;
 }
 
-.options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.2cqw;
-  width: min(100%, 74cqw);
+.choices span {
+  display: inline-block;
+  white-space: pre;
 }
 
-.options .option {
-  display: grid;
-  gap: 0.3em;
-  text-align: left;
-  background: #1d0e14;
-  color: var(--ink);
-  border-color: #6a4a3a;
-  padding: 0.6em 0.8em;
-  font-size: max(13px, 2.3cqw);
+.name {
+  width: 16ch;
 }
 
-.options .option:disabled {
+.marks {
+  width: 5ch;
+}
+
+.effect {
+  width: 20ch;
+}
+
+.choices .locked {
   opacity: 0.45;
-  cursor: not-allowed;
 }
 
-.options b {
-  color: #ffe27a;
-  font-weight: 400;
+.terminal.terminal .wallet {
+  margin-bottom: 0.4cqw;
+  color: var(--gold);
 }
 
-.options span {
-  color: var(--dim);
-}
-
-.leave.leave {
-  background: transparent;
+.cost {
+  width: 8ch;
   color: var(--gold);
 }
 </style>

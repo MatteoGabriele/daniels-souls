@@ -26,11 +26,10 @@ watch(
 </script>
 
 <template>
-  <div class="hud" :class="{ cinematic: hud.cinematic }">
+  <div class="hud" :class="{ cinematic: hud.cinematic, title: hud.mode === 'start' }">
     <i class="bar top" aria-hidden="true" />
     <i class="bar bottom" aria-hidden="true" />
     <small class="skip" :class="{ on: hud.skippable }">Press S to skip</small>
-    <p class="caption" :class="{ on: hud.caption }" aria-live="polite">{{ hud.caption }}</p>
     <div class="vitals">
       <div class="hearts" :aria-label="`${hud.health} of ${hud.maxHealth} hearts`">
         <span v-for="i in hud.maxHealth" :key="i" :class="{ empty: i > hud.health }">♥</span>
@@ -57,6 +56,7 @@ watch(
     </div>
     <SpeechBubble :bubble="hud.bubble" loud />
     <DialogueBox :dialogue="hud.dialogue" />
+    <MoveHint :on="hud.mode === 'play' && !hud.cinematic && !hud.walked && !hud.dialogue.visible" />
     <SpeechBubble :bubble="hud.bossBubble" :speaker="BOSS_NAME" />
   </div>
 </template>
@@ -248,28 +248,9 @@ watch(
   transition: opacity 0.6s;
 }
 
-.cinematic :is(.vitals, .encore, .souls, .toast, .prompt) {
+.cinematic :is(.vitals, .encore, .souls, .toast, .prompt),
+.title :is(.vitals, .encore, .souls) {
   opacity: 0;
-}
-
-.caption {
-  position: absolute;
-  left: 50%;
-  top: 2.6%;
-  width: 84%;
-  margin: 0;
-  transform: translateX(-50%);
-  text-align: center;
-  font: italic max(14px, 2.8cqw)/1.3 Spectral, serif;
-  letter-spacing: 0.04em;
-  color: #f4ead6;
-  text-shadow: 0 0 1.2cqw #000, 0 0 0.4cqw #000;
-  opacity: 0;
-  transition: opacity 0.8s;
-}
-
-.caption.on {
-  opacity: 1;
 }
 
 .skip {

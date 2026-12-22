@@ -17,6 +17,7 @@ export interface Dialogue {
   text: string
   shown: number
   visible: boolean
+  learned: boolean
 }
 
 export interface UpgradeOption {
@@ -41,8 +42,8 @@ export interface HudState {
   canHeal: boolean
   toast: string
   toastVisible: boolean
-  caption: string
   cinematic: boolean
+  walked: boolean
   skippable: boolean
   prompt: string
   promptDetail: string
@@ -74,8 +75,8 @@ export function createHudState(): HudState {
     canHeal: false,
     toast: '',
     toastVisible: false,
-    caption: '',
     cinematic: false,
+    walked: false,
     skippable: false,
     prompt: '',
     promptDetail: '',
@@ -84,7 +85,7 @@ export function createHudState(): HudState {
     bossHealth: 1,
     bubble: hiddenBubble(),
     bossBubble: hiddenBubble("You're absolutely right."),
-    dialogue: { speaker: '', text: '', shown: 0, visible: false },
+    dialogue: { speaker: '', text: '', shown: 0, visible: false, learned: false },
     deathLine: '',
     endStats: '',
     upgrades: [],

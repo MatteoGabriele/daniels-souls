@@ -1,4 +1,4 @@
-export type UpgradeId = 'fist' | 'heart' | 'time' | 'speed'
+export type UpgradeId = 'fist' | 'heart' | 'time' | 'jump'
 
 export interface Upgrade {
   id: UpgradeId
@@ -39,6 +39,7 @@ export interface SaveState {
   hasSword: boolean
   hordeCleared: boolean
   heardSoul: boolean
+  unmaskedAgent: boolean
   eruptedAt: number | null
   trapdoorOpen: boolean
 }
@@ -47,13 +48,13 @@ export const UPGRADES: Upgrade[] = [
   { id: 'fist', name: 'Strict Mode', effect: 'Harder punches', costs: [4, 8, 14] },
   { id: 'heart', name: 'Error Boundary', effect: '+1 heart', costs: [4, 8, 14] },
   { id: 'time', name: 'Hot Reload', effect: 'Nitro fills faster', costs: [5, 10, 16] },
-  { id: 'speed', name: 'Vite', effect: 'Lv1 double jump · Lv2 speed', costs: [6, 12] },
+  { id: 'jump', name: 'Vite', effect: 'Double jump', costs: [6] },
 ]
 
 export function createSaveState(): SaveState {
   return {
     souls: 0,
-    upgrades: { fist: 0, heart: 0, time: 0, speed: 0 },
+    upgrades: { fist: 0, heart: 0, time: 0, jump: 0 },
     kills: 0,
     stash: null,
     bossDefeated: false,
@@ -66,6 +67,7 @@ export function createSaveState(): SaveState {
     hasSword: false,
     hordeCleared: false,
     heardSoul: false,
+    unmaskedAgent: false,
     eruptedAt: null,
     trapdoorOpen: false,
   }
@@ -74,8 +76,7 @@ export function createSaveState(): SaveState {
 export const punchDamage = (save: SaveState) => [1, 1.5, 2, 3][save.upgrades.fist] ?? 3
 export const maxHealth = (save: SaveState) => 5 + save.upgrades.heart
 export const encoreGoal = (save: SaveState) => 8 - save.upgrades.time
-export const hasDoubleJump = (save: SaveState) => save.upgrades.speed >= 1
-export const speedBonus = (save: SaveState) => (save.upgrades.speed >= 2 ? 1.15 : 1)
+export const hasDoubleJump = (save: SaveState) => save.upgrades.jump >= 1
 
 export function upgradeCost(save: SaveState, upgrade: Upgrade): number | undefined {
   return upgrade.costs[save.upgrades[upgrade.id]]

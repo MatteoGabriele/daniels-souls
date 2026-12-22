@@ -11,6 +11,8 @@ const game = shallowRef<Game | null>(null)
 const story = ref<{ advance: () => void } | null>(null)
 const ending = ref<{ advance: () => void } | null>(null)
 const introStep = ref<'title' | 'story'>('title')
+const controlsOpen = ref(false)
+let resumeAfterControls = false
 
 onMounted(() => {
   if (canvas.value) game.value = createGame(canvas.value, hud)
@@ -58,7 +60,36 @@ function restart(): void {
   focusScreen()
 }
 
+function openControls(): void {
+  resumeAfterControls = hud.mode === 'play'
+  game.value?.pause()
+  controlsOpen.value = true
+}
+
+function closeControls(): void {
+  controlsOpen.value = false
+  if (resumeAfterControls && hud.mode === 'pause') begin()
+  resumeAfterControls = false
+  focusScreen()
+}
+
+function toggleControls(): void {
+  if (controlsOpen.value) closeControls()
+  else openControls()
+}
+
+function handleControlsKey(event: KeyboardEvent): boolean {
+  if (event.code === 'KeyH' && !event.repeat) toggleControls()
+  else if (controlsOpen.value && (event.code === 'Escape' || isEnter(event))) closeControls()
+  else return controlsOpen.value && event.code !== 'KeyM'
+  return true
+}
+
 function onKeyDown(event: KeyboardEvent): void {
+  if (handleControlsKey(event)) {
+    event.preventDefault()
+    return
+  }
   if (event.code === 'KeyM') {
     game.value?.toggleSound()
     return
@@ -118,7 +149,7 @@ function advanceScreen(event: KeyboardEvent): boolean {
 
 function onPageKeyDown(event: KeyboardEvent): void {
   if (event.target !== document.body || event.code === 'KeyM') return
-  if (advanceScreen(event)) event.preventDefault()
+  if (handleControlsKey(event) || advanceScreen(event)) event.preventDefault()
 }
 
 function onKeyUp(event: KeyboardEvent): void {
@@ -179,12 +210,15 @@ function onPointerDown(event: PointerEvent): void {
 
       <div class="edge-fade" aria-hidden="true" />
 
+      <ControlsPanel v-if="controlsOpen" @close="closeControls" />
+
       <ScreenToggles
         :music-on="hud.musicOn"
         :sound-on="hud.soundOn"
         :target="frame"
         @music="game?.toggleMusic()"
         @sound="game?.toggleSound()"
+        @controls="toggleControls"
       />
     </div>
   </div>

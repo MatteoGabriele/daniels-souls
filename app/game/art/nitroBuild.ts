@@ -1,5 +1,5 @@
 import type { NitroBlast, Player } from '../entities'
-import { AFTER_TIME, blastRadius, HIT_TIME, sinceDrop } from '../nitro'
+import { AFTER_TIME, blastRadius, HIT_TIME } from '../nitro'
 import { addGlow, drawRing, drawText, fillRect } from '../pixel'
 
 type Ctx = CanvasRenderingContext2D
@@ -10,7 +10,6 @@ const COLUMNS = 17
 const COLUMN_GAP = 7
 const RAIN_HEIGHT = 110
 const TRAIL = 5
-const COMMAND = '> NITRO BUILD'
 const DONE = 'BUILD COMPLETE!'
 const WINDOW_WIDTH = DONE.length * 4 + 5
 const WINDOW_HEIGHT = 13
@@ -22,11 +21,7 @@ function hash(seed: number): number {
   return value - Math.floor(value)
 }
 
-function strength(blast: NitroBlast): number {
-  const since = sinceDrop(blast)
-  if (since < 0) return Math.min(1, blast.time / 0.15)
-  return Math.max(0, 1 - since / RAIN_FADE)
-}
+const strength = (blast: NitroBlast) => Math.max(0, 1 - blast.time / RAIN_FADE)
 
 export function drawNitroRain(ctx: Ctx, blast: NitroBlast): void {
   const alpha = strength(blast)
@@ -51,21 +46,13 @@ export function drawNitroRain(ctx: Ctx, blast: NitroBlast): void {
 }
 
 export function drawNitroBuild(ctx: Ctx, blast: NitroBlast, player: Player): void {
-  const alpha = strength(blast)
-  const since = sinceDrop(blast)
-  addGlow(ctx, 'rgba(0,220,130,.55)', player.x, player.y - 10, 16, alpha)
-  if (since < 0) drawTag(ctx, player, blast)
-  else drawImpact(ctx, blast, since)
-  drawWindow(ctx, blast, player, alpha)
+  addGlow(ctx, 'rgba(0,220,130,.55)', player.x, player.y - 10, 16, strength(blast))
+  drawImpact(ctx, blast)
+  drawWindow(ctx, blast, player)
 }
 
-function drawTag(ctx: Ctx, player: Player, blast: NitroBlast): void {
-  ctx.globalAlpha = 0.6 + 0.4 * Math.sin(blast.time * 30)
-  drawText(ctx, '</>', player.x - 6, player.y - 30, MINT)
-  ctx.globalAlpha = 1
-}
-
-function drawImpact(ctx: Ctx, blast: NitroBlast, since: number): void {
+function drawImpact(ctx: Ctx, blast: NitroBlast): void {
+  const since = blast.time
   if (since >= HIT_TIME) return
   const radius = blastRadius(blast)
   const left = 1 - since / HIT_TIME
@@ -79,23 +66,14 @@ function drawImpact(ctx: Ctx, blast: NitroBlast, since: number): void {
   addGlow(ctx, 'rgba(200,255,230,.4)', blast.x, blast.y, Math.max(2, radius * 0.5), Math.max(0, 1 - since * 2))
 }
 
-function drawWindow(ctx: Ctx, blast: NitroBlast, player: Player, alpha: number): void {
-  const since = sinceDrop(blast)
+function drawWindow(ctx: Ctx, blast: NitroBlast, player: Player): void {
+  const since = blast.time
   const left = Math.round(player.x - WINDOW_WIDTH / 2)
   const top = Math.round(player.y - 52)
-  ctx.globalAlpha = since < 0 ? alpha : Math.min(1, (AFTER_TIME - since) / DONE_FADE)
-  fillRect(ctx, since >= 0 && since < 0.08 ? '#ffffff' : GREEN, left - 1, top - 1, WINDOW_WIDTH + 2, WINDOW_HEIGHT + 2)
+  ctx.globalAlpha = Math.min(1, (AFTER_TIME - since) / DONE_FADE)
+  fillRect(ctx, since < 0.08 ? '#ffffff' : GREEN, left - 1, top - 1, WINDOW_WIDTH + 2, WINDOW_HEIGHT + 2)
   fillRect(ctx, '#04140c', left, top + 2, WINDOW_WIDTH, WINDOW_HEIGHT - 2)
   for (let dot = 0; dot < 3; dot++) fillRect(ctx, '#04140c', left + 2 + dot * 3, top, 2, 1)
-  if (since < 0) drawTyping(ctx, blast, left, top)
-  else drawText(ctx, DONE, left + 3, top + 5, '#ffffff')
+  drawText(ctx, DONE, left + 3, top + 5, '#ffffff')
   ctx.globalAlpha = 1
-}
-
-function drawTyping(ctx: Ctx, blast: NitroBlast, left: number, top: number): void {
-  const typed = Math.min(COMMAND.length, Math.ceil((blast.time / (blast.charge * 0.6)) * COMMAND.length))
-  drawText(ctx, COMMAND.slice(0, typed), left + 3, top + 5, GREEN)
-  if (Math.floor(blast.time * 8) % 2 === 0) fillRect(ctx, MINT, left + 3 + typed * 4, top + 5, 3, 5)
-  const progress = Math.min(1, blast.time / blast.charge)
-  fillRect(ctx, MINT, left, top + WINDOW_HEIGHT - 1, Math.round(WINDOW_WIDTH * progress), 1)
 }

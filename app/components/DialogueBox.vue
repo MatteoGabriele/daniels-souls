@@ -8,9 +8,10 @@ const done = computed(() => props.dialogue.shown >= props.dialogue.text.length)
 
 <template>
   <div v-if="dialogue.visible" class="dialogue" aria-live="polite">
-    <b>{{ dialogue.speaker }}</b>
+    <b v-if="dialogue.speaker">{{ dialogue.speaker }}</b>
     <p>{{ dialogue.text.slice(0, dialogue.shown) }}<span class="rest">{{ dialogue.text.slice(dialogue.shown) }}</span></p>
     <i v-if="done" class="more" aria-hidden="true">Enter ▼</i>
+    <span v-if="!dialogue.learned" class="hint">Press Enter to continue</span>
   </div>
 </template>
 
@@ -22,7 +23,8 @@ const done = computed(() => props.dialogue.shown >= props.dialogue.text.length)
   width: 46cqw;
   min-height: 7.5cqw;
   transform: translateX(-50%);
-  padding: 1.1cqw 1.8cqw;
+  padding: 1.1cqw 1.8cqw 2.6cqw;
+  box-sizing: border-box;
   background: #000;
   color: #f4ead6;
   font: max(10px, 2.1cqw)/1.15 VT323, monospace;
@@ -45,6 +47,7 @@ b {
 
 p {
   margin: 0;
+  overflow-wrap: break-word;
 }
 
 .rest {
@@ -54,10 +57,31 @@ p {
 .more {
   position: absolute;
   right: 1.6cqw;
-  bottom: 0.9cqw;
+  bottom: 0.8cqw;
+  line-height: 1;
   font-style: normal;
   font-size: 0.7em;
   animation: blink 0.8s steps(1) infinite;
+}
+
+.hint {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 1.6cqw);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 0.9em;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #f4ead6;
+  text-shadow: 0 0 0.8cqw #000, 0 0 0.3cqw #000, 0.15cqw 0.15cqw 0 #000, -0.15cqw -0.15cqw 0 #000;
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.6;
+  }
 }
 
 @keyframes blink {

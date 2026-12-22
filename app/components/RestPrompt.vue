@@ -1,33 +1,27 @@
 <script setup lang="ts">
 const emit = defineEmits<{ rest: []; cancel: [] }>()
-
-const restButton = ref<HTMLButtonElement | null>(null)
-onMounted(() => restButton.value?.focus())
 </script>
 
 <template>
-  <ScreenOverlay title="Rest here?">
-    <p>Resting refills your hearts and hotfixes, and lets you spend Souls.</p>
-    <p class="warning">But every agent you shut down boots up again, all over the campus.</p>
+  <TerminalWindow title="~/campus/bonfire — rest">
+    <p class="command">$ rest --info</p>
+    <p>If you rest, you get all your ♥ hearts back.</p>
+    <p>Your <i class="heal" /> heals refill too.</p>
+    <p>You can also spend your Souls on upgrades.</p>
+    <p class="warning">WARN: every agent you shut down comes back.</p>
     <div class="choices">
-      <button ref="restButton" type="button" @click="emit('rest')">Rest</button>
-      <button type="button" class="leave" @click="emit('cancel')">Not now</button>
+      <button type="button" @click="emit('rest')">rest</button>
+      <button type="button" @click="emit('cancel')">exit</button>
     </div>
-  </ScreenOverlay>
+  </TerminalWindow>
 </template>
 
 <style scoped>
-.overlay .warning {
-  color: #e8a08a;
-}
-
-.choices {
-  display: flex;
-  gap: 1.6cqw;
-}
-
-.leave.leave {
-  background: transparent;
-  color: var(--gold);
+.heal {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.7em;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 </style>

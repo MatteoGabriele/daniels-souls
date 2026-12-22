@@ -5,6 +5,7 @@ import type { Horde } from './horde'
 import type { HudState } from './hud'
 import type { TerminalFx } from './terminal'
 import type { Monologue } from './monologue'
+import { createDisguise, DISGUISE_COL, type Disguise } from './disguise'
 import type { Recovery } from './recovery'
 import type { Rise } from './rise'
 import { isBarrier } from './barriers'
@@ -30,6 +31,7 @@ export interface World {
   recovery: Recovery | null
   terminalFx: TerminalFx | null
   monologue: Monologue | null
+  disguise: Disguise | null
   unplug: number | null
   slabs: LavaSlab[]
   gatesClosed: boolean
@@ -46,7 +48,7 @@ export interface World {
 export function createWorld(save: SaveState, hud: HudState): World {
   const world: World = {
     save, hud, player: createPlayer({ x: 0, y: 0 }, maxHealth(save)), enemies: [], smokes: [], essences: [],
-    particles: [], waves: [], floaters: [], shots: [], blast: null, horde: null, rise: null, recovery: null, terminalFx: null, monologue: null, unplug: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
+    particles: [], waves: [], floaters: [], shots: [], blast: null, horde: null, rise: null, recovery: null, terminalFx: null, monologue: null, disguise: null, unplug: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
     clock: 0, timers: { toast: 0, bubble: 0, bossBubble: 0 },
   }
   world.blocked = (col, row) => isBarrier(world, col, row)
@@ -56,7 +58,8 @@ export function createWorld(save: SaveState, hud: HudState): World {
 
 export function resetLevel(world: World): void {
   world.player = createPlayer(respawnSpot(world.save), maxHealth(world.save))
-  world.enemies = agentSpawns.map(createAgent)
+  world.disguise = createDisguise(world.save)
+  world.enemies = agentSpawns.filter((spawn) => !world.disguise || spawn.col !== DISGUISE_COL).map(createAgent)
   world.essences = createCacheEssences(world.save)
   if (!world.save.heardSoul) world.essences.push({ ...firstSoul, vy: 0, onGround: true, age: 1, cacheKey: null, gone: false })
   world.smokes = []

@@ -2,7 +2,7 @@ import { sounds } from './audio/sounds'
 import { JUMP_SPEED, TILE } from './constants'
 import { horizontalInput, type HeldActions } from './input'
 import { isFloor, stepBody } from './physics'
-import { hasDoubleJump, maxHealth, speedBonus } from './state'
+import { hasDoubleJump, maxHealth } from './state'
 import type { Player } from './entities'
 import type { World } from './world'
 
@@ -10,8 +10,6 @@ const RUN_SPEED = 92
 const DASH_SPEED = 240
 const GROUND_ACCELERATION = 1100
 const AIR_ACCELERATION = 700
-
-const runSpeed = (world: World) => RUN_SPEED * speedBonus(world.save)
 
 export function updatePlayer(world: World, held: HeldActions, dt: number): void {
   const player = world.player
@@ -55,13 +53,13 @@ function updateHeal(world: World, dt: number): void {
 function updateDash(world: World, dt: number): void {
   const player = world.player
   player.dashTime -= dt
-  player.vx = player.facing * DASH_SPEED * speedBonus(world.save)
+  player.vx = player.facing * DASH_SPEED
   player.vy = 0
   player.trail.push({ x: player.x, y: player.y })
   if (player.trail.length > 4) player.trail.shift()
   if (player.dashTime > 0) return
   player.trail = []
-  player.vx = player.facing * runSpeed(world) * 0.5
+  player.vx = player.facing * RUN_SPEED * 0.5
 }
 
 function updateControl(world: World, held: HeldActions, dt: number): void {
@@ -69,7 +67,7 @@ function updateControl(world: World, held: HeldActions, dt: number): void {
   const direction = unlockedInput(player, horizontalInput(held))
   const rooted = player.attack !== null && player.onGround
   if (direction !== 0 && !rooted) player.facing = direction
-  const target = direction * runSpeed(world) * (rooted ? 0.35 : 1)
+  const target = direction * RUN_SPEED * (rooted ? 0.35 : 1)
   const acceleration = (player.onGround ? GROUND_ACCELERATION : AIR_ACCELERATION) * dt
   player.vx += Math.max(-acceleration, Math.min(acceleration, target - player.vx))
   if (direction !== 0) player.walkTime += dt

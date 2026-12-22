@@ -54,6 +54,7 @@ export interface Enemy extends Body {
   animTime: number
   struckPlayer: boolean
   hunting: boolean
+  stompGuard: number
   dead: boolean
 }
 
@@ -91,7 +92,6 @@ export interface Shockwave extends Point {
 
 export interface NitroBlast extends Point {
   time: number
-  charge: number
   struck: Set<Enemy>
 }
 
@@ -125,7 +125,7 @@ export function createAgent({ col, model }: AgentSpawn): Enemy {
     model, x: col * TILE + 8, y: floorY(col), width: big ? ORCHESTRATOR.width : 8, height: big ? ORCHESTRATOR.height : 18,
     vx: 0, vy: 0, onGround: true, hitWall: 0,
     kind: 'agent', facing: Math.random() < 0.5 ? -1 : 1, spin: 0, health, maxHealth: health, state: 'dormant',
-    timer: 0, cooldown: 0, flash: 0, animTime: Math.random() * 3, struckPlayer: false, hunting: false, dead: false,
+    timer: 0, cooldown: 0, flash: 0, animTime: Math.random() * 3, struckPlayer: false, hunting: false, stompGuard: 0, dead: false,
   }
 }
 
@@ -143,6 +143,6 @@ export function createBoss(x: number): Enemy {
   return {
     x, y: -10, width: 30, height: 38, vx: 0, vy: 0, onGround: false, hitWall: 0,
     kind: 'boss', model: 'refactorer', facing: -1, spin: 0, health: 26, maxHealth: 26, state: 'drop',
-    timer: 0, cooldown: 1.4, flash: 0, animTime: 0, struckPlayer: false, hunting: true, dead: false,
+    timer: 0, cooldown: 1.4, flash: 0, animTime: 0, struckPlayer: false, hunting: true, stompGuard: 0, dead: false,
   }
 }

@@ -7,6 +7,7 @@ import { startHorde } from './horde'
 import { autoLightTerminal, isLit } from './terminal'
 import { arena, BOSS_X, mainPlug, terminals, signNear } from './level'
 import { isAwake } from './agent'
+import { hasDoubleJump } from './state'
 import { isNearClosedTrapdoor } from './trapdoor'
 import { showToast, type World } from './world'
 
@@ -75,5 +76,7 @@ function tipText(world: World): string {
   const player = world.player
   const danger = world.enemies.some((enemy) => !enemy.dead && isAwake(enemy) && Math.abs(enemy.x - player.x) < TIP_SAFE_RANGE)
   if (danger) return ''
-  return signNear(player)?.text ?? ''
+  const sign = signNear(player)
+  if (!sign) return ''
+  return (hasDoubleJump(world.save) && sign.doubleJumpText) || sign.text
 }

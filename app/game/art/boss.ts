@@ -28,9 +28,11 @@ export function drawBoss(ctx: Ctx, enemy: Enemy, warning: boolean): void {
   const reach = windup ? 0.86 + Math.sin(enemy.animTime * 40) * 0.06 : 1
   const cx = Math.round(enemy.x) + shudder
   const cy = Math.round(enemy.y - BOSS_RADIUS)
+  const burning = enemy.stompGuard > 0 && Math.floor(enemy.animTime * 12) % 2 === 0
   const fill = (along: number, across: number) => {
     if (flash) return '#ffffff'
     if (warning && along > 0.72) return COLORS.hot
+    if (burning && along > 0.5) return COLORS.hot
     return across < -0.55 ? COLORS.light : COLORS.ray
   }
   RAYS.forEach((length, i) => {

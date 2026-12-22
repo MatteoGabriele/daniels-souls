@@ -8,6 +8,7 @@ export function updateEnemies(world: World, dt: number): void {
     enemy.flash = Math.max(0, enemy.flash - dt)
     enemy.timer -= dt
     enemy.cooldown -= dt
+    enemy.stompGuard = Math.max(0, enemy.stompGuard - dt)
     enemy.animTime += dt
     if (enemy.kind === 'boss') updateBoss(world, enemy, dt)
     else updateAgent(world, enemy, dt)

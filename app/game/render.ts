@@ -24,6 +24,10 @@ import { drawDataCenterLights } from './art/dataCenterLights'
 import { drawOfficeLife } from './art/office'
 import { drawForgeSign } from './art/forgeSign'
 import { drawTipMark } from './art/tipMark'
+import { drawStudent } from './art/student'
+import { drawScanBeam, drawScanner } from './art/scanner'
+import { BOOT_TIME } from './agent'
+import { DETECT_TIME, isScanning } from './disguise'
 import { isLightingTerminal, isLit } from './terminal'
 import { bakeWorld } from './art/world'
 import type { View } from './camera'
@@ -70,6 +74,7 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   for (const essence of world.essences) drawEssence(ctx, essence)
   if (world.blast) drawNitroRain(ctx, world.blast)
   for (const enemy of world.enemies) drawEnemy(ctx, enemy, world.clock)
+  drawDisguise(ctx, world)
   const drop = world.save.swordDrop
   if (drop) drawDroppedSword(ctx, drop, world.clock)
   drawGrave(ctx, world.rise)
@@ -79,7 +84,11 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   else if (world.rise?.story && isRising(world)) drawEntrance(ctx, world.rise, look)
   else if (world.rise && isRising(world)) drawRisingDaniel(ctx, world.rise, look)
   else if (world.terminalFx && isLightingTerminal(world) && !world.save.hasSword) drawTerminalPunch(ctx, world.player, world.terminalFx)
-  else drawPlayer(ctx, world.player, world.clock, world.save.hasSword)
+  else drawPlayer(ctx, world.player, world.clock, world.save.hasSword, isScanning(world))
+  if (world.disguise && isScanning(world)) {
+    drawScanner(ctx, world.player, world.clock)
+    drawScanBeam(ctx, world.player, world.disguise)
+  }
   for (const shot of world.shots) drawShot(ctx, shot)
   drawShockwaves(ctx, world)
   for (const enemy of world.enemies) drawWarningGlow(ctx, enemy)
@@ -94,6 +103,22 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   if (world.rise?.story) drawFade(ctx, world.rise.time)
   drawBlack(ctx, world.fade / DESCENT_FADE)
   drawPowerCut(ctx, darkness(world))
+}
+
+function drawDisguise(ctx: Ctx, world: World): void {
+  const disguise = world.disguise
+  if (!disguise) return
+  const revealing = disguise.phase === 'reveal'
+  const detected = disguise.phase === 'scan' && disguise.time >= DETECT_TIME
+  drawStudent(ctx, {
+    x: disguise.x,
+    y: disguise.y,
+    facing: disguise.facing,
+    time: world.clock,
+    talking: world.monologue?.lines[world.monologue.page]?.speaker === 'Student',
+    glitch: revealing || detected ? 1 : isScanning(world) ? 0.35 : 0,
+    rise: revealing ? Math.min(1, disguise.time / BOOT_TIME) : 0,
+  })
 }
 
 function drawPowerCut(ctx: Ctx, amount: number): void {

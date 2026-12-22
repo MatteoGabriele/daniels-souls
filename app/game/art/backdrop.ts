@@ -11,7 +11,7 @@ const SKY_BANDS: [top: number, color: string][] = [
 const SUN = { x: 236, y: 118, radius: 24 }
 const SUN_COLORS = ['#e86a3a', '#d0542e', '#b04028', '#8a3022', '#6a241e']
 const SUN_STRIPES = [121, 125, 128, 131]
-const SEA = { top: '#1e1028', body: '#0e0816', glint: '#7a2a22', shine: '#b04a2e' }
+export const SEA = { top: '#1e1028', body: '#0e0816', glint: '#7a2a22', shine: '#b04a2e' }
 
 export function createCanvas(width: number, height: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const canvas = document.createElement('canvas')

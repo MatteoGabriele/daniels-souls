@@ -1,6 +1,7 @@
 import { sounds } from './audio/sounds'
 import { BACK_DOOR_X, floorY, type Point } from './level'
 import { TILE } from './constants'
+import { startMonologue, stopMonologue, type Line } from './monologue'
 import type { World } from './world'
 
 export interface Rise extends Point {
@@ -10,20 +11,17 @@ export interface Rise extends Point {
 }
 
 export const TOMB = { crackA: 0.5, crackB: 1, shatter: 1.4, stand: 2, story: 3.2 }
-export const ENTRANCE = { step: 0.4, arrive: 2, story: 3.6 }
+export const ENTRANCE = { step: 0.4, arrive: 2, story: 2.3 }
 
-const STORY_LEAD = 8.4
+const STORY_LEAD = 1.2
+const OPENING_TALK = 0.9
 const RESPAWN_LEAD = 0.3
 const DEBRIS = ['#8a8a92', '#6a6a72', '#b0b0b8', '#4a3a2a']
 const DUST = ['#6a5a4a', '#8a7a6a', '#ffd890']
 
-const CAPTIONS: [time: number, text: string][] = [
-  [0.8, 'Behind The Forge, the review queue hits nine thousand.'],
-  [4.2, ''],
-  [4.6, 'Daniel closes his laptop. Enough.'],
-  [8, ''],
-  [STORY_LEAD + 0.5, 'Time to stop it at the source.'],
-]
+const narrate = (text: string): Line => ({ speaker: '', text })
+
+const BEFORE_DOOR: Line[] = [narrate('Behind The Forge, the review queue hits nine thousand. Daniel closes his laptop. Enough.')]
 
 export function startRise(world: World, story: boolean): void {
   const { x, y } = world.player
@@ -35,11 +33,16 @@ export function startRise(world: World, story: boolean): void {
 }
 
 export function skipRise(world: World): void {
+  if (!world.rise?.story || riseTime(world.rise) >= 0) return
+  stopMonologue(world)
+  openDoor(world)
+}
+
+function openDoor(world: World): void {
   const rise = world.rise
-  if (!rise?.story || riseTime(rise) >= 0) return
+  if (!rise) return
   rise.time = rise.lead
   world.hud.skippable = false
-  world.hud.caption = ''
   slamDoor(world)
 }
 
@@ -52,30 +55,24 @@ export const isRising = (world: World) => world.rise !== null && riseTime(world.
 
 export function updateRise(world: World, dt: number): void {
   const rise = world.rise
-  if (!rise || riseTime(rise) >= endTime(rise)) return
+  if (!rise || (riseTime(rise) >= endTime(rise) && !world.hud.cinematic)) return
   const before = rise.time
   rise.time += dt
+  if (rise.story && before < rise.lead) rise.time = Math.min(rise.time, rise.lead - 0.001)
   const passed = (mark: number) => before < mark && rise.time >= mark
   const at = (mark: number) => passed(rise.lead + mark)
-  if (rise.story) updateEntrance(world, at)
-  else updateTomb(world, rise, at)
-  if (!rise.story) return
-  if (at(0)) world.hud.skippable = false
-  for (const [time, text] of CAPTIONS) if (passed(time)) world.hud.caption = text
-  if (at(ENTRANCE.story)) {
-    world.hud.cinematic = false
-    world.hud.caption = ''
+  if (!rise.story) {
+    updateTomb(world, rise, at)
+    return
   }
+  if (passed(OPENING_TALK)) startMonologue(world, BEFORE_DOOR, openDoor)
+  if (riseTime(rise) >= endTime(rise) && !world.monologue) world.hud.cinematic = false
 }
 
 function updateTomb(world: World, rise: Rise, at: (mark: number) => boolean): void {
   if (at(0)) sounds.tombRumble()
   if (at(TOMB.crackA) || at(TOMB.crackB)) sounds.tombCrack()
   if (at(TOMB.shatter)) shatter(world, rise)
-}
-
-function updateEntrance(world: World, at: (mark: number) => boolean): void {
-  if (at(0)) slamDoor(world)
 }
 
 function slamDoor(world: World): void {

@@ -32,7 +32,7 @@ interface Stance {
 const GRIP = 4
 const BLADE = 22
 const GUARD_WIDTH = 3
-const ARM_LENGTH = 6
+const ARM_LENGTH = 3
 const BURIED = 6
 const REACH = 3 + BLADE
 const MAX_TRAIL = 2.4
@@ -105,7 +105,7 @@ export function drawHeldSword(ctx: Ctx, player: Player, palette: Palette, bob: n
   drawSword(ctx, hands, blade, 0)
   drawLimb(ctx, front, hands, palette.K ?? sleeve, skin)
   plot(ctx, skin, lowHand.x, lowHand.y)
-  plot(ctx, skin, hands.x, hands.y)
+  drawFist(ctx, hands, skin)
   if (glint > 0) drawGlint(ctx, { x: hands.x + blade.x * REACH * Math.min(1, glint + 0.4), y: hands.y + blade.y * REACH * Math.min(1, glint + 0.4) })
 }
 
@@ -115,11 +115,21 @@ function drawGlint(ctx: Ctx, at: Point): void {
   fillRect(ctx, '#ffffff', at.x, at.y - 2, 1, 5)
 }
 
+const drawFist = (ctx: Ctx, at: Point, skin: string) => fillRect(ctx, skin, at.x - 0.5, at.y - 0.5, 2, 2)
+
 export function drawLimb(ctx: Ctx, from: Point, to: Point, sleeve: string, skin: string): void {
   const length = Math.hypot(to.x - from.x, to.y - from.y)
+  const flat = Math.abs(to.x - from.x) >= Math.abs(to.y - from.y)
   for (let s = 0; s <= length; s += 0.5) {
     const t = length ? s / length : 0
-    plot(ctx, s < SLEEVE_LENGTH ? sleeve : skin, lerp(from.x, to.x, t), lerp(from.y, to.y, t))
+    const x = lerp(from.x, to.x, t)
+    const y = lerp(from.y, to.y, t)
+    if (s >= SLEEVE_LENGTH) {
+      plot(ctx, skin, x, y)
+      continue
+    }
+    plot(ctx, sleeve, x, y)
+    plot(ctx, sleeve, flat ? x : x + 1, flat ? y + 1 : y)
   }
 }
 

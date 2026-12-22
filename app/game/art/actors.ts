@@ -6,6 +6,7 @@ import type { Stash } from '../state'
 import { drawDaniel, LOOK_COLORS, type ArmPose, type LegPose, type Look } from '../sprites'
 import { isOrchestrator, standsAtPost } from '../agentModels'
 import { BOOT_TIME } from '../agent'
+import { SMOKE_TIME } from '../effects'
 import { agentEyeGlow, drawAgent, type AgentPose } from './agent'
 import { drawOrchestrator, orchestratorEyeGlow } from './orchestrator'
 
@@ -19,7 +20,7 @@ const isWarning = (enemy: Enemy) => WARNING_STATES.has(enemy.state)
 
 export const lookOf = (armed: boolean): Look => (armed ? 'nuxt' : 'stripes')
 
-export function drawPlayer(ctx: Ctx, player: Player, clock: number, armed: boolean): void {
+export function drawPlayer(ctx: Ctx, player: Player, clock: number, armed: boolean, aiming = false): void {
   const look = lookOf(armed)
   if (player.dead) {
     drawFallenDaniel(ctx, player, look)
@@ -36,7 +37,7 @@ export function drawPlayer(ctx: Ctx, player: Player, clock: number, armed: boole
   const walking = player.onGround && Math.abs(player.vx) > 10
   const step = Math.floor(player.walkTime * 9) % 2
   const bob = walking && step ? -1 : 0
-  const [arm, reach] = armPose(player)
+  const [arm, reach] = aiming ? (['jab', 1] as const) : armPose(player)
   const palette = player.stunned > 0 ? FLASH_COLORS : LOOK_COLORS[look]
   const lean = armed ? swordLean(player) * player.facing : 0
   drawDaniel(ctx, {
@@ -130,16 +131,18 @@ export function drawWarningGlow(ctx: Ctx, enemy: Enemy): void {
   else if (isWarning(enemy)) (isOrchestrator(enemy.model) ? orchestratorEyeGlow : agentEyeGlow)(ctx, enemy)
 }
 
+const SMOKE_RISE = SMOKE_TIME * 0.6
+
 export function drawSmoke(ctx: Ctx, smoke: Smoke): void {
-  const rise = Math.min(1, smoke.time / 0.7)
+  const rise = Math.min(1, smoke.time / SMOKE_RISE)
   smoke.puffs.forEach((puff, i) => {
     const spin = smoke.time * 4 + puff.angle
     let x = smoke.x + Math.cos(spin) * puff.radius * rise
     let y = smoke.y - 6 - rise * 14 + Math.sin(spin) * puff.radius * rise * 0.5
     let color = i % 2 ? '#b6a6d6' : '#8a7aa8'
     let size = puff.size
-    if (smoke.time > 0.7) {
-      const settle = ((smoke.time - 0.7) / 0.5) ** 2
+    if (smoke.time > SMOKE_RISE) {
+      const settle = ((smoke.time - SMOKE_RISE) / (SMOKE_TIME - SMOKE_RISE)) ** 2
       x += (smoke.x - x) * settle
       y += (smoke.y - 12 - y) * settle
       color = settle > 0.5 ? '#f2d070' : '#d6b8c8'
