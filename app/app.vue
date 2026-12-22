@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const isDesktop = useDesktop()
 const { siteUrl } = useRuntimeConfig().public
 const image = `${siteUrl.replace(/\/$/, '')}/og-image.png`
 const title = 'Dark George: Chapter One'
@@ -23,7 +24,8 @@ useSeoMeta({
 
 <template>
   <main class="page">
-    <GameScreen />
+    <GameScreen v-if="isDesktop" />
+    <DesktopOnly v-else-if="isDesktop === false" />
   </main>
 </template>
 
