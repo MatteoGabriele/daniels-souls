@@ -16,6 +16,14 @@ onMounted(() => {
     <GameLogo />
     <p class="subtitle">Adventures in the Open Source</p>
     <PressPrompt class="prompt" />
+    <a
+      class="credit"
+      href="https://github.com/MatteoGabriele"
+      target="_blank"
+      rel="noopener"
+      @click.stop
+      @pointerdown.stop
+    >made with <svg class="heart" viewBox="0 0 7 6" aria-label="love" role="img"><path d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z" /></svg> by <span class="name">MatteoGabriele</span></a>
   </ScreenOverlay>
 </template>
 
@@ -56,5 +64,37 @@ onMounted(() => {
 
 .title .prompt {
   margin-top: 4cqw;
+}
+
+.credit {
+  position: absolute;
+  left: 4cqw;
+  bottom: 1.4cqw;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font: max(10px, 1.3cqw) VT323, monospace;
+  letter-spacing: 0.1em;
+  color: #c9b48f;
+  opacity: 0.55;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+.heart {
+  width: 1em;
+  height: 0.86em;
+  fill: #d8322f;
+  shape-rendering: crispEdges;
+}
+
+.name {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.credit:hover,
+.credit:focus-visible {
+  opacity: 1;
 }
 </style>
