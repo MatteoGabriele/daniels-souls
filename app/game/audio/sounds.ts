@@ -78,11 +78,11 @@ export const sounds = {
     noise(t, 0.02, 0.06 * volume, false)
   }),
   eruption: () => playNow((t) => {
-    kick(t, undefined, 1)
-    kick(t + 0.12, undefined, 0.7)
-    noise(t, 3.2, 0.26, true)
-    tone('triangle', 70, 28, t, 3.4, 0.2, undefined, { slide: 3, hold: 0.8, vibrato: 4, vibratoRate: 14 })
-    for (let i = 0; i < 5; i++) kick(t + 0.5 + i * 0.45 + Math.random() * 0.1, undefined, 0.35 - i * 0.05)
+    kick(t, undefined, 0.38)
+    kick(t + 0.12, undefined, 0.26)
+    noise(t, 3.2, 0.09, true)
+    tone('triangle', 70, 28, t, 3.4, 0.075, undefined, { slide: 3, hold: 0.8, vibrato: 4, vibratoRate: 14 })
+    for (let i = 0; i < 5; i++) kick(t + 0.5 + i * 0.45 + Math.random() * 0.1, undefined, 0.14 - i * 0.02)
   }),
   plugTug: () => playNow((t) => {
     kick(t, undefined, 0.3)

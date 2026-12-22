@@ -446,6 +446,7 @@ Add new decisions here, with the date.
 - 2026-12-22: The Soul pickup sounded too much like a coin. It is now a soft, ghostly sigh that glides into the note and fades into the echo.
 - 2026-12-22: The first agent is disguised as a college student. Daniel makes small talk with it. It slips into AI speak ("Great catch — Daniel. Thank you for the nudge."), so Daniel scans it with a handheld scanner. The readout says "AI 99%" and the student turns into the Autocompleter. The scanner is a generic AI detector. The game never names a real tool.
 - 2026-12-22: The disguised agent's small talk reads more naturally. The dialogue text stays inside the box and never runs under "Enter ▼".
+- 2026-12-22: The eruption boom and rumble play at about a third of their first volume. The first mix was too loud.
 - 2026-12-22: The student does not move its hands or arms, also not while it talks. The owner tried arm gestures and none looked right.
 - 2026-12-22: Daniel can not skip the disguised agent's talk with a jump. He always walks back to the same spot next to the student before the dialogue starts.
 - 2026-12-22: The owner chose the disguised agent's script: a fan greeting, then Daniel reviews the student's huge PR in person. The student's only AI line is "Great catch — Daniel. Thank you for the nudge.", and Daniel scans right after it.
