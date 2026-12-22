@@ -2,7 +2,7 @@ import { drawEnemy, drawPlayer, drawSmoke, drawStash, drawWarningGlow, lookOf } 
 import { LOOK_COLORS } from './sprites'
 import { drawEssence } from './art/soul'
 import { bakeCoast, bakeSky, COAST_WIDTH } from './art/backdrop'
-import { drawNitroAura, drawNitroBeam } from './art/nitroLight'
+import { drawNitroBuild, drawNitroRain } from './art/nitroBuild'
 import { drawSlabs } from './art/slabs'
 import { drawTrapdoor } from './art/trapdoor'
 import { drawCablePulses } from './art/cableRoute'
@@ -68,7 +68,7 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
     if (particle.floor !== null) fillRect(ctx, particle.color, particle.x, particle.y, particle.size, 1)
   }
   for (const essence of world.essences) drawEssence(ctx, essence)
-  if (world.blast) drawNitroBeam(ctx, world.blast)
+  if (world.blast) drawNitroRain(ctx, world.blast)
   for (const enemy of world.enemies) drawEnemy(ctx, enemy, world.clock)
   const drop = world.save.swordDrop
   if (drop) drawDroppedSword(ctx, drop, world.clock)
@@ -87,7 +87,7 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   for (const particle of world.particles) {
     if (particle.floor === null) fillRect(ctx, particle.color, particle.x, particle.y, 1, 1)
   }
-  if (world.blast) drawNitroAura(ctx, world.blast, world.player)
+  if (world.blast) drawNitroBuild(ctx, world.blast, world.player)
   if (world.recovery) drawRecovery(ctx, world.recovery, world.player)
   for (const floater of world.floaters) drawText(ctx, floater.text, floater.x - 3, floater.y - floater.time * 14, '#ffe27a')
   ctx.setTransform(1, 0, 0, 1, 0, 0)

@@ -31,14 +31,16 @@ export function startRise(world: World, story: boolean): void {
   world.player.facing = 1
   world.player.invulnerable = 0
   world.hud.cinematic = story
+  world.hud.skippable = story
 }
 
 export function skipRise(world: World): void {
   const rise = world.rise
-  if (!rise?.story || riseTime(rise) >= ENTRANCE.story) return
-  rise.time = rise.lead + ENTRANCE.story
-  world.hud.cinematic = false
+  if (!rise?.story || riseTime(rise) >= 0) return
+  rise.time = rise.lead
+  world.hud.skippable = false
   world.hud.caption = ''
+  slamDoor(world)
 }
 
 export const riseTime = (rise: Rise) => rise.time - rise.lead
@@ -58,6 +60,7 @@ export function updateRise(world: World, dt: number): void {
   if (rise.story) updateEntrance(world, at)
   else updateTomb(world, rise, at)
   if (!rise.story) return
+  if (at(0)) world.hud.skippable = false
   for (const [time, text] of CAPTIONS) if (passed(time)) world.hud.caption = text
   if (at(ENTRANCE.story)) {
     world.hud.cinematic = false

@@ -169,7 +169,7 @@ export const sounds = {
     playBell(t + 1, [40], undefined, 0.09)
     organ(t + 1, [64, 71, 76, 79, 83], 1.4, undefined, 0.055)
   }),
-  nitro: () => playNow(playNitroJingle),
+  nitro: playNitroJingle,
   shutter: () => playNow((t) => {
     noise(t, 0.3, 0.3, true)
     kick(t + 0.25, undefined, 0.6)

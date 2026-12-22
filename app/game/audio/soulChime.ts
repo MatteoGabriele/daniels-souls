@@ -1,6 +1,6 @@
 import { chordLadder } from './harmony'
 import { nextTick } from './music'
-import { getBus, isMuted, midiToFrequency, tone } from './synth'
+import { getBus, isMuted, midiToFrequency, noise, tone } from './synth'
 import { STEP } from './tempo'
 
 const STREAK_WINDOW = 1.6
@@ -18,13 +18,14 @@ function ladderNote(ladder: number[], index: number): number {
   return ladder[position <= top ? position : top * 2 - position] ?? 71
 }
 
-function singVoice(note: number, time: number, echo: AudioNode): void {
-  const grace = midiToFrequency(note)
-  const top = midiToFrequency(note + 12)
-  const scoop = midiToFrequency(note + 11)
-  tone(0.125, grace, grace, time, 0.055, 0.06)
-  tone(0.5, scoop, top, time + 0.05, 0.4, 0.055, echo, { slide: 0.03, hold: 0.4, vibrato: top * 0.025, vibratoRate: 7, vibratoDelay: 0.13 })
-  tone('triangle', top, top, time + 0.05, 0.25, 0.08, undefined, { hold: 0.2 })
+function sighSoul(note: number, time: number, echo: AudioNode): void {
+  const target = midiToFrequency(note + 12)
+  const below = midiToFrequency(note + 7)
+  const fifth = midiToFrequency(note + 19)
+  tone('triangle', below, target, time, 0.6, 0.09, echo, { attack: 0.07, slide: 0.12, hold: 0.25, vibrato: target * 0.012, vibratoRate: 5, vibratoDelay: 0.15 })
+  tone(0.5, below, target, time, 0.45, 0.025, echo, { attack: 0.09, slide: 0.12, hold: 0.2 })
+  tone('triangle', fifth, fifth, time + 0.08, 0.5, 0.02, echo, { attack: 0.12, hold: 0.2 })
+  noise(time, 0.18, 0.012)
 }
 
 export function playSoulChime(time: number): void {
@@ -36,5 +37,5 @@ export function playSoulChime(time: number): void {
   const tick = nextTick(Math.max(now + 0.005, lastNoteTime + NOTE_GAP))
   if (tick.time - now > MAX_QUEUE_TIME) return
   lastNoteTime = tick.time
-  singVoice(ladderNote(chordLadder(tick.chord, 64, 83), streak), tick.time, bus.echo)
+  sighSoul(ladderNote(chordLadder(tick.chord, 64, 83), streak), tick.time, bus.echo)
 }

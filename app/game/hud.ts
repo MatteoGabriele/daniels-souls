@@ -12,6 +12,13 @@ export interface Bubble {
   visible: boolean
 }
 
+export interface Dialogue {
+  speaker: string
+  text: string
+  shown: number
+  visible: boolean
+}
+
 export interface UpgradeOption {
   id: UpgradeId
   name: string
@@ -36,12 +43,15 @@ export interface HudState {
   toastVisible: boolean
   caption: string
   cinematic: boolean
+  skippable: boolean
   prompt: string
+  promptDetail: string
   bossVisible: boolean
   bossName: string
   bossHealth: number
   bubble: Bubble
   bossBubble: Bubble
+  dialogue: Dialogue
   deathLine: string
   endStats: string
   upgrades: UpgradeOption[]
@@ -49,7 +59,7 @@ export interface HudState {
   soundOn: boolean
 }
 
-const hiddenBubble = (): Bubble => ({ text: '', x: 0, y: 0, visible: false })
+const hiddenBubble = (text = ''): Bubble => ({ text, x: 0, y: 0, visible: false })
 
 export function createHudState(): HudState {
   return {
@@ -66,12 +76,15 @@ export function createHudState(): HudState {
     toastVisible: false,
     caption: '',
     cinematic: false,
+    skippable: false,
     prompt: '',
+    promptDetail: '',
     bossVisible: false,
     bossName: '',
     bossHealth: 1,
     bubble: hiddenBubble(),
-    bossBubble: { ...hiddenBubble(), text: "You're absolutely right." },
+    bossBubble: hiddenBubble("You're absolutely right."),
+    dialogue: { speaker: '', text: '', shown: 0, visible: false },
     deathLine: '',
     endStats: '',
     upgrades: [],

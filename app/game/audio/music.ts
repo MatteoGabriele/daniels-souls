@@ -4,12 +4,14 @@ import { chordFor, type ChordName } from './song'
 import { createMusicBus, releaseMusicBus, type MusicBus } from './musicBus'
 import { getBus, isMuted } from './synth'
 import { STEP, STEPS_PER_BAR } from './tempo'
+import { playTurboLayer } from './turboLayer'
 
 export type MusicSection = 'main' | 'organ' | 'horde'
 
 export interface Tick {
   time: number
   chord: readonly number[]
+  stepLength: number
 }
 
 export const MUSIC_VOLUME = 0.4
@@ -28,6 +30,7 @@ const music = {
   nextTime: 0,
   bossBeat: false,
   voiceLevel: 0,
+  turboSteps: 0,
   volume: MUSIC_VOLUME,
   bus: null as MusicBus | null,
   timer: 0,
@@ -100,6 +103,10 @@ export function duckMusic(seconds: number): void {
   gain.setTargetAtTime(music.volume, now + seconds, 0.3)
 }
 
+export function boostMusic(bars: number): void {
+  music.turboSteps = bars * STEPS_PER_BAR
+}
+
 export function setBossBeat(on: boolean): void {
   music.bossBeat = on
 }
@@ -108,11 +115,12 @@ export function setVoiceLevel(level: number): void {
   music.voiceLevel = level
 }
 
-export function nextTick(after: number): Tick {
-  const tick = SECTION_STEP[music.section] / 2
-  const ticksAhead = Math.ceil((after - music.nextTime) / tick - 1e-6)
-  const bar = music.bar + Math.floor((music.step + Math.floor(ticksAhead / 2)) / STEPS_PER_BAR)
-  return { time: music.nextTime + ticksAhead * tick, chord: chordFor(SECTION_BARS[music.section], bar) }
+export function nextTick(after: number, stepsPerTick = 0.5): Tick {
+  const stepLength = SECTION_STEP[music.section]
+  const position = music.step + (after - music.nextTime) / stepLength
+  const target = Math.ceil(position / stepsPerTick - 1e-6) * stepsPerTick
+  const bar = music.bar + Math.floor(target / STEPS_PER_BAR)
+  return { time: music.nextTime + (target - music.step) * stepLength, chord: chordFor(SECTION_BARS[music.section], bar), stepLength }
 }
 
 export function musicBeat(): number | null {
@@ -155,4 +163,8 @@ function playStep(time: number, bus: MusicBus): void {
   if (music.section === 'organ') playOrganBar(time, position)
   else playHymnSong(time, position)
   if (music.section === 'organ' && music.nextSection === 'main') playHymnLeadIn(time, music.step, bus.input, bus.hall)
+  if (music.turboSteps <= 0) return
+  const chord = chordFor(SECTION_BARS[music.section], music.bar)
+  playTurboLayer({ time, step: music.step, chord, stepLength: SECTION_STEP[music.section], fade: Math.min(1, music.turboSteps / STEPS_PER_BAR), output: bus.input, echo: bus.echo })
+  music.turboSteps--
 }

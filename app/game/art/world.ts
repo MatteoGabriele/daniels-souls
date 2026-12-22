@@ -2,11 +2,10 @@ import { COLS, ROWS, TILE, WORLD_HEIGHT, WORLD_WIDTH } from '../constants'
 import { areaAt, floorY, isLava, terminals, signs, tileAt, type Area } from '../level'
 import { fillRect, seededRandom } from '../pixel'
 import { createCanvas } from './backdrop'
-import { drawKeycaps } from './keycaps'
 import { drawBeanBag, drawHackBanner, drawPingPongTable, drawScooterRack, drawWhiteboard } from './hackProps'
 import { drawForgeShop } from './forgeShop'
 import { applyLighting } from './lighting'
-import { drawHeadquarters } from './headquarters'
+import { drawHeadquarters, drawSectionWall } from './headquarters'
 import { drawOffice, drawOfficeFurniture } from './office'
 import { drawServerHall, drawServerFurniture } from './serverHall'
 import { drawUnderforge } from './underforge'
@@ -14,8 +13,9 @@ import { drawPeaks } from './peaks'
 import { drawDataCenter } from './dataCenter'
 import { drawCableRoute } from './cableRoute'
 import { drawYard } from './yard'
-import { drawTerminal } from './terminal'
-import { drawPalm, drawSignpost } from './props'
+import { drawWorkstation, SCREEN_OFF } from './workstation'
+import { drawSignpost } from './props'
+import { CAMPUS_LAMPS, drawLamp } from './lamps'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -73,8 +73,6 @@ function drawTile(ctx: Ctx, col: number, row: number, random: () => number): voi
     if (area === 'forge' || area === 'peaks') drawGrit(ctx, stone, x, y, random)
   } else if (tile === '=') {
     drawPlatform(ctx, area, x, y)
-  } else if (tile === '^') {
-    drawKeycaps(ctx, col, x, y + TILE)
   }
 }
 
@@ -160,16 +158,17 @@ function drawPlatform(ctx: Ctx, area: Area, x: number, y: number): void {
 }
 
 function drawProps(ctx: Ctx): void {
-  for (const col of [24, 34]) drawPalm(ctx, col * TILE, floorY(col))
+  for (const x of CAMPUS_LAMPS) drawLamp(ctx, x, floorY(Math.floor(x / TILE)))
   drawScooterRack(ctx, 17 * TILE, floorY(17))
   drawHackBanner(ctx, 25 * TILE, floorY(25))
   drawWhiteboard(ctx, 31 * TILE, floorY(31))
   drawBeanBag(ctx, 23 * TILE, floorY(23), '#c0263a')
   drawBeanBag(ctx, 29 * TILE + 8, floorY(29), '#4a6ea8')
   drawPingPongTable(ctx, 36 * TILE + 8, floorY(36))
+  drawSectionWall(ctx)
   drawOfficeFurniture(ctx)
   drawServerFurniture(ctx)
   drawForgeShop(ctx)
   for (const sign of signs) drawSignpost(ctx, sign.x, sign.y)
-  for (const box of terminals) drawTerminal(ctx, box.x, box.y)
+  for (const box of terminals) drawWorkstation(ctx, box.x, box.y, SCREEN_OFF)
 }

@@ -20,6 +20,7 @@ import { refreshUpgrades, syncHud, tickHudTimers } from './hudSync'
 import { createDoubleTap, type Action, type HeldActions } from './input'
 import { nearbyTerminal, nearbyPlace, updateInteractions } from './interactions'
 import { soulCaches } from './level'
+import { advanceMonologue, updateMonologue } from './monologue'
 import { startDash, startHeal, updatePlayer } from './player'
 import { context2d } from './pixel'
 import { rideSlabs, updateSlabs } from './slabs'
@@ -62,6 +63,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   const scenery = bakeScenery()
   const held: HeldActions = new Set()
+  const still: HeldActions = new Set()
   const isDoubleTap = createDoubleTap()
   let world: World = createWorld(createSaveState(), hud)
   let deathTimer = 0
@@ -91,6 +93,12 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     }
     if (world.freeze > 0) {
       world.freeze -= dt
+      return
+    }
+    if (world.monologue) {
+      updateMonologue(world, dt)
+      updatePlayer(world, still, dt)
+      updateEffects(world, dt)
       return
     }
     updateSlabs(world, dt)
@@ -201,6 +209,10 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     held.add(action)
     if (hud.mode !== 'play' || world.player.dead || world.unplug !== null || isRising(world) || isLightingTerminal(world)) return
     const player = world.player
+    if (world.monologue) {
+      if (action === 'advance') advanceMonologue(world)
+      return
+    }
     if (action === 'jump') player.jumpBuffer = 0.12
     if (action === 'punch') {
       if (player.attack) queuePunch(world)
@@ -222,6 +234,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
   function pointerPunch(screenX: number): void {
     if (hud.mode !== 'play') return
     if (hud.cinematic || world.unplug !== null || isRising(world)) return
+    if (world.monologue) return
     const player = world.player
     if (player.attack) {
       queuePunch(world)

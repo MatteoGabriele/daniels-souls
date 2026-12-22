@@ -14,6 +14,17 @@ const SCREEN_LIGHTS = ['#9ad0ff', '#ffd890', '#b48cff', '#00dc82']
 const LEAVES = ['#2e6a34', '#3e8a40', '#4aa04a']
 const DOOR_X = HQ_DOOR_COL * TILE
 const DOOR_TOP = 7 * TILE
+const SECTION = '#0a0c12'
+
+export function drawSectionWall(ctx: Ctx): void {
+  const inner = DOOR_X + TILE
+  fillRect(ctx, CONCRETE.shade, DOOR_X, ROOF_Y, TILE, DOOR_TOP - ROOF_Y - 2)
+  fillRect(ctx, CONCRETE.line, DOOR_X, ROOF_Y, 1, DOOR_TOP - ROOF_Y - 2)
+  fillRect(ctx, SECTION, inner - 3, ROOF_Y - 4, 3, FLOOR - ROOF_Y + 4)
+  fillRect(ctx, SECTION, DOOR_X, CEILING_Y - 4, TILE, 4)
+  fillRect(ctx, METAL.light, DOOR_X - 3, FLOOR - 1, TILE + 3, 1)
+  fillRect(ctx, METAL.dark, DOOR_X - 3, FLOOR, TILE + 3, 2)
+}
 
 export function drawHeadquarters(ctx: Ctx): void {
   drawFacade(ctx, 16 * TILE + 8, DOOR_X)

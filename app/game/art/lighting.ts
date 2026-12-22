@@ -1,9 +1,10 @@
 import { TILE } from '../constants'
-import { BACK_DOOR_X, CAVE_MOUTH_COL, HQ_DOOR_COL, LAVA_Y, SERVER_HALL_COL, startSpot, UNDERGROUND_X } from '../level'
+import { BACK_DOOR_X, CAVE_MOUTH_COL, floorY, HQ_DOOR_COL, LAVA_Y, SERVER_HALL_COL, startSpot, UNDERGROUND_X } from '../level'
 import { DC_CENTER, DISPLAY, SOCKET } from './dataCenter'
 import { HEARTH } from './forgeShop'
 import { CEILING_Y } from './headquarters'
 import { LAVA_SPANS } from './lava'
+import { CAMPUS_LAMPS, lampHeadY } from './lamps'
 import { OFFICE_LIGHTS } from './office'
 import { FORGE_TORCHES, MOULDS } from './underforge'
 import { GATE_X } from './yard'
@@ -20,13 +21,14 @@ interface Zone {
   from: number
   to: number
   scale: number
+  edge: number
 }
 
 const SUNSET_LIGHT = 0.32
-const ZONE_EDGE = 2 * TILE
 const ZONES: Zone[] = [
-  { from: HQ_DOOR_COL * TILE, to: UNDERGROUND_X, scale: 1.7 },
-  { from: UNDERGROUND_X, to: CAVE_MOUTH_COL * TILE + TILE, scale: 0.7 },
+  { from: 0, to: (HQ_DOOR_COL + 1) * TILE, scale: 0.6, edge: 0 },
+  { from: (HQ_DOOR_COL + 1) * TILE, to: UNDERGROUND_X, scale: 1.7, edge: 0 },
+  { from: UNDERGROUND_X, to: CAVE_MOUTH_COL * TILE + TILE, scale: 0.7, edge: 2 * TILE },
 ]
 const MAX_LIGHT = 0.95
 const SUNSET_TINT: [number, number, number] = [12, 4, 26]
@@ -36,6 +38,7 @@ const LIGHTS: Light[] = [
   { x: BACK_DOOR_X, y: 124, radius: 70, strength: 0.4, tint: [50, 26, 0] },
   { x: GATE_X, y: 130, radius: 60, strength: 0.4, tint: [46, 24, 0] },
   { x: startSpot.x, y: startSpot.y - 10, radius: 40, strength: 0.12, tint: [10, 14, 40] },
+  ...CAMPUS_LAMPS.map((x): Light => ({ x: x + 1, y: lampHeadY(floorY(Math.floor(x / TILE))) + 12, radius: 56, strength: 0.5, tint: [80, 44, 8] })),
   { x: 16 * TILE + 80, y: 44, radius: 90, strength: 0.14, tint: [50, 22, 6] },
   ...OFFICE_LIGHTS.map((x): Light => ({ x: x + 9, y: CEILING_Y + 30, radius: 60, strength: 0.16, tint: [10, 16, 34] })),
   { x: SERVER_HALL_COL * TILE + 60, y: 100, radius: 90, strength: 0.18, tint: [0, 24, 44] },
@@ -70,7 +73,8 @@ export function applyLighting(ctx: CanvasRenderingContext2D, width: number, heig
 function ambientScale(x: number): number {
   let scale = 1
   for (const zone of ZONES) {
-    const inside = Math.min(1, Math.max(0, Math.min(x - zone.from, zone.to - x) / ZONE_EDGE))
+    const depth = Math.min(x - zone.from, zone.to - x)
+    const inside = zone.edge ? Math.min(1, Math.max(0, depth / zone.edge)) : Number(depth >= 0)
     scale += (zone.scale - 1) * inside
   }
   return scale

@@ -30,6 +30,7 @@ export function updateInteractions(world: World): void {
   autoLightTerminal(world)
   enterArena(world)
   world.hud.prompt = promptText(world) || tipText(world)
+  world.hud.promptDetail = terminalDetail(world)
 }
 
 function enterArena(world: World): void {
@@ -56,10 +57,16 @@ function summonBoss(world: World): void {
 
 function promptText(world: World): string {
   const place = nearbyPlace(world)
-  if (place === 'terminal') return 'E · Rest and spend Souls'
+  if (place === 'terminal') return 'E · Rest and Reforge'
   if (place === 'plug') return 'E · Pull the plug'
   if (place === 'trapdoor') return 'E · Open the trapdoor'
   return ''
+}
+
+function terminalDetail(world: World): string {
+  if (nearbyPlace(world) !== 'terminal') return ''
+  const rest = 'Refill your hearts. Spend Souls on upgrades.'
+  return nearbyTerminal(world) === world.save.checkpoint ? `${rest}\nIf you die, you rise here.` : rest
 }
 
 const TIP_SAFE_RANGE = 120

@@ -1,7 +1,6 @@
 import { sounds } from './audio/sounds'
-import { JUMP_SPEED, ROWS, TILE } from './constants'
+import { JUMP_SPEED, TILE } from './constants'
 import { horizontalInput, type HeldActions } from './input'
-import { tileAt } from './level'
 import { isFloor, stepBody } from './physics'
 import { hasDoubleJump, maxHealth, speedBonus } from './state'
 import type { Player } from './entities'
@@ -136,6 +135,5 @@ function rememberSafeSpot(world: World): void {
   const right = Math.floor((player.x + SAFE_EDGE_MARGIN) / TILE)
   const cols = Array.from({ length: right - left + 1 }, (_, i) => left + i)
   const firm = cols.every((col) => isFloor(col, row, world.blocked))
-  const nearKeycaps = row > 0 && row <= ROWS && [left - 1, left, right, right + 1].some((col) => tileAt(col, row - 1) === '^')
-  if (firm && !nearKeycaps) player.safeSpot = { x: player.x, y: player.y }
+  if (firm) player.safeSpot = { x: player.x, y: player.y }
 }

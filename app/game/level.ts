@@ -1,7 +1,7 @@
 import type { AgentModel } from './agentModels'
 import { COLS, ROWS, TILE, WORLD_HEIGHT } from './constants'
 
-export type Tile = '.' | '#' | '=' | '^' | '*'
+export type Tile = '.' | '#' | '=' | '*'
 
 export interface Point {
   x: number
@@ -54,10 +54,6 @@ function platform(from: number, to: number, row: number): void {
   for (let col = from; col <= to; col++) setTile(col, row, '=')
 }
 
-function spilledKeycaps(from: number, to: number, groundHeight: number): void {
-  for (let col = from; col <= to; col++) setTile(col, ROWS - groundHeight - 1, '^')
-}
-
 function lava(from: number, to: number): void {
   for (let col = from; col <= to; col++) {
     for (let row = ROWS - 2; row < ROWS; row++) setTile(col, row, '*')
@@ -79,11 +75,9 @@ ground(36, 38, 3)
 wall(HQ_DOOR_COL, 2, 6)
 ground(40, 117, 2)
 platform(46, 49, 8)
-spilledKeycaps(63, 65, 2)
 ground(76, 77, 4)
 platform(78, 80, 6)
 ground(102, 103, 3)
-spilledKeycaps(109, 110, 2)
 hole(TRAPDOOR_COL)
 ground(118, 119, 12)
 
@@ -128,6 +122,8 @@ const atColumn = (col: number): Point => ({ x: col * TILE + 8, y: floorY(col) })
 export const terminals: Point[] = [19, 89, 123, 201].map(atColumn)
 
 export const startSpot: Point = atColumn(7)
+
+export const firstSoul: Point = atColumn(13)
 
 export const agentSpawns: AgentSpawn[] = [
   [28, 'autocompleter'], [37, 'autocompleter'],
@@ -179,7 +175,6 @@ export const signs: Sign[] = [
   [9, 'Walk with A / D or the arrows. Jump with Space.'],
   [21, 'Punch with J or X. Hit an agent right after its lunge.'],
   [44, 'Tap a direction twice to dash. A dash goes through attacks.'],
-  [60, 'Spilled keycaps ahead. Jump over them: landing on them hurts.'],
   [91, 'Land on a head to stomp it. Hold jump to bounce higher.'],
   [130, 'Lava from the Forge. Jump across: a fall costs one heart.'],
   [146, 'Jump on the slabs to cross. A fall costs one heart.'],
@@ -212,7 +207,7 @@ export const BACK_DOOR_X = 36
 export type Area = 'yard' | 'campus' | 'office' | 'servers' | 'forge' | 'peaks' | 'dataCenter'
 
 const areaStarts: [Area, number][] = [
-  ['yard', 0], ['campus', 16], ['office', HQ_DOOR_COL], ['servers', SERVER_HALL_COL], ['forge', SHAFT_COL - 1], ['peaks', CAVE_MOUTH_COL], ['dataCenter', 204],
+  ['yard', 0], ['campus', 16], ['office', HQ_DOOR_COL + 1], ['servers', SERVER_HALL_COL], ['forge', SHAFT_COL - 1], ['peaks', CAVE_MOUTH_COL], ['dataCenter', 204],
 ]
 
 export function areaAt(x: number): Area {

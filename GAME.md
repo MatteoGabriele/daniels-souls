@@ -6,13 +6,13 @@ Read it before you change the game. Update it when the owner decides something n
 ## Idea
 
 Daniel's Souls: Adventures in the Open Source is a soulslike parody in a short side-scrolling level. It has an 8-bit look and 8-bit sound.
-The hero is Daniel Roe, the lead of the Nuxt team. It was hack week at The Forge, the home of all open source. AI agents spawned in The Forge by the thousand, faster than anyone could review, and they opened pull requests that never stopped. Daniel reviewed them all night. At PR nine thousand he had enough: he closed his laptop and decided to stop the agents at the source. He does not die and he is no ghost: he is fed up. The agents broke the soul of open source into glowing gold pieces, the "Souls", and they carry the pieces. Daniel takes it back, one agent at a time. He follows the cable that feeds the agents, from The Forge HQ, down into the underground forge where the AI is made, and over the mountains to the data center where the agents run. There the boss, a huge coral starburst, holds the heart of it in its core.
+The hero is Daniel Roe, the lead of the Nuxt team. It was hack week at The Forge, the home of all open source. AI agents spawned in The Forge by the thousand, faster than anyone could review, and they opened pull requests that never stopped. Daniel reviewed them all night. At PR nine thousand he had enough: he closed his laptop and decided to stop the agents at the source. He does not die and he is no ghost: he is fed up. The agents drained the souls of the open source developers: maintainers burned out by the endless bot PRs. Each soul is a glowing blue flame, a "Soul", and the agents carry them. Together the Souls are the soul of open source. Daniel saves as many as he can, one agent at a time. He follows the cable that feeds the agents, from The Forge HQ, down into the underground forge where the AI is made, and over the mountains to the data center where the agents run. There the boss, a huge coral starburst, holds the heart of it in its core.
 Chapter One is "The Forge": the headquarters of The Forge, a Silicon Valley-style tech campus by the sea, on the last night of an all-night hack week. Nobody went home. The sun went down over it and never came back up, and darkness took the place.
 At the end, Daniel pulls the main plug of the data center. The racks go dark one by one, the agents fall silent and the soul of open source is free. The ending is open: deep in the dark, one fan spins up and a new pull request opens. The end screen says "The End?".
 Tribute, not mockery: Daniel is the hero, and the jokes are about open source life and AI slop, never about him. **The Forge** is the place where all open source lives. It does not make the AI agents: they spawn in it and use it, by the thousand. It stands for every code forge, not one real company: the game never names GitHub or any other real forge. The tone is dark like a soulslike, but hopeful, never grim.
 - **The game opens on a title screen.** It shows only the logo, the subtitle "Adventures in the Open Source" and a slow, pulsing "Press Enter" with a smaller "or any key" below it. The live level does not show behind it. The background is a calm, dimmed painted scene, built around the center: the dying red sun sits in the middle of the sea, between two pairs of snowy mountains. A lone headstone stands in the center below the title, with one gold spark of soul above it. It has no buildings and nothing else, so it does not look crowded. The middle of the screen around the title is near-black, so the title stands out.
 - Enter, any key, a click or a tap opens the story screen, and the organ starts. The story screen is near-black. The story types out letter by letter in the pixel font, like an old-school game, with a blinking block cursor and a soft blip for the keys. It stops a little at each full stop and between lines. The lines never move while the text types: each line keeps its final layout from the start. The text is in three blocks and the gold last line, in a narrow centered column. Each sentence has its own line. The last line, "Take it back.", is gold. Enter, any key or a tap during the typing shows all the text at once. When the text is complete, the pulsing "Press Enter" / "or any key" prompt and the controls fade in. The controls sit apart at the bottom, small and below a thin line. Enter, any key or a tap then starts the game.
-- **Daniel's entrance.** Daniel storms out of the back door of the annex, at the left end of the back yard behind the HQ. A short letterboxed cutscene tells it. The HUD hides, black bars slide in, and captions show in the top bar. Only the S key skips it. S ends it at once: the black bars slide away, Daniel stands in the yard, and the player can move. "Press S to skip" shows in the bottom bar. Other keys do nothing, and Daniel cannot move until it ends, so a stray key press never cuts it short. Each caption stays on screen for about 3.5 seconds, with a short gap between captions, so it is easy to read.
+- **Daniel's entrance.** Daniel storms out of the back door of the annex, at the left end of the back yard behind the HQ. A short letterboxed cutscene tells it. The HUD hides, black bars slide in, and captions show in the top bar. Only the S key skips it. S skips the captions before the door opens and goes straight to step 3: Daniel still storms out of the door and walks into the yard. "Press S to skip" shows in the bottom bar until the door opens. Other keys do nothing, and Daniel cannot move until it ends, so a stray key press never cuts it short. Each caption stays on screen for about 3.5 seconds, with a short gap between captions, so it is easy to read.
   1. The game fades in from black on the back yard. The back door is shut, with warm light under it. Caption: "Behind The Forge, the review queue hits nine thousand."
   2. Caption: "Daniel closes his laptop. Enough."
   3. The door bangs open with a thump, a shake of the screen, a flash of warm light and a puff of dust. Daniel stands in the doorway, then walks out to the right with a red anger mark that flickers over his head. Caption: "Time to stop it at the source."
@@ -20,7 +20,7 @@ Tribute, not mockery: Daniel is the hero, and the jokes are about open source li
   - There is no grave, no tombstone and no ghost in the entrance.
 - **Every respawn is the same tomb.** After a death, a tombstone stands at the respawn spot. It shakes, cracks and shatters, and Daniel climbs out. There are no bars or captions. Only deaths use the tomb, not the first entrance. Before the first terminal the respawn spot is the spot in the back yard where the entrance ends. After that it is next to the last lit terminal.
 - After the stone breaks, a broken stump stays on the open grave.
-- **The game tells the story.** The story screen shows "The Forge" over the text. It is short: three blocks of two sentences, one sentence on each line, and the gold last line. AI agents spawned in The Forge by the thousand and the pull requests never stopped. Daniel Roe (the story names him in full) reviewed them all night, and at PR nine thousand he had enough. The agents broke the soul of open source, so he set out to stop them at the source. It ends with "Take it back." The first pickup says "A piece of the soul of open source! Reforge with Souls at a terminal." The boss toast says "It holds the soul of open source." When the boss dies, "The soul of open source pours out. It forges a blade." When Daniel takes the sword, "The Edge. Forged from the soul of open source." The HUD labels the counter "Souls".
+- **The game tells the story.** The story screen shows "The Forge" over the text. It is short: three blocks of two sentences, one sentence on each line, and the gold last line. AI agents spawned in The Forge by the thousand and the pull requests never stopped. Daniel Roe (the story names him in full) reviewed them all night, and at PR nine thousand he had enough. The agents drained the souls of open source devs, so he set out to stop them at the source. It ends with "Take it back." The first Soul gets Daniel's dialogue box (see "Daniel's lines"), and the first terminal teaches the Reforge (see "Terminals"). The boss toast says "It holds the soul of open source." When the boss dies, "The soul of open source pours out. It forges a blade." When Daniel takes the sword, "The Edge. Forged from the soul of open source." The HUD labels the counter "Souls".
 - **The end screen** uses the same look as the story screen: the near-black screen, the title over the text, the letter-by-letter typing with the cursor and the key blip, three blocks with one sentence on each line, and a gold last line. The title is "The End?". The text says that Daniel pulled the plug and the racks went dark, that the agents fell silent and the soul of open source was free, and that deep in the dark a fan spun up and a new pull request opened. The gold last line is "Pending review." A key or a click during the typing shows all the text. When the text is complete, the stats and the "Play again" button fade in.
 The tone is funny but the look is dark, like a soulslike game.
 
@@ -43,14 +43,17 @@ The owner wrote this story for the map. The level follows it from left to right.
 - **One map, two halves.** The HQ ends at a wall. The underground forge starts behind it. The camera never shows both halves at the same time. When Daniel drops through the trapdoor, the screen goes black for a moment and he falls down a shaft into the forge. He cannot go back up.
 - **The cable.** A thick black data cable runs from the server racks along the floor to the trapdoor, down the shaft, along the cave wall, out of the cave mouth, over wooden poles on the mountain path and into the data center. Small green pulses of light run along it toward the data center, so the player can always follow it, also in the dark.
 - **The back yard.** The level starts outside, in the dark yard behind the HQ. It has the back wall of an annex with a lit back door, a bare bulb and a lit window, crates of empty energy drink cans, a tower of pizza boxes, a blue recycling bin full of cans, hack week bunting, two cypresses, an iron fence and an old cemetery corner with crooked headstones and a cross: the graveyard of abandoned side projects. A concrete wall with a metal cap and a lit arched gate at the end leads onto the campus.
+  - **The first Soul.** A single Soul hovers in the yard, a few steps past the first sign, before any agent. It is the first Soul the player picks up. It is not a hidden cache and the end screen does not count it. Once picked up, it never comes back, also after a death.
 - **The look of the place.** A modern tech headquarters campus by the sea, not a dark night club. It has the vibe of a Silicon Valley tech campus at the end of an all-night hack week.
   - The sky is the last of a dying sunset: near-black at the top, then deep plum, to a dark blood red at the horizon. A dim, red 80s striped sun sinks into a black sea, with faint red glints on the water. Many stars show.
   - Far mountains stand on the horizon in pairs that remind of the Nuxt logo: a small peak in front of and to the left of a big one. They are real mountains, not the logo: jagged rocky ridges, a slightly rounded summit, a lit face and a shadow face, and snow caps with streaks that run down the gullies. The snow catches a dim pink light from the dying sun on one side and is cool blue-grey on the other. A few city lights twinkle at their feet. The mountains scroll slowly behind the level.
   - Darkness has taken the place. The level is dark and cool, so Daniel, the enemies, the Souls and the lights stand out clearly against it. The lit terminals make green pools of light in the dark. The neon signs glow. The light never burns the walls to pure white, and glows stay soft.
 - **The campus.** Past the yard gate, the campus runs along the front of the HQ: a modern office block with light concrete walls, vertical joints, a flat roof with a dark metal cap and green rooftop planters, and long bands of dark glass windows. Some windows glow with the light of screens. The floors are grey concrete pavers. No logo of a real forge is drawn, only the name.
   - **The Forge sign.** "THE FORGE" glows in molten orange, like hot metal, with a warm ember glow, on a near-black board on the HQ front. Its "G" cools to dark red now and then, like a flicker. Small embers drift up from the letters and fade.
-  - The campus has a rack of e-scooters, two palms, a "HACK WEEK" banner on two poles, bean bags, a whiteboard with a system diagram and sticky notes, and a ping-pong table on a raised block.
+  - Outside, the yard and the campus are much darker than the HQ. Three tall street lamps stand along the campus and throw warm pools of light on the facade and the pavers.
+  - The campus has a rack of e-scooters, a "HACK WEEK" banner on two poles, bean bags, a whiteboard with a system diagram and sticky notes, and a ping-pong table on a raised block.
 - **The HQ.** At the end of the campus, an open glass door leads into the HQ. Inside, the building is drawn as a cutaway: the roof slab and the ceiling stay, and the front wall is gone, so the player sees the rooms.
+  - **The cut.** The line between outside and inside is hard. The end of the HQ wall is drawn as a section with a black cut line from the roof to the floor, and a metal sill lies across the door. The brighter inside light starts exactly at the inner face of the wall and does not fade into the campus.
   - **The agent office.** A long open-plan office, lit brighter than the night outside. It has tall night windows with city lights, concrete pillars, cool ceiling light strips, a "NONSTOP" neon and a small screen that counts the pull requests opened ("PRS 9000" and up, it never stops). There is a white front desk with stacks of pull requests, plants, a water cooler, a block of filing cabinets and a high shelf.
   - Rows of AI agents in suits and sunglasses sit at white desks on the same floor as Daniel. They are drawn side-on, in profile: an office chair, the agent hunched forward, both hands on the keyboard and a monitor seen edge-on. They code like crazy: the hands type very fast, keys spark, the screen light flickers on their faces, and green code glyphs pop up from the monitors. They are scenery. They never fight.
   - The Orchestrators stand among them and conduct them with both arms. When one sees Daniel, it fights. There are three in the office.
@@ -82,19 +85,16 @@ The owner wrote this story for the map. The level follows it from left to right.
   - A tip hides while an awake enemy is near Daniel, so it never covers a fight.
 - Gaps cost one heart and put Daniel back on the last safe ground, close to where he fell, in a small puff. There is no tomb: that is only for a real death.
 - Lava works like a gap. When Daniel falls in, it sizzles and throws up a spray of lava and smoke, and the toast says "Too hot to merge." Then he loses one heart and goes back to the last safe ground.
-- Safe ground is firm floor that is at least 24 pixels from any edge on each side, and not next to spilled keycaps. Daniel never comes back at the edge of a gap or the lava.
+- Safe ground is firm floor that is at least 24 pixels from any edge on each side. Daniel never comes back at the edge of a gap or the lava.
 - After a fall, the direction the player held does nothing until the player releases it. A held key never walks Daniel back into the same gap.
 - If a gap or the lava takes his last heart, he dies, and he rises at the last lit terminal as after any death.
 - **Terminals.** There are four: on the campus, at the end of the office, at the foot of the shaft and on the mountain path before the data center.
 - **The layout.** Each part has its own jumps:
   - The campus: a stack of two slab platforms with a hidden Souls cache on top, and the raised block with the ping-pong table.
-  - The office: the long front desk, a strip of keycaps, and the filing cabinets that lead to a high shelf with a hidden Souls cache.
-  - The server hall: the raised server cabinet, a strip of keycaps and the trapdoor.
+  - The office: the long front desk and the filing cabinets that lead to a high shelf with a hidden Souls cache.
+  - The server hall: the raised server cabinet and the trapdoor.
   - The underground forge: the lava pit with the iron block, the lava lake with three drifting slabs and the island, and the steps up to the cave mouth.
   - The mountain path: a chasm, a high rock ledge with the big hidden Souls cache ("Too high, for now": it needs the double jump), and a short flow of lava.
-- **Spilled keycaps.** Strips of spilled keycaps come back in the HQ: three tiles in the office and two tiles in the server hall. The sign before the first strip teaches it. Like toy bricks, but worse. It is a pile of keycaps that stand on their corners, of mixed heights, up to almost a tile high, so the points make it clear that it hurts. The keycaps are off-white and grey, with a few orange ones, and a black outline. Some points are red with blood.
-  - Nothing covers the keycaps, so a jump can land on it.
-  - The keycaps hurt only when most of Daniel's feet are over it. A landing on the rim pushes him off to the nearest side.
   - If Daniel walks into it, he stops at the edge. Walking never hurts him.
   - If he lands on it from a jump, he loses one heart and bounces back off it.
   - A plain run-jump clears it.
@@ -111,6 +111,7 @@ The owner wrote this story for the map. The level follows it from left to right.
 | F | Nitro, the super move, when the Nitro meter is full |
 | Q | heal with a hotfix |
 | E | rest at a lit terminal, pull the plug |
+| Enter | next line in Daniel's dialogue box |
 | M | sound on or off |
 
 Daniel's Souls is a desktop game. It has no touch controls. A click on the screen punches towards that side.
@@ -125,25 +126,26 @@ Daniel's Souls is a desktop game. It has no touch controls. A click on the scree
 - **Dash.** A short burst with no damage. Daniel can dash once in the air.
   - There is no dash button. The player taps left or right twice within a quarter of a second, like a double jump. Daniel dashes that way.
 - **Souls.** Defeated agents leave smoke. Souls fall out of the smoke. Souls are the currency.
-  - A Soul is a tiny glowing gold orb, 4 pixels wide, with a pale core, a soft halo and a sparkle. A thin trail of gold smoke drifts up from it, sways and fades. It is not a flame, and it has no face and no stem.
+  - A Soul is a tiny blue flame, 5 pixels wide and 8 pixels tall, with a white-hot core and a deep blue base. It flickers and its tip sways from side to side. A soft blue halo pulses around it, and small blue embers drift up from it and fade. It has no face.
   - When it lands, it hovers and bobs a little above its shadow.
-  - The HUD counter uses a gold orb as its icon.
+  - The HUD counter uses a blue flame as its icon, with a blue glow.
   - Each agent drops exactly one Soul. An Orchestrator drops three. The boss drops eight.
 - **Death.** Daniel drops all his Souls where he fell. Reach the spot to get it back. If he dies again first, it is lost forever.
   - The recovery is a big moment. The game stops for an instant and the screen shakes. A beam of gold light falls on Daniel. The Souls leave the ghost and spiral into him. Then they burst out of him in a flash and a ring of light, and a big "+N" floats up.
   - The music ducks. A low boom rises under an organ chord, a sung arpeggio climbs, and a bell and a high organ chord land when the Souls hit him. Enemies come back.
-- **Terminals.** These are the checkpoints: an old CRT code terminal with a keyboard on a small desk. They start dark and switched off. There is no button to save.
+- **Terminals.** These are the checkpoints. They are never taller than Daniel. Outdoors (yard, campus, peaks) a terminal is a laptop on a wooden picnic table, with a small stool next to it. Indoors (office, server hall, forge, data center) it is a full desktop: a monitor and a keyboard on a desk, a tower PC under it and an office chair. They start dark and switched off. There is no button to save.
   - When Daniel walks up to a dark terminal, he turns it on himself. He stops, steps up to it and bangs it with his fist. Sparks fly, the terminal shudders and its lights flicker. Then it boots with a flash, a green light streak across it and a spray of code glyphs ("</>", "{}" and "+") that pop out in arcs. The sound is small and satisfying, like a job done well: a soft thump for the punch, then a short, bright "ta-ding!" that steps up from B to E, with a faint sparkle on top. It never sounds bigger than the music. The player cannot move for about one second.
   - The music does not duck when a terminal lights up. It keeps its full volume.
-  - This saves the spot: after a death, Daniel rises from a tomb next to it. Before any terminal is on, he rises from a tomb in the back yard, where the entrance ends. Saving is a commit. A short toast says "Committed. If you die, you rise here." the first time and "Committed." after that. There is no big banner.
+  - This saves the spot: after a death, Daniel rises from a tomb next to it. Before any terminal is on, he rises from a tomb in the back yard, where the entrance ends. Saving is a commit. A short toast says "Committed.". The terminal's own prompt box tells the rest (see below). There is no big banner.
   - A lit terminal glows green. Its screen shows lines of green code and a blinking cursor, and a code glyph floats up from it now and then.
-  - Near a lit terminal the prompt says "E · Rest and spend Souls". Resting refills hearts and hotfixes, boots the agents back up, and opens the upgrade menu.
+  - Near a lit terminal the prompt box says "E · Rest and Reforge". Smaller lines in the same box say what that does: "Refill your hearts. Spend Souls on upgrades." At the terminal where Daniel rises after a death, a last line says "If you die, you rise here." It shows at every lit terminal, so the player learns the Reforge where they can use it. Resting refills hearts and hotfixes, boots the agents back up, and opens the upgrade menu.
   - Before Daniel rests, a prompt asks "Rest here?". It warns that every agent he shut down boots up again, all over the campus. "Rest" (Enter or E) rests. "Not now" (Esc) goes back to the game, and nothing resets.
 - **Hotfixes.** Daniel has three heals, the hotfixes. The HUD shows them as three small Nuxt-green triangles right next to the hearts, so they read as heals. When Daniel is missing a heart and has a hotfix, the triangles glow softly and a small "Q Heal" hint shows next to them. At full health the hint hides, so the HUD stays clean. A heal takes time, and he can't move while he heals. A glowing green triangle floats over his head and green light rises around him.
 - **The Nitro meter.** Each Soul fills the Nitro meter. The HUD labels it "Nitro" and shows "Press F" when it is full. A toast says "Nitro ready. Press F." When it is full, F releases Nitro, the super move:
-  - A beam of holy light falls from the sky onto Daniel. A halo appears over his head. Light rays turn around him, a gold ring grows out and hits every enemy near him, and feathers drift down.
-  - The music ducks while the Nitro jingle plays.
-  - The jingle is four original notes over a harp sweep, then a church "A-men" (organ IV to I chord) with a soft choir.
+  - Daniel compiles. A small terminal window pops up over his head and types "> NITRO BUILD" with a blinking cursor and a progress bar. A "</>" tag pulses over him, and a rain of green 0s and 1s falls around him.
+  - On the build, the window flashes and says "BUILD COMPLETE!" in white, the same size as the command, like the last line of a Nuxt build. It stays on screen for about a second and a half, then fades. A Nuxt-green ring grows out with two big curly braces at its edges and hits every enemy near him. Green bits rain down.
+  - The music never stops or ducks. Nitro plays in time with it: fast key clicks, a rising chiptune arpeggio on the chord that plays, then a big drop (kick, sub bass and a chord stab) on the next beat. The hit comes on the drop.
+  - After the drop, a "turbo" layer joins the music for two bars: a square-wave arpeggio, an octave bass, a kick and a hi-hat. It fades out by itself.
 - **Upgrades.** Spend Souls at a terminal. The upgrade menu is called "Reforge": Daniel feeds his Souls to the Forge. The upgrades are named after Nuxt and web dev words:
   - Strict Mode: harder punches.
   - Error Boundary: one more heart.
@@ -180,7 +182,7 @@ Daniel's Souls is a desktop game. It has no touch controls. A click on the scree
 - **The Edge.** When the boss dies, the soul of open source pours out of it and forges a great sword, like the swords in soulslike games. The gates stay closed.
   - The sword shoots up out of the boss, spins in the air, drifts toward the middle of the arena and plants itself blade-down in the floor.
   - It has a glow, a light pillar, sparkles and a white arrow that bounces over it.
-  - Daniel takes it when he walks into it. A Nitro wave of light falls on him (the beam, the halo and the "A-men" jingle). He flashes white and the stripes on his T-shirt turn Nuxt green.
+  - Daniel takes it when he walks into it. Nitro goes off around him (the build window, the code rain, the drop and the turbo layer). He flashes white and the stripes on his T-shirt turn Nuxt green.
 - **Daniel's look.** It follows the real Daniel: tousled brown hair, light stubble, his famous navy T-shirt with red horizontal stripes and short sleeves, blue jeans and brown leather shoes. The arms show the sleeve at the shoulder, then bare skin.
 - **Daniel with the sword.** The same look, but the stripes on his T-shirt turn Nuxt green.
   - He holds the sword like a knight: two hands on the grip in front of his waist, the blade up, and a wide stance when he stands still.
@@ -246,8 +248,8 @@ Daniel's Souls is a desktop game. It has no touch controls. A click on the scree
 - The church organ flavour (a church organ with a pedal bass) stays in the intro and at the terminal.
 - The forge has its own small sounds: a soft anvil clink on each hammer blow near the smiths, a sizzle when Daniel falls into lava, a low stone thud when he lands on a slab, a deep boom and rumble when the volcano erupts, and a low strain on each tug at the plug.
 - The trapdoor opens with a rising metal creak and a heavy clank.
-- The Soul pickup sound is the game's signature sound, like the coin sound in Mario, but it is not a coin:
-  - It is Daniel singing: a short thin "bip", then a jump of an octave to a held "AAH". The held note scoops up into pitch and has an 8-bit vibrato.
+- The Soul pickup sound is the game's signature sound. It must never sound like a coin:
+  - It is a soft, ghostly sigh. It has no sharp "bip" and no two-step jump. It fades in, glides up a fourth into the note and has a slow, gentle vibrato. A faint high fifth and a puff of breath float over it, and it fades into the echo.
   - The pitch comes from the chord that is playing, and the sound waits for the next 32nd note of the music, so the wait is very short.
   - A quick string of pickups climbs the chord, then comes back down. The notes never play at the same moment.
 - More Souls make the music richer. The Nitro meter level adds layers:
@@ -268,8 +270,15 @@ Daniel's Souls is a desktop game. It has no touch controls. A click on the scree
 
 ## Daniel's lines
 
-- Daniel has only one line. When he punches a dark terminal on, he says "LGTM!".
-- He says nothing else: no catchphrases on pickups, and no lines for the Nitro move, healing, the lava, the keycaps, the trapdoor, the sword, the horde or getting his Souls back.
+- When he punches a dark terminal on, he says "LGTM!".
+- **The first Soul.** When he picks up his first Soul, he stops and talks. It is the only time he says more than one line. He talks in an 8-bit dialogue box, like an old RPG, not in a speech bubble. The box is small and sits at the top of the screen, under the HUD, so it never covers Daniel. It has a black fill, a double cream pixel border with a black gap, and a thin black edge outside. His name "DANIEL" is gold in capitals at the top left. The text is cream in the pixel font, smaller than the "LGTM!" shout. It types out letter by letter, with the soft key blip and a short stop after each full stop. The text keeps its final layout while it types. When a line is complete, a small "Enter ▼" blinks in the bottom right corner. It shows four short lines, one after the other:
+  1. "A Soul! It belongs to an open source dev."
+  2. "A maintainer, burned out by bot PRs."
+  3. "The agents took them all."
+  4. "I'll save as many as I can."
+  - A line never goes on by itself. Enter goes to the next line. Enter during the typing shows the whole line at once.
+  - Daniel cannot move while he talks. Other keys and clicks do nothing until the last line is closed.
+- He says nothing else: no catchphrases on other pickups, and no lines for the Nitro move, healing, the lava, the trapdoor, the sword, the horde or getting his Souls back.
 
 ## Owner decisions
 
@@ -369,6 +378,7 @@ Add new decisions here, with the date.
 - 2026-12-22: Some parts of the level are less lit than others, like Dark Souls: the middle of the terrace and the rooftops are dark.
 - 2026-12-22: The music no longer ducks when George lights a jukebox.
 - 2026-12-22: S skips the whole opening cutscene. The bars open at once and George can move.
+- 2026-12-22: S no longer skips Daniel's entrance. It skips to the moment the door bangs open.
 - 2026-12-22: The jump from the opening organ to the groove was abrupt. The organ loops in the back yard, and the groove starts when George lights the first jukebox. It comes in on a bar line, after a drum lead-in.
 - 2026-12-22: Daniel Roe, the lead of the Nuxt team, replaces George Michael as the hero. The game is "Daniel's Souls: Adventures in the Open Source". The villa is "Villa Vue". Faith is now Nitro, the heals are green hotfix triangles, the upgrades are Strict Mode, Error Boundary, Hot Reload and Vite, the boss is "The Deprecated King", the horde is "Hacktoberfest of the Dead", and the sword is "The Edge". The level, the mechanics and the music stay the same.
 - 2026-12-22: Daniel looks like the real Daniel Roe: tousled brown hair, stubble, his famous navy T-shirt with red stripes, jeans and brown leather shoes. With the sword, the stripes turn Nuxt green.
@@ -400,3 +410,15 @@ Add new decisions here, with the date.
 - 2026-12-22: The horde had too much delay between waves. The agents come in faster, and the waves follow each other with almost no pause.
 - 2026-12-22: The map follows the owner's story (see "The story of the level"): the back yard behind The Forge HQ, the campus, the agent office indoors, the server hall, a trapdoor down into an underground forge with mountains inside, the mountain path where the volcano erupts, and the data center. A cable leads Daniel through all of it. The pool, the SHIP IT raft, the rubber ducks, the forge yard on the terrace and the HQ rooftops are gone. The lava pits, the smiths and the drifting platforms moved into the underground forge, where the platforms are slabs of cooled rock on a lava lake.
 - 2026-12-22: The agents in the office sit at their desks on Daniel's floor, drawn side-on in profile, and code like crazy. A new, bigger enemy, the Orchestrator, conducts them and fights Daniel when it sees him.
+- 2026-12-22: The Nitro move no longer looks or sounds holy. It is a code build: a terminal window, a code rain, curly braces and a build message. Its sound never stops the music. It plays in time with the music, lands on the beat and adds a two-bar turbo layer.
+- 2026-12-22: "BUILT IN 0MS" was hard to read. It is now twice as big, white with a green shadow, and stays on screen longer.
+- 2026-12-22: "0MS" was hard to read. The unit is now lowercase: "BUILT IN 0ms". The pixel font has small lowercase "m" and "s" for it.
+- 2026-12-22: The build message is now "BUILD COMPLETE!", like the end of a Nuxt build, in the same window and size as "> NITRO BUILD". The big text and the lowercase letters are gone.
+- 2026-12-22: Souls are blue flames now, not gold orbs. They have no face. The HUD icon is a blue flame too.
+- 2026-12-22: The checkpoint computer was too big. It is now never taller than Daniel. Outdoors it is a laptop on a picnic table. Indoors it is a desktop with a tower and an office chair.
+- 2026-12-22: The Souls are the souls of open source developers, drained by the agents. Together they are the soul of open source. A single Soul waits at the start. When Daniel picks it up, his dialogue types out what it is and that he must save as many as he can.
+- 2026-12-22: The first Soul's speech is in an 8-bit dialogue box, not a speech bubble. The box is black, with a smaller font. It sits small at the top of the screen, so it never covers Daniel. "Still warm" was creepy. The first line is now "A Soul! It belongs to an open source dev."
+- 2026-12-22: Each line of the first Soul's dialogue waits for Enter. The Reforge hint moves to the terminals, the places where Daniel can spend Souls. It is part of the terminal prompt, not a toast at the top of the screen.
+- 2026-12-22: "If you die, you rise here." moves from the commit toast into the terminal prompt box. The toast only says "Committed.".
+- 2026-12-22: The owner did not like the spilled keycaps. They are gone, and so is their sign. The office and the server hall have plain floor there.
+- 2026-12-22: The Soul pickup sounded too much like a coin. It is now a soft, ghostly sigh that glides into the note and fades into the echo.

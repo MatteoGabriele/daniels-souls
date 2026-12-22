@@ -91,6 +91,7 @@ export interface Shockwave extends Point {
 
 export interface NitroBlast extends Point {
   time: number
+  charge: number
   struck: Set<Enemy>
 }
 

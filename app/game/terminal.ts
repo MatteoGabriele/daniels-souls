@@ -14,7 +14,7 @@ export interface TerminalFx {
 export const LIGHT_FX = { step: 0.22, hit: 0.3, on: 0.85, unlock: 1.15, done: 2.6 }
 
 const REACH = 26
-const STAND_OFF = 12
+const STAND_OFF = 10
 const SPARKS = ['#ffffff', '#bfe6ff', '#ffe27a']
 
 export const isLit = (save: SaveState, index: number) => save.litTerminals.includes(index)
@@ -68,7 +68,7 @@ function hit(world: World, fx: TerminalFx): void {
     const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.4
     const speed = 50 + Math.random() * 90
     world.particles.push({
-      x: box.x - fx.side * 7, y: box.y - 12, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+      x: box.x - fx.side * 5, y: box.y - 12, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
       life: 0.3 + Math.random() * 0.4, color: SPARKS[i % SPARKS.length] ?? '#fff', gravity: 360, floor: box.y, size: 1,
     })
   }
@@ -79,5 +79,5 @@ function turnOn(world: World, fx: TerminalFx): void {
   save.litTerminals.push(fx.index)
   save.checkpoint = fx.index
   sounds.terminalOn()
-  showToast(world, save.litTerminals.length === 1 ? 'Committed. If you die, you rise here.' : 'Committed.', 3.2)
+  showToast(world, 'Committed.', 3.2)
 }

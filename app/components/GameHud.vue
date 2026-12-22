@@ -29,7 +29,7 @@ watch(
   <div class="hud" :class="{ cinematic: hud.cinematic }">
     <i class="bar top" aria-hidden="true" />
     <i class="bar bottom" aria-hidden="true" />
-    <small class="skip">Press S to skip</small>
+    <small class="skip" :class="{ on: hud.skippable }">Press S to skip</small>
     <p class="caption" :class="{ on: hud.caption }" aria-live="polite">{{ hud.caption }}</p>
     <div class="vitals">
       <div class="hearts" :aria-label="`${hud.health} of ${hud.maxHealth} hearts`">
@@ -47,12 +47,16 @@ watch(
     </div>
     <div ref="soulCounter" class="souls"><small>Souls</small><canvas ref="soulIcon" aria-hidden="true" />{{ hud.souls }}</div>
     <div class="toast" :class="{ on: hud.toastVisible }">{{ hud.toast }}</div>
-    <div v-if="hud.prompt" class="prompt">{{ hud.prompt }}</div>
+    <div v-if="hud.prompt" class="prompt">
+      {{ hud.prompt }}
+      <small v-if="hud.promptDetail">{{ hud.promptDetail }}</small>
+    </div>
     <div v-if="hud.bossVisible" class="boss">
       {{ hud.bossName }}
       <i :style="{ '--health': `${hud.bossHealth * 100}%` }" />
     </div>
     <SpeechBubble :bubble="hud.bubble" loud />
+    <DialogueBox :dialogue="hud.dialogue" />
     <SpeechBubble :bubble="hud.bossBubble" :speaker="BOSS_NAME" />
   </div>
 </template>
@@ -139,7 +143,7 @@ watch(
 .souls canvas {
   width: 2.1cqw;
   image-rendering: pixelated;
-  filter: drop-shadow(0 0 0.8cqw #f2b632);
+  filter: drop-shadow(0 0 0.8cqw #3a7cff);
 }
 
 .souls small {
@@ -280,7 +284,7 @@ watch(
   transition: opacity 0.6s;
 }
 
-.cinematic .skip {
+.cinematic .skip.on {
   opacity: 0.6;
 }
 
@@ -312,6 +316,14 @@ watch(
   padding: 0.4em 0.7em;
   background: #000b;
   border: max(1px, 0.25cqw) solid #c9b48a88;
+}
+
+.prompt small {
+  display: block;
+  margin-top: 0.3em;
+  font-size: 0.8em;
+  color: #c9b48f;
+  white-space: pre-line;
 }
 
 .boss {
