@@ -5,9 +5,9 @@ const KEYS = [
   ['J / X', 'punch'],
   ['Land on a head', 'stomp'],
   ['← ← / → →', 'dash'],
-  ['F', 'Faith!'],
+  ['F', 'Nitro!'],
   ['Q', 'heal'],
-  ['E', 'jukebox / door'],
+  ['E', 'terminal / door'],
 ]
 </script>
 

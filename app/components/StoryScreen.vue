@@ -2,10 +2,10 @@
 const emit = defineEmits<{ wake: [] }>()
 
 const { parts, done, finish } = useTypewriter([
-  'The sun set over Club Tropicana and never rose again.',
-  'The drinks are still free. The price is your soul.',
-  'George Michael paid it. They buried him out back, without a voice.',
-  'The dead regulars carry the pieces of his soul.',
+  'Hack week at GitHub HQ. The sun set and never rose again.',
+  'Then the AI agents came. They opened pull requests by the thousand.',
+  'Daniel Roe kept reviewing. The queue only grew, until it buried him.',
+  'The agents tore the soul of open source to pieces. They carry them still.',
   'Rise. Take it back.',
 ])
 
@@ -19,7 +19,7 @@ defineExpose({ advance })
 
 <template>
   <ScreenOverlay class="story" @click="advance">
-    <p class="chapter">Chapter One: Club Tropicana</p>
+    <p class="chapter">GitHub HQ</p>
     <div class="lines">
       <p v-for="(part, i) in parts" :key="i" :class="{ last: i === parts.length - 1 }">
         {{ part.typed }}<i v-if="part.active" class="cursor" aria-hidden="true" /><span class="rest">{{ part.rest }}</span>

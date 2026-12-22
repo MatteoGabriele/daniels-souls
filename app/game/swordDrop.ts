@@ -1,5 +1,5 @@
 import { sounds } from './audio/sounds'
-import { castFaith } from './faith'
+import { castNitro } from './nitro'
 import { startHorde } from './horde'
 import type { SwordDrop } from './state'
 import { burst, showToast, type World } from './world'
@@ -51,7 +51,7 @@ function takeSword(world: World, drop: SwordDrop): void {
   player.attack = null
   player.facing = player.x < drop.x ? 1 : -1
   sounds.swordDraw()
-  castFaith(world)
+  castNitro(world)
   showToast(world, 'The Edge of Heaven. A new look. The dead are rising.')
   startHorde(world)
 }

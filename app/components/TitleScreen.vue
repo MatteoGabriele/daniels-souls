@@ -14,7 +14,7 @@ onMounted(() => {
   <ScreenOverlay class="title" @click="$emit('start')">
     <canvas ref="scene" class="scene" aria-hidden="true" />
     <GameLogo />
-    <p class="subtitle">Chapter One: Club Tropicana</p>
+    <p class="subtitle">Adventures in the Open Source</p>
     <PressPrompt class="prompt" />
   </ScreenOverlay>
 </template>

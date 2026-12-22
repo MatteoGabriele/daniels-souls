@@ -34,10 +34,7 @@ function platform(from: number, to: number, row: number): void {
   for (let col = from; col <= to; col++) setTile(col, row, '=')
 }
 
-export const glassStrips: { from: number; to: number }[] = []
-
-function brokenGlass(from: number, to: number, groundHeight: number): void {
-  glassStrips.push({ from, to })
+function spilledKeycaps(from: number, to: number, groundHeight: number): void {
   for (let col = from; col <= to; col++) setTile(col, ROWS - groundHeight - 1, '^')
 }
 
@@ -60,12 +57,12 @@ ground(77, 115, 2)
 platform(80, 87, 8)
 platform(94, 96, 7)
 platform(99, 101, 6)
-brokenGlass(107, 109, 2)
+spilledKeycaps(107, 109, 2)
 water(116, 125)
 ground(126, 127, 2)
 water(128, 137)
 ground(138, 146, 2)
-brokenGlass(142, 143, 2)
+spilledKeycaps(142, 143, 2)
 
 ground(147, 150, 3)
 ground(151, 154, 4)
@@ -74,7 +71,7 @@ platform(160, 161, 6)
 platform(163, 164, 5)
 ground(165, 176, 5)
 platform(168, 171, 2)
-brokenGlass(173, 174, 5)
+spilledKeycaps(173, 174, 5)
 
 ground(177, 227, 2)
 ground(227, 227, 12)
@@ -93,18 +90,18 @@ export function floorY(col: number): number {
 
 const atColumn = (col: number): Point => ({ x: col * TILE + 8, y: floorY(col) })
 
-export const jukeboxes: Point[] = [19, 90, 175].map(atColumn)
+export const terminals: Point[] = [19, 90, 175].map(atColumn)
 
 export const graveSpot: Point = atColumn(6)
 
-export const skeletonSpawns: number[] = [28, 43, 56, 65, 72, 84, 95, 98, 145, 148, 152, 156, 168]
+export const agentSpawns: number[] = [28, 43, 56, 65, 72, 84, 95, 98, 145, 148, 152, 156, 168]
 
 export const WATER_Y = (ROWS - 2) * TILE + 8
 
 export const isWater = (col: number) => tileAt(col, ROWS - 1) === '~'
 
-export type FloatKind = 'lilo' | 'flamingo'
-export type Rider = 'sunbather' | 'cocktail' | 'reader' | 'sleeper'
+export type FloatKind = 'raft' | 'duck' | 'noodle'
+export type Rider = 'none' | 'coder' | 'laptop' | 'sleeper'
 
 export interface FloatPath {
   kind: FloatKind
@@ -117,10 +114,10 @@ export interface FloatPath {
 }
 
 export const poolFloats: FloatPath[] = [
-  { kind: 'lilo', rider: 'sunbather', center: 1892, amplitude: 12, width: 30, speed: 1.1, phase: 0 },
-  { kind: 'flamingo', rider: 'cocktail', center: 1972, amplitude: 14, width: 28, speed: 1.1, phase: Math.PI },
-  { kind: 'lilo', rider: 'reader', center: 2082, amplitude: 10, width: 26, speed: 1.4, phase: 0.5 },
-  { kind: 'lilo', rider: 'sleeper', center: 2156, amplitude: 16, width: 34, speed: 1.4, phase: 0.5 + Math.PI },
+  { kind: 'raft', rider: 'none', center: 1892, amplitude: 12, width: 30, speed: 1.1, phase: 0 },
+  { kind: 'duck', rider: 'coder', center: 1972, amplitude: 14, width: 28, speed: 1.1, phase: Math.PI },
+  { kind: 'noodle', rider: 'laptop', center: 2082, amplitude: 10, width: 26, speed: 1.4, phase: 0.5 },
+  { kind: 'duck', rider: 'sleeper', center: 2156, amplitude: 16, width: 34, speed: 1.4, phase: 0.5 + Math.PI },
 ]
 
 export const soulCaches: SoulCache[] = [[44, 1], [100, 2], [163, 1], [168, 2], [169, 2], [170, 2], [171, 2]].map(
@@ -129,12 +126,12 @@ export const soulCaches: SoulCache[] = [[44, 1], [100, 2], [163, 1], [168, 2], [
 
 export const signs: Sign[] = [
   [9, 'Walk with A / D or the arrows. Jump with Space.'],
-  [21, 'Punch with J or X. Hit a skeleton right after its lunge.'],
+  [21, 'Punch with J or X. Hit an agent right after its lunge.'],
   [34, 'Mind the gap. A fall costs one heart.'],
   [50, 'Tap a direction twice to dash. A dash goes through attacks.'],
   [78, 'Land on a head to stomp it. Hold jump to bounce higher.'],
-  [104, 'Broken glass ahead. Jump over it: landing on it hurts.'],
-  [114, 'The pool. Jump across on the floats. A fall costs one heart.'],
+  [104, 'Spilled keycaps ahead. Jump over them: landing on them hurts.'],
+  [114, 'Jump on the SHIP IT raft to cross. A fall costs one heart.'],
   [165, 'Something glitters up there. Too high, for now.'],
   [177, 'Behind the shutter, something golden hums.'],
 ].map(([col, text]) => ({ ...atColumn(Number(col)), text: String(text) }))

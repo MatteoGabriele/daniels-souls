@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { MAX_CROSSES } from '~/game/constants'
-import type { HudState } from '~/game/hud'
+import { MAX_HOTFIXES } from '~/game/constants'
+import { BOSS_NAME, type HudState } from '~/game/hud'
 import { drawSoulIcon } from '~/game/art/soul'
 
 const props = defineProps<{ hud: HudState }>()
@@ -35,13 +35,13 @@ watch(
       <div class="hearts" :aria-label="`${hud.health} of ${hud.maxHealth} hearts`">
         <span v-for="i in hud.maxHealth" :key="i" :class="{ empty: i > hud.health }">♥</span>
       </div>
-      <div class="crosses" :class="{ ready: hud.canHeal }" :aria-label="`${hud.crosses} Faith crosses. Each one heals.`">
-        <i v-for="i in MAX_CROSSES" :key="i" :class="{ empty: i > hud.crosses }" />
+      <div class="hotfixes" :class="{ ready: hud.canHeal }" :aria-label="`${hud.hotfixes} hotfixes. Each one heals.`">
+        <i v-for="i in MAX_HOTFIXES" :key="i" :class="{ empty: i > hud.hotfixes }" />
         <em><kbd>Q</kbd>Heal</em>
       </div>
     </div>
     <div class="encore" :class="{ ready: encoreReady }">
-      <span>Faith</span>
+      <span>Nitro</span>
       <b><i :style="{ width: `${(hud.encore / hud.encoreGoal) * 100}%` }" /></b>
       <em>Press F</em>
     </div>
@@ -53,7 +53,7 @@ watch(
       <i :style="{ '--health': `${hud.bossHealth * 100}%` }" />
     </div>
     <SpeechBubble :bubble="hud.bubble" loud />
-    <SpeechBubble :bubble="hud.bossBubble" speaker="The Faithless Monarch" />
+    <SpeechBubble :bubble="hud.bossBubble" :speaker="BOSS_NAME" />
   </div>
 </template>
 
@@ -158,7 +158,7 @@ watch(
   }
 }
 
-.crosses {
+.hotfixes {
   display: flex;
   align-items: center;
   gap: 0.8cqw;
@@ -166,21 +166,20 @@ watch(
   border-left: max(1px, 0.25cqw) solid #6a5a4a88;
 }
 
-.crosses i {
-  width: 2cqw;
-  height: 3cqw;
-  background:
-    linear-gradient(#fff6c8, #f2b632) 50% 0 / 30% 100% no-repeat,
-    linear-gradient(90deg, #f2b632, #fff6c8, #f2b632) 0 30% / 100% 26% no-repeat;
-  filter: drop-shadow(0 0 0.8cqw #f2b632aa);
+.hotfixes i {
+  width: 2.8cqw;
+  height: 2.4cqw;
+  background: linear-gradient(#c8ffe6, #00dc82 45%, #00a862);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  filter: drop-shadow(0 0 0.8cqw #00dc82aa);
 }
 
-.crosses .empty {
+.hotfixes .empty {
   opacity: 0.25;
   filter: grayscale(1);
 }
 
-.crosses em {
+.hotfixes em {
   display: flex;
   align-items: center;
   gap: 0.6cqw;
@@ -191,7 +190,7 @@ watch(
   transition: opacity 0.4s;
 }
 
-.crosses kbd {
+.hotfixes kbd {
   padding: 0 0.5cqw;
   font: inherit;
   line-height: 1.1;
@@ -200,22 +199,22 @@ watch(
   text-shadow: none;
 }
 
-.crosses.ready em {
+.hotfixes.ready em {
   opacity: 1;
 }
 
-.crosses.ready i:not(.empty) {
-  animation: blessed 1.4s ease-in-out infinite;
+.hotfixes.ready i:not(.empty) {
+  animation: ready-pulse 1.4s ease-in-out infinite;
 }
 
-@keyframes blessed {
+@keyframes ready-pulse {
   50% {
-    filter: drop-shadow(0 0 1.4cqw #ffd04a) brightness(1.25);
+    filter: drop-shadow(0 0 1.4cqw #00dc82) brightness(1.25);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .crosses.ready i:not(.empty) {
+  .hotfixes.ready i:not(.empty) {
     animation: none;
   }
 }

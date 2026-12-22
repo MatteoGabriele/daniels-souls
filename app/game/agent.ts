@@ -4,28 +4,24 @@ import { TILE, WORLD_HEIGHT } from './constants'
 import { setState } from './enemies'
 import type { Enemy } from './entities'
 import { boxOf, hasFloorAhead, isSolid, overlaps, stepBody, type Box } from './physics'
-import { throwShot } from './shots'
-import { OUTFIT_TRAITS } from './outfits'
+import { standsAtPost } from './agentModels'
 import type { World } from './world'
 
 const WAKE_RANGE = 64
-const RISE_TIME = 0.7
+export const BOOT_TIME = 0.7
 const SPOT_RANGE = 110
 const LUNGE_RANGE = 46
-const THROW_RANGE = { min: 80, max: 180 }
-const THROW_CHANCE = 0.4
-const SERVE_RANGE = { min: 24, max: 170 }
-const KEEP_AWAY = 56
-const SWORD_REACH = 14
+const FIST_REACH = 12
 
 const windupTime = (enemy: Enemy) => (enemy.hunting ? 0.45 : 0.6)
 const lungeSpeed = (enemy: Enemy) => (enemy.hunting ? 190 : 165)
+const chaseSpeed = (enemy: Enemy) => (enemy.hunting ? 46 : 32)
 
 export const isAwake = (enemy: Enemy) => enemy.state !== 'dormant' && enemy.state !== 'rise'
 
-function slashBox(enemy: Enemy): Box {
+function punchBox(enemy: Enemy): Box {
   const body = boxOf(enemy)
-  const front = enemy.x + enemy.facing * (enemy.width / 2 + SWORD_REACH)
+  const front = enemy.x + enemy.facing * (enemy.width / 2 + FIST_REACH)
   return { left: Math.min(body.left, front), top: body.top, right: Math.max(body.right, front), bottom: body.bottom }
 }
 
@@ -35,7 +31,7 @@ function pathClear(world: World, enemy: Enemy, direction = enemy.facing): boolea
   return !wall && hasFloorAhead(enemy, direction, world.blocked)
 }
 
-export function updateSkeleton(world: World, enemy: Enemy, dt: number): void {
+export function updateAgent(world: World, enemy: Enemy, dt: number): void {
   const player = world.player
   const dx = player.x - enemy.x
   const dy = player.y - enemy.y
@@ -45,8 +41,8 @@ export function updateSkeleton(world: World, enemy: Enemy, dt: number): void {
       enemy.vx = 0
       if (Math.abs(dx) < WAKE_RANGE && Math.abs(dy) < 40) {
         enemy.facing = Math.sign(dx) || 1
-        if (OUTFIT_TRAITS[enemy.outfit].ranged) setState(enemy, 'chase', 0, sounds.glassClink)
-        else setState(enemy, 'rise', RISE_TIME, sounds.skeletonRise)
+        if (standsAtPost(enemy.model)) setState(enemy, 'chase', 0, sounds.agentPing)
+        else setState(enemy, 'rise', BOOT_TIME, sounds.agentBoot)
         enemy.cooldown = 0.5
       }
       break
@@ -67,26 +63,19 @@ export function updateSkeleton(world: World, enemy: Enemy, dt: number): void {
     case 'windup':
       enemy.vx = 0
       if (enemy.timer <= 0) {
-        setState(enemy, 'charge', 0.28, sounds.boneLunge)
+        setState(enemy, 'charge', 0.28, sounds.agentPunch)
         enemy.struckPlayer = false
       }
       break
     case 'charge':
       enemy.vx = pathClear(world, enemy) ? enemy.facing * lungeSpeed(enemy) : 0
-      if (!enemy.struckPlayer && overlaps(slashBox(enemy), boxOf(player))) {
+      if (!enemy.struckPlayer && overlaps(punchBox(enemy), boxOf(player))) {
         enemy.struckPlayer = true
         hurtPlayer(world, enemy.x)
       }
       if (enemy.timer <= 0) {
         enemy.vx = 0
         setState(enemy, 'recover', 0.75)
-      }
-      break
-    case 'tossWindup':
-      enemy.vx = 0
-      if (enemy.timer <= 0) {
-        throwShot(world, enemy)
-        setState(enemy, 'recover', 0.45)
       }
       break
     case 'recover':
@@ -109,38 +98,14 @@ export function updateSkeleton(world: World, enemy: Enemy, dt: number): void {
 }
 
 function chase(world: World, enemy: Enemy, dx: number, dy: number): void {
-  if (OUTFIT_TRAITS[enemy.outfit].ranged) {
-    serve(world, enemy, dx, dy)
-    return
-  }
   const distance = Math.abs(dx)
   enemy.facing = Math.sign(dx) || enemy.facing
-  enemy.vx = pathClear(world, enemy) && distance > 22 ? enemy.facing * 32 : 0
+  enemy.vx = pathClear(world, enemy) && distance > 22 ? enemy.facing * chaseSpeed(enemy) : 0
   if (!enemy.hunting && (distance > 170 || Math.abs(dy) > 70)) {
-    enemy.state = 'walk'
-    return
-  }
-  if (enemy.cooldown > 0 || !enemy.onGround) return
-  if (distance < LUNGE_RANGE && Math.abs(dy) < 20) {
-    setState(enemy, 'windup', windupTime(enemy), sounds.boneRattle)
-    return
-  }
-  if (!enemy.hunting || distance < THROW_RANGE.min || distance > THROW_RANGE.max) return
-  enemy.cooldown = 0.6
-  if (Math.random() < THROW_CHANCE) setState(enemy, 'tossWindup', 0.4, sounds.boneRattle)
-}
-
-function serve(world: World, enemy: Enemy, dx: number, dy: number): void {
-  const distance = Math.abs(dx)
-  enemy.facing = Math.sign(dx) || enemy.facing
-  const back = -enemy.facing
-  enemy.vx = distance < KEEP_AWAY && pathClear(world, enemy, back) ? back * 28 : 0
-  if (!enemy.hunting && (distance > SPOT_RANGE + 60 || Math.abs(dy) > 70)) {
-    enemy.state = 'dormant'
+    enemy.state = standsAtPost(enemy.model) ? 'dormant' : 'walk'
     enemy.vx = 0
     return
   }
   if (enemy.cooldown > 0 || !enemy.onGround) return
-  if (distance < SERVE_RANGE.min || distance > SERVE_RANGE.max || Math.abs(dy) > 60) return
-  setState(enemy, 'tossWindup', windupTime(enemy), sounds.glassClink)
+  if (distance < LUNGE_RANGE && Math.abs(dy) < 20) setState(enemy, 'windup', windupTime(enemy), sounds.agentBeep)
 }

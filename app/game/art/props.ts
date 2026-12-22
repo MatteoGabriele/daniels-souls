@@ -1,4 +1,4 @@
-import { drawText, fillEllipse, fillRect } from '../pixel'
+import { drawText, fillRect } from '../pixel'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -43,20 +43,13 @@ export function drawParasol(ctx: Ctx, x: number, floor: number): void {
   for (let k = -10; k <= 10; k += 5) fillRect(ctx, '#ffd84a', x + k, floor - 25, 1, 2)
 }
 
-export function drawFlamingo(ctx: Ctx, x: number, floor: number): void {
-  fillEllipse(ctx, x, floor - 3, 8, 3, '#f27aa6')
-  fillEllipse(ctx, x, floor - 3, 4, 1, '#2f6a7a')
-  fillRect(ctx, '#f27aa6', x + 6, floor - 11, 2, 7)
-  fillRect(ctx, '#f27aa6', x + 7, floor - 13, 3, 2)
-}
-
-export function drawStaffDoor(ctx: Ctx, centerX: number, floor: number): void {
+export function drawDemoDoor(ctx: Ctx, centerX: number, floor: number): void {
   fillRect(ctx, '#1a0e0a', centerX - 11, floor - 30, 22, 30)
   fillRect(ctx, '#4a2a18', centerX - 9, floor - 28, 18, 28)
   for (let i = 0; i < 18; i += 2) {
     fillRect(ctx, '#8a8c94', centerX - 9 + i, floor - 26 + i * 1.3, 2, 2)
     fillRect(ctx, '#8a8c94', centerX + 7 - i, floor - 26 + i * 1.3, 2, 2)
   }
-  fillRect(ctx, '#e8e0cc', centerX - 12, floor - 40, 24, 8)
-  drawText(ctx, 'STAFF', centerX - 10, floor - 39, '#1a0e0a')
+  fillRect(ctx, '#e8e0cc', centerX - 10, floor - 40, 20, 8)
+  drawText(ctx, 'DEMO', centerX - 8, floor - 39, '#1a0e0a')
 }

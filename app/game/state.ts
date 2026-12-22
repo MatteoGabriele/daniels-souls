@@ -33,7 +33,7 @@ export interface SaveState {
   lostForever: number
   encore: number
   checkpoint: number
-  litJukeboxes: number[]
+  litTerminals: number[]
   foundSouls: number[]
   swordDrop: SwordDrop | null
   hasSword: boolean
@@ -42,10 +42,10 @@ export interface SaveState {
 }
 
 export const UPGRADES: Upgrade[] = [
-  { id: 'fist', name: "I'm Your Man", effect: 'Harder punches', costs: [4, 8, 14] },
-  { id: 'heart', name: 'Heal the Pain', effect: '+1 heart', costs: [4, 8, 14] },
-  { id: 'time', name: 'Praying for Time', effect: 'Faith fills faster', costs: [5, 10, 16] },
-  { id: 'speed', name: 'Fastlove', effect: 'Lv1 double jump · Lv2 speed', costs: [6, 12] },
+  { id: 'fist', name: 'Strict Mode', effect: 'Harder punches', costs: [4, 8, 14] },
+  { id: 'heart', name: 'Error Boundary', effect: '+1 heart', costs: [4, 8, 14] },
+  { id: 'time', name: 'Hot Reload', effect: 'Nitro fills faster', costs: [5, 10, 16] },
+  { id: 'speed', name: 'Vite', effect: 'Lv1 double jump · Lv2 speed', costs: [6, 12] },
 ]
 
 export function createSaveState(): SaveState {
@@ -58,7 +58,7 @@ export function createSaveState(): SaveState {
     lostForever: 0,
     encore: 0,
     checkpoint: -1,
-    litJukeboxes: [],
+    litTerminals: [],
     foundSouls: [],
     swordDrop: null,
     hasSword: false,

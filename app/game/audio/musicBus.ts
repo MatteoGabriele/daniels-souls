@@ -1,3 +1,4 @@
+import { createHall } from './hall'
 import { createEcho } from './synth'
 
 const RELEASE_TIME = 0.25
@@ -5,13 +6,14 @@ const RELEASE_TIME = 0.25
 export interface MusicBus {
   input: GainNode
   echo: GainNode
+  hall: GainNode
 }
 
 export function createMusicBus(context: AudioContext, destination: AudioNode, volume: number): MusicBus {
   const input = context.createGain()
   input.gain.value = volume
   input.connect(destination)
-  return { input, echo: createEcho(context, input) }
+  return { input, echo: createEcho(context, input), hall: createHall(context, input) }
 }
 
 export function releaseMusicBus(context: AudioContext, bus: MusicBus): void {

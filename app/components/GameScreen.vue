@@ -143,7 +143,7 @@ function onPointerDown(event: PointerEvent): void {
       ref="screen"
       class="screen"
       tabindex="0"
-      aria-label="Dark George. Click to focus, then use the keyboard."
+      aria-label="Daniel's Souls. Click to focus, then use the keyboard."
       @keydown="onKeyDown"
       @keyup="onKeyUp"
       @blur="onBlur"
@@ -159,7 +159,7 @@ function onPointerDown(event: PointerEvent): void {
         <button type="button" @click="begin">Keep going</button>
       </ScreenOverlay>
 
-      <ScreenOverlay v-else-if="hud.mode === 'dead'" title="CARELESS." variant="death">
+      <ScreenOverlay v-else-if="hud.mode === 'dead'" title="BUILD FAILED." variant="death">
         <p>{{ hud.deathLine }}</p>
       </ScreenOverlay>
 
@@ -173,12 +173,12 @@ function onPointerDown(event: PointerEvent): void {
         @close="closeMenu"
       />
 
-      <ScreenOverlay v-else-if="hud.mode === 'end'" title="End of Chapter One">
+      <ScreenOverlay v-else-if="hud.mode === 'end'" title="The End">
         <p>
-          George kicks open the staff door. The dark thins, and a grey dawn creeps over the sea. His soul is back. He tries one note.
+          Daniel kicks open the demo room door. The dark thins, and a grey dawn creeps over the sea. The agents are silent. The soul of open source is back. He opens his laptop.
         </p>
         <p>
-          It cracks. It's terrible. It's wonderful. It's soul. The bones lie still, but some of his soul is still out there.
+          Three thousand notifications. Every one of them from a human. He smiles and opens the first one.
         </p>
         <p class="stats">{{ hud.endStats }}</p>
         <button type="button" @click="restart">Play again</button>

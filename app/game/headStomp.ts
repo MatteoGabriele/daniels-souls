@@ -2,7 +2,7 @@ import { sounds } from './audio/sounds'
 import { damageEnemy } from './combat'
 import type { Enemy } from './entities'
 import type { HeldActions } from './input'
-import { isAwake } from './skeleton'
+import { isAwake } from './agent'
 import { punchDamage } from './state'
 import { burst, type World } from './world'
 

@@ -22,11 +22,11 @@ export function syncHud(world: World, view: View): void {
   hud.souls = save.souls
   hud.encore = save.encore
   hud.encoreGoal = encoreGoal(save)
-  hud.crosses = player.crosses
-  hud.canHeal = player.crosses > 0 && player.health > 0 && player.health < hud.maxHealth && player.healTime <= 0
+  hud.hotfixes = player.hotfixes
+  hud.canHeal = player.hotfixes > 0 && player.health > 0 && player.health < hud.maxHealth && player.healTime <= 0
   placeBubble(hud.bubble, player.x - view.x, player.y - 26 - view.y)
   if (world.horde) hud.bossHealth = hordeLeft(world)
-  const boss = world.enemies.find((enemy) => enemy.kind === 'boneKing')
+  const boss = world.enemies.find((enemy) => enemy.kind === 'boss')
   if (!boss) return
   hud.bossHealth = Math.max(0, boss.health / boss.maxHealth)
   placeBubble(hud.bossBubble, boss.x - view.x, boss.y - boss.height - 6 - view.y)

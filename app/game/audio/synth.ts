@@ -158,18 +158,6 @@ export function kick(start: number, output?: AudioNode, volume = 0.5): void {
   tone('triangle', 160, 40, start, 0.12, volume, output, { hold: 0.1 })
 }
 
-export function clap(start: number, output?: AudioNode, volume = 0.22): void {
-  noise(start, 0.02, volume, false, output)
-  noise(start + 0.025, 0.09, volume * 0.8, false, output)
-}
-
-export function strum(start: number, notes: readonly number[], output?: AudioNode, volume = 0.05, duration = 0.16, voice: Voice = 0.25, spread = 0.012): void {
-  notes.forEach((note, i) => {
-    const frequency = midiToFrequency(note)
-    tone(voice, frequency, frequency, start + i * spread, duration, volume, output)
-  })
-}
-
 export function organ(start: number, notes: readonly number[], duration: number, output?: AudioNode, volume = 0.045): void {
   notes.forEach((note) => {
     const low = midiToFrequency(note)

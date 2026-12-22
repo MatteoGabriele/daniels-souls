@@ -1,6 +1,6 @@
 import { COLS, TILE, WORLD_HEIGHT } from '../constants'
 import { isWater, WATER_Y, type Rider } from '../level'
-import { fillEllipse, fillRect } from '../pixel'
+import { drawText, fillEllipse, fillRect } from '../pixel'
 import type { PoolFloat } from '../pool'
 
 type Ctx = CanvasRenderingContext2D
@@ -11,7 +11,8 @@ interface Span {
 }
 
 const WATER = { surface: '#9ad0e0', top: '#1e5a78', middle: '#123e5a', deep: '#0a2238' }
-const LILO_STRIPES = [['#ff6aa8', '#ffe9f2'], ['#ffd84a', '#4a9ae8'], ['#7ae87a', '#ffffff']]
+const NOODLE_COLORS = [['#7ae87a', '#4ab84a'], ['#ff6aa8', '#d84a88']]
+const HOODIES = ['#4a6ea8', '#3a3e4a', '#7a3aa8']
 const SKIN = '#ebb48a'
 
 function findSpans(): Span[] {
@@ -50,61 +51,76 @@ function drawFloat(ctx: Ctx, float: PoolFloat, index: number, clock: number): vo
   const top = Math.round(float.y)
   const half = Math.round(float.width / 2)
   fillEllipse(ctx, x, WATER_Y + 2, half, 1, 'rgba(10,60,90,.45)')
-  if (float.kind === 'flamingo') drawFlamingoFloat(ctx, x, top, half, float.x < float.center)
-  else drawLilo(ctx, x, top, half, LILO_STRIPES[index % LILO_STRIPES.length] ?? ['#fff', '#fff'])
+  if (float.kind === 'raft') drawRaft(ctx, x, top, half, clock)
+  else if (float.kind === 'duck') drawDuck(ctx, x, top, half)
+  else drawNoodle(ctx, x, top, half, NOODLE_COLORS[index % NOODLE_COLORS.length] ?? ['#fff', '#ccc'])
   const fussing = float.dip > 0.3
-  drawRider(ctx, float.rider, x, top, fussing && Math.floor(clock * 8) % 2 === 0, clock)
+  const hoodie = HOODIES[index % HOODIES.length] ?? '#4a6ea8'
+  drawRider(ctx, float.rider, x, top, hoodie, fussing && Math.floor(clock * 8) % 2 === 0, clock)
 }
 
-function drawLilo(ctx: Ctx, x: number, top: number, half: number, [stripe, base]: string[]): void {
-  fillRect(ctx, base ?? '#fff', x - half + 1, top, half * 2 - 2, 3)
-  fillRect(ctx, base ?? '#fff', x - half, top + 1, half * 2, 1)
-  for (let sx = x - half + 2; sx < x + half - 1; sx += 4) fillRect(ctx, stripe ?? '#f6a', sx, top, 2, 3)
-  fillRect(ctx, base ?? '#fff', x + half - 6, top - 1, 5, 1)
-  fillRect(ctx, '#00000033', x - half + 1, top + 2, half * 2 - 2, 1)
+function drawRaft(ctx: Ctx, x: number, top: number, half: number, clock: number): void {
+  fillRect(ctx, '#c9a06a', x - half, top, half * 2, 6)
+  fillRect(ctx, '#e0bc84', x - half, top, half * 2, 1)
+  fillRect(ctx, '#8a6438', x - half, top + 6, half * 2, 1)
+  drawText(ctx, 'SHIP IT', x - 14, top + 1, '#3a2410')
+  const poleX = x + half - 4
+  fillRect(ctx, '#e8e4dc', poleX, top - 12, 1, 12)
+  const wave = Math.floor(clock * 4) % 2
+  fillRect(ctx, '#00dc82', poleX + 1, top - 12, 6, 3)
+  fillRect(ctx, '#00dc82', poleX + 1, top - 9, 5 + wave, 1)
 }
 
-function drawFlamingoFloat(ctx: Ctx, x: number, top: number, half: number, headLeft: boolean): void {
-  const pink = '#ff7ab0'
-  const shade = '#d84a88'
-  fillRect(ctx, pink, x - half + 1, top, half * 2 - 2, 3)
-  fillRect(ctx, pink, x - half, top + 1, half * 2, 1)
-  fillRect(ctx, shade, x - half + 1, top + 2, half * 2 - 2, 1)
-  const neckX = headLeft ? x - half + 2 : x + half - 4
-  const side = headLeft ? -1 : 1
-  for (let i = 1; i <= 9; i++) fillRect(ctx, pink, neckX + (i > 6 ? side : 0), top - i, 2, 1)
-  fillRect(ctx, pink, neckX + side, top - 11, 3, 2)
-  fillRect(ctx, '#1b1214', neckX + side + (headLeft ? 0 : 2), top - 11, 1, 1)
-  fillRect(ctx, '#ffd84a', neckX + side * 3 + (headLeft ? 1 : 0), top - 10, 2, 1)
-  fillRect(ctx, '#1b1214', neckX + side * 4 + (headLeft ? 1 : 0), top - 10, 1, 1)
+function drawDuck(ctx: Ctx, x: number, top: number, half: number): void {
+  const yellow = '#ffd84a'
+  const shade = '#e0a82a'
+  fillRect(ctx, yellow, x - half + 1, top, half * 2 - 2, 3)
+  fillRect(ctx, yellow, x - half, top + 1, half * 2, 2)
+  fillRect(ctx, shade, x - half + 1, top + 3, half * 2 - 2, 1)
+  const headX = x - half + 1
+  fillRect(ctx, yellow, headX, top - 6, 6, 6)
+  fillRect(ctx, yellow, headX + 1, top - 7, 4, 1)
+  fillRect(ctx, '#1b1214', headX + 1, top - 5, 1, 1)
+  fillRect(ctx, '#ff9f40', headX - 3, top - 3, 3, 2)
+  fillRect(ctx, yellow, x + half - 2, top - 2, 2, 2)
+  fillRect(ctx, shade, x - 2, top + 1, 5, 1)
 }
 
-function drawRider(ctx: Ctx, rider: Rider, x: number, top: number, fussing: boolean, clock: number): void {
+function drawNoodle(ctx: Ctx, x: number, top: number, half: number, [body, shade]: string[]): void {
+  fillRect(ctx, body ?? '#7ae87a', x - half, top, half * 2, 3)
+  fillRect(ctx, shade ?? '#4ab84a', x - half, top + 2, half * 2, 1)
+  for (let sx = x - half + 3; sx < x + half; sx += 5) fillRect(ctx, shade ?? '#4ab84a', sx, top, 1, 2)
+}
+
+function drawRider(ctx: Ctx, rider: Rider, x: number, top: number, hoodie: string, fussing: boolean, clock: number): void {
+  if (rider === 'none') return
   const y = top - 2
   fillRect(ctx, SKIN, x + 6, y, 3, 2)
   fillRect(ctx, '#1b1214', x + 7, y, 2, 1)
-  fillRect(ctx, rider === 'sleeper' ? '#4a6ea8' : '#c0263a', x - 2, y + 1, 8, 1)
-  fillRect(ctx, SKIN, x - 9, y + 1, 7, 1)
+  fillRect(ctx, hoodie, x - 2, y + 1, 8, 1)
+  fillRect(ctx, '#3d5a9e', x - 9, y + 1, 7, 1)
   if (fussing) {
     fillRect(ctx, SKIN, x - 10, y - 2, 1, 3)
     fillRect(ctx, SKIN, x + 2, y - 3, 1, 3)
     return
   }
-  if (rider === 'cocktail') drawCocktail(ctx, x + 3, y)
-  if (rider === 'reader') {
-    fillRect(ctx, SKIN, x + 5, y - 2, 1, 2)
-    fillRect(ctx, '#f6eedc', x + 4, y - 5, 5, 3)
-    fillRect(ctx, '#c0263a', x + 5, y - 4, 3, 1)
-  }
+  if (rider === 'coder') drawLapLaptop(ctx, x + 1, y, clock)
+  if (rider === 'laptop') drawRaisedLaptop(ctx, x + 3, y)
   if (rider === 'sleeper') drawSnore(ctx, x + 8, y - 4, clock)
 }
 
-function drawCocktail(ctx: Ctx, x: number, y: number): void {
-  fillRect(ctx, SKIN, x, y - 2, 1, 2)
-  fillRect(ctx, '#ff9a4a', x - 1, y - 5, 3, 2)
-  fillRect(ctx, '#e8e4dc', x, y - 3, 1, 1)
-  fillRect(ctx, '#ffd84a', x + 1, y - 7, 2, 1)
-  fillRect(ctx, '#7ae87a', x + 1, y - 6, 1, 1)
+function drawLapLaptop(ctx: Ctx, x: number, y: number, clock: number): void {
+  fillRect(ctx, '#8a8e9a', x - 1, y, 5, 1)
+  fillRect(ctx, '#2a2e38', x + 3, y - 4, 1, 4)
+  fillRect(ctx, Math.floor(clock * 3) % 2 ? '#9ad0ff' : '#7ab0e0', x + 2, y - 4, 1, 3)
+}
+
+function drawRaisedLaptop(ctx: Ctx, x: number, y: number): void {
+  fillRect(ctx, SKIN, x, y - 3, 1, 3)
+  fillRect(ctx, SKIN, x + 3, y - 3, 1, 3)
+  fillRect(ctx, '#8a8e9a', x - 1, y - 4, 6, 1)
+  fillRect(ctx, '#2a2e38', x - 1, y - 8, 6, 4)
+  fillRect(ctx, '#9ad0ff', x, y - 7, 4, 2)
 }
 
 function drawSnore(ctx: Ctx, x: number, y: number, clock: number): void {

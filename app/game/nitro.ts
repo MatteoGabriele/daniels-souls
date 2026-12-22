@@ -1,7 +1,7 @@
 import { duckMusic } from './audio/music'
 import { sounds } from './audio/sounds'
 import { damageEnemy } from './combat'
-import { isAwake } from './skeleton'
+import { isAwake } from './agent'
 import { encoreGoal, punchDamage } from './state'
 import { burst, type World } from './world'
 
@@ -13,18 +13,18 @@ const JINGLE_TIME = 2.1
 
 export const blastRadius = (time: number) => (time / BLAST_GROW_TIME) * BLAST_RADIUS
 
-export function releaseFaith(world: World): void {
+export function releaseNitro(world: World): void {
   if (world.save.encore < encoreGoal(world.save)) return
   world.save.encore = 0
-  castFaith(world)
+  castNitro(world)
 }
 
-export function castFaith(world: World): void {
+export function castNitro(world: World): void {
   const player = world.player
   player.invulnerable = Math.max(player.invulnerable, 1)
   world.blast = { x: player.x, y: player.y - 10, time: 0, struck: new Set() }
   world.shake = 6
-  sounds.faith()
+  sounds.nitro()
   duckMusic(JINGLE_TIME)
   burst(world, player.x, player.y - 10, '#fff6d8', 24, 160)
   dropFeathers(world)

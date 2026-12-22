@@ -1,17 +1,17 @@
-import type { FaithBlast, Player } from '../entities'
-import { BLAST_TIME, blastRadius, HIT_TIME } from '../faith'
+import type { NitroBlast, Player } from '../entities'
+import { BLAST_TIME, blastRadius, HIT_TIME } from '../nitro'
 import { addGlow, drawRing, fillRect } from '../pixel'
 
 type Ctx = CanvasRenderingContext2D
 
 const RAYS = 12
 
-function fade(blast: FaithBlast): number {
+function fade(blast: NitroBlast): number {
   if (blast.time < 0.1) return blast.time / 0.1
   return Math.max(0, 1 - (blast.time - 0.1) / (BLAST_TIME - 0.1))
 }
 
-export function drawFaithBeam(ctx: Ctx, blast: FaithBlast): void {
+export function drawNitroBeam(ctx: Ctx, blast: NitroBlast): void {
   const strength = fade(blast)
   const half = Math.round(9 + 3 * Math.sin(blast.time * 30))
   const bottom = blast.y + 10
@@ -24,7 +24,7 @@ export function drawFaithBeam(ctx: Ctx, blast: FaithBlast): void {
   addGlow(ctx, 'rgba(255,240,190,.45)', blast.x, bottom, 22, strength)
 }
 
-export function drawFaithAura(ctx: Ctx, blast: FaithBlast, player: Player): void {
+export function drawNitroAura(ctx: Ctx, blast: NitroBlast, player: Player): void {
   const strength = fade(blast)
   drawRays(ctx, blast, strength)
   const radius = blastRadius(blast.time)
@@ -39,7 +39,7 @@ export function drawFaithAura(ctx: Ctx, blast: FaithBlast, player: Player): void
   addGlow(ctx, 'rgba(255,250,220,.3)', blast.x, blast.y, Math.max(2, radius * 0.5), Math.max(0, 1 - blast.time * 2))
 }
 
-function drawRays(ctx: Ctx, blast: FaithBlast, strength: number): void {
+function drawRays(ctx: Ctx, blast: NitroBlast, strength: number): void {
   const length = 10 + 50 * Math.min(1, blast.time / 0.3)
   ctx.globalAlpha = strength * 0.6
   for (let k = 0; k < RAYS; k++) {

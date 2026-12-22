@@ -1,11 +1,9 @@
 import { playBell } from './bell'
-import { playFaithJingle } from './faithJingle'
+import { playNitroJingle } from './nitroJingle'
 import { kick, midiToFrequency as note, noise, organ, playNow, tone } from './synth'
 
-function rattle(start: number, clicks: number): void {
-  for (let i = 0; i < clicks; i++) {
-    tone(0.125, note(86 + (i % 3) * 3), note(86 + (i % 3) * 3), start + i * 0.045, 0.025, 0.04)
-  }
+function beeps(start: number, pitches: readonly number[], gap: number, volume = 0.035): void {
+  pitches.forEach((pitch, i) => tone(0.25, note(pitch), note(pitch), start + i * gap, gap * 0.7, volume))
 }
 
 export const sounds = {
@@ -22,38 +20,44 @@ export const sounds = {
     tone(0.5, 1400, 700, t, 0.05, 0.06)
     kick(t, undefined, 0.3)
   }),
-  skeletonDown: () => playNow((t) => {
-    ;[84, 81, 77, 74, 69, 65].forEach((pitch, i) => tone(0.125, note(pitch), note(pitch), t + i * 0.05, 0.05, 0.05))
+  agentDown: () => playNow((t) => {
+    tone(0.25, note(79), note(43), t, 0.45, 0.06, undefined, { slide: 0.45 })
+    beeps(t, [84, 79, 72], 0.05, 0.03)
     noise(t, 0.05, 0.15)
     noise(t, 0.14, 0.22, true)
     kick(t, undefined, 0.45)
     kick(t + 0.3, undefined, 0.3)
   }),
-  skeletonRise: () => playNow((t) => {
-    rattle(t, 8)
-    tone(0.5, note(40), note(52), t, 0.6, 0.06, undefined, { slide: 0.6 })
+  agentBoot: () => playNow((t) => {
+    tone(0.5, note(40), note(64), t, 0.55, 0.05, undefined, { slide: 0.55 })
+    beeps(t + 0.2, [72, 76, 79, 84], 0.09)
   }),
-  boneRattle: () => playNow((t) => rattle(t, 6)),
-  boneLunge: () => playNow((t) => {
-    noise(t, 0.12, 0.18)
-    tone('triangle', 420, 90, t, 0.12, 0.1, undefined, { hold: 0.2 })
+  agentBeep: () => playNow((t) => beeps(t, [81, 76], 0.08)),
+  agentZap: () => playNow((t) => {
+    noise(t, 0.12, 0.14)
+    tone(0.125, 1200, 160, t, 0.16, 0.05, undefined, { slide: 0.16 })
+  }),
+  agentPunch: () => playNow((t) => {
+    noise(t, 0.08, 0.16, true)
+    tone(0.5, 180, 70, t + 0.04, 0.1, 0.07, undefined, { slide: 0.1 })
+    kick(t + 0.04, undefined, 0.25)
+  }),
+  agentPing: () => playNow((t) => {
+    tone('triangle', note(83), note(83), t, 0.1, 0.06)
+    tone('triangle', note(88), note(88), t + 0.1, 0.25, 0.05)
   }),
   typeKey: () => playNow((t) => tone(0.125, note(79 + Math.floor(Math.random() * 3)), note(79), t, 0.02, 0.025)),
-  boneThrow: () => playNow((t) => noise(t, 0.12, 0.08)),
-  boneClack: () => playNow((t) => {
-    tone(0.125, note(91), note(91), t, 0.04, 0.05)
-    tone(0.125, note(86), note(86), t + 0.05, 0.04, 0.04)
+  prThrow: () => playNow((t) => {
+    noise(t, 0.1, 0.08)
+    tone(0.25, note(67), note(74), t, 0.06, 0.025, undefined, { slide: 0.06 })
   }),
-  glassClink: () => playNow((t) => {
-    tone(0.125, note(96), note(96), t, 0.08, 0.04)
-    tone(0.125, note(100), note(100), t + 0.09, 0.12, 0.035)
+  prTear: () => playNow((t) => {
+    noise(t, 0.09, 0.14)
+    noise(t + 0.06, 0.05, 0.08)
+    tone(0.5, note(52), note(47), t, 0.14, 0.04, undefined, { slide: 0.14 })
   }),
-  glassShatter: () => playNow((t) => {
-    noise(t, 0.08, 0.16)
-    ;[103, 98, 105, 100].forEach((pitch, i) => tone(0.125, note(pitch), note(pitch - 2), t + i * 0.03, 0.05, 0.03))
-  }),
-  boneSwarm: () => playNow((t) => {
-    for (let i = 0; i < 3; i++) rattle(t + i * 0.2, 5)
+  agentSwarm: () => playNow((t) => {
+    for (let i = 0; i < 3; i++) beeps(t + i * 0.2, [76 + i * 2, 81 + i * 2, 76 + i * 2], 0.05, 0.03)
   }),
   splash: () => playNow((t) => {
     noise(t, 0.45, 0.3)
@@ -75,7 +79,7 @@ export const sounds = {
   heal: () => playNow((t) => {
     ;[72, 76, 79, 84].forEach((pitch, i) => tone(0.25, note(pitch), note(pitch), t + i * 0.05, 0.12, 0.07))
   }),
-  crossChime: () => playNow((t) => {
+  hotfixChime: () => playNow((t) => {
     ;[84, 91, 96].forEach((pitch, i) => tone('triangle', note(pitch), note(pitch), t + i * 0.08, 0.4, 0.05))
   }),
   slam: () => playNow((t) => {
@@ -87,10 +91,10 @@ export const sounds = {
       kick(t + offset, undefined, 0.8)
       organ(t + offset, [28, 35, 40], 0.8, undefined, 0.05)
     })
-    rattle(t + 1.8, 10)
+    tone(0.25, note(52), note(76), t + 1.8, 0.8, 0.035, undefined, { slide: 0.8, vibrato: 12, vibratoRate: 9 })
   }),
-  kingRoar: () => playNow((t) => {
-    rattle(t, 6)
+  bossRoar: () => playNow((t) => {
+    beeps(t, [79, 74, 79], 0.06)
     tone('triangle', note(40), note(33), t, 0.4, 0.12, undefined, { slide: 0.35, hold: 0.6 })
     noise(t, 0.3, 0.06)
   }),
@@ -128,7 +132,7 @@ export const sounds = {
     tone('triangle', 120, 40, t, 0.4, 0.15, undefined, { hold: 0.3 })
     ;[88, 95].forEach((pitch, i) => tone(0.125, note(pitch), note(pitch), t + i * 0.02, 0.5, 0.025, undefined, { hold: 0.05 }))
   }),
-  jukebox: () => playNow((t) => organ(t, [64, 68, 71, 76], 0.9, undefined, 0.05)),
+  terminal: () => playNow((t) => organ(t, [64, 68, 71, 76], 0.9, undefined, 0.05)),
   recover: () => playNow((t) => {
     kick(t, undefined, 0.7)
     noise(t, 0.9, 0.08, true)
@@ -139,7 +143,7 @@ export const sounds = {
     playBell(t + 1, [40], undefined, 0.09)
     organ(t + 1, [64, 71, 76, 79, 83], 1.4, undefined, 0.055)
   }),
-  faith: () => playNow(playFaithJingle),
+  nitro: () => playNow(playNitroJingle),
   shutter: () => playNow((t) => {
     noise(t, 0.3, 0.3, true)
     kick(t + 0.25, undefined, 0.6)
@@ -157,12 +161,12 @@ export const sounds = {
     kick(t, undefined, 0.8)
     ;[0.05, 0.12, 0.2, 0.31].forEach((delay, i) => noise(t + delay, 0.04, 0.12 - i * 0.02, false))
   }),
-  jukeboxHit: () => playNow((t) => {
+  terminalHit: () => playNow((t) => {
     kick(t, undefined, 0.3)
     noise(t, 0.05, 0.08, true)
     for (let i = 1; i < 4; i++) noise(t + 0.04 + i * 0.06 + Math.random() * 0.02, 0.012, 0.03, false)
   }),
-  jukeboxOn: () => playNow((t) => {
+  terminalOn: () => playNow((t) => {
     tone(0.25, note(71), note(71), t, 0.08, 0.035)
     tone(0.25, note(76), note(76), t + 0.09, 0.45, 0.035, undefined, { hold: 0.06 })
     tone('triangle', note(76), note(76), t + 0.09, 0.6, 0.05, undefined, { hold: 0.1 })

@@ -31,11 +31,11 @@ const LIGHTS: Light[] = [
   { x: BACK_DOOR_X, y: 124, radius: 70, strength: 0.4, tint: [50, 26, 0] },
   { x: GATE_X, y: 130, radius: 60, strength: 0.4, tint: [46, 24, 0] },
   { x: graveSpot.x, y: graveSpot.y - 10, radius: 40, strength: 0.12, tint: [10, 14, 40] },
-  { x: 16 * TILE + 80, y: 44, radius: 90, strength: 0.12, tint: [50, 0, 30] },
+  { x: 16 * TILE + 80, y: 44, radius: 90, strength: 0.12, tint: [24, 12, 50] },
   { x: 84 * TILE, y: 60, radius: 110, strength: 0.15, tint: [50, 20, 0] },
   { x: 102 * TILE, y: 40, radius: 100, strength: 0.12, tint: [40, 20, 6] },
   { x: 127 * TILE, y: 150, radius: 150, strength: 0.12, tint: [0, 20, 30] },
-  { x: DECK_CENTER, y: DECK_SIGN_Y + 6, radius: 100, strength: 0.14, tint: [50, 0, 30] },
+  { x: DECK_CENTER, y: DECK_SIGN_Y + 6, radius: 100, strength: 0.14, tint: [24, 12, 50] },
   { x: DECK_CENTER, y: DECK_WATER_Y + 12, radius: 220, strength: 0.12, tint: [0, 18, 32] },
   { x: exitDoor.x, y: exitDoor.y - 40, radius: 60, strength: 0.25, tint: [14, 14, 30] },
 ]

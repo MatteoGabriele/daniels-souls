@@ -7,8 +7,8 @@ onMounted(() => restButton.value?.focus())
 
 <template>
   <ScreenOverlay title="Rest here?">
-    <p>Resting refills your hearts and Faith crosses, and lets you spend Souls.</p>
-    <p class="warning">But every skeleton you put down rises again, all over the club.</p>
+    <p>Resting refills your hearts and hotfixes, and lets you spend Souls.</p>
+    <p class="warning">But every agent you shut down boots up again, all over the campus.</p>
     <div class="choices">
       <button ref="restButton" type="button" @click="emit('rest')">Rest</button>
       <button type="button" class="leave" @click="emit('cancel')">Not now</button>

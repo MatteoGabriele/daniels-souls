@@ -1,7 +1,7 @@
 import { WATER_Y } from '../level'
 import { drawRing, fillRect } from '../pixel'
 import { isThrashing, sinkDepth, type Sink } from '../sink'
-import { drawGeorge, LOOK_COLORS, type Look } from '../sprites'
+import { drawDaniel, LOOK_COLORS, type Look } from '../sprites'
 import { createCanvas } from './backdrop'
 
 type Ctx = CanvasRenderingContext2D
@@ -13,7 +13,7 @@ const BUBBLES = 4
 
 let buffer: [HTMLCanvasElement, Ctx] | null = null
 
-export function drawSinkingGeorge(ctx: Ctx, sink: Sink, look: Look, clock: number): void {
+export function drawSinkingDaniel(ctx: Ctx, sink: Sink, look: Look, clock: number): void {
   buffer ??= createCanvas(SIZE, SIZE)
   const [canvas, art] = buffer
   const thrashing = isThrashing(sink)
@@ -21,7 +21,7 @@ export function drawSinkingGeorge(ctx: Ctx, sink: Sink, look: Look, clock: numbe
   const left = Math.round(sink.x) - FEET.x
   const top = feetY - FEET.y
   const surface = Math.max(0, Math.min(SIZE, WATER_Y - top))
-  paintGeorge(art, sink, look, thrashing, surface)
+  paintDaniel(art, sink, look, thrashing, surface)
   if (surface > 0) ctx.drawImage(canvas, 0, 0, SIZE, surface, left, top, SIZE, surface)
   for (let row = surface; row < SIZE; row++) {
     const depth = row - surface
@@ -34,12 +34,12 @@ export function drawSinkingGeorge(ctx: Ctx, sink: Sink, look: Look, clock: numbe
   drawBubbles(ctx, sink.x, feetY - 12, clock)
 }
 
-function paintGeorge(art: Ctx, sink: Sink, look: Look, thrashing: boolean, surface: number): void {
+function paintDaniel(art: Ctx, sink: Sink, look: Look, thrashing: boolean, surface: number): void {
   art.clearRect(0, 0, SIZE, SIZE)
   const flail = thrashing && Math.floor(sink.time * 10) % 2 === 0
-  drawGeorge(art, {
+  drawDaniel(art, {
     x: FEET.x, y: FEET.y, facing: flail ? -sink.facing : sink.facing, legs: 'air',
-    arm: thrashing ? 'hook' : 'rest', reach: thrashing ? 0.6 : 0, palette: LOOK_COLORS[look], look,
+    arm: thrashing ? 'hook' : 'rest', reach: thrashing ? 0.6 : 0, palette: LOOK_COLORS[look],
   })
   art.globalCompositeOperation = 'source-atop'
   fillRect(art, UNDERWATER_TINT, 0, surface, SIZE, SIZE - surface)

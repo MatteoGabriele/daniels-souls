@@ -1,6 +1,6 @@
-# Working on Dark George
+# Working on Daniel's Souls
 
-Dark George is a small side-scrolling browser game. It is a soulslike parody with an 8-bit look and sound.
+Daniel's Souls: Adventures in the Open Source is a small side-scrolling browser game. It is a soulslike parody with an 8-bit look and sound. The hero is Daniel Roe, the lead of the Nuxt team.
 The stack is Nuxt 4, Vue 3 and TypeScript. The game draws to a 320×180 canvas and scales it up.
 
 ## The game design
@@ -32,14 +32,16 @@ When the owner asks for a change to the game, update `GAME.md` in the same chang
 
 ## Art
 
-- Sprites are rows of characters with a palette. Keep them small and simple: George is 12×20 pixels.
+- Sprites are rows of characters with a palette. Keep them small and simple: Daniel is 12×20 pixels.
 - Draw limbs that move as separate parts. An attack moves the arm that is already there. It never adds a new limb.
 
 ## Content
 
 - All art, music, sound and text must be original.
 - Do not use real songs, melodies, lyrics or recordings, also not as 8-bit covers.
-- Song titles can be names of upgrades. George's lines can riff on song titles and short hooks, at most 4 words, like "Gotta have faith!". Never use full lyric lines.
+- Nuxt and web dev words can be names of upgrades and moves. Daniel's lines are short open source riffs, at most 4 words, like "LGTM!".
+- The game is a tribute. The jokes are about open source life, never about Daniel himself.
+- Never use real song lyrics.
 - Make all audio in code with the 8-bit synth in `app/game/audio/synth.ts`.
 
 ## Checks

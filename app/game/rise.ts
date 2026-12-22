@@ -15,9 +15,9 @@ const RESPAWN_LEAD = 0.3
 const DEBRIS = ['#8a8a92', '#6a6a72', '#b0b0b8', '#4a3a2a']
 
 const CAPTIONS: [time: number, text: string][] = [
-  [0.8, 'Behind Club Tropicana, they buried George.'],
+  [0.8, 'Behind GitHub HQ, they buried Daniel.'],
   [4.4, ''],
-  [4.9, 'The drinks were free. The price was his soul.'],
+  [4.9, 'The agents took the soul of open source.'],
   [8.4, ''],
   [STORY_LEAD + TOMB.shatter, 'Rise. Take it back.'],
 ]

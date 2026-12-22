@@ -1,20 +1,21 @@
 import type { Enemy } from './entities'
 import { burst, type World } from './world'
 
-const BONE = ['#e0d8c0', '#e0d8c0', '#b8b098', '#8a7a6a']
-const GORE = ['#a3161c', '#7a0f14', '#5a0a0e', '#4a3020']
-const CROWN = ['#e0d8c0', '#e0d8c0', '#f2b632', '#ffe27a']
+const SUIT = ['#2a2e38', '#454b58', '#e6edf5', '#16181e']
+const CODE = ['#1a8a3a', '#3aff7a', '#0e5a24', '#c8ffd8']
+const OIL = ['#1a1c24', '#2a2e3a', '#14161c', '#3a3020']
+const RAYS = ['#e07a50', '#f4a27a', '#f2b632', '#ffe27a']
 
-const pick = (colors: string[]) => colors[Math.floor(Math.random() * colors.length)] ?? '#e0d8c0'
+const pick = (colors: string[]) => colors[Math.floor(Math.random() * colors.length)] ?? '#8a94a6'
 
 export function splatter(world: World, enemy: Enemy, direction: number): void {
-  const big = enemy.kind === 'boneKing'
+  const big = enemy.kind === 'boss'
   const scale = big ? 2 : 1
   const centerY = enemy.y - enemy.height * 0.5
-  spray(world, enemy, direction, 22 * scale, big ? CROWN : BONE, 70, 2.2)
-  spray(world, enemy, direction, 18 * scale, GORE, 110, 4)
-  burst(world, enemy.x, centerY, '#e8e2cc', 10 * scale, 110 * scale)
-  burst(world, enemy.x, centerY, '#a3161c', 8 * scale, 80 * scale, 260)
+  spray(world, enemy, direction, 22 * scale, big ? RAYS : SUIT, 70, 2.2)
+  spray(world, enemy, direction, 18 * scale, big ? OIL : CODE, 110, 4)
+  burst(world, enemy.x, centerY, big ? '#7ff0ff' : '#3aff7a', 10 * scale, 110 * scale)
+  burst(world, enemy.x, centerY, '#ffe27a', 8 * scale, 80 * scale, 260)
   world.shake = Math.max(world.shake, 3 * scale)
 }
 

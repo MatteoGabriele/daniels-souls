@@ -1,13 +1,13 @@
 import { TILE, VIEW_WIDTH, WORLD_WIDTH } from './constants'
-import { createPlayer, createSkeleton, type Enemy, type Essence, type FloatingText, type FaithBlast, type Particle, type Player, type Shockwave, type Shot, type Smoke } from './entities'
+import { createPlayer, createAgent, type Enemy, type Essence, type FloatingText, type NitroBlast, type Particle, type Player, type Shockwave, type Shot, type Smoke } from './entities'
 import type { Horde } from './horde'
 import type { HudState } from './hud'
-import type { JukeboxFx } from './jukebox'
+import type { TerminalFx } from './terminal'
 import type { Recovery } from './recovery'
 import type { Rise } from './rise'
 import type { Sink } from './sink'
 import { isBarrier } from './barriers'
-import { floorY, graveSpot, jukeboxes, skeletonSpawns, soulCaches, type Point } from './level'
+import { floorY, graveSpot, terminals, agentSpawns, soulCaches, type Point } from './level'
 import type { Blocked } from './physics'
 import { createFloats, type PoolFloat } from './pool'
 import { maxHealth, type SaveState } from './state'
@@ -23,12 +23,12 @@ export interface World {
   waves: Shockwave[]
   floaters: FloatingText[]
   shots: Shot[]
-  blast: FaithBlast | null
+  blast: NitroBlast | null
   horde: Horde | null
   rise: Rise | null
   recovery: Recovery | null
   sink: Sink | null
-  jukeboxFx: JukeboxFx | null
+  terminalFx: TerminalFx | null
   floats: PoolFloat[]
   gatesClosed: boolean
   blocked: Blocked
@@ -43,7 +43,7 @@ export interface World {
 export function createWorld(save: SaveState, hud: HudState): World {
   const world: World = {
     save, hud, player: createPlayer({ x: 0, y: 0 }, maxHealth(save)), enemies: [], smokes: [], essences: [],
-    particles: [], waves: [], floaters: [], shots: [], blast: null, horde: null, rise: null, recovery: null, sink: null, jukeboxFx: null, floats: createFloats(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, freeze: 0,
+    particles: [], waves: [], floaters: [], shots: [], blast: null, horde: null, rise: null, recovery: null, sink: null, terminalFx: null, floats: createFloats(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, freeze: 0,
     clock: 0, timers: { toast: 0, bubble: 0, bossBubble: 0 },
   }
   world.blocked = (col, row) => isBarrier(world, col, row)
@@ -53,7 +53,7 @@ export function createWorld(save: SaveState, hud: HudState): World {
 
 export function resetLevel(world: World): void {
   world.player = createPlayer(respawnSpot(world.save), maxHealth(world.save))
-  world.enemies = skeletonSpawns.map(createSkeleton)
+  world.enemies = agentSpawns.map(createAgent)
   world.essences = createCacheEssences(world.save)
   world.smokes = []
   world.particles = []
@@ -70,7 +70,7 @@ export function resetLevel(world: World): void {
 }
 
 function respawnSpot(save: SaveState): Point {
-  const box = jukeboxes[save.checkpoint]
+  const box = terminals[save.checkpoint]
   return box ? { x: box.x + 16, y: box.y } : { ...graveSpot }
 }
 

@@ -1,7 +1,7 @@
 import { graveSpot, type Point } from '../level'
 import { drawText, fillEllipse, fillRect } from '../pixel'
 import { TOMB, tombTime, type Rise } from '../rise'
-import { drawGeorge, LOOK_COLORS, type Look } from '../sprites'
+import { drawDaniel, LOOK_COLORS, type Look } from '../sprites'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -83,7 +83,7 @@ function drawDust(ctx: Ctx, spot: Point, clock: number, strength: number): void 
   ctx.globalAlpha = 1
 }
 
-export function drawRisingGeorge(ctx: Ctx, rise: Rise, look: Look): void {
+export function drawRisingDaniel(ctx: Ctx, rise: Rise, look: Look): void {
   const time = tombTime(rise)
   if (time < TOMB.shatter) return
   const progress = Math.min(1, (time - TOMB.shatter) / (TOMB.stand - TOMB.shatter))
@@ -92,9 +92,9 @@ export function drawRisingGeorge(ctx: Ctx, rise: Rise, look: Look): void {
   ctx.beginPath()
   ctx.rect(rise.x - 20, 0, 40, rise.y)
   ctx.clip()
-  drawGeorge(ctx, {
+  drawDaniel(ctx, {
     x: rise.x, y: rise.y + Math.round((1 - climb) * 20), facing: 1, legs: progress < 1 ? 'air' : 'stand',
-    arm: progress < 0.6 ? 'hook' : 'rest', reach: 1, palette: LOOK_COLORS[look], look,
+    arm: progress < 0.6 ? 'hook' : 'rest', reach: 1, palette: LOOK_COLORS[look],
   })
   ctx.restore()
 }

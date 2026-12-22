@@ -7,7 +7,7 @@ import { collectSouls, queuePunch, startPunch, updateAttack, updateShockwaveHits
 import { MAX_FRAME_TIME, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
 import { updateEffects } from './effects'
 import { updateEnemies } from './enemies'
-import { releaseFaith, updateBlast } from './faith'
+import { releaseNitro, updateBlast } from './nitro'
 import type { HudState } from './hud'
 import { checkHazards } from './hazards'
 import { checkHeadStomp } from './headStomp'
@@ -16,12 +16,12 @@ import { updateSwordDrop } from './swordDrop'
 import { updateHorde } from './horde'
 import { refreshUpgrades, syncHud, tickHudTimers } from './hudSync'
 import { createDoubleTap, type Action, type HeldActions } from './input'
-import { nearbyJukebox, nearbyPlace, updateInteractions } from './interactions'
+import { nearbyTerminal, nearbyPlace, updateInteractions } from './interactions'
 import { soulCaches } from './level'
 import { startDash, startHeal, updatePlayer } from './player'
 import { context2d } from './pixel'
 import { rideFloats, updateFloats } from './pool'
-import { isLightingJukebox, updateJukeboxFx } from './jukebox'
+import { isLightingTerminal, updateTerminalFx } from './terminal'
 import { updateRecovery } from './recovery'
 import { updateSink } from './sink'
 import { isRising, skipRise, startRise, updateRise } from './rise'
@@ -29,7 +29,7 @@ import { bakeScenery, renderWorld } from './render'
 import { createSaveState, encoreGoal, maxHealth, UPGRADES, upgradeCost, type UpgradeId } from './state'
 import { createWorld, resetLevel, showToast, type World } from './world'
 
-const DEATH_LINES = ['Your feet lost the beat.', 'Bones: 1. George: 0.', 'Careless. Very careless.', 'Even the jukebox winced.']
+const DEATH_LINES = ['Works on my machine.', 'Agents: 1. Daniel: 0.', 'Merged without review.', 'Hydration mismatch.', 'Even the terminal winced.']
 const DEATH_PAUSE = 2.6
 
 export interface Game {
@@ -75,8 +75,8 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     }
     if (hud.mode !== 'play') return
     updateRise(world, dt)
-    updateJukeboxFx(world, dt)
-    if (isRising(world) || isLightingJukebox(world)) {
+    updateTerminalFx(world, dt)
+    if (isRising(world) || isLightingTerminal(world)) {
       updateFloats(world, dt)
       updateEffects(world, dt)
       return
@@ -156,7 +156,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
   }
 
   function askRest(): void {
-    if (nearbyJukebox(world) < 0) return
+    if (nearbyTerminal(world) < 0) return
     held.clear()
     hud.mode = 'rest'
   }
@@ -167,7 +167,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
 
   function rest(): void {
     if (hud.mode !== 'rest') return
-    const index = nearbyJukebox(world)
+    const index = nearbyTerminal(world)
     if (index < 0) {
       hud.mode = 'play'
       return
@@ -181,13 +181,13 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     hud.mode = 'menu'
     refreshUpgrades(world)
     setMusicSection('organ')
-    sounds.jukebox()
+    sounds.terminal()
   }
 
   function finish(): void {
     const save = world.save
     const hidden = soulCaches.reduce((total, cache) => total + cache.count, 0)
-    hud.endStats = `Skeletons stopped: ${save.kills} · Souls: ${save.souls} · Hidden Souls found: ${save.foundSouls.length}/${hidden} · Lost forever: ${save.lostForever}`
+    hud.endStats = `Agents stopped: ${save.kills} · Souls: ${save.souls} · Hidden Souls found: ${save.foundSouls.length}/${hidden} · Lost forever: ${save.lostForever}`
     hud.mode = 'end'
     setMusicSection('organ')
     sounds.door()
@@ -196,7 +196,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
   function press(action: Action): void {
     if (held.has(action) || hud.cinematic) return
     held.add(action)
-    if (hud.mode !== 'play' || world.player.dead || world.sink || isRising(world) || isLightingJukebox(world)) return
+    if (hud.mode !== 'play' || world.player.dead || world.sink || isRising(world) || isLightingTerminal(world)) return
     const player = world.player
     if (action === 'jump') player.jumpBuffer = 0.12
     if (action === 'punch') {
@@ -204,14 +204,14 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
       else startPunch(world)
     }
     if ((action === 'left' || action === 'right') && isDoubleTap(action, performance.now() / 1000)) startDash(world, held)
-    if (action === 'faith') releaseFaith(world)
+    if (action === 'nitro') releaseNitro(world)
     if (action === 'heal') startHeal(world)
     if (action === 'interact') interact()
   }
 
   function interact(): void {
     const place = nearbyPlace(world)
-    if (place === 'jukebox') askRest()
+    if (place === 'terminal') askRest()
     if (place === 'door') finish()
   }
 
@@ -236,7 +236,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     save.souls -= cost
     save.upgrades[id]++
     world.player.health = maxHealth(save)
-    sounds.jukebox()
+    sounds.terminal()
     if (id === 'speed' && save.upgrades.speed === 1) showToast(world, 'Double jump: press jump again in the air.')
     refreshUpgrades(world)
   }

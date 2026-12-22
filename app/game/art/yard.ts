@@ -1,6 +1,7 @@
 import { ROWS, TILE } from '../constants'
 import { YARD_END } from '../level'
 import { fillEllipse, fillRect } from '../pixel'
+import { drawBunting } from './hackProps'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -8,6 +9,7 @@ const FLOOR = (ROWS - 2) * TILE
 const WALL = { body: '#6a6258', shade: '#544c44', edge: '#3a342e' }
 const STONE = { body: '#5a5a64', shade: '#44444c', edge: '#1c1a20' }
 const BULB = '#ffd890'
+const CANS = ['#00dc82', '#ff5370', '#7ab0ff', '#ffd84a']
 export const GATE_X = YARD_END - 18
 export const BACK_DOOR_X = 36
 
@@ -19,7 +21,7 @@ export function drawYard(ctx: Ctx): void {
   drawCross(ctx, 166, FLOOR)
   drawFence(ctx, 136, 226)
   drawGardenWall(ctx)
-  drawStringLights(ctx, 20, GATE_X + 4, 70)
+  drawBunting(ctx, 20, GATE_X + 4, 62)
 }
 
 function drawAnnex(ctx: Ctx): void {
@@ -34,22 +36,37 @@ function drawAnnex(ctx: Ctx): void {
   fillRect(ctx, BULB, BACK_DOOR_X - 1, FLOOR - 36, 2, 2)
   fillRect(ctx, '#2a2020', 70, 82, 14, 10)
   fillRect(ctx, '#ffb860', 72, 84, 10, 6)
-  drawCrates(ctx, 58, FLOOR)
-  drawBin(ctx, 12, FLOOR)
+  drawCanCrates(ctx, 58, FLOOR)
+  drawPizzaBoxes(ctx, 84, FLOOR)
+  drawRecyclingBin(ctx, 12, FLOOR)
 }
 
-function drawCrates(ctx: Ctx, x: number, floor: number): void {
+function drawCanCrates(ctx: Ctx, x: number, floor: number): void {
   for (const [dx, dy] of [[0, 0], [14, 0], [6, -9]] as const) {
-    fillRect(ctx, '#5a3a20', x + dx, floor - 9 + dy, 13, 9)
-    fillRect(ctx, '#3a2414', x + dx, floor - 5 + dy, 13, 1)
-    for (let k = 0; k < 4; k++) fillRect(ctx, k % 2 ? '#2a6a3a' : '#6a3a14', x + dx + 1 + k * 3, floor - 13 + dy, 2, 4)
+    fillRect(ctx, '#2a3a5a', x + dx, floor - 9 + dy, 13, 9)
+    fillRect(ctx, '#1a2440', x + dx, floor - 5 + dy, 13, 1)
+    for (let k = 0; k < 4; k++) {
+      fillRect(ctx, CANS[(k + dx) % CANS.length] ?? '#fff', x + dx + 1 + k * 3, floor - 12 + dy, 2, 3)
+      fillRect(ctx, '#c8d0d8', x + dx + 1 + k * 3, floor - 12 + dy, 2, 1)
+    }
   }
 }
 
-function drawBin(ctx: Ctx, x: number, floor: number): void {
-  fillRect(ctx, '#3a4a3a', x, floor - 16, 16, 16)
-  fillRect(ctx, '#2a362a', x - 1, floor - 18, 18, 3)
-  for (let k = 3; k < 16; k += 4) fillRect(ctx, '#2a362a', x + k, floor - 14, 1, 12)
+function drawPizzaBoxes(ctx: Ctx, x: number, floor: number): void {
+  for (let i = 0; i < 6; i++) {
+    const shift = (i * 3) % 4 - 1
+    fillRect(ctx, '#c9a06a', x + shift, floor - 3 - i * 3, 14, 3)
+    fillRect(ctx, '#e0bc84', x + shift, floor - 3 - i * 3, 14, 1)
+    fillRect(ctx, '#c0263a', x + shift + 5, floor - 2 - i * 3, 4, 1)
+  }
+}
+
+function drawRecyclingBin(ctx: Ctx, x: number, floor: number): void {
+  fillRect(ctx, '#2a4a7a', x, floor - 16, 16, 16)
+  fillRect(ctx, '#1a3460', x - 1, floor - 18, 18, 3)
+  for (let k = 3; k < 16; k += 4) fillRect(ctx, '#1a3460', x + k, floor - 14, 1, 12)
+  fillRect(ctx, '#e8e4dc', x + 6, floor - 11, 4, 4)
+  for (let k = 0; k < 4; k++) fillRect(ctx, CANS[k] ?? '#fff', x + 2 + k * 4, floor - 21, 2, 3)
 }
 
 function drawCypress(ctx: Ctx, x: number, floor: number): void {
@@ -88,8 +105,9 @@ function drawFence(ctx: Ctx, from: number, to: number): void {
 
 function drawGardenWall(ctx: Ctx): void {
   const left = GATE_X - 14
-  fillRect(ctx, '#d8ccbc', left, FLOOR - 64, YARD_END - left, 64)
-  fillRect(ctx, '#b8503a', left - 2, FLOOR - 67, YARD_END - left + 2, 3)
+  fillRect(ctx, '#c4c8d2', left, FLOOR - 64, YARD_END - left, 64)
+  fillRect(ctx, '#3a3e4a', left - 2, FLOOR - 67, YARD_END - left + 2, 3)
+  fillRect(ctx, '#6a7080', left - 2, FLOOR - 67, YARD_END - left + 2, 1)
   fillRect(ctx, '#0e0810', GATE_X - 9, FLOOR - 40, 18, 40)
   fillEllipse(ctx, GATE_X, FLOOR - 40, 9, 6, '#0e0810')
   fillRect(ctx, '#ffc870', GATE_X - 6, FLOOR - 40, 12, 40)
@@ -97,14 +115,4 @@ function drawGardenWall(ctx: Ctx): void {
   fillRect(ctx, '#ffe6b0', GATE_X - 2, FLOOR - 38, 4, 38)
   fillRect(ctx, '#3a2a20', GATE_X - 13, FLOOR - 52, 3, 5)
   fillRect(ctx, BULB, GATE_X - 13, FLOOR - 47, 3, 3)
-}
-
-function drawStringLights(ctx: Ctx, from: number, to: number, y: number): void {
-  const colors = ['#ffd070', '#ff7ab0', '#7ae8ff', '#ffd070']
-  const span = to - from
-  for (let x = from; x < to; x++) {
-    const sag = Math.abs(Math.sin(((x - from) / span) * Math.PI * 3)) * 10
-    fillRect(ctx, '#2a2024', x, y + sag, 1, 1)
-    if ((x - from) % 12 === 6) fillRect(ctx, colors[((x - from - 6) / 12) % colors.length] ?? '#fff', x - 1, y + sag + 1, 2, 3)
-  }
 }

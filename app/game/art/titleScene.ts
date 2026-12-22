@@ -17,7 +17,7 @@ export function drawTitleScene(canvas: HTMLCanvasElement): void {
   ctx.drawImage(sky, -SUN_SHIFT, 0)
   ctx.drawImage(sky, 0, 0, SUN_SHIFT, VIEW_HEIGHT, VIEW_WIDTH - SUN_SHIFT, 0, SUN_SHIFT, VIEW_HEIGHT)
   ctx.drawImage(bakeCoast(), 0, 0, VIEW_WIDTH, VIEW_HEIGHT, 0, 0, VIEW_WIDTH, VIEW_HEIGHT)
-  drawVilla(ctx)
+  drawHeadquarters(ctx)
   drawPalm(ctx, 284, FLOOR_Y)
   drawBalustrade(ctx)
   drawHeadstone(ctx, 204, FLOOR_Y + 10)
@@ -26,22 +26,21 @@ export function drawTitleScene(canvas: HTMLCanvasElement): void {
   drawTopShade(ctx)
 }
 
-function drawVilla(ctx: Ctx): void {
-  fillRect(ctx, SHADOW, 0, 64, 98, VIEW_HEIGHT - 64)
-  fillRect(ctx, RIM, 0, 64, 102, 2)
-  fillRect(ctx, '#2a0c0c', 0, 66, 100, 1)
-  fillRect(ctx, '#2a0c0c', 97, 66, 1, VIEW_HEIGHT - 66)
-  for (const x of [16, 56]) drawArch(ctx, x, 92)
-  for (let i = 0; i < 14; i++) fillEllipse(ctx, 6 + i * 7, 68 + (i % 3), 3, 2, i % 2 ? '#2a0a1c' : '#3a0e26')
+function drawHeadquarters(ctx: Ctx): void {
+  fillRect(ctx, SHADOW, 0, 52, 98, VIEW_HEIGHT - 52)
+  fillRect(ctx, RIM, 0, 52, 100, 2)
+  fillRect(ctx, '#2a0c0c', 97, 54, 1, VIEW_HEIGHT - 54)
+  for (let row = 0; row < 5; row++) {
+    for (let col = 0; col < 7; col++) drawWindow(ctx, 6 + col * 13, 62 + row * 18, (row * 7 + col * 3) % 5)
+  }
 }
 
-function drawArch(ctx: Ctx, x: number, top: number): void {
-  fillRect(ctx, '#1a0a08', x, top + 4, 18, 32)
-  fillEllipse(ctx, x + 9, top + 5, 9, 5, '#1a0a08')
-  fillRect(ctx, '#3a1c10', x + 3, top + 8, 12, 26)
-  fillRect(ctx, '#5a2c14', x + 6, top + 14, 6, 14)
-  fillRect(ctx, '#1a0a08', x + 8, top + 8, 2, 26)
-  addGlow(ctx, 'rgba(255,150,60,.25)', x + 9, top + 20, 20)
+function drawWindow(ctx: Ctx, x: number, y: number, mood: number): void {
+  fillRect(ctx, '#0c0a14', x, y, 9, 11)
+  if (mood > 1) return
+  fillRect(ctx, mood ? '#3a2c5a' : '#4a3018', x + 1, y + 1, 7, 9)
+  fillRect(ctx, mood ? '#7a9ad0' : '#c08040', x + 2, y + 6, 4, 2)
+  addGlow(ctx, mood ? 'rgba(120,150,255,.18)' : 'rgba(255,150,60,.2)', x + 4, y + 6, 10)
 }
 
 function drawPalm(ctx: Ctx, x: number, floor: number): void {

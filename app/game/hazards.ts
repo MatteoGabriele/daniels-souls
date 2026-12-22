@@ -15,24 +15,24 @@ export function checkHazards(world: World): void {
     return
   }
   const row = Math.floor((player.y - 4) / TILE)
-  const glassAt = (x: number) => row >= 0 && row < ROWS && tileAt(Math.floor(x / TILE), row) === '^'
-  const leftGlass = glassAt(player.x - RIM_GRACE)
-  const rightGlass = glassAt(player.x + RIM_GRACE)
+  const keycapsAt = (x: number) => row >= 0 && row < ROWS && tileAt(Math.floor(x / TILE), row) === '^'
+  const leftKeycaps = keycapsAt(player.x - RIM_GRACE)
+  const rightKeycaps = keycapsAt(player.x + RIM_GRACE)
   const rimEdge = Math.floor((player.x + RIM_GRACE) / TILE) * TILE
-  if (leftGlass && rightGlass) cutOnGlass(world)
-  else if (player.onGround && rightGlass) stopAtGlass(world, rimEdge - RIM_GRACE)
-  else if (player.onGround && leftGlass) stopAtGlass(world, rimEdge + 2)
+  if (leftKeycaps && rightKeycaps) hurtOnKeycaps(world)
+  else if (player.onGround && rightKeycaps) stopAtKeycaps(world, rimEdge - RIM_GRACE)
+  else if (player.onGround && leftKeycaps) stopAtKeycaps(world, rimEdge + 2)
   else if (player.y > WORLD_HEIGHT + 30) fallBackToSafety(world)
 }
 
-function stopAtGlass(world: World, edgeX: number): void {
+function stopAtKeycaps(world: World, edgeX: number): void {
   const player = world.player
   player.x = edgeX
   player.vx = 0
   player.dashTime = 0
 }
 
-function cutOnGlass(world: World): void {
+function hurtOnKeycaps(world: World): void {
   const player = world.player
   const away = player.x < player.safeSpot.x ? 1 : -1
   player.vx = away * 110
@@ -59,5 +59,5 @@ function fallInPool(world: World): void {
   }
   sounds.splash()
   startSink(world)
-  showToast(world, 'The drinks are free. The pool is not.')
+  showToast(world, 'The pizza is free. The pool is not.')
 }

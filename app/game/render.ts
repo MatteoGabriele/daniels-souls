@@ -1,22 +1,22 @@
 import { drawEnemy, drawPlayer, drawSmoke, drawStash, drawWarningGlow, lookOf } from './art/actors'
 import { drawEssence } from './art/soul'
 import { bakeCoast, bakeSky, COAST_WIDTH } from './art/backdrop'
-import { drawFaithAura, drawFaithBeam } from './art/faithLight'
+import { drawNitroAura, drawNitroBeam } from './art/nitroLight'
 import { drawPool } from './art/pool'
-import { drawShot } from './art/skeleton'
+import { drawShot } from './art/pullRequest'
 import { drawDroppedSword } from './art/sword'
-import { drawGrave, drawRisingGeorge } from './art/grave'
+import { drawGrave, drawRisingDaniel } from './art/grave'
 import { drawRecovery } from './art/recovery'
-import { drawSinkingGeorge } from './art/sinking'
-import { drawJukeboxState } from './art/jukebox'
-import { drawJukeboxPunch } from './art/jukeboxPunch'
+import { drawSinkingDaniel } from './art/sinking'
+import { drawTerminalState } from './art/terminal'
+import { drawTerminalPunch } from './art/terminalPunch'
 import { drawPoolDeckLights } from './art/poolDeckLights'
 import { drawTipMark } from './art/tipMark'
-import { isLightingJukebox, isLit } from './jukebox'
+import { isLightingTerminal, isLit } from './terminal'
 import { bakeWorld } from './art/world'
 import type { View } from './camera'
 import { ROWS, TILE, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
-import { arena, exitDoor, jukeboxes, signNear, signs, YARD_END } from './level'
+import { arena, exitDoor, terminals, signNear, signs, YARD_END } from './level'
 import { addGlow, drawText, fillRect } from './pixel'
 import { isRising } from './rise'
 import type { World } from './world'
@@ -44,20 +44,20 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   drawSignsAndLights(ctx, world)
   drawGates(ctx, world)
   drawPool(ctx, world.floats, world.clock)
-  if (world.save.stash) drawStash(ctx, world.save.stash, world.clock, lookOf(world.save.hasSword))
+  if (world.save.stash) drawStash(ctx, world.save.stash, world.clock)
   for (const particle of world.particles) {
     if (particle.floor !== null) fillRect(ctx, particle.color, particle.x, particle.y, particle.size, 1)
   }
   for (const essence of world.essences) drawEssence(ctx, essence)
-  if (world.blast) drawFaithBeam(ctx, world.blast)
+  if (world.blast) drawNitroBeam(ctx, world.blast)
   for (const enemy of world.enemies) drawEnemy(ctx, enemy, world.clock)
   const drop = world.save.swordDrop
   if (drop) drawDroppedSword(ctx, drop, world.clock)
   drawGrave(ctx, world.rise)
   const look = lookOf(world.save.hasSword)
-  if (world.sink) drawSinkingGeorge(ctx, world.sink, look, world.clock)
-  else if (world.rise && isRising(world)) drawRisingGeorge(ctx, world.rise, look)
-  else if (world.jukeboxFx && isLightingJukebox(world) && !world.save.hasSword) drawJukeboxPunch(ctx, world.player, world.jukeboxFx)
+  if (world.sink) drawSinkingDaniel(ctx, world.sink, look, world.clock)
+  else if (world.rise && isRising(world)) drawRisingDaniel(ctx, world.rise, look)
+  else if (world.terminalFx && isLightingTerminal(world) && !world.save.hasSword) drawTerminalPunch(ctx, world.player, world.terminalFx)
   else drawPlayer(ctx, world.player, world.clock, world.save.hasSword)
   for (const shot of world.shots) drawShot(ctx, shot)
   drawShockwaves(ctx, world)
@@ -66,7 +66,7 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   for (const particle of world.particles) {
     if (particle.floor === null) fillRect(ctx, particle.color, particle.x, particle.y, 1, 1)
   }
-  if (world.blast) drawFaithAura(ctx, world.blast, world.player)
+  if (world.blast) drawNitroAura(ctx, world.blast, world.player)
   if (world.recovery) drawRecovery(ctx, world.recovery, world.player)
   for (const floater of world.floaters) drawText(ctx, floater.text, floater.x - 3, floater.y - floater.time * 14, '#ffe27a')
   ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -94,19 +94,19 @@ function drawBackdrop(ctx: Ctx, scenery: Scenery, view: View): void {
 function drawSignsAndLights(ctx: Ctx, world: World): void {
   const clock = world.clock
   const flicker = Math.floor(clock * 7) % 17 === 0
-  drawText(ctx, 'CLUB TROP', YARD_END + 22, 40, '#ffd0e6', 2)
-  drawText(ctx, 'I', YARD_END + 22 + 9 * 8, 40, flicker ? '#ffd0e6' : '#5a2a3a', 2)
-  drawText(ctx, 'CANA', YARD_END + 22 + 10 * 8, 40, '#ffd0e6', 2)
-  addGlow(ctx, 'rgba(255,61,139,.35)', YARD_END + 78, 45, 50, 0.4)
-  drawText(ctx, 'BAR', 82 * TILE + 40, 40, '#ffd0e6', 2)
-  addGlow(ctx, 'rgba(255,61,139,.3)', 82 * TILE + 52, 44, 24, 0.6)
+  drawText(ctx, 'GITHUB ', YARD_END + 42, 40, '#e6edff', 2)
+  drawText(ctx, 'H', YARD_END + 42 + 7 * 8, 40, flicker ? '#e6edff' : '#2a2a48', 2)
+  drawText(ctx, 'Q', YARD_END + 42 + 8 * 8, 40, '#e6edff', 2)
+  addGlow(ctx, 'rgba(150,110,255,.35)', YARD_END + 78, 45, 50, 0.4)
+  drawText(ctx, 'ON TAP', 82 * TILE + 20, 38, '#ffe2b0', 2)
+  addGlow(ctx, 'rgba(255,159,64,.3)', 82 * TILE + 43, 43, 34, 0.6)
   drawText(ctx, 'POOL', 122 * TILE, 46, '#c8f6ff', 2)
   addGlow(ctx, 'rgba(80,220,255,.3)', 122 * TILE + 15, 50, 24, 0.6)
   drawPoolDeckLights(ctx, clock)
   const reading = signNear(world.player)
   signs.forEach((sign, i) => drawTipMark(ctx, sign, i, clock, sign === reading))
-  jukeboxes.forEach((box, i) => {
-    drawJukeboxState(ctx, box, isLit(world.save, i), clock, world.jukeboxFx?.index === i ? world.jukeboxFx : null)
+  terminals.forEach((box, i) => {
+    drawTerminalState(ctx, box, isLit(world.save, i), clock, world.terminalFx?.index === i ? world.terminalFx : null)
   })
   if (world.save.hordeCleared) {
     fillRect(ctx, '#06030a', exitDoor.x - 9, exitDoor.y - 28, 18, 28)

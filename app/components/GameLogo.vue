@@ -9,7 +9,7 @@ const EMBERS = Array.from({ length: 14 }, (_, i) => ({
 }))
 
 onMounted(() => {
-  if (canvas.value) drawLogo(canvas.value, 'DARK GEORGE')
+  if (canvas.value) drawLogo(canvas.value, "DANIEL'S SOULS")
 })
 </script>
 
@@ -18,7 +18,7 @@ onMounted(() => {
     <span v-for="(ember, i) in EMBERS" :key="i" class="ember" :style="{ left: ember.left, animationDelay: ember.delay, animationDuration: ember.duration }" />
     <h1>
       <canvas ref="canvas" aria-hidden="true" />
-      <span class="label">Dark George</span>
+      <span class="label">Daniel's Souls</span>
     </h1>
   </div>
 </template>

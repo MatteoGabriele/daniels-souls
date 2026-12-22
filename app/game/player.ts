@@ -118,11 +118,11 @@ export function startDash(world: World, held: HeldActions): void {
 
 export function startHeal(world: World): boolean {
   const player = world.player
-  if (!player.onGround || player.crosses <= 0 || player.healTime > 0) return false
+  if (!player.onGround || player.hotfixes <= 0 || player.healTime > 0) return false
   if (player.health >= maxHealth(world.save)) return false
   player.healTime = 0.6
-  player.crosses--
-  sounds.crossChime()
+  player.hotfixes--
+  sounds.hotfixChime()
   return true
 }
 
@@ -136,6 +136,6 @@ function rememberSafeSpot(world: World): void {
   const right = Math.floor((player.x + SAFE_EDGE_MARGIN) / TILE)
   const cols = Array.from({ length: right - left + 1 }, (_, i) => left + i)
   const firm = cols.every((col) => isFloor(col, row, world.blocked))
-  const nearGlass = row > 0 && row <= ROWS && [left - 1, left, right, right + 1].some((col) => tileAt(col, row - 1) === '^')
-  if (firm && !nearGlass) player.safeSpot = { x: player.x, y: player.y }
+  const nearKeycaps = row > 0 && row <= ROWS && [left - 1, left, right, right + 1].some((col) => tileAt(col, row - 1) === '^')
+  if (firm && !nearKeycaps) player.safeSpot = { x: player.x, y: player.y }
 }

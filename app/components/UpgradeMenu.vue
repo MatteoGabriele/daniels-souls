@@ -18,8 +18,8 @@ function costLabel(option: UpgradeOption): string {
 </script>
 
 <template>
-  <ScreenOverlay title="The jukebox">
-    <p>Hearts and Faith crosses refilled. The dead rise again.</p>
+  <ScreenOverlay title="The terminal">
+    <p>Hearts and hotfixes refilled. The dead rise again.</p>
     <span class="wallet">Souls to spend: {{ souls }}</span>
     <div class="options">
       <button

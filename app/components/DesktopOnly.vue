@@ -1,7 +1,7 @@
 <template>
   <section class="desktop-only">
     <GameLogo />
-    <p class="subtitle">Chapter One: Club Tropicana</p>
+    <p class="subtitle">Adventures in the Open Source</p>
     <p class="message">Desktop-only experience</p>
   </section>
 </template>

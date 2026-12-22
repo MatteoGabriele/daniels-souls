@@ -1,32 +1,33 @@
 import type { Enemy, Player, Smoke } from '../entities'
-import { drawBoneKing, drawBoneKingGlow } from './boneKing'
+import { drawBoss, drawBossGlow } from './boss'
 import { drawHeldSword, swordLean } from './sword'
 import { addGlow, drawText, fillEllipse, fillRect, recolor } from '../pixel'
 import type { Stash } from '../state'
-import { drawGeorge, LOOK_COLORS, type ArmPose, type LegPose, type Look } from '../sprites'
-import { OUTFIT_TRAITS } from '../outfits'
-import { drawSkeleton, skeletonEyeGlow, type SkeletonPose } from './skeleton'
+import { drawDaniel, LOOK_COLORS, type ArmPose, type LegPose, type Look } from '../sprites'
+import { standsAtPost } from '../agentModels'
+import { BOOT_TIME } from '../agent'
+import { agentEyeGlow, drawAgent, type AgentPose } from './agent'
 
 type Ctx = CanvasRenderingContext2D
 
-const GHOST_COLORS = recolor(LOOK_COLORS.shorts, '#8a7aff')
-const FLASH_COLORS = recolor(LOOK_COLORS.shorts, '#ffffff')
+const GHOST_COLORS = recolor(LOOK_COLORS.nuxt, '#8a7aff')
+const FLASH_COLORS = recolor(LOOK_COLORS.nuxt, '#ffffff')
 const WARNING_STATES = new Set<Enemy['state']>(['windup', 'tossWindup', 'slamWindup', 'chargeWindup'])
 
 const isWarning = (enemy: Enemy) => WARNING_STATES.has(enemy.state)
 
-export const lookOf = (armed: boolean): Look => (armed ? 'shorts' : 'faith')
+export const lookOf = (armed: boolean): Look => (armed ? 'nuxt' : 'stripes')
 
 export function drawPlayer(ctx: Ctx, player: Player, clock: number, armed: boolean): void {
   const look = lookOf(armed)
   if (player.dead) {
-    drawFallenGeorge(ctx, player, look)
+    drawFallenDaniel(ctx, player, look)
     return
   }
   if (player.onGround) fillEllipse(ctx, player.x, player.y, armed ? 7 : 5, 1, 'rgba(0,0,0,.35)')
   player.trail.forEach((spot, i) => {
     ctx.globalAlpha = 0.12 + i * 0.08
-    drawGeorge(ctx, { x: spot.x, y: spot.y, facing: player.facing, legs: 'air', arm: 'rest', reach: 0, palette: GHOST_COLORS, look })
+    drawDaniel(ctx, { x: spot.x, y: spot.y, facing: player.facing, legs: 'air', arm: 'rest', reach: 0, palette: GHOST_COLORS })
   })
   ctx.globalAlpha = 1
   if (player.invulnerable > 0 && player.dashTime <= 0 && Math.floor(clock * 16) % 2) return
@@ -37,12 +38,12 @@ export function drawPlayer(ctx: Ctx, player: Player, clock: number, armed: boole
   const [arm, reach] = armPose(player)
   const palette = player.stunned > 0 ? FLASH_COLORS : LOOK_COLORS[look]
   const lean = armed ? swordLean(player) * player.facing : 0
-  drawGeorge(ctx, {
+  drawDaniel(ctx, {
     x: player.x + lean, y: player.y + bob, facing: player.facing, legs: legPose(player, walking, step, armed),
-    arm: armed ? 'grip' : arm, reach, palette, look,
+    arm: armed ? 'grip' : arm, reach, palette,
   })
   if (armed) drawHeldSword(ctx, player, palette, bob, clock)
-  if (player.healTime > 0) drawHealingCross(ctx, player, clock)
+  if (player.healTime > 0) drawHealingHotfix(ctx, player, clock)
 }
 
 function legPose(player: Player, walking: boolean, step: number, armed: boolean): LegPose {
@@ -59,59 +60,59 @@ function armPose(player: Player): [ArmPose, number] {
   return [attack.combo === 2 ? 'hook' : 'jab', reach]
 }
 
-function drawFallenGeorge(ctx: Ctx, player: Player, look: Look): void {
+function drawFallenDaniel(ctx: Ctx, player: Player, look: Look): void {
   ctx.save()
   ctx.translate(Math.round(player.x), Math.round(player.y))
   ctx.rotate(-Math.PI / 2)
-  drawGeorge(ctx, { x: 4, y: 6, facing: 1, legs: 'stand', arm: 'rest', reach: 0, palette: LOOK_COLORS[look], look })
+  drawDaniel(ctx, { x: 4, y: 6, facing: 1, legs: 'stand', arm: 'rest', reach: 0, palette: LOOK_COLORS[look] })
   ctx.restore()
 }
 
-function drawHealingCross(ctx: Ctx, player: Player, clock: number): void {
+function drawHealingHotfix(ctx: Ctx, player: Player, clock: number): void {
   const x = Math.round(player.x)
   const y = Math.round(player.y - 32 - Math.sin(clock * 6))
-  addGlow(ctx, 'rgba(255,220,120,.45)', x, y + 4, 12)
-  addGlow(ctx, 'rgba(255,240,200,.2)', x, player.y - 10, 16)
-  fillRect(ctx, '#7a5a1a', x - 1, y - 2, 3, 1)
-  fillRect(ctx, '#f2b632', x, y, 1, 9)
-  fillRect(ctx, '#f2b632', x - 2, y + 2, 5, 1)
-  fillRect(ctx, '#fff6c8', x, y + 1, 1, 3)
+  addGlow(ctx, 'rgba(0,220,130,.45)', x, y + 3, 12)
+  addGlow(ctx, 'rgba(200,255,230,.2)', x, player.y - 10, 16)
+  for (let row = 0; row < 5; row++) fillRect(ctx, '#00dc82', x - row, y + row, row * 2 + 1, 1)
+  fillRect(ctx, '#0a5a3a', x - 4, y + 5, 9, 1)
+  fillRect(ctx, '#c8ffe6', x, y + 1, 1, 2)
   for (let i = 0; i < 3; i++) {
     const rise = (clock * 0.8 + i / 3) % 1
-    fillRect(ctx, '#fff0a8', x - 6 + i * 6, player.y - 4 - rise * 18, 1, 2)
+    fillRect(ctx, '#a8ffd8', x - 6 + i * 6, player.y - 4 - rise * 18, 1, 2)
   }
 }
 
 export function drawEnemy(ctx: Ctx, enemy: Enemy, clock: number): void {
   const warning = isWarning(enemy)
-  if (enemy.kind === 'boneKing') {
-    drawBoneKing(ctx, enemy, warning)
+  if (enemy.kind === 'boss') {
+    drawBoss(ctx, enemy, warning)
     if (enemy.state === 'stunned') drawDizzyStars(ctx, enemy, clock)
     return
   }
-  const atPost = OUTFIT_TRAITS[enemy.outfit].ranged
+  const atPost = standsAtPost(enemy.model)
   const awake = atPost || enemy.state !== 'dormant'
   if (awake && enemy.onGround) fillEllipse(ctx, enemy.x, enemy.y, 5, 1, 'rgba(0,0,0,.35)')
   const moving = Math.abs(enemy.vx) > 1
-  drawSkeleton(ctx, {
+  drawAgent(ctx, {
     x: enemy.x,
     y: enemy.y,
     facing: enemy.facing,
     stepping: moving && Math.floor(enemy.animTime * (enemy.state === 'charge' ? 14 : 5)) % 2 === 1,
-    pose: skeletonPose(enemy),
+    pose: agentPose(enemy),
     angry: warning,
     flash: enemy.flash > 0,
-    rise: atPost ? 1 : enemy.state === 'dormant' ? 0 : enemy.state === 'rise' ? Math.min(1, 1 - enemy.timer / 0.7) : 1,
-    slashT: enemy.state === 'charge' ? Math.min(1, (0.28 - enemy.timer) / 0.18) : 1,
-    outfit: enemy.outfit,
+    rise: atPost ? 1 : enemy.state === 'dormant' ? 0 : enemy.state === 'rise' ? Math.min(1, 1 - enemy.timer / BOOT_TIME) : 1,
+    strikeT: enemy.state === 'charge' ? Math.min(1, (0.28 - enemy.timer) / 0.18) : 1,
+    model: enemy.model,
+    time: enemy.animTime,
   })
 }
 
-function skeletonPose(enemy: Enemy): SkeletonPose {
+function agentPose(enemy: Enemy): AgentPose {
   if (enemy.state === 'windup') return 'raise'
-  if (enemy.state === 'charge') return 'slash'
-  if (enemy.state === 'tossWindup') return 'throw'
+  if (enemy.state === 'charge') return 'strike'
   if (enemy.state === 'recover' || enemy.state === 'hurt') return 'low'
+  if (enemy.state === 'walk' || enemy.state === 'dormant') return 'calm'
   return 'guard'
 }
 
@@ -123,8 +124,8 @@ function drawDizzyStars(ctx: Ctx, enemy: Enemy, clock: number): void {
 }
 
 export function drawWarningGlow(ctx: Ctx, enemy: Enemy): void {
-  if (enemy.kind === 'boneKing') drawBoneKingGlow(ctx, enemy, isWarning(enemy))
-  else if (isWarning(enemy)) skeletonEyeGlow(ctx, enemy)
+  if (enemy.kind === 'boss') drawBossGlow(ctx, enemy, isWarning(enemy))
+  else if (isWarning(enemy)) agentEyeGlow(ctx, enemy)
 }
 
 export function drawSmoke(ctx: Ctx, smoke: Smoke): void {
@@ -148,11 +149,11 @@ export function drawSmoke(ctx: Ctx, smoke: Smoke): void {
   ctx.globalAlpha = 1
 }
 
-export function drawStash(ctx: Ctx, stash: Stash, clock: number, look: Look): void {
+export function drawStash(ctx: Ctx, stash: Stash, clock: number): void {
   const pulse = 0.5 + Math.sin(clock * 3) * 0.5
   fillEllipse(ctx, stash.x, stash.y, 6, 2, '#3a1a2a')
   ctx.globalAlpha = 0.35 + pulse * 0.35
-  drawGeorge(ctx, { x: stash.x, y: stash.y - pulse * 2, facing: 1, legs: 'stand', arm: 'rest', reach: 0, palette: GHOST_COLORS, look })
+  drawDaniel(ctx, { x: stash.x, y: stash.y - pulse * 2, facing: 1, legs: 'stand', arm: 'rest', reach: 0, palette: GHOST_COLORS })
   ctx.globalAlpha = 1
   const label = String(stash.amount)
   drawText(ctx, label, stash.x - label.length * 2, stash.y - 30, '#ffe27a')

@@ -3,6 +3,8 @@ import type { Attack, Player } from '../entities'
 import { addGlow, drawSprite, fillEllipse, fillRect, type Palette, type SpriteRows } from '../pixel'
 import type { SwordDrop } from '../state'
 
+const SLEEVE_LENGTH = 2
+
 type Ctx = CanvasRenderingContext2D
 
 interface Point {
@@ -99,9 +101,9 @@ export function drawHeldSword(ctx: Ctx, player: Player, palette: Palette, bob: n
   const skin = palette.s ?? '#fff'
 
   if (smear) drawSmear(ctx, hands, facing, smear.from, hold.blade, smear.strength)
-  drawLimb(ctx, back, lowHand, sleeve)
+  drawLimb(ctx, back, lowHand, sleeve, skin)
   drawSword(ctx, hands, blade, 0)
-  drawLimb(ctx, front, hands, palette.K ?? sleeve)
+  drawLimb(ctx, front, hands, palette.K ?? sleeve, skin)
   plot(ctx, skin, lowHand.x, lowHand.y)
   plot(ctx, skin, hands.x, hands.y)
   if (glint > 0) drawGlint(ctx, { x: hands.x + blade.x * REACH * Math.min(1, glint + 0.4), y: hands.y + blade.y * REACH * Math.min(1, glint + 0.4) })
@@ -113,11 +115,11 @@ function drawGlint(ctx: Ctx, at: Point): void {
   fillRect(ctx, '#ffffff', at.x, at.y - 2, 1, 5)
 }
 
-function drawLimb(ctx: Ctx, from: Point, to: Point, color: string): void {
+function drawLimb(ctx: Ctx, from: Point, to: Point, sleeve: string, skin: string): void {
   const length = Math.hypot(to.x - from.x, to.y - from.y)
   for (let s = 0; s <= length; s += 0.5) {
     const t = length ? s / length : 0
-    plot(ctx, color, lerp(from.x, to.x, t), lerp(from.y, to.y, t))
+    plot(ctx, s < SLEEVE_LENGTH ? sleeve : skin, lerp(from.x, to.x, t), lerp(from.y, to.y, t))
   }
 }
 

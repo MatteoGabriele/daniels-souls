@@ -1,5 +1,4 @@
-import { LAMENT_BARS, playLamentSong } from './lamentSong'
-import { playLeadIn, playPoolsideSong, POOLSIDE_BARS } from './poolsideSong'
+import { HYMN_BARS, HYMN_STEP, playHymnLeadIn, playHymnSong } from './hymnSong'
 import { chordFor, INTRO_BARS, playOrganBar, type ChordName } from './song'
 import { createMusicBus, releaseMusicBus, type MusicBus } from './musicBus'
 import { getBus, isMuted } from './synth'
@@ -12,11 +11,10 @@ export interface Tick {
   chord: readonly number[]
 }
 
-const TICK = STEP / 2
-
 export const MUSIC_VOLUME = 0.4
 
-const SECTION_BARS: Record<MusicSection, ChordName[]> = { main: POOLSIDE_BARS, organ: INTRO_BARS, horde: LAMENT_BARS }
+const SECTION_BARS: Record<MusicSection, ChordName[]> = { main: HYMN_BARS, organ: INTRO_BARS, horde: HYMN_BARS }
+const SECTION_STEP: Record<MusicSection, number> = { main: HYMN_STEP, organ: STEP, horde: HYMN_STEP }
 
 const music = {
   enabled: true,
@@ -110,15 +108,16 @@ export function setVoiceLevel(level: number): void {
 }
 
 export function nextTick(after: number): Tick {
-  const ticksAhead = Math.ceil((after - music.nextTime) / TICK - 1e-6)
+  const tick = SECTION_STEP[music.section] / 2
+  const ticksAhead = Math.ceil((after - music.nextTime) / tick - 1e-6)
   const bar = music.bar + Math.floor((music.step + Math.floor(ticksAhead / 2)) / STEPS_PER_BAR)
-  return { time: music.nextTime + ticksAhead * TICK, chord: chordFor(SECTION_BARS[music.section], bar) }
+  return { time: music.nextTime + ticksAhead * tick, chord: chordFor(SECTION_BARS[music.section], bar) }
 }
 
 export function musicBeat(): number | null {
   const bus = getBus()
   if (!bus || !music.timer || !music.enabled || music.paused || isMuted()) return null
-  const stepsAhead = (music.nextTime - bus.context.currentTime) / STEP
+  const stepsAhead = (music.nextTime - bus.context.currentTime) / SECTION_STEP[music.section]
   return (music.bar * STEPS_PER_BAR + music.step - stepsAhead) / 4
 }
 
@@ -132,7 +131,7 @@ function scheduleAhead(): void {
   }
   while (music.nextTime < now + 0.12) {
     playStep(music.nextTime, music.bus)
-    music.nextTime += STEP
+    music.nextTime += SECTION_STEP[music.section]
     advance()
   }
 }
@@ -151,9 +150,8 @@ function advance(): void {
 }
 
 function playStep(time: number, bus: MusicBus): void {
-  const position = { ...music, output: bus.input, echo: bus.echo }
-  if (music.section === 'main') playPoolsideSong(time, position)
-  else if (music.section === 'horde') playLamentSong(time, position)
-  else playOrganBar(time, position)
-  if (music.section === 'organ' && music.nextSection === 'main') playLeadIn(time, music.step, bus.input, bus.echo)
+  const position = { ...music, output: bus.input, echo: bus.echo, hall: bus.hall }
+  if (music.section === 'organ') playOrganBar(time, position)
+  else playHymnSong(time, position)
+  if (music.section === 'organ' && music.nextSection === 'main') playHymnLeadIn(time, music.step, bus.input, bus.hall)
 }

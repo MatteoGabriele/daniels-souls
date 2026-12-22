@@ -3,11 +3,11 @@ import { DECK_CENTER, DECK_SIGN_Y, DECK_WATER, DECK_WATER_Y } from './poolDeck'
 
 type Ctx = CanvasRenderingContext2D
 
-const SIGN = 'CLUB TROPICANA'
+const SIGN = 'OPEN SOURCE'
 const SIGN_WIDTH = SIGN.length * 8 - 2
 const FLICKER_LETTER = 7
-const NEON = '#ffd0e6'
-const NEON_OFF = '#5a2a3a'
+const NEON = '#e6edff'
+const NEON_OFF = '#2a2a48'
 const FLIGHT_SPEED = 7
 const FLIGHT_SPAN = 640
 const FLIGHT_Y = 14
@@ -25,7 +25,7 @@ function drawNeon(ctx: Ctx, clock: number): void {
     const color = i === FLICKER_LETTER && off ? NEON_OFF : NEON
     drawText(ctx, letter, left + i * 8, DECK_SIGN_Y + 1, color, 2)
   })
-  addGlow(ctx, 'rgba(255,61,139,.35)', DECK_CENTER, DECK_SIGN_Y + 6, 60, 0.45)
+  addGlow(ctx, 'rgba(150,110,255,.35)', DECK_CENTER, DECK_SIGN_Y + 6, 60, 0.45)
 }
 
 function drawGlints(ctx: Ctx, clock: number): void {

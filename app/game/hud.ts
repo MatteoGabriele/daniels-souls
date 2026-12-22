@@ -1,5 +1,7 @@
-import { MAX_CROSSES } from './constants'
+import { MAX_HOTFIXES } from './constants'
 import type { UpgradeId } from './state'
+
+export const BOSS_NAME = 'The Hallucinated Sun'
 
 export type GameMode = 'start' | 'play' | 'pause' | 'dead' | 'rest' | 'menu' | 'end'
 
@@ -28,7 +30,7 @@ export interface HudState {
   soulPulse: number
   encore: number
   encoreGoal: number
-  crosses: number
+  hotfixes: number
   canHeal: boolean
   toast: string
   toastVisible: boolean
@@ -58,7 +60,7 @@ export function createHudState(): HudState {
     soulPulse: 0,
     encore: 0,
     encoreGoal: 8,
-    crosses: MAX_CROSSES,
+    hotfixes: MAX_HOTFIXES,
     canHeal: false,
     toast: '',
     toastVisible: false,
@@ -69,7 +71,7 @@ export function createHudState(): HudState {
     bossName: '',
     bossHealth: 1,
     bubble: hiddenBubble(),
-    bossBubble: { ...hiddenBubble(), text: 'Kneel, careless one.' },
+    bossBubble: { ...hiddenBubble(), text: "You're absolutely right." },
     deathLine: '',
     endStats: '',
     upgrades: [],

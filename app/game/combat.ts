@@ -6,7 +6,7 @@ import type { Attack, Enemy, Essence, Shockwave } from './entities'
 import { arena } from './level'
 import { attackProgress, attackStyle } from './attacks'
 import { boxOf, overlaps, type Box } from './physics'
-import { isAwake } from './skeleton'
+import { isAwake } from './agent'
 import { cutShots } from './shots'
 import { splatter } from './splatter'
 import { encoreGoal, punchDamage } from './state'
@@ -90,12 +90,12 @@ export function damageEnemy(world: World, enemy: Enemy, amount: number, directio
   world.freeze = Math.max(world.freeze, 0.05)
   world.shake = Math.max(world.shake, 2)
   sounds.hit()
-  burst(world, enemy.x, enemy.y - enemy.height * 0.6, '#e8e2cc', 5, 60, 220)
+  burst(world, enemy.x, enemy.y - enemy.height * 0.6, '#bff4ff', 5, 60, 220)
   if (enemy.health <= 0) {
     defeatEnemy(world, enemy, direction)
     return
   }
-  if (enemy.kind === 'boneKing') return
+  if (enemy.kind === 'boss') return
   enemy.state = 'hurt'
   enemy.timer = 0.25
   enemy.vx = direction * knockback
@@ -103,11 +103,11 @@ export function damageEnemy(world: World, enemy: Enemy, amount: number, directio
 }
 
 function defeatEnemy(world: World, enemy: Enemy, direction: number): void {
-  const big = enemy.kind === 'boneKing'
+  const big = enemy.kind === 'boss'
   enemy.dead = true
   world.save.kills++
   if (big) sounds.slam()
-  else sounds.skeletonDown()
+  else sounds.agentDown()
   splatter(world, enemy, direction)
   world.smokes.push({
     x: enemy.x, y: enemy.y, time: 0, souls: big ? 8 : 1,
@@ -127,7 +127,7 @@ function bossDefeated(world: World, enemy: Enemy): void {
   setBossBeat(false)
   world.hud.bossVisible = false
   world.hud.bossBubble.visible = false
-  showToast(world, 'Your stolen soul pours out. The crown melts into a blade.')
+  showToast(world, 'The soul of open source pours out. It forges a blade.')
 }
 
 export function hurtPlayer(world: World, fromX: number, amount = 1): void {
@@ -186,6 +186,6 @@ function pickUpEssence(world: World, essence: Essence): void {
   world.hud.soulPulse++
   if (!save.heardSoul) {
     save.heardSoul = true
-    showToast(world, 'A piece of your soul! Spend Souls at a jukebox.')
-  } else if (!wasReady && save.encore >= goal) showToast(world, 'Faith ready. Press F.')
+    showToast(world, 'A piece of the soul of open source! Spend Souls at a terminal.')
+  } else if (!wasReady && save.encore >= goal) showToast(world, 'Nitro ready. Press F.')
 }

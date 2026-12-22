@@ -1,7 +1,7 @@
 import { setMusicSection } from './audio/music'
 import { sounds } from './audio/sounds'
 import { TILE } from './constants'
-import { createHordeSkeleton, type Enemy } from './entities'
+import { createHordeAgent, type Enemy } from './entities'
 import { arena } from './level'
 import { showToast, type World } from './world'
 
@@ -31,12 +31,14 @@ const WAVE_PAUSE = 2.2
 const SAFE_DISTANCE = 64
 const GATE_X = [(arena.left + 1.5) * TILE, (arena.right - 0.5) * TILE]
 
-const isHunter = (enemy: Enemy) => enemy.kind === 'skeleton' && enemy.hunting && !enemy.dead
+const HORDE_NAME = 'Hacktoberfest of the Bots'
+
+const isHunter = (enemy: Enemy) => enemy.kind === 'agent' && enemy.hunting && !enemy.dead
 
 export function startHorde(world: World, pause = FIRST_PAUSE): void {
   world.horde = { wave: 0, spawned: 0, pause, spawnTimer: 0, announced: false, side: 1 }
   world.gatesClosed = true
-  world.hud.bossName = 'Happy Hour of the Dead'
+  world.hud.bossName = HORDE_NAME
   world.hud.bossVisible = true
 }
 
@@ -68,8 +70,8 @@ export function updateHorde(world: World, dt: number): void {
 function announceWave(world: World, horde: Horde): void {
   horde.announced = true
   if (horde.wave === 0) setMusicSection('horde')
-  sounds.boneSwarm()
-  showToast(world, `Happy Hour of the Dead! Wave ${horde.wave + 1} of ${WAVES.length}.`)
+  sounds.agentSwarm()
+  showToast(world, `${HORDE_NAME}! Wave ${horde.wave + 1} of ${WAVES.length}.`)
 }
 
 function spawnHunter(world: World, horde: Horde, wave: Wave): void {
@@ -78,11 +80,11 @@ function spawnHunter(world: World, horde: Horde, wave: Wave): void {
   let side = horde.side
   if (near(GATE_X[side] ?? 0)) side = 1 - side
   const x = GATE_X[side] ?? 0
-  world.enemies.push(createHordeSkeleton(x, side === 0 ? 1 : -1))
+  world.enemies.push(createHordeAgent(x, side === 0 ? 1 : -1))
   horde.side = 1 - side
   horde.spawned++
   horde.spawnTimer = wave.interval
-  sounds.boneRattle()
+  sounds.agentBeep()
 }
 
 function clearHorde(world: World): void {
@@ -94,7 +96,7 @@ function clearHorde(world: World): void {
   sounds.shutter()
   sounds.door()
   world.player.brandish = 1.4
-  showToast(world, 'The bones lie still. The staff door is open.')
+  showToast(world, 'The agents fall silent. The demo room is open.')
 }
 
 export function hordeLeft(world: World): number {

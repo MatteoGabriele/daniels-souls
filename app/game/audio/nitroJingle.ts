@@ -14,7 +14,7 @@ function choir(start: number, pitches: number[], duration: number, output?: Audi
   }
 }
 
-export function playFaithJingle(start: number): void {
+export function playNitroJingle(start: number): void {
   const echo = getBus()?.echo
   kick(start, undefined, 0.7)
   noise(start, 0.4, 0.14, true)
