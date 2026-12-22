@@ -73,7 +73,7 @@ The tone is funny but the look is dark, like a soulslike game.
 
 Dark George is a desktop game. It has no touch controls. A click on the screen punches towards that side.
 
-**Phones and tablets.** A device without a fine pointer and hover (a phone or a tablet) does not load the game. It shows one full-screen page with the text in the center: the logo, the subtitle "Chapter One: Club Tropicana", "George needs a keyboard to rise." and "Play it on a laptop or a desktop computer.". No game, music or sound starts.
+**Phones and tablets.** A device without a fine pointer and hover (a phone or a tablet) does not load the game. It shows one full-screen page with the text in the center: the logo, the subtitle "Chapter One: Club Tropicana", and "Desktop-only experience". No game, music or sound starts.
 
 ## Mechanics
 

@@ -2,8 +2,7 @@
   <section class="desktop-only">
     <GameLogo />
     <p class="subtitle">Chapter One: Club Tropicana</p>
-    <p class="message">George needs a keyboard to rise.</p>
-    <p class="hint">Play it on a laptop or a desktop computer.</p>
+    <p class="message">Desktop-only experience</p>
   </section>
 </template>
 
@@ -37,10 +36,5 @@ p {
   margin-top: 6cqw;
   font: max(22px, 6cqw) VT323, monospace;
   color: var(--gold);
-}
-
-.hint {
-  font: italic max(15px, 4cqw) Spectral, Georgia, serif;
-  color: var(--dim);
 }
 </style>
