@@ -3,7 +3,7 @@ const isDesktop = useDesktop()
 const { siteUrl } = useRuntimeConfig().public
 const image = `${siteUrl.replace(/\/$/, '')}/og-image.png`
 const title = "Daniel's Souls: Adventures in the Open Source"
-const description = 'A soulslike parody in 8-bit. Daniel Roe rises from his grave at The Forge to take the soul of open source back from the AI agents.'
+const description = 'An 8-bit action game. Daniel Roe rises from his grave at The Forge to take the soul of open source back from the AI agents.'
 
 useSeoMeta({
   description,
@@ -13,7 +13,7 @@ useSeoMeta({
   ogImage: image,
   ogImageWidth: 1200,
   ogImageHeight: 630,
-  ogImageAlt: "The Daniel's Souls logo over a pixel art sunset villa by the sea.",
+  ogImageAlt: "The Daniel's Souls logo over a pixel art red sun setting between snowy mountains.",
   ogUrl: siteUrl || undefined,
   twitterCard: 'summary_large_image',
   twitterTitle: title,

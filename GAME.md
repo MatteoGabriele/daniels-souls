@@ -459,3 +459,4 @@ Add new decisions here, with the date.
 - 2026-12-22: The Reforge upgrade menu is now a terminal window, like the rest window.
 - 2026-12-22: The organ chord on rest and on a purchase was too much. A short, soft terminal blip replaces it.
 - 2026-12-22: The speed level of Vite felt almost the same as no upgrade. Vite now has one level: the double jump.
+- 2026-12-22: The share text does not say "soulslike parody". The OG image and the page description call it "An 8-bit action game". The OG image is the title screen with the tagline "An 8-bit action game · Play in your browser".
