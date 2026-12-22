@@ -12,7 +12,7 @@ export function updateEruption(world: World): void {
     if (age < RUMBLE_TIME) world.shake = Math.max(world.shake, 2 * (1 - age / RUMBLE_TIME))
     return
   }
-  if (areaAt(world.player.x) !== 'pool') return
+  if (areaAt(world.player.x) !== 'peaks') return
   world.save.eruptedAt = world.clock
   world.shake = Math.max(world.shake, 5)
   sounds.eruption()

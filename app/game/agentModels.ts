@@ -1,11 +1,9 @@
-import type { Area } from './level'
+export type AgentModel = 'autocompleter' | 'spammer' | 'refactorer' | 'orchestrator'
 
-export type AgentModel = 'autocompleter' | 'spammer' | 'refactorer'
+export type SuitModel = Exclude<AgentModel, 'orchestrator'>
 
-export const standsAtPost = (model: AgentModel) => model === 'spammer'
+export const standsAtPost = (model: AgentModel) => model === 'spammer' || model === 'orchestrator'
 
-export const AREA_MODELS: Record<Area, AgentModel> = {
-  yard: 'autocompleter', deck: 'autocompleter', bar: 'spammer', pool: 'refactorer', roof: 'refactorer', dataCenter: 'refactorer',
-}
+export const isOrchestrator = (model: AgentModel) => model === 'orchestrator'
 
 export const HORDE_MODELS: AgentModel[] = ['autocompleter', 'refactorer', 'spammer']

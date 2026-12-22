@@ -1,5 +1,5 @@
 import { TILE, VIEW_HEIGHT, VIEW_WIDTH, WORLD_HEIGHT, WORLD_WIDTH } from './constants'
-import { arena } from './level'
+import { arena, UNDERGROUND_X } from './level'
 import type { World } from './world'
 
 export interface View {
@@ -13,8 +13,12 @@ const CATCH_UP = 0.25
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
 
+export function cameraRange(x: number): [number, number] {
+  return x < UNDERGROUND_X ? [0, UNDERGROUND_X - VIEW_WIDTH] : [UNDERGROUND_X, WORLD_WIDTH - VIEW_WIDTH]
+}
+
 function cameraLimits(world: World): [number, number] {
-  if (!world.gatesClosed) return [0, WORLD_WIDTH - VIEW_WIDTH]
+  if (!world.gatesClosed) return cameraRange(world.player.x)
   return [arena.left * TILE, (arena.right + 1) * TILE - VIEW_WIDTH]
 }
 
@@ -30,8 +34,9 @@ export function followPlayer(world: World): void {
 export function currentView(world: World, reduceMotion: boolean): View {
   const shake = reduceMotion ? 0 : world.shake
   const jitter = () => (shake ? (Math.random() * 2 - 1) * shake : 0)
+  const [min, max] = cameraRange(world.player.x)
   return {
-    x: Math.round(clamp(world.cameraX + jitter(), 0, WORLD_WIDTH - VIEW_WIDTH)),
+    x: Math.round(clamp(world.cameraX + jitter(), min, max)),
     y: Math.round(clamp(world.player.y - 120, 0, WORLD_HEIGHT - VIEW_HEIGHT) + jitter() * 0.5),
   }
 }

@@ -4,9 +4,10 @@ import { drawHeldSword, swordLean } from './sword'
 import { addGlow, drawText, fillEllipse, fillRect, recolor } from '../pixel'
 import type { Stash } from '../state'
 import { drawDaniel, LOOK_COLORS, type ArmPose, type LegPose, type Look } from '../sprites'
-import { standsAtPost } from '../agentModels'
+import { isOrchestrator, standsAtPost } from '../agentModels'
 import { BOOT_TIME } from '../agent'
 import { agentEyeGlow, drawAgent, type AgentPose } from './agent'
+import { drawOrchestrator, orchestratorEyeGlow } from './orchestrator'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -93,7 +94,7 @@ export function drawEnemy(ctx: Ctx, enemy: Enemy, clock: number): void {
   const awake = atPost || enemy.state !== 'dormant'
   if (awake && enemy.onGround) fillEllipse(ctx, enemy.x, enemy.y, 5, 1, 'rgba(0,0,0,.35)')
   const moving = Math.abs(enemy.vx) > 1
-  drawAgent(ctx, {
+  const look = {
     x: enemy.x,
     y: enemy.y,
     facing: enemy.facing,
@@ -103,9 +104,10 @@ export function drawEnemy(ctx: Ctx, enemy: Enemy, clock: number): void {
     flash: enemy.flash > 0,
     rise: atPost ? 1 : enemy.state === 'dormant' ? 0 : enemy.state === 'rise' ? Math.min(1, 1 - enemy.timer / BOOT_TIME) : 1,
     strikeT: enemy.state === 'charge' ? Math.min(1, (0.28 - enemy.timer) / 0.18) : 1,
-    model: enemy.model,
     time: enemy.animTime,
-  })
+  }
+  if (enemy.model === 'orchestrator') drawOrchestrator(ctx, look)
+  else drawAgent(ctx, { ...look, model: enemy.model })
 }
 
 function agentPose(enemy: Enemy): AgentPose {
@@ -125,7 +127,7 @@ function drawDizzyStars(ctx: Ctx, enemy: Enemy, clock: number): void {
 
 export function drawWarningGlow(ctx: Ctx, enemy: Enemy): void {
   if (enemy.kind === 'boss') drawBossGlow(ctx, enemy, isWarning(enemy))
-  else if (isWarning(enemy)) agentEyeGlow(ctx, enemy)
+  else if (isWarning(enemy)) (isOrchestrator(enemy.model) ? orchestratorEyeGlow : agentEyeGlow)(ctx, enemy)
 }
 
 export function drawSmoke(ctx: Ctx, smoke: Smoke): void {

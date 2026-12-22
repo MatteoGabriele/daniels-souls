@@ -1,5 +1,5 @@
-import { areaAt, floorY, type Point } from './level'
-import { AREA_MODELS, HORDE_MODELS, type AgentModel } from './agentModels'
+import { floorY, type AgentSpawn, type Point } from './level'
+import { HORDE_MODELS, isOrchestrator, type AgentModel } from './agentModels'
 import type { Body } from './physics'
 import { MAX_HOTFIXES, TILE } from './constants'
 
@@ -115,19 +115,24 @@ export function createPlayer(spot: Point, health: number): Player {
   }
 }
 
-export function createAgent(col: number): Enemy {
-  const x = col * TILE + 8
+const ORCHESTRATOR = { width: 10, height: 25, health: 5 }
+
+export function createAgent({ col, model }: AgentSpawn): Enemy {
+  const big = isOrchestrator(model)
+  const health = big ? ORCHESTRATOR.health : 3
   return {
-    model: AREA_MODELS[areaAt(x)], x, y: floorY(col), width: 8, height: 18, vx: 0, vy: 0, onGround: true, hitWall: 0,
-    kind: 'agent', facing: Math.random() < 0.5 ? -1 : 1, spin: 0, health: 3, maxHealth: 3, state: 'dormant',
+    model, x: col * TILE + 8, y: floorY(col), width: big ? ORCHESTRATOR.width : 8, height: big ? ORCHESTRATOR.height : 18,
+    vx: 0, vy: 0, onGround: true, hitWall: 0,
+    kind: 'agent', facing: Math.random() < 0.5 ? -1 : 1, spin: 0, health, maxHealth: health, state: 'dormant',
     timer: 0, cooldown: 0, flash: 0, animTime: Math.random() * 3, struckPlayer: false, hunting: false, dead: false,
   }
 }
 
 export function createHordeAgent(x: number, facing: number): Enemy {
   const col = Math.floor(x / TILE)
+  const model = HORDE_MODELS[Math.floor(Math.random() * HORDE_MODELS.length)] ?? 'autocompleter'
   return {
-    ...createAgent(col), model: HORDE_MODELS[Math.floor(Math.random() * HORDE_MODELS.length)] ?? 'autocompleter',
+    ...createAgent({ col, model }),
     x, y: floorY(col) - 40, onGround: false, vx: facing * 60, vy: -120, facing,
     state: 'chase', cooldown: 0.9, hunting: true, health: 4, maxHealth: 4,
   }

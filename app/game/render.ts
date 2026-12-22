@@ -3,7 +3,12 @@ import { LOOK_COLORS } from './sprites'
 import { drawEssence } from './art/soul'
 import { bakeCoast, bakeSky, COAST_WIDTH } from './art/backdrop'
 import { drawNitroAura, drawNitroBeam } from './art/nitroLight'
-import { drawPool } from './art/pool'
+import { drawSlabs } from './art/slabs'
+import { drawTrapdoor } from './art/trapdoor'
+import { drawCablePulses } from './art/cableRoute'
+import { drawServerLights } from './art/serverHall'
+import { drawForgeDepths } from './art/underforge'
+import { DESCENT_FADE } from './trapdoor'
 import { drawLava } from './art/lava'
 import { drawForgeLife } from './art/smiths'
 import { bakeVolcano, drawVolcano } from './art/volcano'
@@ -13,11 +18,10 @@ import { drawDroppedSword } from './art/sword'
 import { drawGrave, drawRisingDaniel } from './art/grave'
 import { drawEntrance } from './art/entrance'
 import { drawRecovery } from './art/recovery'
-import { drawSinkingDaniel } from './art/sinking'
 import { drawTerminalState } from './art/terminal'
 import { drawTerminalPunch } from './art/terminalPunch'
 import { drawDataCenterLights } from './art/dataCenterLights'
-import { drawOfficeLife } from './art/agentOffice'
+import { drawOfficeLife } from './art/office'
 import { drawForgeSign } from './art/forgeSign'
 import { drawTipMark } from './art/tipMark'
 import { isLightingTerminal, isLit } from './terminal'
@@ -25,7 +29,7 @@ import { bakeWorld } from './art/world'
 import type { View } from './camera'
 import { ROWS, TILE, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
 import { arena, terminals, signNear, signs } from './level'
-import { addGlow, drawText, fillRect } from './pixel'
+import { drawText, fillRect } from './pixel'
 import { isRising } from './rise'
 import { darkness, PLUGGED, unplugPose, type UnplugPose } from './unplug'
 import { drawUnplugDaniel, drawUnplugSword } from './art/unplugScene'
@@ -55,8 +59,10 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   const unplug = world.unplug === null ? null : unplugPose(world.unplug, world.save.hasSword)
   drawSignsAndLights(ctx, world, unplug)
   drawGates(ctx, world)
-  drawPool(ctx, world.floats, world.clock)
+  drawTrapdoor(ctx, world.save.trapdoorOpen)
+  drawCablePulses(ctx, world.clock, view.x)
   drawLava(ctx, world.clock)
+  drawSlabs(ctx, world.slabs, world.clock)
   if (world.save.stash) drawStash(ctx, world.save.stash, world.clock)
   for (const particle of world.particles) {
     if (particle.floor !== null) fillRect(ctx, particle.color, particle.x, particle.y, particle.size, 1)
@@ -70,7 +76,6 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   const look = lookOf(world.save.hasSword)
   if (unplug) drawUnplugSword(ctx, unplug)
   if (unplug && !unplug.armed) drawUnplugDaniel(ctx, unplug, LOOK_COLORS[look])
-  else if (world.sink) drawSinkingDaniel(ctx, world.sink, look, world.clock)
   else if (world.rise?.story && isRising(world)) drawEntrance(ctx, world.rise, look)
   else if (world.rise && isRising(world)) drawRisingDaniel(ctx, world.rise, look)
   else if (world.terminalFx && isLightingTerminal(world) && !world.save.hasSword) drawTerminalPunch(ctx, world.player, world.terminalFx)
@@ -87,6 +92,7 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   for (const floater of world.floaters) drawText(ctx, floater.text, floater.x - 3, floater.y - floater.time * 14, '#ffe27a')
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   if (world.rise?.story) drawFade(ctx, world.rise.time)
+  drawBlack(ctx, world.fade / DESCENT_FADE)
   drawPowerCut(ctx, darkness(world))
 }
 
@@ -98,8 +104,12 @@ function drawPowerCut(ctx: Ctx, amount: number): void {
 }
 
 function drawFade(ctx: Ctx, time: number): void {
-  if (time >= FADE_TIME) return
-  ctx.globalAlpha = 1 - time / FADE_TIME
+  drawBlack(ctx, 1 - time / FADE_TIME)
+}
+
+function drawBlack(ctx: Ctx, amount: number): void {
+  if (amount <= 0) return
+  ctx.globalAlpha = Math.min(1, amount)
   fillRect(ctx, '#000', 0, 0, VIEW_WIDTH, VIEW_HEIGHT)
   ctx.globalAlpha = 1
 }
@@ -120,9 +130,9 @@ function drawSignsAndLights(ctx: Ctx, world: World, unplug: UnplugPose | null): 
   const clock = world.clock
   drawForgeSign(ctx, clock)
   drawOfficeLife(ctx, clock)
+  drawServerLights(ctx, clock)
+  drawForgeDepths(ctx, clock)
   drawForgeLife(ctx, clock)
-  drawText(ctx, 'POOL', 122 * TILE, 46, '#c8f6ff', 2)
-  addGlow(ctx, 'rgba(80,220,255,.3)', 122 * TILE + 15, 50, 24, 0.6)
   drawDataCenterLights(ctx, clock, world.unplug, unplug?.plug ?? PLUGGED)
   const reading = signNear(world.player)
   signs.forEach((sign, i) => drawTipMark(ctx, sign, i, clock, sign === reading))

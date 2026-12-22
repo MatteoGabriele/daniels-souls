@@ -1,10 +1,10 @@
-import type { AgentModel } from '../agentModels'
+import type { SuitModel } from '../agentModels'
 import { addGlow, drawSprite, fillEllipse, fillRect, type Palette, type SpriteRows } from '../pixel'
 import { MODEL_LOOKS, type FightStyle, type ModelLook } from './agentModels'
 
 type Ctx = CanvasRenderingContext2D
 
-interface Point {
+export interface Point {
   x: number
   y: number
 }
@@ -35,11 +35,11 @@ export interface AgentLook {
   flash: boolean
   rise: number
   strikeT: number
-  model: AgentModel
+  model: SuitModel
   time: number
 }
 
-interface Reach {
+export interface Reach {
   angle: number
   length: number
 }
@@ -63,13 +63,13 @@ const RAISE: Record<FightStyle, ArmPair> = {
   hammer: { front: { angle: HAMMER_UP, length: 6 }, back: GUARD.back },
 }
 
-const direction = (facing: number, angle: number): Point => ({ x: facing * Math.cos(angle), y: Math.sin(angle) })
-const reachOut = (shoulder: Point, facing: number, reach: Reach): Point => {
+export const direction = (facing: number, angle: number): Point => ({ x: facing * Math.cos(angle), y: Math.sin(angle) })
+export const reachOut = (shoulder: Point, facing: number, reach: Reach): Point => {
   const way = direction(facing, reach.angle)
   return { x: shoulder.x + way.x * reach.length, y: shoulder.y + way.y * reach.length }
 }
 
-function line(ctx: Ctx, from: Point, to: Point, color: string): void {
+export function line(ctx: Ctx, from: Point, to: Point, color: string): void {
   const length = Math.hypot(to.x - from.x, to.y - from.y)
   for (let s = 0; s <= length; s += 0.5) {
     const t = length ? s / length : 0

@@ -1,8 +1,11 @@
 import { TILE } from '../constants'
-import { BACK_DOOR_X, LAVA_Y, startSpot } from '../level'
+import { BACK_DOOR_X, CAVE_MOUTH_COL, HQ_DOOR_COL, LAVA_Y, SERVER_HALL_COL, startSpot, UNDERGROUND_X } from '../level'
 import { DC_CENTER, DISPLAY, SOCKET } from './dataCenter'
 import { HEARTH } from './forgeShop'
+import { CEILING_Y } from './headquarters'
 import { LAVA_SPANS } from './lava'
+import { OFFICE_LIGHTS } from './office'
+import { FORGE_TORCHES, MOULDS } from './underforge'
 import { GATE_X } from './yard'
 
 interface Light {
@@ -13,17 +16,17 @@ interface Light {
   tint: [number, number, number]
 }
 
-interface DarkZone {
+interface Zone {
   from: number
   to: number
+  scale: number
 }
 
 const SUNSET_LIGHT = 0.32
-const DARK_LIGHT = 0.14
-const DARK_EDGE = 6 * TILE
-const DARK_ZONES: DarkZone[] = [
-  { from: 38 * TILE, to: 72 * TILE },
-  { from: 146 * TILE, to: 174 * TILE },
+const ZONE_EDGE = 2 * TILE
+const ZONES: Zone[] = [
+  { from: HQ_DOOR_COL * TILE, to: UNDERGROUND_X, scale: 1.7 },
+  { from: UNDERGROUND_X, to: CAVE_MOUTH_COL * TILE + TILE, scale: 0.7 },
 ]
 const MAX_LIGHT = 0.95
 const SUNSET_TINT: [number, number, number] = [12, 4, 26]
@@ -34,10 +37,12 @@ const LIGHTS: Light[] = [
   { x: GATE_X, y: 130, radius: 60, strength: 0.4, tint: [46, 24, 0] },
   { x: startSpot.x, y: startSpot.y - 10, radius: 40, strength: 0.12, tint: [10, 14, 40] },
   { x: 16 * TILE + 80, y: 44, radius: 90, strength: 0.14, tint: [50, 22, 6] },
-  { x: 84 * TILE + 8, y: 84, radius: 120, strength: 0.22, tint: [6, 20, 44] },
-  { x: 102 * TILE, y: 40, radius: 100, strength: 0.12, tint: [40, 20, 6] },
-  { x: 128 * TILE, y: 150, radius: 150, strength: 0.12, tint: [0, 20, 30] },
-  { x: (HEARTH.left + HEARTH.right) / 2, y: HEARTH.top - 6, radius: 64, strength: 0.3, tint: [60, 24, 0] },
+  ...OFFICE_LIGHTS.map((x): Light => ({ x: x + 9, y: CEILING_Y + 30, radius: 60, strength: 0.16, tint: [10, 16, 34] })),
+  { x: SERVER_HALL_COL * TILE + 60, y: 100, radius: 90, strength: 0.18, tint: [0, 24, 44] },
+  { x: SERVER_HALL_COL * TILE + 260, y: 110, radius: 110, strength: 0.14, tint: [0, 30, 24] },
+  { x: (HEARTH.left + HEARTH.right) / 2, y: HEARTH.top - 6, radius: 64, strength: 0.34, tint: [60, 24, 0] },
+  ...FORGE_TORCHES.map((torch): Light => ({ x: torch.x, y: torch.y - 6, radius: 44, strength: 0.26, tint: [56, 22, 0] })),
+  ...MOULDS.map((x): Light => ({ x, y: 100, radius: 30, strength: 0.18, tint: [60, 20, 0] })),
   ...LAVA_SPANS.map((span): Light => ({ x: (span.left + span.right) / 2, y: LAVA_Y, radius: 30 + span.right - span.left, strength: 0.32, tint: [64, 20, 0] })),
   { x: DC_CENTER, y: DISPLAY.y + 12, radius: 100, strength: 0.16, tint: [0, 24, 44] },
   { x: DC_CENTER, y: 120, radius: 240, strength: 0.12, tint: [0, 14, 36] },
@@ -48,7 +53,7 @@ export function applyLighting(ctx: CanvasRenderingContext2D, width: number, heig
   const image = ctx.getImageData(0, 0, width, height)
   const light = new Float32Array(width * height)
   const tint = new Float32Array(width * height * 3)
-  const ambient = Array.from({ length: width }, (_, x) => 1 - darkness(x) * (1 - DARK_LIGHT / SUNSET_LIGHT))
+  const ambient = Array.from({ length: width }, (_, x) => ambientScale(x))
   for (let i = 0; i < light.length; i++) {
     const y = Math.floor(i / width)
     const scale = ambient[i % width] ?? 1
@@ -62,13 +67,13 @@ export function applyLighting(ctx: CanvasRenderingContext2D, width: number, heig
   ctx.putImageData(image, 0, 0)
 }
 
-function darkness(x: number): number {
-  let amount = 0
-  for (const zone of DARK_ZONES) {
-    const inside = Math.min(x - zone.from, zone.to - x) / DARK_EDGE
-    amount = Math.max(amount, Math.min(1, Math.max(0, inside)))
+function ambientScale(x: number): number {
+  let scale = 1
+  for (const zone of ZONES) {
+    const inside = Math.min(1, Math.max(0, Math.min(x - zone.from, zone.to - x) / ZONE_EDGE))
+    scale += (zone.scale - 1) * inside
   }
-  return amount
+  return scale
 }
 
 function addLight(source: Light, light: Float32Array, tint: Float32Array, width: number, height: number): void {

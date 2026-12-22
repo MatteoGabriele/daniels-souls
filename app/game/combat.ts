@@ -7,6 +7,7 @@ import { arena } from './level'
 import { attackProgress, attackStyle } from './attacks'
 import { boxOf, overlaps, type Box } from './physics'
 import { isAwake } from './agent'
+import { isOrchestrator } from './agentModels'
 import { cutShots } from './shots'
 import { splatter } from './splatter'
 import { encoreGoal, punchDamage } from './state'
@@ -102,6 +103,8 @@ export function damageEnemy(world: World, enemy: Enemy, amount: number, directio
   enemy.vy = -70
 }
 
+const ORCHESTRATOR_SOULS = 3
+
 function defeatEnemy(world: World, enemy: Enemy, direction: number): void {
   const big = enemy.kind === 'boss'
   enemy.dead = true
@@ -110,7 +113,7 @@ function defeatEnemy(world: World, enemy: Enemy, direction: number): void {
   else sounds.agentDown()
   splatter(world, enemy, direction)
   world.smokes.push({
-    x: enemy.x, y: enemy.y, time: 0, souls: big ? 8 : 1,
+    x: enemy.x, y: enemy.y, time: 0, souls: big ? 8 : isOrchestrator(enemy.model) ? ORCHESTRATOR_SOULS : 1,
     puffs: Array.from({ length: big ? 26 : 14 }, () => ({ angle: Math.random() * Math.PI * 2, radius: 4 + Math.random() * (big ? 16 : 9), size: 2 + Math.random() * 2 })),
   })
   if (big) bossDefeated(world, enemy)

@@ -1,4 +1,4 @@
-import type { AgentModel } from '../agentModels'
+import type { SuitModel } from '../agentModels'
 import { recolor, type Palette, type SpriteRows } from '../pixel'
 
 export type FightStyle = 'jab' | 'flurry' | 'hammer'
@@ -48,7 +48,7 @@ function modelLook(body: SpriteRows, colors: Palette, style: FightStyle): ModelL
   }
 }
 
-export const MODEL_LOOKS: Record<AgentModel, ModelLook> = {
+export const MODEL_LOOKS: Record<SuitModel, ModelLook> = {
   autocompleter: modelLook(BODY, { j: '#2a2e38', l: '#5a6070', t: '#1e6a42', g: '#7fffa8' }, 'jab'),
   spammer: modelLook(BODY, { j: '#2a2e38', l: '#5a6070', t: '#b03070', g: '#ffb0d8' }, 'flurry'),
   refactorer: modelLook(BROAD_BODY, { j: '#3a3e48', l: '#6a7080', t: '#d06a20', g: '#ffd0a0' }, 'hammer'),

@@ -58,7 +58,6 @@ function drawLine(ctx: Ctx, from: Point, to: Point, color: (t: number) => string
 export function drawForgeLife(ctx: Ctx, clock: number): void {
   const pump = (1 - Math.cos((clock / PUMP_TIME) * Math.PI * 2)) / 2
   drawFire(ctx, clock, pump)
-  drawSmoke(ctx, clock)
   drawBellows(ctx, pump)
   drawHammerSmith(ctx, clock)
   drawBellowsSmith(ctx, pump)
@@ -74,16 +73,6 @@ function drawFire(ctx: Ctx, clock: number, pump: number): void {
     const flame = Math.round((Math.sin(x * 0.9 + clock * 11) + 1) * (1 + pump * 1.5))
     if (x % 2 === 0 && flame > 0) fillRect(ctx, flame > 2 ? FIRE[1] ?? '#ff8a2a' : FIRE[0] ?? '#ffd060', x, top - 2 - flame, 1, flame)
   }
-}
-
-function drawSmoke(ctx: Ctx, clock: number): void {
-  for (let i = 0; i < 5; i++) {
-    const rise = (clock * 0.25 + i / 5) % 1
-    ctx.globalAlpha = 0.5 * (1 - rise)
-    const size = 2 + rise * 5
-    fillEllipse(ctx, FORGE.hearthX + rise * 18 + Math.sin(clock + i) * 2, FORGE.floor - 96 - rise * 34, size, size * 0.8, '#4a3a44')
-  }
-  ctx.globalAlpha = 1
 }
 
 function drawBellows(ctx: Ctx, pump: number): void {

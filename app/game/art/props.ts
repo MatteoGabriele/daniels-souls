@@ -26,19 +26,3 @@ export function drawSignpost(ctx: Ctx, x: number, floor: number): void {
   fillRect(ctx, '#6a4420', x - 6, floor - 11, 12, 1)
   fillRect(ctx, '#3a2410', x - 4, floor - 15, 8, 1)
 }
-
-export function drawLounger(ctx: Ctx, x: number, floor: number): void {
-  fillRect(ctx, '#d8d0c0', x, floor - 5, 18, 2)
-  for (let i = 0; i < 5; i++) fillRect(ctx, '#d8d0c0', x + 1 + i * 3, floor - 9 + (i > 2 ? 3 : 0), 2, 4)
-  fillRect(ctx, '#9a9080', x + 1, floor - 3, 1, 3)
-  fillRect(ctx, '#9a9080', x + 16, floor - 3, 1, 3)
-}
-
-export function drawParasol(ctx: Ctx, x: number, floor: number): void {
-  fillRect(ctx, '#e8e0d0', x, floor - 26, 1, 26)
-  for (let i = 0; i < 9; i++) {
-    const half = 2 + i
-    fillRect(ctx, i % 2 ? '#ff6aa8' : '#ffe9f2', x - half, floor - 34 + i, half * 2 + 1, 1)
-  }
-  for (let k = -10; k <= 10; k += 5) fillRect(ctx, '#ffd84a', x + k, floor - 25, 1, 2)
-}

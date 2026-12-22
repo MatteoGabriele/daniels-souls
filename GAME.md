@@ -6,8 +6,8 @@ Read it before you change the game. Update it when the owner decides something n
 ## Idea
 
 Daniel's Souls: Adventures in the Open Source is a soulslike parody in a short side-scrolling level. It has an 8-bit look and 8-bit sound.
-The hero is Daniel Roe, the lead of the Nuxt team. It was hack week at The Forge, the home of all open source. AI agents spawned in The Forge by the thousand, faster than anyone could review, and they opened pull requests that never stopped. Daniel reviewed them all night. At PR nine thousand he had enough: he closed his laptop and decided to stop the agents at the source. He does not die and he is no ghost: he is fed up. The agents broke the soul of open source into glowing gold pieces, the "Souls", and they carry the pieces. Daniel takes it back, one agent at a time. From The Forge he fights his way across the campus to the data center where the agents run. There the boss, a huge coral starburst, holds the heart of it in its core.
-Chapter One is "The Forge": the headquarters campus of The Forge by the sea, on the last night of an all-night hack week. Nobody went home. The sun went down over it and never came back up, and darkness took the place. It has a terrace, the agent office, the pool, the HQ rooftops and, at the end, the data center for the boss.
+The hero is Daniel Roe, the lead of the Nuxt team. It was hack week at The Forge, the home of all open source. AI agents spawned in The Forge by the thousand, faster than anyone could review, and they opened pull requests that never stopped. Daniel reviewed them all night. At PR nine thousand he had enough: he closed his laptop and decided to stop the agents at the source. He does not die and he is no ghost: he is fed up. The agents broke the soul of open source into glowing gold pieces, the "Souls", and they carry the pieces. Daniel takes it back, one agent at a time. He follows the cable that feeds the agents, from The Forge HQ, down into the underground forge where the AI is made, and over the mountains to the data center where the agents run. There the boss, a huge coral starburst, holds the heart of it in its core.
+Chapter One is "The Forge": the headquarters of The Forge, a Silicon Valley-style tech campus by the sea, on the last night of an all-night hack week. Nobody went home. The sun went down over it and never came back up, and darkness took the place.
 At the end, Daniel pulls the main plug of the data center. The racks go dark one by one, the agents fall silent and the soul of open source is free. The ending is open: deep in the dark, one fan spins up and a new pull request opens. The end screen says "The End?".
 Tribute, not mockery: Daniel is the hero, and the jokes are about open source life and AI slop, never about him. **The Forge** is the place where all open source lives. It does not make the AI agents: they spawn in it and use it, by the thousand. It stands for every code forge, not one real company: the game never names GitHub or any other real forge. The tone is dark like a soulslike, but hopeful, never grim.
 - **The game opens on a title screen.** It shows only the logo, the subtitle "Adventures in the Open Source" and a slow, pulsing "Press Enter" with a smaller "or any key" below it. The live level does not show behind it. The background is a calm, dimmed painted scene, built around the center: the dying red sun sits in the middle of the sea, between two pairs of snowy mountains. A lone headstone stands in the center below the title, with one gold spark of soul above it. It has no buildings and nothing else, so it does not look crowded. The middle of the screen around the title is near-black, so the title stands out.
@@ -24,29 +24,51 @@ Tribute, not mockery: Daniel is the hero, and the jokes are about open source li
 - **The end screen** uses the same look as the story screen: the near-black screen, the title over the text, the letter-by-letter typing with the cursor and the key blip, three blocks with one sentence on each line, and a gold last line. The title is "The End?". The text says that Daniel pulled the plug and the racks went dark, that the agents fell silent and the soul of open source was free, and that deep in the dark a fan spun up and a new pull request opened. The gold last line is "Pending review." A key or a click during the typing shows all the text. When the text is complete, the stats and the "Play again" button fade in.
 The tone is funny but the look is dark, like a soulslike game.
 
+## The story of the level
+
+The owner wrote this story for the map. The level follows it from left to right.
+
+1. Daniel starts behind The Forge HQ, a Silicon Valley-style tech campus.
+2. He goes indoors. Every AI agent codes like crazy at its desk. They sit on the same floor as Daniel, and the player sees them side-on, in profile, not from the front.
+3. A bigger enemy orchestrates them: the Orchestrator. When it sees Daniel, it wants to fight. There are more of them inside the building.
+4. At the end of the indoor area there are a lot of computers and servers, all on. Daniel follows a cable to a trapdoor in the floor. He opens it and goes down.
+5. Below is an underground forge with mountains inside, a bit like a forge under a mountain in an epic fantasy. Here The Forge makes AI from a lava-like substance. This part is darker than before, and the ceilings are lower.
+6. Daniel comes out again into the open air and sees the mountains again. Now the volcano erupts.
+7. He still follows the cable. It brings him to the data center, where the final boss waits.
+8. Along the way he meets different types of enemies. The ending is the one that is already made: he pulls the plug.
+
 ## Level
 
-- One level, left to right: the dark back yard behind the HQ, the terrace in front of the HQ, the agent office, the pool, the HQ rooftops, the data center arena and the main power room.
+- One level, left to right: the dark back yard behind the HQ, the campus in front of the HQ, the agent office inside the HQ, the server hall with the trapdoor, the underground forge, the mountain path, the data center arena and the main power room.
+- **One map, two halves.** The HQ ends at a wall. The underground forge starts behind it. The camera never shows both halves at the same time. When Daniel drops through the trapdoor, the screen goes black for a moment and he falls down a shaft into the forge. He cannot go back up.
+- **The cable.** A thick black data cable runs from the server racks along the floor to the trapdoor, down the shaft, along the cave wall, out of the cave mouth, over wooden poles on the mountain path and into the data center. Small green pulses of light run along it toward the data center, so the player can always follow it, also in the dark.
 - **The back yard.** The level starts outside, in the dark yard behind the HQ. It has the back wall of an annex with a lit back door, a bare bulb and a lit window, crates of empty energy drink cans, a tower of pizza boxes, a blue recycling bin full of cans, hack week bunting, two cypresses, an iron fence and an old cemetery corner with crooked headstones and a cross: the graveyard of abandoned side projects. A concrete wall with a metal cap and a lit arched gate at the end leads onto the campus.
 - **The look of the place.** A modern tech headquarters campus by the sea, not a dark night club. It has the vibe of a Silicon Valley tech campus at the end of an all-night hack week.
   - The sky is the last of a dying sunset: near-black at the top, then deep plum, to a dark blood red at the horizon. A dim, red 80s striped sun sinks into a black sea, with faint red glints on the water. Many stars show.
   - Far mountains stand on the horizon in pairs that remind of the Nuxt logo: a small peak in front of and to the left of a big one. They are real mountains, not the logo: jagged rocky ridges, a slightly rounded summit, a lit face and a shadow face, and snow caps with streaks that run down the gullies. The snow catches a dim pink light from the dying sun on one side and is cool blue-grey on the other. A few city lights twinkle at their feet. The mountains scroll slowly behind the level.
-  - The HQ is a modern office block: light concrete walls with vertical joints, a flat roof with a dark metal cap and green rooftop planters, and long bands of dark glass windows. Some windows glow with the light of screens in blue, warm white, purple and green. The floors are grey concrete pavers. No logo of a real forge is drawn, only the name.
-  - **The Forge sign.** "THE FORGE" glows in molten orange, like hot metal, with a warm ember glow, on a near-black board on the HQ front. Its "G" cools to dark red now and then, like a flicker. Small embers drift up from the letters and fade. The light around the sign is warm, like the light of a forge.
-  - **The terrace** has a rack of e-scooters by the HQ door, a "HACK WEEK" banner on two poles, bean bags, a whiteboard with a system diagram and sticky notes and a ping-pong table.
-  - **The forge yard.** Past the HQ, the terrace turns into a real forge. Two pits of lava cut the floor: the first has an iron block in the middle to jump on, the second is a short channel. The lava glows, bubbles and pops, a dark crust drifts on it, and embers rise from it. The stone at the edge of each pit is scorched black with glowing cracks.
-    - Between the pits, two hack week devs forge. They wear hoodies, leather aprons and goggles on the forehead. One hammers a glowing bar on an anvil, with a spray of sparks and a soft metal clink on each blow. The other pumps a bellows, and the coals in the brick hearth flare up with each pump. A metal hood and a tall chimney with smoke stand over the hearth, and a quench barrel stands next to the anvil.
-    - The clink is quiet and gets louder as Daniel comes near.
-  - **The volcano.** A big dark volcano stands far behind the mountains, with a dim red glow and a thin smoke in its crater. It scrolls slower than the mountains, so it stays in view for most of the level.
-    - When Daniel first steps onto the pool terrace, it erupts. The crater flashes, the screen shakes for about two seconds, and a deep boom and a long rumble play. The toast says "The agents ran the Forge too hot. The mountain erupts."
+  - Darkness has taken the place. The level is dark and cool, so Daniel, the enemies, the Souls and the lights stand out clearly against it. The lit terminals make green pools of light in the dark. The neon signs glow. The light never burns the walls to pure white, and glows stay soft.
+- **The campus.** Past the yard gate, the campus runs along the front of the HQ: a modern office block with light concrete walls, vertical joints, a flat roof with a dark metal cap and green rooftop planters, and long bands of dark glass windows. Some windows glow with the light of screens. The floors are grey concrete pavers. No logo of a real forge is drawn, only the name.
+  - **The Forge sign.** "THE FORGE" glows in molten orange, like hot metal, with a warm ember glow, on a near-black board on the HQ front. Its "G" cools to dark red now and then, like a flicker. Small embers drift up from the letters and fade.
+  - The campus has a rack of e-scooters, two palms, a "HACK WEEK" banner on two poles, bean bags, a whiteboard with a system diagram and sticky notes, and a ping-pong table on a raised block.
+- **The HQ.** At the end of the campus, an open glass door leads into the HQ. Inside, the building is drawn as a cutaway: the roof slab and the ceiling stay, and the front wall is gone, so the player sees the rooms.
+  - **The agent office.** A long open-plan office, lit brighter than the night outside. It has tall night windows with city lights, concrete pillars, cool ceiling light strips, a "NONSTOP" neon and a small screen that counts the pull requests opened ("PRS 9000" and up, it never stops). There is a white front desk with stacks of pull requests, plants, a water cooler, a block of filing cabinets and a high shelf.
+  - Rows of AI agents in suits and sunglasses sit at white desks on the same floor as Daniel. They are drawn side-on, in profile: an office chair, the agent hunched forward, both hands on the keyboard and a monitor seen edge-on. They code like crazy: the hands type very fast, keys spark, the screen light flickers on their faces, and green code glyphs pop up from the monitors. They are scenery. They never fight.
+  - The Orchestrators stand among them and conduct them with both arms. When one sees Daniel, it fights. There are three in the office.
+  - **The server hall.** At the end of the office, the room turns into a server hall: a wall of twelve screens with scrolling code, long rows of server racks with blinking LEDs, blue cables to the ceiling tray and a raised server cabinet to jump on. The thick cable comes out of a junction box on one rack and runs along the floor to a steel trapdoor with a yellow and black hazard strip.
+  - **The trapdoor.** Near it, the prompt says "E · Open the trapdoor". E swings the lid up with a metal creak and a clank, puffs dust and shows a dark hole with a ladder, and the toast says "The cable runs down into the dark." Daniel drops in when he steps on the hole. It stays open for the rest of the game, also after a death.
+- **The underground forge.** Daniel lands at the foot of a ladder shaft in a cave of dark rock. It is much darker than the HQ. The ceiling is low and rocky, with a lit rim and stalactites, and the cable hangs along the cave wall.
+  - Near the shaft is the smithy: two forge workers in hoodies, leather aprons and goggles. One hammers a glowing bar on an anvil, with a spray of sparks and a soft metal clink on each blow. The other pumps a bellows, and the coals in the brick hearth flare up with each pump. A metal hood and a chimney run up into the rock ceiling. A quench barrel stands next to the anvil. The clink is quiet and gets louder as Daniel comes near.
+  - Then comes a lava pit with an iron block in the middle to jump on.
+  - **The great hall.** The ceiling opens up high into a hall with mountains inside it: two ranges of jagged dark peaks against a red, lava-lit haze, with thin falls of lava running down their faces. On the far wall, a huge iron crucible hangs from chains and pours a stream of molten slop into a row of moulds shaped like agents. The moulds glow and cool, one after another: this is where The Forge makes the AI. Chains hang from the ceiling.
+  - The floor of the hall is a lake of lava: a short stretch, a small island with one Soul, and a long stretch. Slabs of cooled rock with glowing cracks drift on the lava and bob. They are platforms: they drift left and right and sink a little under Daniel. Each gap opens and closes as they drift. At its best moment a plain jump crosses it.
+  - After the hall, a low tunnel with wall torches leads to stone steps up and out of the cave mouth.
+- **The mountain path.** Outside, Daniel sees the mountains again, and the volcano stands right behind them. The path is dark rock with ash, boulders and dead trees. A chasm and a short flow of lava cut it. The cable runs on wooden poles over the path to the data center.
+  - **The volcano.** A big dark volcano stands far behind the mountains, with a dim red glow and a thin smoke in its crater. It scrolls slower than the mountains.
+    - When Daniel first steps out of the cave, it erupts. The crater flashes, the screen shakes for about two seconds, and a deep boom and a long rumble play. The toast says "The agents ran the Forge too hot. The mountain erupts."
     - After that, a fountain of lava spurts from the crater, a dark plume drifts from it, and ash and embers drift across the sky. Six lava streams slowly creep down the slopes, about 40 seconds from the crater to the foot. Their heads glow bright, and the older lava cools to dark red.
     - The eruption stays for the rest of the game, also after a death.
-  - **The agent office** is an open-plan office under a flat metal canopy on steel posts with a cool blue light strip. Behind its glass front, two floors of AI agents in suits and sunglasses sit at their desks and work without a break. Each one peers over a monitor with scrolling code, types with both hands, and the screen light glints in its sunglasses. Ceiling strip lights glow cool white. A "NONSTOP" neon glows pale blue, and a small screen counts the pull requests opened ("PRS 9000" and up, it never stops). A white front desk with stacks of pull requests stands in front. Hack week bunting hangs from it to the pool.
-  - The rooftops have metal cooling units and vent towers with grilles.
-  - **The data center (the boss arena).** From the rooftops, Daniel drops into the data center where the agents run. It is a cutaway building: a "DATA CENTER" fascia, a dark back wall with panel seams, a ceiling with cool white light strips and a yellow cable tray, and a raised floor of grey perforated tiles. Rows of black server racks stand along the back wall in groups of three, with blue and red cables that run up into the tray. Their green, blue and amber LEDs blink all the time. A big screen in the middle of the arena says "AGENTS ONLINE" over a count that never stops. To the right, past the arena, is the main power room: a "MAIN POWER" panel, a yellow and black hazard strip, and the main socket with a thick black cable to the ceiling and a "DO NOT UNPLUG" sign. The socket glows a soft red.
-  - **Dark stretches.** Two parts of the level are much darker than the rest, like a soulslike: the middle of the terrace with the forge yard, and the HQ rooftops. No lamp lights them: only the lava and the hearth glow there. The dark fades in and out over a few tiles at each end.
-  - Darkness has taken the place. The level is dark and cool, so Daniel, the enemies, the Souls and the lights stand out clearly against it. The lit terminals make green pools of light in the dark. The neon signs glow. The light never burns the walls to pure white, and glows stay soft.
-  - The pool water is dark night blue, with a pale waterline that is easy to see.
+- **The data center (the boss arena).** The cable goes into the data center where the agents run. It is a cutaway building: a "DATA CENTER" fascia, a dark back wall with panel seams, a ceiling with cool white light strips and a yellow cable tray, and a raised floor of grey perforated tiles. Rows of black server racks stand along the back wall in groups of three, with blue and red cables that run up into the tray. Their green, blue and amber LEDs blink all the time. A big screen in the middle of the arena says "AGENTS ONLINE" over a count that never stops. To the right, past the arena, is the main power room: a "MAIN POWER" panel, a yellow and black hazard strip, and the main socket with a thick black cable to the ceiling and a "DO NOT UNPLUG" sign. The socket glows a soft red.
+- **Light.** The HQ is lit brighter than outside. The underground forge is darker than the rest, like a soulslike: only the lava, the hearth, the torches, the crucible and the moulds light it. The light fades over two tiles at each end.
 - Daniel can pull the main plug only when he has beaten the agent horde, Hacktoberfest of the Bots.
 - **Pulling the plug.** The main socket sits high on the wall, above the "DO NOT UNPLUG" sign, out of reach from the floor. Near it the prompt says "E · Pull the plug". E starts the last scene, and the player has no control:
   1. Daniel tosses the sword back over his shoulder. It spins through the air and plants itself in the floor behind him with a clang.
@@ -60,27 +82,23 @@ The tone is funny but the look is dark, like a soulslike game.
   - A tip hides while an awake enemy is near Daniel, so it never covers a fight.
 - Gaps cost one heart and put Daniel back on the last safe ground, close to where he fell, in a small puff. There is no tomb: that is only for a real death.
 - Lava works like a gap. When Daniel falls in, it sizzles and throws up a spray of lava and smoke, and the toast says "Too hot to merge." Then he loses one heart and goes back to the last safe ground.
-- Safe ground is firm floor that is at least 24 pixels from any edge on each side, and not next to spilled keycaps. Daniel never comes back at the edge of a gap or the pool.
+- Safe ground is firm floor that is at least 24 pixels from any edge on each side, and not next to spilled keycaps. Daniel never comes back at the edge of a gap or the lava.
 - After a fall, the direction the player held does nothing until the player releases it. A held key never walks Daniel back into the same gap.
-- If the gap or the pool takes his last heart, he dies, and he rises at the last lit terminal as after any death.
+- If a gap or the lava takes his last heart, he dies, and he rises at the last lit terminal as after any death.
+- **Terminals.** There are four: on the campus, at the end of the office, at the foot of the shaft and on the mountain path before the data center.
 - **The layout.** Each part has its own jumps:
-  - The terrace: the lava pit with the iron block, then a stack of two slab platforms with a hidden Souls cache on top, a gap up onto a raised block with the whiteboard and the ping-pong table, and the lava channel down again.
-  - The agent office: the long front desk, a strip of keycaps, and a tall block that leads to a high shelf with a hidden Souls cache.
-  - The pool: a short stretch of water with the raft, a small island with the parasol, an agent and one Soul, and a long stretch with three floats.
-  - The rooftops: three roofs, each a step higher than the last, with a gap between each two. The last roof has the high Souls ledge, the keycaps and the last terminal.
-- **Spilled keycaps.** Strips of spilled keycaps come back through the level: three tiles in the agent office, two tiles after the pool, and two tiles on the rooftops before the last terminal. The sign before the first strip teaches it. Like toy bricks, but worse. It is a pile of keycaps that stand on their corners, of mixed heights, up to almost a tile high, so the points make it clear that it hurts. The keycaps are off-white and grey, with a few orange ones, and a black outline. Some points are red with blood.
-  - Nothing covers the keycaps. The sky above it is open, so a jump can land on it.
-  - The keycaps hurt only when most of Daniel's feet are over it. A landing on the rim pushes him off to the nearest side. Without the double jump, a full jump clears the long strip only from close to its edge.
+  - The campus: a stack of two slab platforms with a hidden Souls cache on top, and the raised block with the ping-pong table.
+  - The office: the long front desk, a strip of keycaps, and the filing cabinets that lead to a high shelf with a hidden Souls cache.
+  - The server hall: the raised server cabinet, a strip of keycaps and the trapdoor.
+  - The underground forge: the lava pit with the iron block, the lava lake with three drifting slabs and the island, and the steps up to the cave mouth.
+  - The mountain path: a chasm, a high rock ledge with the big hidden Souls cache ("Too high, for now": it needs the double jump), and a short flow of lava.
+- **Spilled keycaps.** Strips of spilled keycaps come back in the HQ: three tiles in the office and two tiles in the server hall. The sign before the first strip teaches it. Like toy bricks, but worse. It is a pile of keycaps that stand on their corners, of mixed heights, up to almost a tile high, so the points make it clear that it hurts. The keycaps are off-white and grey, with a few orange ones, and a black outline. Some points are red with blood.
+  - Nothing covers the keycaps, so a jump can land on it.
+  - The keycaps hurt only when most of Daniel's feet are over it. A landing on the rim pushes him off to the nearest side.
   - If Daniel walks into it, he stops at the edge. Walking never hurts him.
   - If he lands on it from a jump, he loses one heart and bounces back off it.
   - A plain run-jump clears it.
 - Hidden Souls caches sit in hard places. The end screen counts how many the player found.
-- **The pool.** The snack bar opens onto an open-air pool terrace under the dark sky. It works like the lava pits in Mario, but it is water.
-  - A short stretch and a long stretch of water, with a small tiled island between them. The island has a pink-and-white parasol.
-  - The first float is the "SHIP IT" raft: a real wooden raft. It has a deck of planks with dark gaps, a side beam with wood grain and two rope lashings, and logs under it with round log ends. The logs sit a little under the waterline, and small foam laps at both ends. A wooden mast carries a canvas sail with "SHIP IT" on it in green, and a small Nuxt-green pennant waves on top. The sign before the pool says "Jump on the SHIP IT raft to cross."
-  - In the long stretch float two giant rubber ducks for debugging and a pool noodle. One hacker codes on a laptop on a duck, one holds a laptop up overhead on the noodle, and one snores on the last duck. The floats are platforms: they drift left and right, bob, and sink a little under Daniel. The riders flail when he lands on them.
-  - Each gap opens and closes as the floats drift. At its best moment a plain jump crosses it. The double jump is not needed.
-  - If Daniel falls in, he splashes and sinks. He thrashes at the surface for a moment, then goes under. Under the waterline he is tinted blue, wobbles and fades, and bubbles rise from him. The player has no control while he sinks. After about one second he loses one heart and goes back to the last safe ground. If it was his last heart, he dies under the water, and his Souls drop on the last safe ground. The toast says "The pizza is free. The pool is not." 
 
 ## Controls
 
@@ -110,7 +128,7 @@ Daniel's Souls is a desktop game. It has no touch controls. A click on the scree
   - A Soul is a tiny glowing gold orb, 4 pixels wide, with a pale core, a soft halo and a sparkle. A thin trail of gold smoke drifts up from it, sways and fades. It is not a flame, and it has no face and no stem.
   - When it lands, it hovers and bobs a little above its shadow.
   - The HUD counter uses a gold orb as its icon.
-  - Each agent drops exactly one Soul. The boss drops eight.
+  - Each agent drops exactly one Soul. An Orchestrator drops three. The boss drops eight.
 - **Death.** Daniel drops all his Souls where he fell. Reach the spot to get it back. If he dies again first, it is lost forever.
   - The recovery is a big moment. The game stops for an instant and the screen shakes. A beam of gold light falls on Daniel. The Souls leave the ghost and spiral into him. Then they burst out of him in a flash and a ring of light, and a big "+N" floats up.
   - The music ducks. A low boom rises under an organ chord, a sung arpeggio climbs, and a bell and a high organ chord land when the Souls hit him. Enemies come back.
@@ -138,17 +156,21 @@ Daniel's Souls is a desktop game. It has no touch controls. A click on the scree
   - Short slicked-back black hair, dark sunglasses, a small earpiece, a white shirt and a thin tie in the model's colour. The suit is dark grey with two buttons, black trousers and black shoes.
   - A glint in the sunglasses shows the model's colour. Before an attack the lenses turn red and glow.
   - They fight with bare hands only. They never hold a weapon and never throw anything. The arms are separate parts: a sleeve and a fist.
-  - Each part of the campus has its own model. They get harder along the level:
-    - **Autocompleter** (the back yard and the terrace): a green tie. It throws one straight punch. The easiest kind.
-    - **PR Spammer** (the agent office): a magenta tie. It throws a fast flurry of punches with both fists.
-      - Spammers do not materialize. They already stand at their posts in the agent office, arms down. They turn on Daniel at the same range as an agent wakes, with a notification ping, and stand still again when they lose him.
-    - **Refactor Agent** (the pool and the rooftops): a lighter grey suit, broad shoulders and an orange tie. It raises its fist over its head and brings it down in a hammer blow.
+  - Each part of the level has its own model. They get harder along the level:
+    - **Autocompleter** (the campus): a green tie. It throws one straight punch. The easiest kind.
+    - **Orchestrator** (the agent office, and one on the mountain path): the bigger agent that orchestrates the coders. It is a head taller than Daniel, with silver slicked-back hair, sunglasses, a headset with a violet boom mic, a long black coat over the suit and a violet tie.
+      - It does not materialize. It stands at its post and conducts the agents at their desks with both arms, like a conductor. When it sees Daniel, it turns on him with a notification ping and wants to fight. It stands still again when it loses him.
+      - It raises both fists high over its head, its lenses go red, and it slams them down. The slam shakes the screen and sends a short shockwave along the floor in front of it. Jump over the shockwave.
+      - Five health. It drops three Souls.
+    - **PR Spammer** (the server hall): a magenta tie. It throws a fast flurry of punches with both fists.
+      - Spammers do not materialize. They already stand at their posts between the racks, arms down. They turn on Daniel at the same range as an agent wakes, with a notification ping, and stand still again when they lose him.
+    - **Refactor Agent** (the underground forge and the mountain path): a lighter grey suit, broad shoulders and an orange tie. It raises its fist over its head and brings it down in a hammer blow.
   - It waits as a thin column of falling green code on the floor. When Daniel comes near, it boots with a rising chirp and materializes from the feet up, with a bright scan line at the edge.
   - It patrols with its arms down and turns at edges and walls. When it sees Daniel, it raises its fists into a guard and follows him.
   - **Lunge.** Near Daniel it pulls its fist back (the refactor agent raises it), its lenses go red and its earpiece beeps twice. Then it lunges forward with a whoosh and a thump and punches, with white speed lines behind the fist. Only the punch hurts. A dash goes through it, and a jump goes over it.
   - **Death burst.** When it dies, it bursts in the direction of the last hit: a spray of suit scraps, shirt bits and green code, with green and gold sparks and a short shake. The bits fall until they hit real ground, also below a ledge, and stay there for a few seconds. It powers down with a falling tone. The boss bursts twice as big, in coral, gold and dark oil.
   - After a lunge it drops its fists low to recover. That is the time to hit it.
-  - Three health.
+  - Three health. The Orchestrator has five.
 - **The Hallucinated Sun (boss).** A huge coral starburst, more than twice Daniel's height: twelve tapered rays of uneven length around a solid coral centre, with a dark outline. It is an original drawing that recalls an AI logo, not a copy of a real one. In its core glows a gold orb: the soul of open source. Gates close around its arena. It says "You're absolutely right." Before every attack it stops turning, its rays draw in and shudder, the ray tips and a slit in the core go red, and it beeps over a low synth groan:
   - It turns slowly while it drifts toward Daniel.
   - **Leap slam:** it leaps at Daniel, spinning, and lands with shockwaves along the floor.
@@ -222,7 +244,8 @@ Daniel's Souls is a desktop game. It has no touch controls. A click on the scree
   - When the horde is gone, the organ plays.
 - **A change of section cuts the old one.** When the music changes section (a rest, a death, the horde, the end or "Play again"), the notes of the old section fade out in a quarter of a second. Two songs never play at the same time.
 - The church organ flavour (a church organ with a pedal bass) stays in the intro and at the terminal.
-- The forge has its own small sounds: a soft anvil clink on each hammer blow near the smiths, a sizzle when Daniel falls into lava, a deep boom and rumble when the volcano erupts, and a low strain on each tug at the plug.
+- The forge has its own small sounds: a soft anvil clink on each hammer blow near the smiths, a sizzle when Daniel falls into lava, a low stone thud when he lands on a slab, a deep boom and rumble when the volcano erupts, and a low strain on each tug at the plug.
+- The trapdoor opens with a rising metal creak and a heavy clank.
 - The Soul pickup sound is the game's signature sound, like the coin sound in Mario, but it is not a coin:
   - It is Daniel singing: a short thin "bip", then a jump of an octave to a held "AAH". The held note scoops up into pitch and has an 8-bit vibrato.
   - The pitch comes from the chord that is playing, and the sound waits for the next 32nd note of the music, so the wait is very short.
@@ -246,7 +269,7 @@ Daniel's Souls is a desktop game. It has no touch controls. A click on the scree
 ## Daniel's lines
 
 - Daniel has only one line. When he punches a dark terminal on, he says "LGTM!".
-- He says nothing else: no catchphrases on pickups, and no lines for the Faith move, healing, the pool, the keycaps, the sword, the horde or getting his Souls back.
+- He says nothing else: no catchphrases on pickups, and no lines for the Nitro move, healing, the lava, the keycaps, the trapdoor, the sword, the horde or getting his Souls back.
 
 ## Owner decisions
 
@@ -375,3 +398,5 @@ Add new decisions here, with the date.
 - 2026-12-22: The map looked like the old one, with the same jumps and holes. The terrace, the office, the pool and the rooftops have a new layout.
 - 2026-12-22: At the end Daniel gets rid of the sword, jumps up and hangs from the plug to pull it out, so it looks like he really pulls it.
 - 2026-12-22: The horde had too much delay between waves. The agents come in faster, and the waves follow each other with almost no pause.
+- 2026-12-22: The map follows the owner's story (see "The story of the level"): the back yard behind The Forge HQ, the campus, the agent office indoors, the server hall, a trapdoor down into an underground forge with mountains inside, the mountain path where the volcano erupts, and the data center. A cable leads Daniel through all of it. The pool, the SHIP IT raft, the rubber ducks, the forge yard on the terrace and the HQ rooftops are gone. The lava pits, the smiths and the drifting platforms moved into the underground forge, where the platforms are slabs of cooled rock on a lava lake.
+- 2026-12-22: The agents in the office sit at their desks on Daniel's floor, drawn side-on in profile, and code like crazy. A new, bigger enemy, the Orchestrator, conducts them and fights Daniel when it sees him.

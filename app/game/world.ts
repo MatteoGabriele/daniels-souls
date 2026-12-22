@@ -1,15 +1,15 @@
-import { TILE, VIEW_WIDTH, WORLD_WIDTH } from './constants'
+import { TILE } from './constants'
+import { cameraRange } from './camera'
 import { createPlayer, createAgent, type Enemy, type Essence, type FloatingText, type NitroBlast, type Particle, type Player, type Shockwave, type Shot, type Smoke } from './entities'
 import type { Horde } from './horde'
 import type { HudState } from './hud'
 import type { TerminalFx } from './terminal'
 import type { Recovery } from './recovery'
 import type { Rise } from './rise'
-import type { Sink } from './sink'
 import { isBarrier } from './barriers'
 import { floorY, startSpot, terminals, agentSpawns, soulCaches, type Point } from './level'
 import type { Blocked } from './physics'
-import { createFloats, type PoolFloat } from './pool'
+import { createSlabs, type LavaSlab } from './slabs'
 import { maxHealth, type SaveState } from './state'
 
 export interface World {
@@ -27,15 +27,15 @@ export interface World {
   horde: Horde | null
   rise: Rise | null
   recovery: Recovery | null
-  sink: Sink | null
   terminalFx: TerminalFx | null
   unplug: number | null
-  floats: PoolFloat[]
+  slabs: LavaSlab[]
   gatesClosed: boolean
   blocked: Blocked
   beat: number
   cameraX: number
   shake: number
+  fade: number
   freeze: number
   clock: number
   timers: { toast: number; bubble: number; bossBubble: number }
@@ -44,7 +44,7 @@ export interface World {
 export function createWorld(save: SaveState, hud: HudState): World {
   const world: World = {
     save, hud, player: createPlayer({ x: 0, y: 0 }, maxHealth(save)), enemies: [], smokes: [], essences: [],
-    particles: [], waves: [], floaters: [], shots: [], blast: null, horde: null, rise: null, recovery: null, sink: null, terminalFx: null, unplug: null, floats: createFloats(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, freeze: 0,
+    particles: [], waves: [], floaters: [], shots: [], blast: null, horde: null, rise: null, recovery: null, terminalFx: null, unplug: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
     clock: 0, timers: { toast: 0, bubble: 0, bossBubble: 0 },
   }
   world.blocked = (col, row) => isBarrier(world, col, row)
@@ -62,10 +62,10 @@ export function resetLevel(world: World): void {
   world.shots = []
   world.blast = null
   world.recovery = null
-  world.sink = null
   world.horde = null
   world.gatesClosed = false
-  world.cameraX = Math.max(0, Math.min(WORLD_WIDTH - VIEW_WIDTH, world.player.x - 140))
+  const [min, max] = cameraRange(world.player.x)
+  world.cameraX = Math.max(min, Math.min(max, world.player.x - 140))
   world.hud.bossVisible = false
   world.hud.bossBubble.visible = false
 }

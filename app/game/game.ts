@@ -22,10 +22,10 @@ import { nearbyTerminal, nearbyPlace, updateInteractions } from './interactions'
 import { soulCaches } from './level'
 import { startDash, startHeal, updatePlayer } from './player'
 import { context2d } from './pixel'
-import { rideFloats, updateFloats } from './pool'
+import { rideSlabs, updateSlabs } from './slabs'
+import { openTrapdoor, updateDescent } from './trapdoor'
 import { isLightingTerminal, updateTerminalFx } from './terminal'
 import { updateRecovery } from './recovery'
-import { updateSink } from './sink'
 import { isRising, skipRise, startRise, updateRise } from './rise'
 import { startUnplug, updateUnplug } from './unplug'
 import { bakeScenery, renderWorld } from './render'
@@ -85,7 +85,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
       return
     }
     if (isRising(world) || isLightingTerminal(world)) {
-      updateFloats(world, dt)
+      updateSlabs(world, dt)
       updateEffects(world, dt)
       return
     }
@@ -93,18 +93,13 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
       world.freeze -= dt
       return
     }
-    updateFloats(world, dt)
-    if (world.sink) {
-      updateSink(world, dt)
-      updateEffects(world, dt)
-      if (world.player.dead) die()
-      return
-    }
+    updateSlabs(world, dt)
     const previousY = world.player.y
     updatePlayer(world, held, dt)
-    rideFloats(world, previousY)
+    rideSlabs(world, previousY)
     checkHeadStomp(world, held, previousY)
     updateAttack(world, dt)
+    updateDescent(world, dt)
     checkHazards(world)
     collectSouls(world)
     updateRecovery(world, dt)
@@ -150,8 +145,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
       save.lostForever += save.stash.amount
       messages.push(`${save.stash.amount} Souls lost forever.`)
     }
-    const fallSpot = world.sink ? world.player.safeSpot : world.player
-    save.stash = save.souls > 0 ? { x: fallSpot.x, y: fallSpot.y, amount: save.souls } : null
+    save.stash = save.souls > 0 ? { x: world.player.x, y: world.player.y, amount: save.souls } : null
     if (save.stash) messages.push('Your Souls wait where you fell.')
     save.souls = 0
     save.encore = 0
@@ -205,7 +199,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
   function press(action: Action): void {
     if (held.has(action) || hud.cinematic) return
     held.add(action)
-    if (hud.mode !== 'play' || world.player.dead || world.sink || world.unplug !== null || isRising(world) || isLightingTerminal(world)) return
+    if (hud.mode !== 'play' || world.player.dead || world.unplug !== null || isRising(world) || isLightingTerminal(world)) return
     const player = world.player
     if (action === 'jump') player.jumpBuffer = 0.12
     if (action === 'punch') {
@@ -222,11 +216,12 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     const place = nearbyPlace(world)
     if (place === 'terminal') askRest()
     if (place === 'plug') startUnplug(world)
+    if (place === 'trapdoor') openTrapdoor(world)
   }
 
   function pointerPunch(screenX: number): void {
     if (hud.mode !== 'play') return
-    if (hud.cinematic || world.sink || world.unplug !== null || isRising(world)) return
+    if (hud.cinematic || world.unplug !== null || isRising(world)) return
     const player = world.player
     if (player.attack) {
       queuePunch(world)

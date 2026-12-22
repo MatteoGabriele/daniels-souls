@@ -1,44 +1,41 @@
-import { ROWS, TILE, WORLD_HEIGHT } from '../constants'
-import { fillEllipse, fillRect, seededRandom } from '../pixel'
-import { drawAgentOffice } from './agentOffice'
-import { drawBunting } from './hackProps'
-import { drawDataCenter } from './dataCenter'
+import { ROWS, TILE } from '../constants'
+import { HQ_DOOR_COL, UNDERGROUND_X } from '../level'
+import { fillRect, seededRandom } from '../pixel'
 
 type Ctx = CanvasRenderingContext2D
 
 const FLOOR = (ROWS - 2) * TILE
+const ROOF_Y = 32
+export const CEILING_Y = 46
 const CONCRETE = { wall: '#c4c8d2', shade: '#a4a8b4', line: '#8c909c' }
 const METAL = { cap: '#3a3e4a', light: '#6a7080', dark: '#24262e' }
 const GLASS = { dark: '#16203a', frame: '#2a3040', glare: '#2e4468' }
 const SCREEN_LIGHTS = ['#9ad0ff', '#ffd890', '#b48cff', '#00dc82']
 const LEAVES = ['#2e6a34', '#3e8a40', '#4aa04a']
+const DOOR_X = HQ_DOOR_COL * TILE
+const DOOR_TOP = 7 * TILE
 
 export function drawHeadquarters(ctx: Ctx): void {
-  drawOffice(ctx, 16 * TILE, 17 * TILE, 34, 3)
+  drawFacade(ctx, 16 * TILE + 8, DOOR_X)
   drawSignBoard(ctx, 16 * TILE + 18, 36, 118, 14)
-  drawOfficePavilion(ctx)
-  drawLowWall(ctx, 77 * TILE, 79 * TILE)
-  drawLowWall(ctx, 90 * TILE, 147 * TILE)
-  drawCoolingUnit(ctx, 148 * TILE, 40, 26)
-  drawCoolingUnit(ctx, 157 * TILE + 4, 54, 12)
-  drawCoolingUnit(ctx, 173 * TILE, 30, 12)
-  drawDataCenter(ctx)
+  drawShell(ctx)
 }
 
-function drawRoofCap(ctx: Ctx, left: number, width: number, top: number): void {
-  fillRect(ctx, METAL.cap, left - 2, top - 4, width + 4, 4)
-  fillRect(ctx, METAL.light, left - 2, top - 4, width + 4, 1)
-  fillRect(ctx, METAL.dark, left - 2, top, width + 4, 1)
+function drawRoofCap(ctx: Ctx, left: number, width: number): void {
+  fillRect(ctx, METAL.cap, left - 2, ROOF_Y - 4, width + 4, 4)
+  fillRect(ctx, METAL.light, left - 2, ROOF_Y - 4, width + 4, 1)
+  fillRect(ctx, METAL.dark, left - 2, ROOF_Y, width + 4, 1)
 }
 
-function drawOffice(ctx: Ctx, left: number, width: number, top: number, seed: number): void {
-  fillRect(ctx, CONCRETE.wall, left, top, width, WORLD_HEIGHT - top)
-  fillRect(ctx, CONCRETE.shade, left, top, width, 2)
-  for (let x = left + 40; x < left + width; x += 48) fillRect(ctx, CONCRETE.line, x, top, 1, FLOOR - top)
-  drawRoofCap(ctx, left, width, top)
-  const random = seededRandom(seed)
-  for (let y = top + 22; y + 18 < FLOOR - 24; y += 30) drawWindowBand(ctx, left + 8, width - 16, y, random)
-  drawPlanters(ctx, left, top, width, seed)
+function drawFacade(ctx: Ctx, left: number, right: number): void {
+  const width = right - left
+  fillRect(ctx, CONCRETE.wall, left, ROOF_Y, width, FLOOR - ROOF_Y)
+  fillRect(ctx, CONCRETE.shade, left, ROOF_Y, width, 2)
+  for (let x = left + 40; x < right; x += 48) fillRect(ctx, CONCRETE.line, x, ROOF_Y, 1, FLOOR - ROOF_Y)
+  drawRoofCap(ctx, left, width)
+  const random = seededRandom(3)
+  for (let y = ROOF_Y + 22; y + 18 < FLOOR - 24; y += 30) drawWindowBand(ctx, left + 8, width - 16, y, random)
+  drawPlanters(ctx, left, width, 4)
 }
 
 function drawWindowBand(ctx: Ctx, left: number, width: number, y: number, random: () => number): void {
@@ -55,11 +52,11 @@ function drawWindowBand(ctx: Ctx, left: number, width: number, y: number, random
   fillRect(ctx, CONCRETE.line, left - 2, y + 17, width + 4, 2)
 }
 
-function drawPlanters(ctx: Ctx, left: number, top: number, width: number, seed: number): void {
-  const random = seededRandom(seed + 1)
+function drawPlanters(ctx: Ctx, left: number, width: number, seed: number): void {
+  const random = seededRandom(seed)
   for (let i = 0; i < width / 4; i++) {
     const x = left + random() * width
-    const y = top - 6 - random() * 3
+    const y = ROOF_Y - 6 - random() * 3
     fillRect(ctx, LEAVES[i % LEAVES.length] ?? '#3a8a3a', x, y, 2, 2)
   }
 }
@@ -69,36 +66,32 @@ function drawSignBoard(ctx: Ctx, x: number, y: number, width: number, height: nu
   fillRect(ctx, '#30363d', x, y, width, 1)
 }
 
-function drawOfficePavilion(ctx: Ctx): void {
-  const left = 78 * TILE
-  const right = 91 * TILE
-  drawAgentOffice(ctx)
-  for (const x of [left, right - 4]) fillRect(ctx, METAL.light, x, 30, 3, FLOOR - 30)
-  fillRect(ctx, METAL.cap, left - 8, 26, right - left + 16, 5)
-  fillRect(ctx, METAL.light, left - 8, 26, right - left + 16, 1)
-  fillRect(ctx, '#7ae8ff', left - 6, 31, right - left + 12, 1)
-  drawBunting(ctx, right + 4, 112 * TILE, 30)
+function drawShell(ctx: Ctx): void {
+  const width = UNDERGROUND_X - DOOR_X
+  fillRect(ctx, CONCRETE.wall, DOOR_X, ROOF_Y, width, CEILING_Y - ROOF_Y - 4)
+  fillRect(ctx, CONCRETE.shade, DOOR_X, ROOF_Y, width, 2)
+  fillRect(ctx, CONCRETE.line, DOOR_X, CEILING_Y - 5, width, 1)
+  fillRect(ctx, '#14161e', DOOR_X, CEILING_Y - 4, width, 4)
+  drawRoofCap(ctx, DOOR_X, width)
+  drawPlanters(ctx, DOOR_X, width, 9)
+  for (let x = DOOR_X + 60; x < UNDERGROUND_X - 40; x += 160) drawRoofVent(ctx, x)
+  drawDoorway(ctx)
 }
 
-function drawLowWall(ctx: Ctx, left: number, right: number): void {
-  const top = FLOOR - 34
-  fillRect(ctx, CONCRETE.wall, left, top, right - left, 34)
-  fillRect(ctx, METAL.cap, left, top - 2, right - left, 3)
-  fillRect(ctx, METAL.light, left, top - 2, right - left, 1)
-  for (let x = left + 6; x < right; x += 22) fillRect(ctx, GLASS.dark, x, top + 10, 12, 8)
-  for (let x = left; x < right; x += 4) fillRect(ctx, x % 8 ? '#3a8ac0' : CONCRETE.wall, x, top + 26, 4, 2)
-  drawPlanters(ctx, left, top + 2, right - left, 5)
+function drawRoofVent(ctx: Ctx, x: number): void {
+  fillRect(ctx, '#8a8e9a', x, ROOF_Y - 14, 18, 10)
+  fillRect(ctx, METAL.cap, x - 1, ROOF_Y - 16, 20, 2)
+  for (let y = ROOF_Y - 12; y < ROOF_Y - 5; y += 2) fillRect(ctx, '#5a5e6a', x + 2, y, 14, 1)
 }
 
-function drawCoolingUnit(ctx: Ctx, x: number, top: number, width: number): void {
-  fillRect(ctx, '#8a8e9a', x, top, width, FLOOR - top)
-  fillRect(ctx, '#6a6e7a', x + width - 3, top, 3, FLOOR - top)
-  fillRect(ctx, METAL.cap, x - 2, top - 4, width + 4, 4)
-  fillRect(ctx, METAL.light, x - 2, top - 4, width + 4, 1)
-  for (let y = top + 4; y < top + 22; y += 3) fillRect(ctx, '#5a5e6a', x + 2, y, width - 6, 1)
-  if (width < 20) return
-  fillEllipse(ctx, x + width / 2 - 1, top + 34, 7, 7, '#4a4e5a')
-  fillEllipse(ctx, x + width / 2 - 1, top + 34, 5, 5, '#2a2e38')
-  fillRect(ctx, '#6a6e7a', x + width / 2 - 6, top + 34, 10, 1)
-  fillRect(ctx, '#6a6e7a', x + width / 2 - 1, top + 29, 1, 10)
+function drawDoorway(ctx: Ctx): void {
+  fillRect(ctx, '#2a3040', DOOR_X, DOOR_TOP, TILE, FLOOR - DOOR_TOP)
+  fillRect(ctx, '#3a4256', DOOR_X, DOOR_TOP, TILE, 2)
+  fillRect(ctx, METAL.dark, DOOR_X - 3, DOOR_TOP, 3, FLOOR - DOOR_TOP)
+  fillRect(ctx, '#7ae8ff', DOOR_X - 2, DOOR_TOP + 2, 1, FLOOR - DOOR_TOP - 2)
+  fillRect(ctx, METAL.dark, DOOR_X - 3, DOOR_TOP - 2, 22, 2)
+  fillRect(ctx, '#1e2a40', DOOR_X + 16, DOOR_TOP, 10, FLOOR - DOOR_TOP)
+  fillRect(ctx, '#3a5a80', DOOR_X + 17, DOOR_TOP + 2, 1, 20)
+  fillRect(ctx, METAL.light, DOOR_X + 16, DOOR_TOP, 10, 1)
+  fillRect(ctx, METAL.light, DOOR_X + 25, DOOR_TOP, 1, FLOOR - DOOR_TOP)
 }

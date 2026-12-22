@@ -1,20 +1,14 @@
 import { sounds } from './audio/sounds'
 import { ROWS, TILE, WORLD_HEIGHT } from './constants'
-import { isLava, isWater, LAVA_Y, tileAt, WATER_Y } from './level'
+import { isLava, LAVA_Y, tileAt } from './level'
 import { fallBackToSafety } from './safety'
-import { startSink } from './sink'
 import { showToast, type World } from './world'
 
 const RIM_GRACE = 3
-const SPLASH_COLORS = ['#ffffff', '#8fe8ff', '#4ac0e0']
 const LAVA_COLORS = ['#ffe08a', '#ff9a2a', '#ff5a1a', '#5a4a4a']
 
 export function checkHazards(world: World): void {
   const player = world.player
-  if (isWater(Math.floor(player.x / TILE)) && player.y > WATER_Y + 4) {
-    fallInPool(world)
-    return
-  }
   if (isLava(Math.floor(player.x / TILE)) && player.y > LAVA_Y + 2) {
     fallInLava(world)
     return
@@ -52,19 +46,6 @@ function hurtOnKeycaps(world: World): void {
   world.shake = 3
   sounds.hurt()
   if (player.health <= 0) player.dead = true
-}
-
-function fallInPool(world: World): void {
-  const x = world.player.x
-  for (let i = 0; i < 26; i++) {
-    world.particles.push({
-      x: x + (Math.random() - 0.5) * 10, y: WATER_Y, vx: (Math.random() - 0.5) * 100, vy: -70 - Math.random() * 130,
-      life: 0.6 + Math.random() * 0.4, color: SPLASH_COLORS[i % SPLASH_COLORS.length] ?? '#fff', gravity: 520, floor: null, size: 1,
-    })
-  }
-  sounds.splash()
-  startSink(world)
-  showToast(world, 'The pizza is free. The pool is not.')
 }
 
 function fallInLava(world: World): void {

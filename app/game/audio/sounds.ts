@@ -59,11 +59,6 @@ export const sounds = {
   agentSwarm: () => playNow((t) => {
     for (let i = 0; i < 3; i++) beeps(t + i * 0.2, [76 + i * 2, 81 + i * 2, 76 + i * 2], 0.05, 0.03)
   }),
-  splash: () => playNow((t) => {
-    noise(t, 0.45, 0.3)
-    tone('triangle', 300, 60, t, 0.35, 0.12, undefined, { slide: 0.3 })
-    for (let i = 0; i < 4; i++) tone(0.5, note(76 + i * 3), note(70 + i * 3), t + 0.12 + i * 0.06, 0.06, 0.03)
-  }),
   lavaBurn: () => playNow((t) => {
     noise(t, 0.6, 0.22, false)
     noise(t, 0.3, 0.2, true)
@@ -86,7 +81,16 @@ export const sounds = {
     tone(0.5, 140, 90, t, 0.18, 0.05, undefined, { slide: 0.18, vibrato: 12, vibratoRate: 30 })
     noise(t, 0.05, 0.1, false)
   }),
-  floatSqueak: () => playNow((t) => tone(0.25, note(74), note(81), t, 0.12, 0.04, undefined, { slide: 0.1, vibrato: 30, vibratoRate: 30 })),
+  slabLand: () => playNow((t) => {
+    tone('triangle', 120, 70, t, 0.14, 0.1)
+    noise(t, 0.06, 0.08, true)
+  }),
+  hatch: () => playNow((t) => {
+    tone(0.25, 180, 260, t, 0.35, 0.03, undefined, { slide: 0.3, vibrato: 14, vibratoRate: 22 })
+    kick(t + 0.32, undefined, 0.6)
+    noise(t + 0.32, 0.12, 0.2, false)
+    tone('triangle', 110, 60, t + 0.32, 0.25, 0.1)
+  }),
   hurt: () => playNow((t) => {
     tone(0.5, 330, 110, t, 0.22, 0.1)
     noise(t, 0.08, 0.15, true)

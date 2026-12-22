@@ -3,7 +3,7 @@ import { TILE } from './constants'
 import { floorY } from './level'
 import type { World } from './world'
 
-const COL = 42
+const COL = 124
 
 export const FORGE = {
   floor: floorY(COL),

@@ -4,7 +4,7 @@ import { TILE, WORLD_HEIGHT } from './constants'
 import { setState } from './enemies'
 import type { Enemy } from './entities'
 import { boxOf, hasFloorAhead, isSolid, overlaps, stepBody, type Box } from './physics'
-import { standsAtPost } from './agentModels'
+import { isOrchestrator, standsAtPost } from './agentModels'
 import type { World } from './world'
 
 const WAKE_RANGE = 64
@@ -13,8 +13,12 @@ const SPOT_RANGE = 110
 const LUNGE_RANGE = 46
 const FIST_REACH = 12
 
-const windupTime = (enemy: Enemy) => (enemy.hunting ? 0.45 : 0.6)
-const lungeSpeed = (enemy: Enemy) => (enemy.hunting ? 190 : 165)
+const SLAM_WAVE_LIFE = 0.6
+const SLAM_WINDUP = 0.75
+const SLAM_STEP = 40
+
+const windupTime = (enemy: Enemy) => (isOrchestrator(enemy.model) ? SLAM_WINDUP : enemy.hunting ? 0.45 : 0.6)
+const lungeSpeed = (enemy: Enemy) => (isOrchestrator(enemy.model) ? SLAM_STEP : enemy.hunting ? 190 : 165)
 const chaseSpeed = (enemy: Enemy) => (enemy.hunting ? 46 : 32)
 
 export const isAwake = (enemy: Enemy) => enemy.state !== 'dormant' && enemy.state !== 'rise'
@@ -65,6 +69,7 @@ export function updateAgent(world: World, enemy: Enemy, dt: number): void {
       if (enemy.timer <= 0) {
         setState(enemy, 'charge', 0.28, sounds.agentPunch)
         enemy.struckPlayer = false
+        if (isOrchestrator(enemy.model)) slam(world, enemy)
       }
       break
     case 'charge':
@@ -95,6 +100,12 @@ export function updateAgent(world: World, enemy: Enemy, dt: number): void {
   }
   stepBody(enemy, dt, world.blocked)
   if (enemy.y > WORLD_HEIGHT + 40) enemy.dead = true
+}
+
+function slam(world: World, enemy: Enemy): void {
+  world.shake = Math.max(world.shake, 3)
+  sounds.slam()
+  world.waves.push({ x: enemy.x + enemy.facing * 10, y: enemy.y, direction: enemy.facing, time: 0, life: SLAM_WAVE_LIFE, friendly: false, struck: new Set() })
 }
 
 function chase(world: World, enemy: Enemy, dx: number, dy: number): void {
