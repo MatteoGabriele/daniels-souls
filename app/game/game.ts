@@ -23,7 +23,8 @@ import { context2d } from './pixel'
 import { rideFloats, updateFloats } from './pool'
 import { isLightingJukebox, updateJukeboxFx } from './jukebox'
 import { updateRecovery } from './recovery'
-import { isRising, startRise, updateRise } from './rise'
+import { updateSink } from './sink'
+import { isRising, skipRise, startRise, updateRise } from './rise'
 import { bakeScenery, renderWorld } from './render'
 import { createSaveState, encoreGoal, maxHealth, UPGRADES, upgradeCost, type UpgradeId } from './state'
 import { createWorld, resetLevel, showToast, type World } from './world'
@@ -33,6 +34,7 @@ const DEATH_PAUSE = 2.6
 
 export interface Game {
   press: (action: Action) => void
+  skipIntro: () => void
   release: (action: Action) => void
   pointerPunch: (screenX: number) => void
   begin: () => void
@@ -84,6 +86,12 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
       return
     }
     updateFloats(world, dt)
+    if (world.sink) {
+      updateSink(world, dt)
+      updateEffects(world, dt)
+      if (world.player.dead) die()
+      return
+    }
     const previousY = world.player.y
     updatePlayer(world, held, dt)
     rideFloats(world, previousY)
@@ -132,7 +140,8 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
       save.lostForever += save.stash.amount
       messages.push(`${save.stash.amount} Souls lost forever.`)
     }
-    save.stash = save.souls > 0 ? { x: world.player.x, y: world.player.y, amount: save.souls } : null
+    const fallSpot = world.sink ? world.player.safeSpot : world.player
+    save.stash = save.souls > 0 ? { x: fallSpot.x, y: fallSpot.y, amount: save.souls } : null
     if (save.stash) messages.push('Your Souls wait where you fell.')
     save.souls = 0
     save.encore = 0
@@ -187,7 +196,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
   function press(action: Action): void {
     if (held.has(action) || hud.cinematic) return
     held.add(action)
-    if (hud.mode !== 'play' || world.player.dead || isRising(world) || isLightingJukebox(world)) return
+    if (hud.mode !== 'play' || world.player.dead || world.sink || isRising(world) || isLightingJukebox(world)) return
     const player = world.player
     if (action === 'jump') player.jumpBuffer = 0.12
     if (action === 'punch') {
@@ -208,7 +217,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
 
   function pointerPunch(screenX: number): void {
     if (hud.mode !== 'play') return
-    if (hud.cinematic || isRising(world)) return
+    if (hud.cinematic || world.sink || isRising(world)) return
     const player = world.player
     if (player.attack) {
       queuePunch(world)
@@ -234,7 +243,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
 
   function closeMenu(): void {
     hud.mode = 'play'
-    setMusicSection('main')
+    queueMusicSection('main')
   }
 
   function playStoryMusic(): void {
@@ -249,7 +258,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     initAudio()
     startMusic()
     setMusicPaused(false)
-    if (firstTime) queueMusicSection('intro')
+    if (firstTime) queueMusicSection('organ')
     hud.mode = 'play'
     lastTime = performance.now()
     if (firstTime) startRise(world, true)
@@ -264,7 +273,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
 
   function restart(): void {
     world = createWorld(createSaveState(), hud)
-    setMusicSection('intro')
+    setMusicSection('organ')
     hud.mode = 'play'
     startRise(world, true)
   }
@@ -283,6 +292,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
 
   return {
     press,
+    skipIntro: () => skipRise(world),
     release: (action) => held.delete(action),
     pointerPunch,
     begin,

@@ -4,16 +4,15 @@ export type Outfit = 'rag' | 'swimmer' | 'floater' | 'bartender'
 export type ShotKind = 'bone' | 'martini'
 
 export interface OutfitTraits {
-  shield: boolean
   ranged: boolean
   shot: ShotKind
 }
 
 export const OUTFIT_TRAITS: Record<Outfit, OutfitTraits> = {
-  rag: { shield: true, ranged: false, shot: 'bone' },
-  swimmer: { shield: false, ranged: false, shot: 'bone' },
-  floater: { shield: true, ranged: false, shot: 'bone' },
-  bartender: { shield: false, ranged: true, shot: 'martini' },
+  rag: { ranged: false, shot: 'bone' },
+  swimmer: { ranged: false, shot: 'bone' },
+  floater: { ranged: false, shot: 'bone' },
+  bartender: { ranged: true, shot: 'martini' },
 }
 
 export const AREA_OUTFITS: Record<Area, Outfit> = {

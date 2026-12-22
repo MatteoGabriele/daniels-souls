@@ -29,6 +29,7 @@ watch(
   <div class="hud" :class="{ cinematic: hud.cinematic }">
     <i class="bar top" aria-hidden="true" />
     <i class="bar bottom" aria-hidden="true" />
+    <small class="skip">Press S to skip</small>
     <p class="caption" :class="{ on: hud.caption }" aria-live="polite">{{ hud.caption }}</p>
     <div class="vitals">
       <div class="hearts" :aria-label="`${hud.health} of ${hud.maxHealth} hearts`">
@@ -266,6 +267,22 @@ watch(
 
 .caption.on {
   opacity: 1;
+}
+
+.skip {
+  position: absolute;
+  left: 6cqw;
+  bottom: 3.6%;
+  font: max(10px, 1.6cqw) VT323, monospace;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #c9b48f;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.cinematic .skip {
+  opacity: 0.6;
 }
 
 .toast {

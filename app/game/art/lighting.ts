@@ -11,7 +11,18 @@ interface Light {
   tint: [number, number, number]
 }
 
+interface DarkZone {
+  from: number
+  to: number
+}
+
 const SUNSET_LIGHT = 0.32
+const DARK_LIGHT = 0.14
+const DARK_EDGE = 6 * TILE
+const DARK_ZONES: DarkZone[] = [
+  { from: 38 * TILE, to: 72 * TILE },
+  { from: 146 * TILE, to: 174 * TILE },
+]
 const MAX_LIGHT = 0.95
 const SUNSET_TINT: [number, number, number] = [12, 4, 26]
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
@@ -33,16 +44,27 @@ export function applyLighting(ctx: CanvasRenderingContext2D, width: number, heig
   const image = ctx.getImageData(0, 0, width, height)
   const light = new Float32Array(width * height)
   const tint = new Float32Array(width * height * 3)
+  const ambient = Array.from({ length: width }, (_, x) => 1 - darkness(x) * (1 - DARK_LIGHT / SUNSET_LIGHT))
   for (let i = 0; i < light.length; i++) {
     const y = Math.floor(i / width)
-    light[i] = SUNSET_LIGHT + (y / height) * 0.08
-    tint[i * 3] = SUNSET_TINT[0]
-    tint[i * 3 + 1] = SUNSET_TINT[1]
-    tint[i * 3 + 2] = SUNSET_TINT[2]
+    const scale = ambient[i % width] ?? 1
+    light[i] = (SUNSET_LIGHT + (y / height) * 0.08) * scale
+    tint[i * 3] = SUNSET_TINT[0] * scale
+    tint[i * 3 + 1] = SUNSET_TINT[1] * scale
+    tint[i * 3 + 2] = SUNSET_TINT[2] * scale
   }
   for (const source of LIGHTS) addLight(source, light, tint, width, height)
   shade(image.data, light, tint, width)
   ctx.putImageData(image, 0, 0)
+}
+
+function darkness(x: number): number {
+  let amount = 0
+  for (const zone of DARK_ZONES) {
+    const inside = Math.min(x - zone.from, zone.to - x) / DARK_EDGE
+    amount = Math.max(amount, Math.min(1, Math.max(0, inside)))
+  }
+  return amount
 }
 
 function addLight(source: Light, light: Float32Array, tint: Float32Array, width: number, height: number): void {

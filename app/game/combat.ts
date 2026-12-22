@@ -6,7 +6,7 @@ import type { Attack, Enemy, Essence, Shockwave } from './entities'
 import { arena } from './level'
 import { attackProgress, attackStyle } from './attacks'
 import { boxOf, overlaps, type Box } from './physics'
-import { blocksFrom, isAwake } from './skeleton'
+import { isAwake } from './skeleton'
 import { cutShots } from './shots'
 import { splatter } from './splatter'
 import { encoreGoal, punchDamage } from './state'
@@ -71,15 +71,6 @@ function finishStrike(world: World, attack: Attack): void {
   if (world.save.hasSword && attack.combo === 2 && world.player.onGround) cleaveImpact(world)
 }
 
-function blockPunch(world: World, enemy: Enemy): void {
-  const player = world.player
-  player.vx = -player.facing * 110
-  world.shake = Math.max(world.shake, 2)
-  world.freeze = Math.max(world.freeze, 0.04)
-  burst(world, enemy.x + enemy.facing * 6, enemy.y - 10, '#ffe9a8', 6, 90)
-  sounds.shieldBlock()
-}
-
 const comboDamage = (world: World, attack: Attack) => punchDamage(world.save) * attackStyle(world.save).damage * (attack.combo === 2 ? 1.5 : 1)
 
 function strikeEnemies(world: World, attack: Attack, hitbox: Box): void {
@@ -88,10 +79,6 @@ function strikeEnemies(world: World, attack: Attack, hitbox: Box): void {
   for (const enemy of world.enemies) {
     if (enemy.dead || !isAwake(enemy) || attack.struck.has(enemy) || !overlaps(hitbox, boxOf(enemy))) continue
     attack.struck.add(enemy)
-    if (!world.save.hasSword && blocksFrom(enemy, player.x)) {
-      blockPunch(world, enemy)
-      continue
-    }
     if (world.save.hasSword) slashMark(world, enemy, attack.combo)
     damageEnemy(world, enemy, comboDamage(world, attack), player.facing, attack.combo === 2 ? style.finisherKnockback : style.knockback)
   }

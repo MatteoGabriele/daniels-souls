@@ -6,7 +6,7 @@ import { STEP, STEPS_PER_BAR } from './tempo'
 import { timpani } from './timpani'
 import { playVoiceLayers } from './voiceLayers'
 
-export const MAIN_BARS: ChordName[] = [
+export const LAMENT_BARS: ChordName[] = [
   'Em', 'EmOverDs', 'EmOverD', 'Csm7b5', 'C', 'Am', 'B7', 'B7',
   'C', 'Am', 'F', 'B7', 'Em', 'C', 'F', 'B7',
 ]
@@ -33,13 +33,13 @@ const MELODY: Phrase[] = [
 const HARP_ORDER = [0, 2, 1, 3, 2, 4, 3, 1]
 const BELL_BARS = [0, 12]
 const TIMPANI_BARS = [0, 4, 8, 12]
-const ROLL_BAR = MAIN_BARS.length - 1
+const ROLL_BAR = LAMENT_BARS.length - 1
 const CHOIR_FROM = 8
 const BAR_LENGTH = STEP * STEPS_PER_BAR
 
-export function playLevelSong(time: number, position: SongPosition): void {
+export function playLamentSong(time: number, position: SongPosition): void {
   const { step, bar, loop, voiceLevel, output, echo } = position
-  const chord = chordFor(MAIN_BARS, bar)
+  const chord = chordFor(LAMENT_BARS, bar)
   const sparse = loop % 2 === 1 && bar < CHOIR_FROM && voiceLevel < 0.75
 
   playVoiceLayers({ time, step, chord, level: voiceLevel, output, echo })

@@ -8,7 +8,7 @@ export interface Rise extends Point {
   story: boolean
 }
 
-export const TOMB = { crackA: 0.5, crackB: 1, shatter: 1.4, stand: 2, story: 5.2 }
+export const TOMB = { crackA: 0.5, crackB: 1, shatter: 1.4, stand: 2, story: 3.2 }
 
 const STORY_LEAD = 8.8
 const RESPAWN_LEAD = 0.3
@@ -19,7 +19,7 @@ const CAPTIONS: [time: number, text: string][] = [
   [4.4, ''],
   [4.9, 'The drinks were free. The price was his soul.'],
   [8.4, ''],
-  [STORY_LEAD + TOMB.stand, 'Rise. Take it back.'],
+  [STORY_LEAD + TOMB.shatter, 'Rise. Take it back.'],
 ]
 
 export function startRise(world: World, story: boolean): void {
@@ -28,6 +28,14 @@ export function startRise(world: World, story: boolean): void {
   world.player.facing = 1
   world.player.invulnerable = 0
   world.hud.cinematic = story
+}
+
+export function skipRise(world: World): void {
+  const rise = world.rise
+  if (!rise?.story || tombTime(rise) >= TOMB.story) return
+  rise.time = rise.lead + TOMB.story
+  world.hud.cinematic = false
+  world.hud.caption = ''
 }
 
 export const tombTime = (rise: Rise) => rise.time - rise.lead

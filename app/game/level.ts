@@ -34,7 +34,10 @@ function platform(from: number, to: number, row: number): void {
   for (let col = from; col <= to; col++) setTile(col, row, '=')
 }
 
+export const glassStrips: { from: number; to: number }[] = []
+
 function brokenGlass(from: number, to: number, groundHeight: number): void {
+  glassStrips.push({ from, to })
   for (let col = from; col <= to; col++) setTile(col, ROWS - groundHeight - 1, '^')
 }
 
@@ -62,6 +65,7 @@ water(116, 125)
 ground(126, 127, 2)
 water(128, 137)
 ground(138, 146, 2)
+brokenGlass(142, 143, 2)
 
 ground(147, 150, 3)
 ground(151, 154, 4)
@@ -70,6 +74,7 @@ platform(160, 161, 6)
 platform(163, 164, 5)
 ground(165, 176, 5)
 platform(168, 171, 2)
+brokenGlass(173, 174, 5)
 
 ground(177, 227, 2)
 ground(227, 227, 12)
@@ -130,10 +135,13 @@ export const signs: Sign[] = [
   [78, 'Land on a head to stomp it. Hold jump to bounce higher.'],
   [104, 'Broken glass ahead. Jump over it: landing on it hurts.'],
   [114, 'The pool. Jump across on the floats. A fall costs one heart.'],
-  [139, 'These ones carry shields. Shields block from the front: stomp them, or hit from behind.'],
   [165, 'Something glitters up there. Too high, for now.'],
   [177, 'Behind the shutter, something golden hums.'],
 ].map(([col, text]) => ({ ...atColumn(Number(col)), text: String(text) }))
+
+export function signNear(point: Point): Sign | undefined {
+  return signs.find((sign) => Math.abs(point.x - sign.x) < 18 && Math.abs(point.y - sign.y) < 32)
+}
 
 export const arena = { left: 178, right: 206 }
 

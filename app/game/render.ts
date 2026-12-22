@@ -7,14 +7,16 @@ import { drawShot } from './art/skeleton'
 import { drawDroppedSword } from './art/sword'
 import { drawGrave, drawRisingGeorge } from './art/grave'
 import { drawRecovery } from './art/recovery'
+import { drawSinkingGeorge } from './art/sinking'
 import { drawJukeboxState } from './art/jukebox'
 import { drawJukeboxPunch } from './art/jukeboxPunch'
 import { drawPoolDeckLights } from './art/poolDeckLights'
+import { drawTipMark } from './art/tipMark'
 import { isLightingJukebox, isLit } from './jukebox'
 import { bakeWorld } from './art/world'
 import type { View } from './camera'
 import { ROWS, TILE, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
-import { arena, exitDoor, jukeboxes, signs, YARD_END } from './level'
+import { arena, exitDoor, jukeboxes, signNear, signs, YARD_END } from './level'
 import { addGlow, drawText, fillRect } from './pixel'
 import { isRising } from './rise'
 import type { World } from './world'
@@ -53,7 +55,8 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   if (drop) drawDroppedSword(ctx, drop, world.clock)
   drawGrave(ctx, world.rise)
   const look = lookOf(world.save.hasSword)
-  if (world.rise && isRising(world)) drawRisingGeorge(ctx, world.rise, look)
+  if (world.sink) drawSinkingGeorge(ctx, world.sink, look, world.clock)
+  else if (world.rise && isRising(world)) drawRisingGeorge(ctx, world.rise, look)
   else if (world.jukeboxFx && isLightingJukebox(world) && !world.save.hasSword) drawJukeboxPunch(ctx, world.player, world.jukeboxFx)
   else drawPlayer(ctx, world.player, world.clock, world.save.hasSword)
   for (const shot of world.shots) drawShot(ctx, shot)
@@ -100,7 +103,8 @@ function drawSignsAndLights(ctx: Ctx, world: World): void {
   drawText(ctx, 'POOL', 122 * TILE, 46, '#c8f6ff', 2)
   addGlow(ctx, 'rgba(80,220,255,.3)', 122 * TILE + 15, 50, 24, 0.6)
   drawPoolDeckLights(ctx, clock)
-  for (const sign of signs) drawTipMark(ctx, sign.x, sign.y)
+  const reading = signNear(world.player)
+  signs.forEach((sign, i) => drawTipMark(ctx, sign, i, clock, sign === reading))
   jukeboxes.forEach((box, i) => {
     drawJukeboxState(ctx, box, isLit(world.save, i), clock, world.jukeboxFx?.index === i ? world.jukeboxFx : null)
   })
@@ -108,14 +112,6 @@ function drawSignsAndLights(ctx: Ctx, world: World): void {
     fillRect(ctx, '#06030a', exitDoor.x - 9, exitDoor.y - 28, 18, 28)
     addGlow(ctx, 'rgba(140,170,255,.5)', exitDoor.x, exitDoor.y - 14, 26)
   }
-}
-
-const TIP_MARK = [-9, -7, -5, 5, 7, 9]
-
-function drawTipMark(ctx: Ctx, x: number, floor: number): void {
-  for (const dx of TIP_MARK) fillRect(ctx, '#e8dcc0', x + dx, floor - 1, 1, 1)
-  fillRect(ctx, '#e8dcc0', x - 1, floor - 2, 3, 1)
-  fillRect(ctx, '#e8dcc0', x, floor - 3, 1, 1)
 }
 
 function drawGates(ctx: Ctx, world: World): void {

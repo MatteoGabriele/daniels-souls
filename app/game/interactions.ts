@@ -4,7 +4,7 @@ import { TILE } from './constants'
 import { createBoneKing } from './entities'
 import { startHorde } from './horde'
 import { autoLightJukebox, isLit } from './jukebox'
-import { arena, exitDoor, jukeboxes, signs } from './level'
+import { arena, exitDoor, jukeboxes, signNear } from './level'
 import { isAwake } from './skeleton'
 import { showToast, type World } from './world'
 
@@ -64,5 +64,5 @@ function tipText(world: World): string {
   const player = world.player
   const danger = world.enemies.some((enemy) => !enemy.dead && isAwake(enemy) && Math.abs(enemy.x - player.x) < TIP_SAFE_RANGE)
   if (danger) return ''
-  return signs.find((sign) => Math.abs(player.x - sign.x) < 18 && Math.abs(player.y - sign.y) < 32)?.text ?? ''
+  return signNear(player)?.text ?? ''
 }

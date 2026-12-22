@@ -1,8 +1,11 @@
 import { sounds } from './audio/sounds'
 import { ROWS, TILE, WORLD_HEIGHT } from './constants'
 import { isWater, tileAt, WATER_Y } from './level'
-import { burst, showToast, type World } from './world'
+import { fallBackToSafety } from './safety'
+import { startSink } from './sink'
+import { showToast, type World } from './world'
 
+const RIM_GRACE = 3
 const SPLASH_COLORS = ['#ffffff', '#8fe8ff', '#4ac0e0']
 
 export function checkHazards(world: World): void {
@@ -12,12 +15,13 @@ export function checkHazards(world: World): void {
     return
   }
   const row = Math.floor((player.y - 4) / TILE)
-  const left = Math.floor((player.x - 2) / TILE)
-  const right = Math.floor((player.x + 2) / TILE)
-  const leftGlass = row >= 0 && row < ROWS && tileAt(left, row) === '^'
-  const rightGlass = row >= 0 && row < ROWS && tileAt(right, row) === '^'
-  if (player.onGround && leftGlass !== rightGlass) stopAtGlass(world, rightGlass ? right * TILE - 3 : (left + 1) * TILE + 2)
-  else if (leftGlass || rightGlass) cutOnGlass(world)
+  const glassAt = (x: number) => row >= 0 && row < ROWS && tileAt(Math.floor(x / TILE), row) === '^'
+  const leftGlass = glassAt(player.x - RIM_GRACE)
+  const rightGlass = glassAt(player.x + RIM_GRACE)
+  const rimEdge = Math.floor((player.x + RIM_GRACE) / TILE) * TILE
+  if (leftGlass && rightGlass) cutOnGlass(world)
+  else if (player.onGround && rightGlass) stopAtGlass(world, rimEdge - RIM_GRACE)
+  else if (player.onGround && leftGlass) stopAtGlass(world, rimEdge + 2)
   else if (player.y > WORLD_HEIGHT + 30) fallBackToSafety(world)
 }
 
@@ -54,23 +58,6 @@ function fallInPool(world: World): void {
     })
   }
   sounds.splash()
-  fallBackToSafety(world)
+  startSink(world)
   showToast(world, 'The drinks are free. The pool is not.')
-}
-
-function fallBackToSafety(world: World): void {
-  const player = world.player
-  player.health -= 1
-  player.lockedDirection = Math.sign(player.vx) || player.facing
-  player.x = player.safeSpot.x
-  player.y = player.safeSpot.y
-  player.vx = 0
-  player.vy = 0
-  player.invulnerable = 1.2
-  player.attack = null
-  player.dashTime = 0
-  world.shake = 4
-  sounds.hurt()
-  if (player.health <= 0) player.dead = true
-  else burst(world, player.x, player.y - 9, '#d8d0e8', 14, 50)
 }

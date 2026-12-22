@@ -62,6 +62,11 @@ function onKeyDown(event: KeyboardEvent): void {
     game.value?.toggleSound()
     return
   }
+  if (hud.cinematic && event.code === 'KeyS') {
+    event.preventDefault()
+    game.value?.skipIntro()
+    return
+  }
   if (hud.mode === 'rest' && event.code === 'Escape') {
     event.preventDefault()
     cancelRest()

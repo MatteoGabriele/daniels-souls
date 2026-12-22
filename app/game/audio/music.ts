@@ -1,11 +1,11 @@
-import { HORDE_BARS, playHordeSong } from './hordeSong'
-import { MAIN_BARS, playLevelSong } from './levelSong'
+import { LAMENT_BARS, playLamentSong } from './lamentSong'
+import { playLeadIn, playPoolsideSong, POOLSIDE_BARS } from './poolsideSong'
 import { chordFor, INTRO_BARS, playOrganBar, type ChordName } from './song'
 import { createMusicBus, releaseMusicBus, type MusicBus } from './musicBus'
 import { getBus, isMuted } from './synth'
 import { STEP, STEPS_PER_BAR } from './tempo'
 
-export type MusicSection = 'intro' | 'main' | 'organ' | 'horde'
+export type MusicSection = 'main' | 'organ' | 'horde'
 
 export interface Tick {
   time: number
@@ -16,12 +16,12 @@ const TICK = STEP / 2
 
 export const MUSIC_VOLUME = 0.4
 
-const SECTION_BARS: Record<MusicSection, ChordName[]> = { intro: INTRO_BARS, main: MAIN_BARS, organ: INTRO_BARS, horde: HORDE_BARS }
+const SECTION_BARS: Record<MusicSection, ChordName[]> = { main: POOLSIDE_BARS, organ: INTRO_BARS, horde: LAMENT_BARS }
 
 const music = {
   enabled: true,
   paused: true,
-  section: 'intro' as MusicSection,
+  section: 'organ' as MusicSection,
   nextSection: null as MusicSection | null,
   step: 0,
   bar: 0,
@@ -143,8 +143,7 @@ function advance(): void {
   music.step = 0
   music.bar++
   if (music.nextSection) enterSection(music.nextSection)
-  if (music.section === 'intro' && music.bar === INTRO_BARS.length) enterSection('main')
-  else if (music.section === 'organ') music.bar %= INTRO_BARS.length
+  if (music.section === 'organ') music.bar %= INTRO_BARS.length
   else if (music.bar === SECTION_BARS[music.section].length) {
     music.bar = 0
     music.loop++
@@ -153,7 +152,8 @@ function advance(): void {
 
 function playStep(time: number, bus: MusicBus): void {
   const position = { ...music, output: bus.input, echo: bus.echo }
-  if (music.section === 'main') playLevelSong(time, position)
-  else if (music.section === 'horde') playHordeSong(time, position)
-  else playOrganBar(time, position, music.section === 'intro' && music.bar === INTRO_BARS.length - 1)
+  if (music.section === 'main') playPoolsideSong(time, position)
+  else if (music.section === 'horde') playLamentSong(time, position)
+  else playOrganBar(time, position)
+  if (music.section === 'organ' && music.nextSection === 'main') playLeadIn(time, music.step, bus.input, bus.echo)
 }

@@ -17,16 +17,11 @@ const THROW_CHANCE = 0.4
 const SERVE_RANGE = { min: 24, max: 170 }
 const KEEP_AWAY = 56
 const SWORD_REACH = 14
-const GUARD_STATES = new Set<Enemy['state']>(['walk', 'chase'])
 
 const windupTime = (enemy: Enemy) => (enemy.hunting ? 0.45 : 0.6)
 const lungeSpeed = (enemy: Enemy) => (enemy.hunting ? 190 : 165)
 
 export const isAwake = (enemy: Enemy) => enemy.state !== 'dormant' && enemy.state !== 'rise'
-
-export function blocksFrom(enemy: Enemy, attackerX: number): boolean {
-  return enemy.kind === 'skeleton' && OUTFIT_TRAITS[enemy.outfit].shield && GUARD_STATES.has(enemy.state) && Math.sign(attackerX - enemy.x) === enemy.facing
-}
 
 function slashBox(enemy: Enemy): Box {
   const body = boxOf(enemy)

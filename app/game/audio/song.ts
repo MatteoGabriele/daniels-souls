@@ -40,11 +40,11 @@ export function bassRoot(chord: readonly number[]): number {
   return 36 + (((chord[0] ?? 40) - 36) % 12)
 }
 
-export function playOrganBar(time: number, position: SongPosition, lastIntroBar: boolean): void {
+export function playOrganBar(time: number, position: SongPosition): void {
   const { step, bar, output } = position
   const chord = chordFor(INTRO_BARS, bar)
   if (step !== 0) return
-  const length = STEP * STEPS_PER_BAR * (lastIntroBar ? 0.5 : 0.98)
+  const length = STEP * STEPS_PER_BAR * 0.98
   organ(time, chord.slice(1), length, output, 0.05)
   const pedal = midiToFrequency(chord[0] ?? 40)
   tone('triangle', pedal, pedal, time, length, 0.12, output, { attack: 0.2, hold: 0.85 })

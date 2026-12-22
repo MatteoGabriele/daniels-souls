@@ -38,11 +38,6 @@ export const sounds = {
     noise(t, 0.12, 0.18)
     tone('triangle', 420, 90, t, 0.12, 0.1, undefined, { hold: 0.2 })
   }),
-  shieldBlock: () => playNow((t) => {
-    kick(t, undefined, 0.3)
-    noise(t, 0.04, 0.2)
-    for (const detune of [0.98, 1.03]) tone(0.125, note(76) * detune, note(76) * detune, t, 0.18, 0.04, undefined, { hold: 0.1 })
-  }),
   typeKey: () => playNow((t) => tone(0.125, note(79 + Math.floor(Math.random() * 3)), note(79), t, 0.02, 0.025)),
   boneThrow: () => playNow((t) => noise(t, 0.12, 0.08)),
   boneClack: () => playNow((t) => {

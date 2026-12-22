@@ -101,6 +101,6 @@ const SWIMMER = { weapon: 'sword', offhand: 'none', flamingo: false } as const
 export const OUTFITS: Record<Outfit, OutfitLook> = {
   rag: outfitLook(RAG_BODY, { ...BONES, c: '#5a1a1a' }, SOLDIER),
   swimmer: outfitLook(SWIMMER_BODY, { ...BONES, ...NEON }, SWIMMER),
-  floater: outfitLook(FLOATER_BODY, { ...BONES, ...NEON }, { ...SOLDIER, flamingo: true }),
+  floater: outfitLook(FLOATER_BODY, { ...BONES, ...NEON }, { ...SWIMMER, flamingo: true }),
   bartender: outfitLook(BARTENDER_BODY, { ...BONES, ...SUIT }, { weapon: 'martini', offhand: 'tray', flamingo: false }),
 }

@@ -2,8 +2,10 @@ import { chordLadder } from './harmony'
 import { bassRoot, chordFor, playLead, type ChordName, type Phrase, type SongPosition } from './song'
 import { clap, kick, midiToFrequency, noise, tone } from './synth'
 import { STEP, STEPS_PER_BAR } from './tempo'
+import { timpani } from './timpani'
+import { playVoiceLayers } from './voiceLayers'
 
-export const HORDE_BARS: ChordName[] = ['Am9', 'D9', 'Am9', 'D9', 'Fmaj7', 'E7', 'Am9', 'E7']
+export const POOLSIDE_BARS: ChordName[] = ['Am9', 'D9', 'Am9', 'D9', 'Fmaj7', 'E7', 'Am9', 'E7']
 
 const HOOK: Phrase[] = [
   [[0, 64, 2], [2, 67, 2], [4, 69, 3], [8, 67, 1], [9, 64, 2], [12, 62, 2], [14, 64, 2]],
@@ -27,18 +29,21 @@ const BASS: [step: number, interval: number, length: number][] = [
 const STAB_STEPS = [6, 10]
 const STEEL_STEPS = [0, 3, 6, 8, 11, 14]
 const FILL_STEPS = [12, 13, 14, 15]
+const LEAD_IN_FROM = 8
 const BAR_LENGTH = STEP * STEPS_PER_BAR
 
-export function playHordeSong(time: number, position: SongPosition): void {
-  const { step, bar, loop, output, echo } = position
-  const chord = chordFor(HORDE_BARS, bar)
+export function playPoolsideSong(time: number, position: SongPosition): void {
+  const { step, bar, loop, voiceLevel, output, echo } = position
+  const chord = chordFor(POOLSIDE_BARS, bar)
+  playVoiceLayers({ time, step, chord, level: voiceLevel, output, echo })
+  if (position.bossBeat && (step === 0 || step === 8)) timpani(time, bassRoot(chord), 0.28, output)
   playDrums(time, step, bar, output, echo)
   playPercussion(time, step, bar, output)
   playBass(time, step, chord, output)
   if (step === 0) playPad(time, chord, echo)
   if (bar % 2 === 1 && STAB_STEPS.includes(step)) playStab(time, chord, echo)
   if (loop > 0 || bar >= 4) playSteelDrum(time, step, chord, echo)
-  if (loop > 0 || bar >= 4) playLead(HOOK, time, bar, step, loop % 2 === 0 && loop > 0, echo)
+  if (loop > 0 || bar >= 4) playLead(HOOK, time, bar, step, (loop % 2 === 0 && loop > 0) || voiceLevel >= 0.75, echo)
 }
 
 function playDrums(time: number, step: number, bar: number, output?: AudioNode, echo?: AudioNode): void {
@@ -46,10 +51,19 @@ function playDrums(time: number, step: number, bar: number, output?: AudioNode, 
   if (CLAP_STEPS.includes(step)) clap(time, echo, 0.14)
   noise(time, 0.015, step % 2 ? 0.006 : 0.012, false, output)
   if (OPEN_HAT_STEPS.includes(step)) noise(time, 0.07, 0.014, false, output)
-  if (bar === HORDE_BARS.length - 1 && FILL_STEPS.includes(step)) {
-    const pitch = 420 - (step - 12) * 60
-    tone('triangle', pitch, pitch * 0.7, time, 0.12, 0.12, output, { hold: 0.1 })
-  }
+  if (bar === POOLSIDE_BARS.length - 1) playFill(time, step, output)
+}
+
+export function playLeadIn(time: number, step: number, output?: AudioNode, echo?: AudioNode): void {
+  if (step >= LEAD_IN_FROM) noise(time, 0.05, 0.004 + (step - LEAD_IN_FROM) * 0.003, false, output)
+  if (CLAP_STEPS.includes(step)) clap(time, echo, 0.1)
+  playFill(time, step, output)
+}
+
+function playFill(time: number, step: number, output?: AudioNode): void {
+  if (!FILL_STEPS.includes(step)) return
+  const pitch = 420 - (step - 12) * 60
+  tone('triangle', pitch, pitch * 0.7, time, 0.12, 0.12, output, { hold: 0.1 })
 }
 
 function playPercussion(time: number, step: number, bar: number, output?: AudioNode): void {
