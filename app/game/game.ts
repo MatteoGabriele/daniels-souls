@@ -1,4 +1,4 @@
-import { musicBeat, setBossBeat, setMusicEnabled, setMusicPaused, setMusicSection, setMusicVolume, setVoiceLevel, startMusic } from './audio/music'
+import { MUSIC_VOLUME, musicBeat, queueMusicSection, setBossBeat, setMusicEnabled, setMusicPaused, setMusicSection, setMusicVolume, setVoiceLevel, startMusic, stopMusic } from './audio/music'
 import { sounds } from './audio/sounds'
 import { initAudio, setMuted } from './audio/synth'
 import { BEAT } from './audio/tempo'
@@ -15,17 +15,18 @@ import { updateShots } from './shots'
 import { updateSwordDrop } from './swordDrop'
 import { updateHorde } from './horde'
 import { refreshUpgrades, syncHud, tickHudTimers } from './hudSync'
-import type { Action, HeldActions } from './input'
+import { createDoubleTap, type Action, type HeldActions } from './input'
 import { nearbyJukebox, nearbyPlace, updateInteractions } from './interactions'
 import { soulCaches } from './level'
 import { startDash, startHeal, updatePlayer } from './player'
 import { context2d } from './pixel'
 import { rideFloats, updateFloats } from './pool'
 import { isLightingJukebox, updateJukeboxFx } from './jukebox'
-import { isRising, skipRise, startRise, updateRise } from './rise'
+import { updateRecovery } from './recovery'
+import { isRising, startRise, updateRise } from './rise'
 import { bakeScenery, renderWorld } from './render'
 import { createSaveState, encoreGoal, maxHealth, UPGRADES, upgradeCost, type UpgradeId } from './state'
-import { createWorld, resetLevel, say, showToast, type World } from './world'
+import { createWorld, resetLevel, showToast, type World } from './world'
 
 const DEATH_LINES = ['Your feet lost the beat.', 'Bones: 1. George: 0.', 'Careless. Very careless.', 'Even the jukebox winced.']
 const DEATH_PAUSE = 2.6
@@ -37,6 +38,8 @@ export interface Game {
   begin: () => void
   playStoryMusic: () => void
   pause: () => void
+  rest: () => void
+  cancelRest: () => void
   buyUpgrade: (id: UpgradeId) => void
   closeMenu: () => void
   restart: () => void
@@ -54,6 +57,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   const scenery = bakeScenery()
   const held: HeldActions = new Set()
+  const isDoubleTap = createDoubleTap()
   let world: World = createWorld(createSaveState(), hud)
   let deathTimer = 0
   let lastTime = performance.now()
@@ -87,6 +91,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     updateAttack(world, dt)
     checkHazards(world)
     collectSouls(world)
+    updateRecovery(world, dt)
     updateSwordDrop(world, dt)
     updateInteractions(world)
     updateHorde(world, dt)
@@ -117,7 +122,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     deathTimer = DEATH_PAUSE
     held.clear()
     sounds.death()
-    setMusicVolume(0.12)
+    setMusicVolume(MUSIC_VOLUME * 0.25)
   }
 
   function respawn(): void {
@@ -135,15 +140,29 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     resetLevel(world)
     setBossBeat(false)
     if (inHorde) setMusicSection('main')
-    setMusicVolume(0.5)
+    setMusicVolume(MUSIC_VOLUME)
     hud.mode = 'play'
     startRise(world, false)
     if (messages.length) showToast(world, messages.join(' '))
   }
 
-  function openMenu(): void {
+  function askRest(): void {
+    if (nearbyJukebox(world) < 0) return
+    held.clear()
+    hud.mode = 'rest'
+  }
+
+  function cancelRest(): void {
+    if (hud.mode === 'rest') hud.mode = 'play'
+  }
+
+  function rest(): void {
+    if (hud.mode !== 'rest') return
     const index = nearbyJukebox(world)
-    if (index < 0) return
+    if (index < 0) {
+      hud.mode = 'play'
+      return
+    }
     const { x, y } = world.player
     world.save.checkpoint = index
     resetLevel(world)
@@ -166,9 +185,8 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
   }
 
   function press(action: Action): void {
-    if (held.has(action)) return
+    if (held.has(action) || hud.cinematic) return
     held.add(action)
-    if (hud.mode === 'play' && isRising(world)) skipRise(world)
     if (hud.mode !== 'play' || world.player.dead || isRising(world) || isLightingJukebox(world)) return
     const player = world.player
     if (action === 'jump') player.jumpBuffer = 0.12
@@ -176,24 +194,21 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
       if (player.attack) queuePunch(world)
       else startPunch(world)
     }
-    if (action === 'dash') startDash(world, held)
+    if ((action === 'left' || action === 'right') && isDoubleTap(action, performance.now() / 1000)) startDash(world, held)
     if (action === 'faith') releaseFaith(world)
-    if (action === 'heal' && startHeal(world)) say(world, 'Heal the pain!', 0.9)
+    if (action === 'heal') startHeal(world)
     if (action === 'interact') interact()
   }
 
   function interact(): void {
     const place = nearbyPlace(world)
-    if (place === 'jukebox') openMenu()
+    if (place === 'jukebox') askRest()
     if (place === 'door') finish()
   }
 
   function pointerPunch(screenX: number): void {
     if (hud.mode !== 'play') return
-    if (isRising(world)) {
-      skipRise(world)
-      return
-    }
+    if (hud.cinematic || isRising(world)) return
     const player = world.player
     if (player.attack) {
       queuePunch(world)
@@ -234,7 +249,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     initAudio()
     startMusic()
     setMusicPaused(false)
-    if (firstTime) setMusicSection('intro')
+    if (firstTime) queueMusicSection('intro')
     hud.mode = 'play'
     lastTime = performance.now()
     if (firstTime) startRise(world, true)
@@ -273,11 +288,16 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     begin,
     playStoryMusic,
     pause,
+    rest,
+    cancelRest,
     buyUpgrade,
     closeMenu,
     restart,
     toggleMusic,
     toggleSound,
-    destroy: () => cancelAnimationFrame(frameId),
+    destroy: () => {
+      cancelAnimationFrame(frameId)
+      stopMusic()
+    },
   }
 }

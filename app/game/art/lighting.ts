@@ -1,5 +1,6 @@
 import { TILE } from '../constants'
 import { exitDoor, graveSpot } from '../level'
+import { DECK_CENTER, DECK_SIGN_Y, DECK_WATER_Y } from './poolDeck'
 import { BACK_DOOR_X, GATE_X } from './yard'
 
 interface Light {
@@ -23,6 +24,8 @@ const LIGHTS: Light[] = [
   { x: 84 * TILE, y: 60, radius: 110, strength: 0.15, tint: [50, 20, 0] },
   { x: 102 * TILE, y: 40, radius: 100, strength: 0.12, tint: [40, 20, 6] },
   { x: 127 * TILE, y: 150, radius: 150, strength: 0.12, tint: [0, 20, 30] },
+  { x: DECK_CENTER, y: DECK_SIGN_Y + 6, radius: 100, strength: 0.14, tint: [50, 0, 30] },
+  { x: DECK_CENTER, y: DECK_WATER_Y + 12, radius: 220, strength: 0.12, tint: [0, 18, 32] },
   { x: exitDoor.x, y: exitDoor.y - 40, radius: 60, strength: 0.25, tint: [14, 14, 30] },
 ]
 

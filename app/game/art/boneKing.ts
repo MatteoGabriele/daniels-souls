@@ -26,6 +26,7 @@ export function drawBoneKing(ctx: Ctx, enemy: Enemy, warning: boolean): void {
     flash,
     rise: 1,
     slashT: enemy.state === 'charge' ? Math.min(1, (KING_CHARGE_TIME - enemy.timer) / 0.25) : 1,
+    outfit: enemy.outfit,
   })
   drawCrown(ctx, squat - SKELETON_HEIGHT, flash)
   ctx.restore()

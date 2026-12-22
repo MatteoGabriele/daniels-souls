@@ -4,6 +4,7 @@ import { horizontalInput, type HeldActions } from './input'
 import { tileAt } from './level'
 import { isFloor, stepBody } from './physics'
 import { hasDoubleJump, maxHealth, speedBonus } from './state'
+import type { Player } from './entities'
 import type { World } from './world'
 
 const RUN_SPEED = 92
@@ -66,7 +67,7 @@ function updateDash(world: World, dt: number): void {
 
 function updateControl(world: World, held: HeldActions, dt: number): void {
   const player = world.player
-  const direction = horizontalInput(held)
+  const direction = unlockedInput(player, horizontalInput(held))
   const rooted = player.attack !== null && player.onGround
   if (direction !== 0 && !rooted) player.facing = direction
   const target = direction * runSpeed(world) * (rooted ? 0.35 : 1)
@@ -75,6 +76,11 @@ function updateControl(world: World, held: HeldActions, dt: number): void {
   if (direction !== 0) player.walkTime += dt
   if (player.jumpBuffer > 0) tryJump(world)
   if (!held.has('jump') && player.vy < -120) player.vy *= 0.82
+}
+
+function unlockedInput(player: Player, direction: number): number {
+  if (direction !== player.lockedDirection) player.lockedDirection = 0
+  return player.lockedDirection === 0 ? direction : 0
 }
 
 function tryJump(world: World): void {
@@ -120,13 +126,16 @@ export function startHeal(world: World): boolean {
   return true
 }
 
+const SAFE_EDGE_MARGIN = 24
+
 function rememberSafeSpot(world: World): void {
   const player = world.player
   if (!player.onGround || player.dead) return
   const row = Math.floor((player.y + 1) / TILE)
-  const left = Math.floor((player.x - 4) / TILE)
-  const right = Math.floor((player.x + 4) / TILE)
-  const firm = isFloor(left, row, world.blocked) && isFloor(right, row, world.blocked)
+  const left = Math.floor((player.x - SAFE_EDGE_MARGIN) / TILE)
+  const right = Math.floor((player.x + SAFE_EDGE_MARGIN) / TILE)
+  const cols = Array.from({ length: right - left + 1 }, (_, i) => left + i)
+  const firm = cols.every((col) => isFloor(col, row, world.blocked))
   const nearGlass = row > 0 && row <= ROWS && [left - 1, left, right, right + 1].some((col) => tileAt(col, row - 1) === '^')
   if (firm && !nearGlass) player.safeSpot = { x: player.x, y: player.y }
 }

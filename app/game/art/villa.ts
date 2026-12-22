@@ -1,5 +1,6 @@
 import { ROWS, TILE, WORLD_HEIGHT } from '../constants'
 import { fillEllipse, fillRect, seededRandom } from '../pixel'
+import { drawPoolDeck } from './poolDeck'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -17,7 +18,9 @@ export function drawVilla(ctx: Ctx): void {
   drawLowWall(ctx, 77 * TILE, 147 * TILE)
   drawChimney(ctx, 153 * TILE, 20, 26)
   drawChimney(ctx, 161 * TILE, 50, 12)
-  drawCourtyard(ctx, 177 * TILE, 227 * TILE, 40)
+  drawPoolDeck(ctx)
+  drawLanterns(ctx, 178 * TILE, 207 * TILE, 18)
+  drawStaffHouse(ctx, 210 * TILE, 228 * TILE, 70)
 }
 
 function drawEave(ctx: Ctx, left: number, width: number, top: number): void {
@@ -27,11 +30,15 @@ function drawEave(ctx: Ctx, left: number, width: number, top: number): void {
 }
 
 function drawFacade(ctx: Ctx, left: number, width: number, top: number): void {
+  drawWhiteWall(ctx, left, width, top, 3)
+  for (let i = 0; i < 6; i++) drawArchedWindow(ctx, left + 22 + i * 40, 66)
+}
+
+function drawWhiteWall(ctx: Ctx, left: number, width: number, top: number, seed: number): void {
   fillRect(ctx, LIME.wash, left, top, width, WORLD_HEIGHT - top)
   fillRect(ctx, LIME.shade, left, top, width, 2)
   drawEave(ctx, left, width, top)
-  for (let i = 0; i < 6; i++) drawArchedWindow(ctx, left + 22 + i * 40, 66)
-  drawBougainvillea(ctx, left, top, width, 3)
+  drawBougainvillea(ctx, left, top, width, seed)
 }
 
 function drawArchedWindow(ctx: Ctx, x: number, y: number): void {
@@ -103,17 +110,8 @@ function drawChimney(ctx: Ctx, x: number, top: number, width: number): void {
   fillRect(ctx, TERRACOTTA.light, x - 2, top - 4, width + 4, 1)
 }
 
-function drawCourtyard(ctx: Ctx, left: number, right: number, top: number): void {
-  fillRect(ctx, LIME.wash, left, top, right - left, WORLD_HEIGHT - top)
-  drawEave(ctx, left, right - left, top)
-  for (let x = left + 20; x + 40 < right; x += 64) {
-    ctx.clearRect(x, 76, 40, FLOOR - 76)
-    for (let row = 0; row < 14; row++) {
-      const half = Math.round(20 * Math.sqrt(1 - (1 - row / 14) ** 2))
-      ctx.clearRect(x + 20 - half, 62 + row, half * 2, 1)
-    }
-    fillRect(ctx, LIME.line, x - 2, FLOOR - 4, 2, 4)
-    fillRect(ctx, LIME.line, x + 40, FLOOR - 4, 2, 4)
-  }
-  drawBougainvillea(ctx, left, top, right - left, 9)
+function drawStaffHouse(ctx: Ctx, left: number, right: number, top: number): void {
+  drawWhiteWall(ctx, left, right - left, top, 9)
+  drawArchedWindow(ctx, left + 18, top + 10)
+  drawArchedWindow(ctx, right - 50, top + 10)
 }

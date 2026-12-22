@@ -38,19 +38,23 @@ export function initAudio(): void {
   }
 }
 
-function createEcho(context: AudioContext, output: AudioNode): GainNode {
+export function createEcho(context: AudioContext, output: AudioNode): GainNode {
   const input = context.createGain()
   const delay = context.createDelay(0.5)
   const feedback = context.createGain()
+  const damping = context.createBiquadFilter()
   const wet = context.createGain()
+  damping.type = 'lowpass'
+  damping.frequency.value = 4000
   delay.delayTime.value = 0.11
   feedback.gain.value = 0.22
   wet.gain.value = 0.35
   input.connect(output)
   input.connect(delay)
-  delay.connect(feedback)
+  delay.connect(damping)
+  damping.connect(feedback)
   feedback.connect(delay)
-  delay.connect(wet)
+  damping.connect(wet)
   wet.connect(output)
   return input
 }
@@ -112,7 +116,7 @@ export function tone(voice: Voice, from: number, to: number, start: number, dura
 function addVibrato(context: AudioContext, oscillator: OscillatorNode, start: number, duration: number, options: ToneOptions): void {
   const lfo = context.createOscillator()
   const depth = context.createGain()
-  lfo.type = 'square'
+  lfo.type = 'triangle'
   lfo.frequency.value = options.vibratoRate ?? 7
   depth.gain.value = options.vibrato ?? 0
   lfo.connect(depth)

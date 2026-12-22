@@ -4,7 +4,7 @@ const KEYS = [
   ['Space / W', 'jump'],
   ['J / X', 'punch'],
   ['Land on a head', 'stomp'],
-  ['K / Shift', 'dash'],
+  ['← ← / → →', 'dash'],
   ['F', 'Faith!'],
   ['Q', 'heal'],
   ['E', 'jukebox / door'],

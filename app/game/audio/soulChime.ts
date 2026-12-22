@@ -27,15 +27,14 @@ function singVoice(note: number, time: number, echo: AudioNode): void {
   tone('triangle', top, top, time + 0.05, 0.25, 0.08, undefined, { hold: 0.2 })
 }
 
-export function playSoulChime(time: number): number {
+export function playSoulChime(time: number): void {
   streak = time - lastPickupTime < STREAK_WINDOW ? streak + 1 : 0
   lastPickupTime = time
   const bus = getBus()
-  if (!bus || isMuted()) return streak
+  if (!bus || isMuted()) return
   const now = bus.context.currentTime
   const tick = nextTick(Math.max(now + 0.005, lastNoteTime + NOTE_GAP))
-  if (tick.time - now > MAX_QUEUE_TIME) return streak
+  if (tick.time - now > MAX_QUEUE_TIME) return
   lastNoteTime = tick.time
   singVoice(ladderNote(chordLadder(tick.chord, 64, 83), streak), tick.time, bus.echo)
-  return streak
 }

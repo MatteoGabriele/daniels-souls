@@ -15,10 +15,7 @@ onMounted(() => {
     <canvas ref="scene" class="scene" aria-hidden="true" />
     <GameLogo />
     <p class="subtitle">Chapter One: Club Tropicana</p>
-    <p class="prompt">
-      <span class="keys">Press Enter</span>
-      <span class="touch">Tap to start</span>
-    </p>
+    <PressPrompt class="prompt" />
   </ScreenOverlay>
 </template>
 
@@ -36,6 +33,17 @@ onMounted(() => {
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
+  filter: brightness(0.5) saturate(0.7);
+}
+
+.title::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 52% 44% at 50% 46%, #000f 0%, #000e 45%, #0000 100%),
+    radial-gradient(ellipse 90% 80% at 50% 50%, #0000 50%, #000c 100%);
 }
 
 .title .subtitle {
@@ -48,31 +56,5 @@ onMounted(() => {
 
 .title .prompt {
   margin-top: 4cqw;
-  font: max(14px, 2.4cqw) VT323, monospace;
-  font-style: normal;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: #e9d7b7;
-  animation: breathe 2.4s ease-in-out infinite;
-}
-
-.touch {
-  display: none;
-}
-
-@media (pointer: coarse) {
-  .keys {
-    display: none;
-  }
-
-  .touch {
-    display: inline;
-  }
-}
-
-@keyframes breathe {
-  50% {
-    opacity: 0.25;
-  }
 }
 </style>

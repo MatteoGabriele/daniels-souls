@@ -6,13 +6,15 @@ import { drawPool } from './art/pool'
 import { drawShot } from './art/skeleton'
 import { drawDroppedSword } from './art/sword'
 import { drawGrave, drawRisingGeorge } from './art/grave'
+import { drawRecovery } from './art/recovery'
 import { drawJukeboxState } from './art/jukebox'
 import { drawJukeboxPunch } from './art/jukeboxPunch'
+import { drawPoolDeckLights } from './art/poolDeckLights'
 import { isLightingJukebox, isLit } from './jukebox'
 import { bakeWorld } from './art/world'
 import type { View } from './camera'
 import { ROWS, TILE, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
-import { arena, exitDoor, jukeboxes, YARD_END } from './level'
+import { arena, exitDoor, jukeboxes, signs, YARD_END } from './level'
 import { addGlow, drawText, fillRect } from './pixel'
 import { isRising } from './rise'
 import type { World } from './world'
@@ -62,6 +64,7 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
     if (particle.floor === null) fillRect(ctx, particle.color, particle.x, particle.y, 1, 1)
   }
   if (world.blast) drawFaithAura(ctx, world.blast, world.player)
+  if (world.recovery) drawRecovery(ctx, world.recovery, world.player)
   for (const floater of world.floaters) drawText(ctx, floater.text, floater.x - 3, floater.y - floater.time * 14, '#ffe27a')
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   if (world.rise?.story) drawFade(ctx, world.rise.time)
@@ -96,6 +99,8 @@ function drawSignsAndLights(ctx: Ctx, world: World): void {
   addGlow(ctx, 'rgba(255,61,139,.3)', 82 * TILE + 52, 44, 24, 0.6)
   drawText(ctx, 'POOL', 122 * TILE, 46, '#c8f6ff', 2)
   addGlow(ctx, 'rgba(80,220,255,.3)', 122 * TILE + 15, 50, 24, 0.6)
+  drawPoolDeckLights(ctx, clock)
+  for (const sign of signs) drawTipMark(ctx, sign.x, sign.y)
   jukeboxes.forEach((box, i) => {
     drawJukeboxState(ctx, box, isLit(world.save, i), clock, world.jukeboxFx?.index === i ? world.jukeboxFx : null)
   })
@@ -103,6 +108,14 @@ function drawSignsAndLights(ctx: Ctx, world: World): void {
     fillRect(ctx, '#06030a', exitDoor.x - 9, exitDoor.y - 28, 18, 28)
     addGlow(ctx, 'rgba(140,170,255,.5)', exitDoor.x, exitDoor.y - 14, 26)
   }
+}
+
+const TIP_MARK = [-9, -7, -5, 5, 7, 9]
+
+function drawTipMark(ctx: Ctx, x: number, floor: number): void {
+  for (const dx of TIP_MARK) fillRect(ctx, '#e8dcc0', x + dx, floor - 1, 1, 1)
+  fillRect(ctx, '#e8dcc0', x - 1, floor - 2, 3, 1)
+  fillRect(ctx, '#e8dcc0', x, floor - 3, 1, 1)
 }
 
 function drawGates(ctx: Ctx, world: World): void {

@@ -3,7 +3,7 @@ import { sounds } from './audio/sounds'
 import { damageEnemy } from './combat'
 import { isAwake } from './skeleton'
 import { encoreGoal, punchDamage } from './state'
-import { burst, say, type World } from './world'
+import { burst, type World } from './world'
 
 const BLAST_RADIUS = 90
 const BLAST_GROW_TIME = 0.4
@@ -17,7 +17,6 @@ export function releaseFaith(world: World): void {
   if (world.save.encore < encoreGoal(world.save)) return
   world.save.encore = 0
   castFaith(world)
-  say(world, 'Gotta have faith!', 2)
 }
 
 export function castFaith(world: World): void {

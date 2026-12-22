@@ -1,42 +1,19 @@
 import type { Shot } from '../entities'
-import { addGlow, drawSprite, fillEllipse, fillRect, recolor, type Palette, type SpriteRows } from '../pixel'
+import type { Outfit } from '../outfits'
+import { addGlow, drawSprite, fillEllipse, fillRect, type SpriteRows } from '../pixel'
+import { drawFlamingoRing, drawMartini, drawPileGear, drawShield, drawTray, plot, type Point } from './skeletonGear'
+import { OUTFITS } from './skeletonOutfits'
 
 type Ctx = CanvasRenderingContext2D
-
-interface Point {
-  x: number
-  y: number
-}
-
-const BODY: SpriteRows = [
-  '...bbbb...',
-  '..bbbbbbb.',
-  '..bbbEbEb.',
-  '..bbbbbbb.',
-  '...bbTbT..',
-  '....bb....',
-  '..bbbbbb..',
-  '..b.bb.b..',
-  '..bbbbbb..',
-  '..b.bb.b..',
-  '...bbbb...',
-  '....bb....',
-  '..cccccc..',
-  '..cc.c.c..',
-]
 
 const LEGS = {
   stand: ['..b....b..', '..b....b..', '..b....b..', '.bb...bb..'],
   step: ['..b.....b.', '.b......b.', '.b......b.', 'bb......bb'],
 } satisfies Record<string, SpriteRows>
 
-const SKELETON_COLORS: Palette = { b: '#e0d8c0', E: '#1a1014', T: '#3a2a2a', c: '#5a1a1a' }
-const ANGRY_COLORS: Palette = { ...SKELETON_COLORS, E: '#ff3030' }
-const OUTLINE_COLORS = recolor(SKELETON_COLORS, '#140c10')
-const FLASH_COLORS = recolor(SKELETON_COLORS, '#ffffff')
+const BODY_HEIGHT = OUTFITS.rag.body.length
 const BONE = '#e0d8c0'
 const RUST = { edge: '#e0d4c0', blade: '#a89a88', hilt: '#4a3020', guard: '#6a5a4a' }
-const SHIELD = { wood: '#6a4a2a', plank: '#4a3018', rim: '#5a5a62', boss: '#a8a8b0' }
 
 export type SkeletonPose = 'guard' | 'raise' | 'slash' | 'low' | 'throw'
 
@@ -50,6 +27,7 @@ export interface SkeletonLook {
   flash: boolean
   rise: number
   slashT: number
+  outfit: Outfit
 }
 
 interface Hold {
@@ -57,11 +35,12 @@ interface Hold {
   blade: number
 }
 
-export const SKELETON_HEIGHT = BODY.length + LEGS.stand.length
+export const SKELETON_HEIGHT = BODY_HEIGHT + LEGS.stand.length
 const HEIGHT = SKELETON_HEIGHT
-const WIDTH = BODY[0]?.length ?? 0
+const WIDTH = OUTFITS.rag.body[0]?.length ?? 0
 const ARM = 6
 const BLADE = 11
+const SERVING_HOLD = 2.2
 const SWORD_HOLDS: Record<SkeletonPose, Hold> = {
   guard: { arm: 0.8, blade: -1.05 },
   raise: { arm: -2.3, blade: -2.1 },
@@ -71,7 +50,6 @@ const SWORD_HOLDS: Record<SkeletonPose, Hold> = {
 }
 
 const direction = (facing: number, angle: number): Point => ({ x: facing * Math.cos(angle), y: Math.sin(angle) })
-const plot = (ctx: Ctx, color: string, x: number, y: number) => fillRect(ctx, color, x, y, 1, 1)
 
 function line(ctx: Ctx, from: Point, to: Point, color: string): void {
   const length = Math.hypot(to.x - from.x, to.y - from.y)
@@ -82,7 +60,7 @@ function line(ctx: Ctx, from: Point, to: Point, color: string): void {
 }
 
 export function drawSkeleton(ctx: Ctx, look: SkeletonLook): void {
-  if (look.rise < 1) drawBonePile(ctx, look.x, look.y)
+  if (look.rise < 1) drawBonePile(ctx, look.x, look.y, look.outfit)
   if (look.rise <= 0) return
   const shake = look.rise < 1 ? (Math.floor(look.rise * 30) % 2 ? 1 : -1) : 0
   const y = look.y + Math.round((1 - look.rise) * HEIGHT)
@@ -95,23 +73,37 @@ export function drawSkeleton(ctx: Ctx, look: SkeletonLook): void {
 }
 
 export function drawStandingSkeleton(ctx: Ctx, look: SkeletonLook): void {
+  const outfit = OUTFITS[look.outfit]
   const flip = look.facing < 0
   const left = Math.round(look.x - WIDTH / 2)
   const top = look.y - HEIGHT
   const legs = look.stepping ? LEGS.step : LEGS.stand
-  const palette = look.flash ? FLASH_COLORS : look.angry ? ANGRY_COLORS : SKELETON_COLORS
+  const palette = look.flash ? outfit.flash : look.angry ? outfit.angry : outfit.colors
   for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) {
-    drawSprite(ctx, BODY, OUTLINE_COLORS, left + dx, top + dy, flip)
-    drawSprite(ctx, legs, OUTLINE_COLORS, left + dx, top + BODY.length + dy, flip)
+    drawSprite(ctx, outfit.body, outfit.outline, left + dx, top + dy, flip)
+    drawSprite(ctx, legs, outfit.outline, left + dx, top + BODY_HEIGHT + dy, flip)
   }
   const swordShoulder: Point = { x: look.x - look.facing * 2.5, y: top + 6.5 }
   const shieldShoulder: Point = { x: look.x + look.facing * 2.5, y: top + 6.5 }
   const swordFirst = look.pose !== 'slash'
-  if (swordFirst) drawSwordArm(ctx, swordShoulder, look)
-  drawSprite(ctx, BODY, palette, left, top, flip)
-  drawSprite(ctx, legs, palette, left, top + BODY.length, flip)
+  if (swordFirst) drawWeaponArm(ctx, swordShoulder, look)
+  drawSprite(ctx, outfit.body, palette, left, top, flip)
+  drawSprite(ctx, legs, palette, left, top + BODY_HEIGHT, flip)
+  if (outfit.flamingo) drawFlamingoRing(ctx, look.x, top, look.facing, look.flash)
   drawShieldArm(ctx, shieldShoulder, look)
-  if (!swordFirst) drawSwordArm(ctx, swordShoulder, look)
+  if (!swordFirst) drawWeaponArm(ctx, swordShoulder, look)
+}
+
+function drawWeaponArm(ctx: Ctx, shoulder: Point, look: SkeletonLook): void {
+  if (OUTFITS[look.outfit].weapon === 'martini') drawServingArm(ctx, shoulder, look)
+  else drawSwordArm(ctx, shoulder, look)
+}
+
+function drawServingArm(ctx: Ctx, shoulder: Point, look: SkeletonLook): void {
+  const arm = direction(look.facing, look.pose === 'throw' ? SWORD_HOLDS.raise.arm : SERVING_HOLD)
+  const hand: Point = { x: shoulder.x + arm.x * ARM, y: shoulder.y + arm.y * ARM }
+  line(ctx, shoulder, hand, BONE)
+  drawMartini(ctx, hand.x, hand.y - 3, false)
 }
 
 function drawSwordArm(ctx: Ctx, shoulder: Point, look: SkeletonLook): void {
@@ -144,24 +136,24 @@ function drawSlashArc(ctx: Ctx, hand: Point, facing: number, from: number, to: n
 }
 
 function drawShieldArm(ctx: Ctx, shoulder: Point, look: SkeletonLook): void {
-  const raised = look.pose === 'guard'
+  const offhand = OUTFITS[look.outfit].offhand
+  if (offhand === 'tray') {
+    const hand: Point = { x: shoulder.x + look.facing * 3, y: shoulder.y + 1 }
+    line(ctx, shoulder, hand, BONE)
+    drawTray(ctx, hand)
+    return
+  }
   if (look.pose === 'throw') {
     const hand: Point = { x: shoulder.x - look.facing * 2, y: shoulder.y - ARM }
     line(ctx, shoulder, hand, BONE)
-    drawShield(ctx, { x: shoulder.x, y: shoulder.y - 2 })
+    if (offhand === 'shield') drawShield(ctx, { x: shoulder.x, y: shoulder.y - 2 })
     drawBone(ctx, hand.x, hand.y - 2, true)
     return
   }
+  const raised = look.pose === 'guard' && offhand === 'shield'
   const hand: Point = raised ? { x: shoulder.x + look.facing * 3, y: shoulder.y + 2 } : { x: shoulder.x + look.facing * 1, y: shoulder.y + 5 }
   line(ctx, shoulder, hand, BONE)
-  drawShield(ctx, { x: hand.x + look.facing, y: hand.y + 1 })
-}
-
-function drawShield(ctx: Ctx, center: Point): void {
-  fillEllipse(ctx, center.x, center.y, 3, 4, SHIELD.rim)
-  fillEllipse(ctx, center.x, center.y, 2, 3, SHIELD.wood)
-  fillRect(ctx, SHIELD.plank, center.x - 2, center.y, 5, 1)
-  fillRect(ctx, SHIELD.boss, center.x, center.y - 1, 1, 2)
+  if (offhand === 'shield') drawShield(ctx, { x: hand.x + look.facing, y: hand.y + 1 })
 }
 
 export function drawBone(ctx: Ctx, x: number, y: number, upright: boolean): void {
@@ -176,13 +168,14 @@ export function drawBone(ctx: Ctx, x: number, y: number, upright: boolean): void
   fillRect(ctx, BONE, x + 3, y - 1, 1, 3)
 }
 
-function drawBonePile(ctx: Ctx, x: number, floor: number): void {
+function drawBonePile(ctx: Ctx, x: number, floor: number, outfit: Outfit): void {
+  const gear = OUTFITS[outfit]
   fillEllipse(ctx, x, floor, 8, 1, 'rgba(0,0,0,.4)')
   fillRect(ctx, RUST.blade, x - 9, floor - 1, 9, 1)
   fillRect(ctx, RUST.hilt, x - 11, floor - 1, 2, 1)
   drawBone(ctx, x + 3, floor - 1, false)
   drawBone(ctx, x - 3, floor - 2, false)
-  fillEllipse(ctx, x + 5, floor - 2, 2, 1, SHIELD.wood)
+  drawPileGear(ctx, x, floor, gear.offhand === 'shield', gear.flamingo)
   fillRect(ctx, '#140c10', x - 1, floor - 5, 5, 4)
   fillRect(ctx, BONE, x, floor - 5, 3, 3)
   fillRect(ctx, BONE, x - 1, floor - 4, 5, 1)
@@ -194,5 +187,7 @@ export function skeletonEyeGlow(ctx: Ctx, look: { x: number; y: number; facing: 
 }
 
 export function drawShot(ctx: Ctx, shot: Shot): void {
-  drawBone(ctx, shot.x, shot.y - 3, Math.floor(shot.time * 12) % 2 === 0)
+  const spin = Math.floor(shot.time * 12) % 2 === 0
+  if (shot.kind === 'martini') drawMartini(ctx, shot.x, shot.y - 5, spin)
+  else drawBone(ctx, shot.x, shot.y - 3, spin)
 }

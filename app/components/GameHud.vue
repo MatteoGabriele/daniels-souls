@@ -1,17 +1,9 @@
 <script setup lang="ts">
-import { MAX_CROSSES, TILE, WORLD_WIDTH } from '~/game/constants'
+import { MAX_CROSSES } from '~/game/constants'
 import type { HudState } from '~/game/hud'
-import { arena, exitDoor, jukeboxes } from '~/game/level'
 import { drawSoulIcon } from '~/game/art/soul'
 
 const props = defineProps<{ hud: HudState }>()
-
-const percent = (x: number) => `${(x / WORLD_WIDTH) * 100}%`
-const MARKERS = [
-  ...jukeboxes.map((box) => ({ kind: 'jukebox', left: percent(box.x) })),
-  { kind: 'boss', left: percent(((arena.left + arena.right) / 2) * TILE) },
-  { kind: 'door', left: percent(exitDoor.x) },
-]
 
 const encoreReady = computed(() => props.hud.encore >= props.hud.encoreGoal)
 const soulCounter = ref<HTMLElement | null>(null)
@@ -38,23 +30,21 @@ watch(
     <i class="bar top" aria-hidden="true" />
     <i class="bar bottom" aria-hidden="true" />
     <p class="caption" :class="{ on: hud.caption }" aria-live="polite">{{ hud.caption }}</p>
-    <small class="skip">Press any key to skip</small>
-    <div class="hearts" :aria-label="`${hud.health} of ${hud.maxHealth} hearts`">
-      <span v-for="i in hud.maxHealth" :key="i" :class="{ empty: i > hud.health }">♥</span>
+    <div class="vitals">
+      <div class="hearts" :aria-label="`${hud.health} of ${hud.maxHealth} hearts`">
+        <span v-for="i in hud.maxHealth" :key="i" :class="{ empty: i > hud.health }">♥</span>
+      </div>
+      <div class="crosses" :class="{ ready: hud.canHeal }" :aria-label="`${hud.crosses} Faith crosses. Each one heals.`">
+        <i v-for="i in MAX_CROSSES" :key="i" :class="{ empty: i > hud.crosses }" />
+        <em><kbd>Q</kbd>Heal</em>
+      </div>
     </div>
     <div class="encore" :class="{ ready: encoreReady }">
       <span>Faith</span>
       <b><i :style="{ width: `${(hud.encore / hud.encoreGoal) * 100}%` }" /></b>
       <em>Press F</em>
     </div>
-    <div class="progress" aria-hidden="true">
-      <i v-for="marker in MARKERS" :key="marker.left" :class="marker.kind" :style="{ left: marker.left }" />
-      <i class="me" :style="{ left: `${hud.progress * 100}%` }" />
-    </div>
     <div ref="soulCounter" class="souls"><small>Souls</small><canvas ref="soulIcon" aria-hidden="true" />{{ hud.souls }}</div>
-    <div class="crosses" :aria-label="`${hud.crosses} Faith crosses`">
-      <i v-for="i in MAX_CROSSES" :key="i" :class="{ empty: i > hud.crosses }" />
-    </div>
     <div class="toast" :class="{ on: hud.toastVisible }">{{ hud.toast }}</div>
     <div v-if="hud.prompt" class="prompt">{{ hud.prompt }}</div>
     <div v-if="hud.bossVisible" class="boss">
@@ -62,7 +52,7 @@ watch(
       <i :style="{ '--health': `${hud.bossHealth * 100}%` }" />
     </div>
     <SpeechBubble :bubble="hud.bubble" loud />
-    <SpeechBubble :bubble="hud.bossBubble" speaker="The Careless King" />
+    <SpeechBubble :bubble="hud.bossBubble" speaker="The Faithless Monarch" />
   </div>
 </template>
 
@@ -76,10 +66,16 @@ watch(
   text-shadow: 0.3cqw 0.3cqw 0 #000;
 }
 
-.hearts {
+.vitals {
   position: absolute;
   left: 3cqw;
   top: 2.6cqw;
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+}
+
+.hearts {
   font-size: max(14px, 3.6cqw);
   letter-spacing: 0.1em;
   color: var(--blood);
@@ -162,11 +158,11 @@ watch(
 }
 
 .crosses {
-  position: absolute;
-  right: 3cqw;
-  top: 8cqw;
   display: flex;
-  gap: 1cqw;
+  align-items: center;
+  gap: 0.8cqw;
+  padding-left: 2cqw;
+  border-left: max(1px, 0.25cqw) solid #6a5a4a88;
 }
 
 .crosses i {
@@ -183,47 +179,44 @@ watch(
   filter: grayscale(1);
 }
 
-.progress {
-  position: absolute;
-  left: 30cqw;
-  right: 30cqw;
-  top: 3.6cqw;
-  height: 0.5cqw;
-  min-height: 2px;
-  background: #f0e6d244;
+.crosses em {
+  display: flex;
+  align-items: center;
+  gap: 0.6cqw;
+  margin-left: 0.4cqw;
+  font-style: normal;
+  color: #ffe27a;
+  opacity: 0;
+  transition: opacity 0.4s;
 }
 
-.progress i {
-  position: absolute;
-  top: 50%;
-  width: 1.4cqw;
-  height: 1.4cqw;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
+.crosses kbd {
+  padding: 0 0.5cqw;
+  font: inherit;
+  line-height: 1.1;
+  border: max(1px, 0.25cqw) solid #ffe27a;
+  border-radius: 0.4cqw;
+  text-shadow: none;
 }
 
-.progress .jukebox {
-  background: var(--gold);
+.crosses.ready em {
+  opacity: 1;
 }
 
-.progress .boss {
-  background: var(--blood);
-  border-radius: 2px;
+.crosses.ready i:not(.empty) {
+  animation: blessed 1.4s ease-in-out infinite;
 }
 
-.progress .door {
-  width: 1cqw;
-  height: 1.8cqw;
-  background: var(--ink);
-  border-radius: 1px;
+@keyframes blessed {
+  50% {
+    filter: drop-shadow(0 0 1.4cqw #ffd04a) brightness(1.25);
+  }
 }
 
-.progress .me {
-  width: 2cqw;
-  height: 2cqw;
-  background: #8fd8ff;
-  box-shadow: 0 0 1cqw #8fd8ff;
-  border: max(1px, 0.3cqw) solid #fff;
+@media (prefers-reduced-motion: reduce) {
+  .crosses.ready i:not(.empty) {
+    animation: none;
+  }
 }
 
 .bar {
@@ -247,11 +240,11 @@ watch(
   height: 11%;
 }
 
-:is(.hearts, .encore, .progress, .souls, .crosses) {
+:is(.vitals, .encore, .souls) {
   transition: opacity 0.6s;
 }
 
-.cinematic :is(.hearts, .encore, .progress, .souls, .crosses, .toast, .prompt) {
+.cinematic :is(.vitals, .encore, .souls, .toast, .prompt) {
   opacity: 0;
 }
 
@@ -273,22 +266,6 @@ watch(
 
 .caption.on {
   opacity: 1;
-}
-
-.skip {
-  position: absolute;
-  left: 6cqw;
-  bottom: 3.6%;
-  font: max(10px, 1.6cqw) VT323, monospace;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: #c9b48f;
-  opacity: 0;
-  transition: opacity 0.6s;
-}
-
-.cinematic .skip {
-  opacity: 0.6;
 }
 
 .toast {

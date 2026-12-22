@@ -3,7 +3,7 @@ import { sounds } from './audio/sounds'
 import { TILE } from './constants'
 import { createHordeSkeleton, type Enemy } from './entities'
 import { arena } from './level'
-import { say, showToast, type World } from './world'
+import { showToast, type World } from './world'
 
 export interface Horde {
   wave: number
@@ -36,7 +36,7 @@ const isHunter = (enemy: Enemy) => enemy.kind === 'skeleton' && enemy.hunting &&
 export function startHorde(world: World, pause = FIRST_PAUSE): void {
   world.horde = { wave: 0, spawned: 0, pause, spawnTimer: 0, announced: false, side: 1 }
   world.gatesClosed = true
-  world.hud.bossName = 'The Bone Choir'
+  world.hud.bossName = 'Happy Hour of the Dead'
   world.hud.bossVisible = true
 }
 
@@ -67,9 +67,9 @@ export function updateHorde(world: World, dt: number): void {
 
 function announceWave(world: World, horde: Horde): void {
   horde.announced = true
-  if (horde.wave === 0) setMusicSection('dark')
+  if (horde.wave === 0) setMusicSection('horde')
   sounds.boneSwarm()
-  showToast(world, `The Bone Choir! Wave ${horde.wave + 1} of ${WAVES.length}.`)
+  showToast(world, `Happy Hour of the Dead! Wave ${horde.wave + 1} of ${WAVES.length}.`)
 }
 
 function spawnHunter(world: World, horde: Horde, wave: Wave): void {
@@ -93,7 +93,6 @@ function clearHorde(world: World): void {
   setMusicSection('organ')
   sounds.shutter()
   sounds.door()
-  say(world, 'Freedom!', 1.6)
   world.player.brandish = 1.4
   showToast(world, 'The bones lie still. The staff door is open.')
 }

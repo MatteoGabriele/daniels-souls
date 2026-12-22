@@ -2,10 +2,10 @@ import { drawText, fillEllipse, fillRect } from '../pixel'
 
 type Ctx = CanvasRenderingContext2D
 
-export function drawPalm(ctx: Ctx, x: number, y: number): void {
+export function drawPalm(ctx: Ctx, x: number, y: number, height = 26): void {
   let topX = x
   let topY = y
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < height; i++) {
     topX = x + Math.round(Math.sin(i / 9) * 3)
     topY = y - i
     fillRect(ctx, i % 3 ? '#7a5a3a' : '#5a3f26', topX, topY, 2, 1)

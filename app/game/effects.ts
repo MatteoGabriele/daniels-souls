@@ -1,4 +1,5 @@
 import { GRAVITY, TILE, WORLD_HEIGHT } from './constants'
+import type { Particle } from './entities'
 import { isFloor, isSolid } from './physics'
 import type { World } from './world'
 
@@ -50,15 +51,32 @@ function updateParticles(world: World, dt: number): void {
     particle.life -= dt
     particle.vy += particle.gravity * dt
     particle.x += particle.vx * dt
-    particle.y += particle.vy * dt
-    if (particle.floor !== null && particle.y > particle.floor) {
-      particle.y = particle.floor
-      particle.vy = 0
-      particle.vx *= 0.5
-      particle.gravity = 0
-    }
-    return particle.life > 0
+    if (particle.floor === 'ground') landOnGround(world, particle, dt)
+    else landOnLine(particle, dt)
+    return particle.life > 0 && particle.y < WORLD_HEIGHT + 20
   })
+}
+
+function landOnLine(particle: Particle, dt: number): void {
+  particle.y += particle.vy * dt
+  if (particle.floor === null || particle.floor === 'ground' || particle.y < particle.floor) return
+  particle.y = particle.floor
+  particle.vy = 0
+  particle.vx *= 0.5
+  particle.gravity = 0
+}
+
+function landOnGround(world: World, particle: Particle, dt: number): void {
+  const nextY = particle.y + particle.vy * dt
+  const row = Math.floor(nextY / TILE)
+  const onFloor = particle.vy >= 0 && particle.y <= row * TILE + 1 && isFloor(Math.floor(particle.x / TILE), row, world.blocked)
+  if (!onFloor) {
+    particle.y = nextY
+    return
+  }
+  particle.y = row * TILE
+  particle.vy = 0
+  particle.vx *= 0.5
 }
 
 function updateWaves(world: World, dt: number): void {

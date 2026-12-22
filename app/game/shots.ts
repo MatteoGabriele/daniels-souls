@@ -2,6 +2,7 @@ import { sounds } from './audio/sounds'
 import { hurtPlayer } from './combat'
 import { TILE, WORLD_HEIGHT } from './constants'
 import type { Enemy, Shot } from './entities'
+import { OUTFIT_TRAITS, type ShotKind } from './outfits'
 import { isFloor, overlaps, type Box } from './physics'
 import { burst, type World } from './world'
 
@@ -10,14 +11,16 @@ const BONE_FLIGHT = 0.75
 const VOLLEY_SPREAD = 26
 const MAX_AGE = 3
 
-function launchBone(world: World, x: number, y: number, targetX: number, flight: number): void {
+function launch(world: World, kind: ShotKind, x: number, y: number, targetX: number, flight: number): void {
   const rise = world.player.y - 8 - y
   const vy = (rise - 0.5 * BONE_GRAVITY * flight ** 2) / flight
-  world.shots.push({ x, y, vx: (targetX - x) / flight, vy, gravity: BONE_GRAVITY, time: 0 })
+  world.shots.push({ kind, x, y, vx: (targetX - x) / flight, vy, gravity: BONE_GRAVITY, time: 0 })
 }
 
-export function throwBone(world: World, enemy: Enemy): void {
-  launchBone(world, enemy.x - enemy.facing * 2, enemy.y - 21, world.player.x, BONE_FLIGHT)
+export function throwShot(world: World, enemy: Enemy): void {
+  const kind = OUTFIT_TRAITS[enemy.outfit].shot
+  const hand = kind === 'martini' ? -enemy.facing * 3 : -enemy.facing * 2
+  launch(world, kind, enemy.x + hand, enemy.y - 21, world.player.x, BONE_FLIGHT)
   sounds.boneThrow()
 }
 
@@ -25,7 +28,7 @@ export function throwBoneVolley(world: World, enemy: Enemy, count: number): void
   const spread = (count - 1) / 2
   for (let i = 0; i < count; i++) {
     const offset = i - spread
-    launchBone(world, enemy.x + enemy.facing * 2, enemy.y - 36, world.player.x + offset * VOLLEY_SPREAD, 0.9 + Math.abs(offset) * 0.1)
+    launch(world, 'bone', enemy.x + enemy.facing * 2, enemy.y - 36, world.player.x + offset * VOLLEY_SPREAD, 0.9 + Math.abs(offset) * 0.1)
   }
   sounds.boneThrow()
   sounds.boneRattle()
@@ -59,6 +62,12 @@ export function cutShots(world: World, hitbox: Box): void {
 }
 
 function breakShot(world: World, shot: Shot): void {
+  if (shot.kind === 'martini') {
+    burst(world, shot.x, shot.y - 2, '#bfe6ff', 8, 80, 300)
+    burst(world, shot.x, shot.y - 2, '#d8f0a0', 3, 50, 300)
+    sounds.glassShatter()
+    return
+  }
   burst(world, shot.x, shot.y - 2, '#e0d8c0', 6, 60, 300)
   sounds.boneClack()
 }

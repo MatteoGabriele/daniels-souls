@@ -3,6 +3,7 @@ import { createPlayer, createSkeleton, type Enemy, type Essence, type FloatingTe
 import type { Horde } from './horde'
 import type { HudState } from './hud'
 import type { JukeboxFx } from './jukebox'
+import type { Recovery } from './recovery'
 import type { Rise } from './rise'
 import { isBarrier } from './barriers'
 import { floorY, graveSpot, jukeboxes, skeletonSpawns, soulCaches, type Point } from './level'
@@ -24,6 +25,7 @@ export interface World {
   blast: FaithBlast | null
   horde: Horde | null
   rise: Rise | null
+  recovery: Recovery | null
   jukeboxFx: JukeboxFx | null
   floats: PoolFloat[]
   gatesClosed: boolean
@@ -39,7 +41,7 @@ export interface World {
 export function createWorld(save: SaveState, hud: HudState): World {
   const world: World = {
     save, hud, player: createPlayer({ x: 0, y: 0 }, maxHealth(save)), enemies: [], smokes: [], essences: [],
-    particles: [], waves: [], floaters: [], shots: [], blast: null, horde: null, rise: null, jukeboxFx: null, floats: createFloats(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, freeze: 0,
+    particles: [], waves: [], floaters: [], shots: [], blast: null, horde: null, rise: null, recovery: null, jukeboxFx: null, floats: createFloats(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, freeze: 0,
     clock: 0, timers: { toast: 0, bubble: 0, bossBubble: 0 },
   }
   world.blocked = (col, row) => isBarrier(world, col, row)
@@ -56,6 +58,7 @@ export function resetLevel(world: World): void {
   world.waves = []
   world.shots = []
   world.blast = null
+  world.recovery = null
   world.horde = null
   world.gatesClosed = false
   world.cameraX = Math.max(0, Math.min(WORLD_WIDTH - VIEW_WIDTH, world.player.x - 140))

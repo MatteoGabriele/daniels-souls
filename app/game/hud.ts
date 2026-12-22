@@ -1,7 +1,7 @@
 import { MAX_CROSSES } from './constants'
 import type { UpgradeId } from './state'
 
-export type GameMode = 'start' | 'play' | 'pause' | 'dead' | 'menu' | 'end'
+export type GameMode = 'start' | 'play' | 'pause' | 'dead' | 'rest' | 'menu' | 'end'
 
 export interface Bubble {
   text: string
@@ -29,6 +29,7 @@ export interface HudState {
   encore: number
   encoreGoal: number
   crosses: number
+  canHeal: boolean
   toast: string
   toastVisible: boolean
   caption: string
@@ -39,7 +40,6 @@ export interface HudState {
   bossHealth: number
   bubble: Bubble
   bossBubble: Bubble
-  progress: number
   deathLine: string
   endStats: string
   upgrades: UpgradeOption[]
@@ -59,6 +59,7 @@ export function createHudState(): HudState {
     encore: 0,
     encoreGoal: 8,
     crosses: MAX_CROSSES,
+    canHeal: false,
     toast: '',
     toastVisible: false,
     caption: '',
@@ -69,7 +70,6 @@ export function createHudState(): HudState {
     bossHealth: 1,
     bubble: hiddenBubble(),
     bossBubble: { ...hiddenBubble(), text: 'Kneel, careless one.' },
-    progress: 0,
     deathLine: '',
     endStats: '',
     upgrades: [],

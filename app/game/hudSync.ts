@@ -1,5 +1,5 @@
 import type { View } from './camera'
-import { VIEW_HEIGHT, VIEW_WIDTH, WORLD_WIDTH } from './constants'
+import { VIEW_HEIGHT, VIEW_WIDTH } from './constants'
 import { hordeLeft } from './horde'
 import type { Bubble } from './hud'
 import { encoreGoal, maxHealth, UPGRADES, upgradeCost } from './state'
@@ -23,7 +23,7 @@ export function syncHud(world: World, view: View): void {
   hud.encore = save.encore
   hud.encoreGoal = encoreGoal(save)
   hud.crosses = player.crosses
-  hud.progress = player.x / WORLD_WIDTH
+  hud.canHeal = player.crosses > 0 && player.health > 0 && player.health < hud.maxHealth && player.healTime <= 0
   placeBubble(hud.bubble, player.x - view.x, player.y - 26 - view.y)
   if (world.horde) hud.bossHealth = hordeLeft(world)
   const boss = world.enemies.find((enemy) => enemy.kind === 'boneKing')

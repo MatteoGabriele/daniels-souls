@@ -58,7 +58,6 @@ platform(80, 87, 8)
 platform(94, 96, 7)
 platform(99, 101, 6)
 brokenGlass(107, 109, 2)
-platform(107, 109, 8)
 water(116, 125)
 ground(126, 127, 2)
 water(128, 137)
@@ -93,7 +92,7 @@ export const jukeboxes: Point[] = [19, 90, 175].map(atColumn)
 
 export const graveSpot: Point = atColumn(6)
 
-export const skeletonSpawns: number[] = [31, 45, 54, 65, 72, 84, 95, 113, 142, 152, 156, 168, 173]
+export const skeletonSpawns: number[] = [28, 43, 56, 65, 72, 84, 95, 98, 145, 148, 152, 156, 168]
 
 export const WATER_Y = (ROWS - 2) * TILE + 8
 
@@ -124,15 +123,16 @@ export const soulCaches: SoulCache[] = [[44, 1], [100, 2], [163, 1], [168, 2], [
 )
 
 export const signs: Sign[] = [
-  [9, 'A / D or arrows to walk. Space to jump.'],
-  [28, 'J or X to punch. Shields block punches. Strike after a lunge, or stomp.'],
-  [33, 'Mind the gap. Falling hurts.'],
-  [52, 'K or Shift to dash. You can dash straight through an attack.'],
-  [79, 'Land on a head to stomp it. Hold jump to bounce higher.'],
-  [103, 'Broken glass. Jump it.'],
-  [114, 'The pool. Ride the floats. Do not fall in.'],
-  [166, 'Something glitters up there. Too high, for now.'],
-  [174, 'Behind the shutter, something golden hums.'],
+  [9, 'Walk with A / D or the arrows. Jump with Space.'],
+  [21, 'Punch with J or X. Hit a skeleton right after its lunge.'],
+  [34, 'Mind the gap. A fall costs one heart.'],
+  [50, 'Tap a direction twice to dash. A dash goes through attacks.'],
+  [78, 'Land on a head to stomp it. Hold jump to bounce higher.'],
+  [104, 'Broken glass ahead. Jump over it: landing on it hurts.'],
+  [114, 'The pool. Jump across on the floats. A fall costs one heart.'],
+  [139, 'These ones carry shields. Shields block from the front: stomp them, or hit from behind.'],
+  [165, 'Something glitters up there. Too high, for now.'],
+  [177, 'Behind the shutter, something golden hums.'],
 ].map(([col, text]) => ({ ...atColumn(Number(col)), text: String(text) }))
 
 export const arena = { left: 178, right: 206 }
@@ -141,12 +141,12 @@ export const exitDoor: Point = atColumn(216)
 
 export const YARD_END = 16 * TILE
 
-export type Area = 'yard' | 'deck' | 'bar' | 'pool' | 'roof'
+export type Area = 'yard' | 'deck' | 'bar' | 'pool' | 'roof' | 'poolDeck'
+
+const areaStarts: [Area, number][] = [['yard', 0], ['deck', 16], ['bar', 77], ['pool', 112], ['roof', 147], ['poolDeck', 177]]
 
 export function areaAt(x: number): Area {
-  if (x < YARD_END) return 'yard'
-  if (x < 77 * TILE) return 'deck'
-  if (x < 112 * TILE) return 'bar'
-  if (x < 147 * TILE) return 'pool'
-  return 'roof'
+  let found: Area = 'yard'
+  for (const [area, col] of areaStarts) if (x >= col * TILE) found = area
+  return found
 }

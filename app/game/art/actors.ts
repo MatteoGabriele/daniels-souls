@@ -4,6 +4,7 @@ import { drawHeldSword, swordLean } from './sword'
 import { addGlow, drawText, fillEllipse, fillRect, recolor } from '../pixel'
 import type { Stash } from '../state'
 import { drawGeorge, LOOK_COLORS, type ArmPose, type LegPose, type Look } from '../sprites'
+import { OUTFIT_TRAITS } from '../outfits'
 import { drawSkeleton, skeletonEyeGlow, type SkeletonPose } from './skeleton'
 
 type Ctx = CanvasRenderingContext2D
@@ -88,7 +89,8 @@ export function drawEnemy(ctx: Ctx, enemy: Enemy, clock: number): void {
     if (enemy.state === 'stunned') drawDizzyStars(ctx, enemy, clock)
     return
   }
-  const awake = enemy.state !== 'dormant'
+  const atPost = OUTFIT_TRAITS[enemy.outfit].ranged
+  const awake = atPost || enemy.state !== 'dormant'
   if (awake && enemy.onGround) fillEllipse(ctx, enemy.x, enemy.y, 5, 1, 'rgba(0,0,0,.35)')
   const moving = Math.abs(enemy.vx) > 1
   drawSkeleton(ctx, {
@@ -99,8 +101,9 @@ export function drawEnemy(ctx: Ctx, enemy: Enemy, clock: number): void {
     pose: skeletonPose(enemy),
     angry: warning,
     flash: enemy.flash > 0,
-    rise: enemy.state === 'dormant' ? 0 : enemy.state === 'rise' ? Math.min(1, 1 - enemy.timer / 0.7) : 1,
+    rise: atPost ? 1 : enemy.state === 'dormant' ? 0 : enemy.state === 'rise' ? Math.min(1, 1 - enemy.timer / 0.7) : 1,
     slashT: enemy.state === 'charge' ? Math.min(1, (0.28 - enemy.timer) / 0.18) : 1,
+    outfit: enemy.outfit,
   })
 }
 

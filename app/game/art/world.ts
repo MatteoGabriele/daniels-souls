@@ -2,6 +2,7 @@ import { COLS, ROWS, TILE, WORLD_HEIGHT, WORLD_WIDTH } from '../constants'
 import { areaAt, exitDoor, floorY, jukeboxes, signs, tileAt, type Area } from '../level'
 import { fillRect, seededRandom } from '../pixel'
 import { createCanvas } from './backdrop'
+import { drawBrokenGlass } from './glass'
 import { applyLighting } from './lighting'
 import { drawVilla } from './villa'
 import { drawYard } from './yard'
@@ -10,7 +11,7 @@ import { drawFlamingo, drawLounger, drawPalm, drawParasol, drawSignpost, drawSta
 
 type Ctx = CanvasRenderingContext2D
 
-const AREA_INDEX: Record<Area, number> = { deck: 0, bar: 1, pool: 2, roof: 3, yard: 4 }
+const AREA_INDEX: Record<Area, number> = { deck: 0, bar: 1, pool: 2, roof: 3, yard: 4, poolDeck: 2 }
 const BLOCK_FILL = ['#c8a890', '#a88a6a', '#c8c4c0', '#c8a890', '#4a3424']
 const BLOCK_SHADE = ['#b89880', '#987a5a', '#b8b4b0', '#b89880', '#3e2c1e']
 const BLOCK_EDGE = ['#a08068', '#806448', '#a8a4a0', '#a08068', '#2e2016']
@@ -47,19 +48,7 @@ function drawTile(ctx: Ctx, col: number, row: number, random: () => number): voi
     fillRect(ctx, '#5aa8c8', x, y + 3, TILE, 1)
     fillRect(ctx, '#5aa8c8', x + (col % 2) * 8, y, 1, 8)
   } else if (tile === '^') {
-    drawGlass(ctx, x, y)
-  }
-}
-
-const SHARDS = [[1, 9, 3], [4, 5, 2], [6, 8, 3], [9, 4, 2], [11, 7, 3], [13, 10, 2]]
-
-function drawGlass(ctx: Ctx, x: number, y: number): void {
-  fillRect(ctx, '#1a0e14', x, y + 14, TILE, 2)
-  for (const [shardX = 0, shardY = 0, width = 2] of SHARDS) {
-    const height = 16 - shardY
-    fillRect(ctx, '#1a0e14', x + shardX - 1, y + shardY - 1, width + 2, height + 1)
-    fillRect(ctx, shardX % 2 ? '#2a8a4a' : '#7a4a1a', x + shardX, y + shardY, width, height)
-    fillRect(ctx, '#ffffff', x + shardX, y + shardY, 1, 2)
+    drawBrokenGlass(ctx, col, x, y + TILE)
   }
 }
 
@@ -76,7 +65,7 @@ function drawSurface(ctx: Ctx, area: Area, col: number, x: number, y: number, ra
     fillRect(ctx, '#2a4a26', x, y, TILE, 3)
     fillRect(ctx, '#3a6232', x, y, TILE, 1)
     for (let k = 0; k < 4; k++) fillRect(ctx, '#3a6232', x + random() * 15, y - 1, 1, 1)
-  } else if (area === 'pool') {
+  } else if (area === 'pool' || area === 'poolDeck') {
     fillRect(ctx, '#e8f0f4', x, y, TILE, 5)
     fillRect(ctx, '#ffffff', x, y, TILE, 1)
     fillRect(ctx, '#4a9ac0', x, y + 4, TILE, 1)

@@ -1,7 +1,8 @@
+import { duckMusic } from './audio/music'
 import { sounds } from './audio/sounds'
 import { jukeboxes } from './level'
 import type { SaveState } from './state'
-import { showToast, type World } from './world'
+import { say, showToast, type World } from './world'
 
 export interface JukeboxFx {
   index: number
@@ -60,6 +61,8 @@ function hit(world: World, fx: JukeboxFx): void {
   const box = jukeboxes[fx.index]
   if (!box) return
   sounds.jukeboxHit()
+  say(world, 'I gotta have faith!', 2.2)
+  duckMusic(LIGHT_FX.on + 0.6)
   world.shake = 2
   for (let i = 0; i < 14; i++) {
     const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.4

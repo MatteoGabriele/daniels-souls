@@ -1,7 +1,7 @@
 import { sounds } from './audio/sounds'
 import { ROWS, TILE, WORLD_HEIGHT } from './constants'
 import { isWater, tileAt, WATER_Y } from './level'
-import { say, showToast, type World } from './world'
+import { burst, showToast, type World } from './world'
 
 const SPLASH_COLORS = ['#ffffff', '#8fe8ff', '#4ac0e0']
 
@@ -42,7 +42,6 @@ function cutOnGlass(world: World): void {
   player.invulnerable = 1.2
   world.shake = 3
   sounds.hurt()
-  say(world, 'Ouch! Glass!', 1)
   if (player.health <= 0) player.dead = true
 }
 
@@ -56,13 +55,13 @@ function fallInPool(world: World): void {
   }
   sounds.splash()
   fallBackToSafety(world)
-  say(world, 'Glug!', 1)
   showToast(world, 'The drinks are free. The pool is not.')
 }
 
 function fallBackToSafety(world: World): void {
   const player = world.player
   player.health -= 1
+  player.lockedDirection = Math.sign(player.vx) || player.facing
   player.x = player.safeSpot.x
   player.y = player.safeSpot.y
   player.vx = 0
@@ -73,4 +72,5 @@ function fallBackToSafety(world: World): void {
   world.shake = 4
   sounds.hurt()
   if (player.health <= 0) player.dead = true
+  else burst(world, player.x, player.y - 9, '#d8d0e8', 14, 50)
 }

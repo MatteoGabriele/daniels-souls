@@ -1,14 +1,34 @@
 <script setup lang="ts">
-defineEmits<{ wake: [] }>()
+const emit = defineEmits<{ wake: [] }>()
+
+const { parts, done, finish } = useTypewriter([
+  'The sun set over Club Tropicana and never rose again.',
+  'The drinks are still free. The price is your soul.',
+  'George Michael paid it. They buried him out back, without a voice.',
+  'The dead regulars carry the pieces of his soul.',
+  'Rise. Take it back.',
+])
+
+function advance(): void {
+  if (done.value) emit('wake')
+  else finish()
+}
+
+defineExpose({ advance })
 </script>
 
 <template>
-  <ScreenOverlay class="story">
+  <ScreenOverlay class="story" @click="advance">
     <p class="chapter">Chapter One: Club Tropicana</p>
-    <p>The sun set over Club Tropicana and never rose again. The drinks are still free. The price is your soul.</p>
-    <p>George paid it. They buried him out back, without a voice. The dead regulars carry the pieces of his soul. Rise. Take it back.</p>
-    <button type="button" @click="$emit('wake')">Wake me up</button>
-    <footer class="rules">
+    <div class="lines">
+      <p v-for="(part, i) in parts" :key="i" :class="{ last: i === parts.length - 1 }">
+        {{ part.typed }}<i v-if="part.active" class="cursor" aria-hidden="true" /><span class="rest">{{ part.rest }}</span>
+      </p>
+    </div>
+    <div class="prompt" :class="{ on: done }">
+      <PressPrompt />
+    </div>
+    <footer class="rules" :class="{ on: done }">
       <KeyGuide />
     </footer>
   </ScreenOverlay>
@@ -17,7 +37,8 @@ defineEmits<{ wake: [] }>()
 <style scoped>
 .story {
   gap: 2.4cqw;
-  padding-bottom: 12cqw;
+  padding-bottom: 11cqw;
+  cursor: pointer;
   background: #030102;
 }
 
@@ -29,8 +50,52 @@ defineEmits<{ wake: [] }>()
   color: #c9b48f;
 }
 
-.story button {
-  margin-top: 1.6cqw;
+.lines {
+  display: grid;
+  gap: 0.9cqw;
+  max-width: 72cqw;
+}
+
+.story .lines p {
+  max-width: none;
+  font: max(14px, 2.3cqw)/1.2 VT323, monospace;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  color: #e9dcc4;
+}
+
+.story .lines .last {
+  margin-top: 0.8cqw;
+  color: var(--gold);
+  text-shadow: 0 0 1.4cqw #f2b63266;
+}
+
+.rest {
+  visibility: hidden;
+}
+
+.cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.9em;
+  margin-right: -0.55em;
+  vertical-align: -0.1em;
+  background: currentcolor;
+  animation: blink 0.8s steps(1) infinite;
+}
+
+.prompt,
+.rules {
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+
+.prompt.on {
+  opacity: 1;
+}
+
+.rules.on {
+  opacity: 0.8;
 }
 
 .rules {
@@ -42,6 +107,11 @@ defineEmits<{ wake: [] }>()
   padding-top: 1.6cqw;
   border-top: 1px solid #c9b48f33;
   font: max(11px, 1.7cqw)/1.3 VT323, monospace;
-  opacity: 0.8;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
 }
 </style>

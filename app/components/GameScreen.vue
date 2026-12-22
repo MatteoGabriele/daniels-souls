@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { createGame, type Game } from '~/game/game'
 import { createHudState } from '~/game/hud'
-import { KEY_ACTIONS, type Action } from '~/game/input'
+import { KEY_ACTIONS } from '~/game/input'
 
 const hud = reactive(createHudState())
 const frame = ref<HTMLElement | null>(null)
 const screen = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
 const game = shallowRef<Game | null>(null)
+const story = ref<{ advance: () => void } | null>(null)
 const introStep = ref<'title' | 'story'>('title')
 
 onMounted(() => {
@@ -41,6 +42,16 @@ function closeMenu(): void {
   focusScreen()
 }
 
+function rest(): void {
+  game.value?.rest()
+  focusScreen()
+}
+
+function cancelRest(): void {
+  game.value?.cancelRest()
+  focusScreen()
+}
+
 function restart(): void {
   game.value?.restart()
   focusScreen()
@@ -51,12 +62,22 @@ function onKeyDown(event: KeyboardEvent): void {
     game.value?.toggleSound()
     return
   }
+  if (hud.mode === 'rest' && event.code === 'Escape') {
+    event.preventDefault()
+    cancelRest()
+    return
+  }
+  if (hud.mode === 'rest' && event.code === 'KeyE' && !event.repeat) {
+    event.preventDefault()
+    rest()
+    return
+  }
   if (hud.mode === 'menu' && (event.code === 'Escape' || event.code === 'KeyE')) {
     event.preventDefault()
     closeMenu()
     return
   }
-  if (isEnter(event) && event.target === screen.value && advanceScreen()) {
+  if (event.target === screen.value && advanceScreen(event)) {
     event.preventDefault()
     return
   }
@@ -70,16 +91,27 @@ function isEnter(event: KeyboardEvent): boolean {
   return event.code === 'Enter' || event.code === 'NumpadEnter'
 }
 
-function advanceScreen(): boolean {
-  if (hud.mode === 'start' && introStep.value === 'title') showStory()
-  else if (hud.mode === 'start' || hud.mode === 'pause') begin()
+const IGNORED_KEYS = new Set(['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock'])
+
+function isAnyKey(event: KeyboardEvent): boolean {
+  return !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey && !IGNORED_KEYS.has(event.key)
+}
+
+function advanceIntro(): void {
+  if (introStep.value === 'title') showStory()
+  else story.value?.advance()
+}
+
+function advanceScreen(event: KeyboardEvent): boolean {
+  if (hud.mode === 'start' && isAnyKey(event)) advanceIntro()
+  else if (hud.mode === 'pause' && isEnter(event)) begin()
   else return false
   return true
 }
 
 function onPageKeyDown(event: KeyboardEvent): void {
-  if (event.target !== document.body || !isEnter(event)) return
-  if (advanceScreen()) event.preventDefault()
+  if (event.target !== document.body || event.code === 'KeyM') return
+  if (advanceScreen(event)) event.preventDefault()
 }
 
 function onKeyUp(event: KeyboardEvent): void {
@@ -88,7 +120,6 @@ function onKeyUp(event: KeyboardEvent): void {
 }
 
 function onBlur(): void {
-  if (window.matchMedia('(pointer: coarse)').matches) return
   game.value?.pause()
 }
 
@@ -98,15 +129,6 @@ function onPointerDown(event: PointerEvent): void {
   focusScreen()
   const bounds = canvas.value.getBoundingClientRect()
   game.value?.pointerPunch((event.clientX - bounds.left) / bounds.width)
-}
-
-function onTouchPress(action: Action): void {
-  if (hud.mode === 'start' && introStep.value === 'title') {
-    showStory()
-    return
-  }
-  if (hud.mode === 'start' || hud.mode === 'pause') begin()
-  game.value?.press(action)
 }
 </script>
 
@@ -126,7 +148,7 @@ function onTouchPress(action: Action): void {
 
       <TitleScreen v-if="hud.mode === 'start' && introStep === 'title'" @start="showStory" />
 
-      <StoryScreen v-else-if="hud.mode === 'start'" @wake="begin" />
+      <StoryScreen v-else-if="hud.mode === 'start'" ref="story" @wake="begin" />
 
       <ScreenOverlay v-else-if="hud.mode === 'pause'" title="Paused">
         <button type="button" @click="begin">Keep going</button>
@@ -135,6 +157,8 @@ function onTouchPress(action: Action): void {
       <ScreenOverlay v-else-if="hud.mode === 'dead'" title="CARELESS." variant="death">
         <p>{{ hud.deathLine }}</p>
       </ScreenOverlay>
+
+      <RestPrompt v-else-if="hud.mode === 'rest'" @rest="rest" @cancel="cancelRest" />
 
       <UpgradeMenu
         v-else-if="hud.mode === 'menu'"
@@ -163,24 +187,20 @@ function onTouchPress(action: Action): void {
         @sound="game?.toggleSound()"
       />
     </div>
-
-    <TouchControls @press="onTouchPress" @release="game?.release($event)" />
   </div>
 </template>
 
 <style scoped>
 .frame {
-  --controls: 0px;
   display: grid;
   place-items: center;
-  gap: 12px;
   width: 100%;
   background: #000;
 }
 
 .screen {
   position: relative;
-  width: min(100vw, calc((100dvh - var(--controls)) * 16 / 9));
+  width: min(100vw, calc(100vh * 16 / 9));
   aspect-ratio: 16 / 9;
   container-type: inline-size;
   background: #000;
@@ -213,11 +233,5 @@ canvas {
 .stats {
   font: max(13px, 2.4cqw) VT323, monospace;
   color: var(--ink);
-}
-
-@media (pointer: coarse) {
-  .frame {
-    --controls: 150px;
-  }
 }
 </style>
