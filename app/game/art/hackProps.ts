@@ -55,14 +55,6 @@ export function drawBunting(ctx: Ctx, from: number, to: number, y: number): void
   }
 }
 
-export function drawToyDuck(ctx: Ctx, x: number, floor: number): void {
-  fillEllipse(ctx, x, floor - 3, 6, 3, '#ffd84a')
-  fillEllipse(ctx, x + 4, floor - 8, 3, 3, '#ffd84a')
-  fillRect(ctx, '#1b1214', x + 5, floor - 9, 1, 1)
-  fillRect(ctx, '#ff9f40', x + 7, floor - 8, 3, 2)
-  fillRect(ctx, '#e0a82a', x - 4, floor - 3, 6, 1)
-}
-
 export function drawScooterRack(ctx: Ctx, x: number, floor: number): void {
   fillRect(ctx, '#3a3e4a', x - 2, floor - 3, 2, 3)
   for (const dx of [0, 9]) {

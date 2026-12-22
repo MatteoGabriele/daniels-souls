@@ -52,6 +52,6 @@ function takeSword(world: World, drop: SwordDrop): void {
   player.facing = player.x < drop.x ? 1 : -1
   sounds.swordDraw()
   castNitro(world)
-  showToast(world, 'The Edge of Heaven. A new look. The dead are rising.')
+  showToast(world, 'The Edge. Forged from the soul of open source.')
   startHorde(world)
 }

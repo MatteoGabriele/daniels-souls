@@ -1,21 +1,22 @@
 import { COLS, ROWS, TILE, WORLD_HEIGHT, WORLD_WIDTH } from '../constants'
-import { areaAt, exitDoor, floorY, terminals, signs, tileAt, type Area } from '../level'
+import { areaAt, floorY, isLava, terminals, signs, tileAt, type Area } from '../level'
 import { fillRect, seededRandom } from '../pixel'
 import { createCanvas } from './backdrop'
 import { drawKeycaps } from './keycaps'
-import { drawBeanBag, drawHackBanner, drawPingPongTable, drawScooterRack, drawToyDuck, drawWhiteboard } from './hackProps'
+import { drawBeanBag, drawHackBanner, drawPingPongTable, drawScooterRack, drawWhiteboard } from './hackProps'
+import { drawForgeShop } from './forgeShop'
 import { applyLighting } from './lighting'
 import { drawHeadquarters } from './headquarters'
 import { drawYard } from './yard'
 import { drawTerminal } from './terminal'
-import { drawDemoDoor, drawLounger, drawPalm, drawParasol, drawSignpost } from './props'
+import { drawLounger, drawPalm, drawParasol, drawSignpost } from './props'
 
 type Ctx = CanvasRenderingContext2D
 
-const AREA_INDEX: Record<Area, number> = { deck: 0, bar: 1, pool: 2, roof: 3, yard: 4, poolDeck: 2 }
-const BLOCK_FILL = ['#9a9eaa', '#a88a6a', '#c8c4c0', '#9a9eaa', '#4a3424']
-const BLOCK_SHADE = ['#8a8e9a', '#987a5a', '#b8b4b0', '#8a8e9a', '#3e2c1e']
-const BLOCK_EDGE = ['#6e727e', '#806448', '#a8a4a0', '#6e727e', '#2e2016']
+const AREA_INDEX: Record<Area, number> = { deck: 0, bar: 1, pool: 2, roof: 3, yard: 4, dataCenter: 5 }
+const BLOCK_FILL = ['#9a9eaa', '#a88a6a', '#c8c4c0', '#9a9eaa', '#4a3424', '#2a2e38']
+const BLOCK_SHADE = ['#8a8e9a', '#987a5a', '#b8b4b0', '#8a8e9a', '#3e2c1e', '#262a33']
+const BLOCK_EDGE = ['#6e727e', '#806448', '#a8a4a0', '#6e727e', '#2e2016', '#1a1d24']
 
 export function bakeWorld(): HTMLCanvasElement {
   const [canvas, ctx] = createCanvas(WORLD_WIDTH, WORLD_HEIGHT)
@@ -37,7 +38,9 @@ function drawTile(ctx: Ctx, col: number, row: number, random: () => number): voi
   const area = areaAt(x)
   const index = AREA_INDEX[area]
   const exposed = row === 0 || tileAt(col, row - 1) !== '#'
-  if (tile === '#') {
+  if (tile === '#' && (isLava(col - 1) || isLava(col + 1))) {
+    drawScorchedStone(ctx, x, y, exposed, row, random)
+  } else if (tile === '#') {
     fillRect(ctx, BLOCK_FILL[index] ?? '#000', x, y, TILE, TILE)
     if ((row + col) % 2) fillRect(ctx, BLOCK_SHADE[index] ?? '#000', x + 1, y + 1, 7, 7)
     fillRect(ctx, BLOCK_EDGE[index] ?? '#000', x, y + 15, TILE, 1)
@@ -53,11 +56,19 @@ function drawTile(ctx: Ctx, col: number, row: number, random: () => number): voi
   }
 }
 
+function drawScorchedStone(ctx: Ctx, x: number, y: number, exposed: boolean, row: number, random: () => number): void {
+  fillRect(ctx, '#2a2024', x, y, TILE, TILE)
+  fillRect(ctx, '#1a1418', x, y + 15, TILE, 1)
+  if (exposed) {
+    fillRect(ctx, '#4a3a3a', x, y, TILE, 2)
+    fillRect(ctx, '#6a5654', x, y, TILE, 1)
+  }
+  const glow = row >= ROWS - 2 ? '#ff7a2a' : '#8a2a1a'
+  for (let k = 0; k < 3; k++) fillRect(ctx, glow, x + 2 + random() * 11, y + 4 + random() * 9, 1 + Math.round(random() * 2), 1)
+}
+
 function drawSurface(ctx: Ctx, area: Area, col: number, x: number, y: number, random: () => number): void {
-  if (area === 'deck' && col >= 42 && col <= 47) {
-    fillRect(ctx, '#2f6a7a', x, y, TILE, 5)
-    fillRect(ctx, '#4a8a9a', x, y, TILE, 1)
-  } else if (area === 'deck' || area === 'roof') {
+  if (area === 'deck' || area === 'roof') {
     fillRect(ctx, '#5a5e6a', x, y, TILE, 5)
     fillRect(ctx, '#7a7e8c', x, y, TILE, 1)
     fillRect(ctx, '#3a3e48', x + 7, y + 1, 1, 4)
@@ -66,7 +77,12 @@ function drawSurface(ctx: Ctx, area: Area, col: number, x: number, y: number, ra
     fillRect(ctx, '#2a4a26', x, y, TILE, 3)
     fillRect(ctx, '#3a6232', x, y, TILE, 1)
     for (let k = 0; k < 4; k++) fillRect(ctx, '#3a6232', x + random() * 15, y - 1, 1, 1)
-  } else if (area === 'pool' || area === 'poolDeck') {
+  } else if (area === 'dataCenter') {
+    fillRect(ctx, '#5a606c', x, y, TILE, 4)
+    fillRect(ctx, '#7a808c', x, y, TILE, 1)
+    for (let k = 2; k < TILE; k += 4) fillRect(ctx, '#3a3e48', x + k, y + 2, 1, 1)
+    fillRect(ctx, '#2a2e38', x + 15, y, 1, 4)
+  } else if (area === 'pool') {
     fillRect(ctx, '#e8f0f4', x, y, TILE, 5)
     fillRect(ctx, '#ffffff', x, y, TILE, 1)
     fillRect(ctx, '#4a9ac0', x, y + 4, TILE, 1)
@@ -102,17 +118,16 @@ function drawPlatform(ctx: Ctx, area: Area, col: number, x: number, y: number): 
 }
 
 function drawProps(ctx: Ctx): void {
-  drawToyDuck(ctx, 43 * TILE, floorY(44))
-  for (const col of [24, 40, 63, 74, 113, 140, 145]) drawPalm(ctx, col * TILE, floorY(col))
+  for (const col of [24, 75, 113, 145]) drawPalm(ctx, col * TILE, floorY(col))
   drawScooterRack(ctx, 17 * TILE, floorY(17))
   drawHackBanner(ctx, 29 * TILE, floorY(29))
-  drawWhiteboard(ctx, 39 * TILE, floorY(39))
+  drawWhiteboard(ctx, 60 * TILE, floorY(60))
   drawBeanBag(ctx, 26 * TILE, floorY(26), '#c0263a')
-  drawBeanBag(ctx, 70 * TILE, floorY(70), '#4a6ea8')
-  drawPingPongTable(ctx, 66 * TILE, floorY(66))
+  drawBeanBag(ctx, 72 * TILE, floorY(72), '#4a6ea8')
+  drawPingPongTable(ctx, 63 * TILE + 8, floorY(63))
+  drawForgeShop(ctx)
   drawLounger(ctx, 141 * TILE, floorY(141))
-  drawParasol(ctx, 127 * TILE, floorY(127))
+  drawParasol(ctx, 125 * TILE + 8, floorY(125))
   for (const sign of signs) drawSignpost(ctx, sign.x, sign.y)
   for (const box of terminals) drawTerminal(ctx, box.x, box.y)
-  drawDemoDoor(ctx, exitDoor.x, exitDoor.y)
 }

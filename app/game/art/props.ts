@@ -1,4 +1,4 @@
-import { drawText, fillRect } from '../pixel'
+import { fillRect } from '../pixel'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -41,15 +41,4 @@ export function drawParasol(ctx: Ctx, x: number, floor: number): void {
     fillRect(ctx, i % 2 ? '#ff6aa8' : '#ffe9f2', x - half, floor - 34 + i, half * 2 + 1, 1)
   }
   for (let k = -10; k <= 10; k += 5) fillRect(ctx, '#ffd84a', x + k, floor - 25, 1, 2)
-}
-
-export function drawDemoDoor(ctx: Ctx, centerX: number, floor: number): void {
-  fillRect(ctx, '#1a0e0a', centerX - 11, floor - 30, 22, 30)
-  fillRect(ctx, '#4a2a18', centerX - 9, floor - 28, 18, 28)
-  for (let i = 0; i < 18; i += 2) {
-    fillRect(ctx, '#8a8c94', centerX - 9 + i, floor - 26 + i * 1.3, 2, 2)
-    fillRect(ctx, '#8a8c94', centerX + 7 - i, floor - 26 + i * 1.3, 2, 2)
-  }
-  fillRect(ctx, '#e8e0cc', centerX - 10, floor - 40, 20, 8)
-  drawText(ctx, 'DEMO', centerX - 8, floor - 39, '#1a0e0a')
 }

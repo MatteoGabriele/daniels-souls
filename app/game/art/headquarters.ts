@@ -1,7 +1,8 @@
 import { ROWS, TILE, WORLD_HEIGHT } from '../constants'
 import { fillEllipse, fillRect, seededRandom } from '../pixel'
+import { drawAgentOffice } from './agentOffice'
 import { drawBunting } from './hackProps'
-import { drawPoolDeck } from './poolDeck'
+import { drawDataCenter } from './dataCenter'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -11,19 +12,17 @@ const METAL = { cap: '#3a3e4a', light: '#6a7080', dark: '#24262e' }
 const GLASS = { dark: '#16203a', frame: '#2a3040', glare: '#2e4468' }
 const SCREEN_LIGHTS = ['#9ad0ff', '#ffd890', '#b48cff', '#00dc82']
 const LEAVES = ['#2e6a34', '#3e8a40', '#4aa04a']
-const SNACKS = ['#ff5370', '#ffd84a', '#00dc82', '#7ab0ff', '#ff9f40', '#b48cff', '#e8e4dc']
-const TAP_HANDLES = ['#3a2410', '#d9ac75', '#00dc82']
 
 export function drawHeadquarters(ctx: Ctx): void {
   drawOffice(ctx, 16 * TILE, 17 * TILE, 34, 3)
   drawSignBoard(ctx, 16 * TILE + 18, 36, 118, 14)
-  drawSnackBar(ctx)
-  drawLowWall(ctx, 77 * TILE, 147 * TILE)
-  drawCoolingUnit(ctx, 153 * TILE, 20, 26)
-  drawCoolingUnit(ctx, 161 * TILE, 50, 12)
-  drawPoolDeck(ctx)
-  drawBunting(ctx, 178 * TILE, 207 * TILE, 18)
-  drawOffice(ctx, 210 * TILE, 18 * TILE, 70, 9)
+  drawOfficePavilion(ctx)
+  drawLowWall(ctx, 77 * TILE, 79 * TILE)
+  drawLowWall(ctx, 90 * TILE, 147 * TILE)
+  drawCoolingUnit(ctx, 148 * TILE, 40, 26)
+  drawCoolingUnit(ctx, 157 * TILE + 4, 54, 12)
+  drawCoolingUnit(ctx, 173 * TILE, 30, 12)
+  drawDataCenter(ctx)
 }
 
 function drawRoofCap(ctx: Ctx, left: number, width: number, top: number): void {
@@ -70,35 +69,15 @@ function drawSignBoard(ctx: Ctx, x: number, y: number, width: number, height: nu
   fillRect(ctx, '#30363d', x, y, width, 1)
 }
 
-function drawSnackBar(ctx: Ctx): void {
+function drawOfficePavilion(ctx: Ctx): void {
   const left = 78 * TILE
   const right = 91 * TILE
-  const wall = 80 * TILE
-  fillRect(ctx, '#1a1d26', wall, 52, 8 * TILE, 52)
-  fillRect(ctx, METAL.light, wall, 52, 8 * TILE, 1)
-  for (const shelf of [68, 84, 100]) {
-    fillRect(ctx, '#8a8e9a', wall, shelf, 8 * TILE, 2)
-    for (let i = 0; i < 24; i++) {
-      const color = SNACKS[(i * 3 + shelf + Math.floor(i / 4)) % SNACKS.length] ?? '#fff'
-      fillRect(ctx, color, wall + 4 + i * 5, shelf - 7 + (i % 2), 4, 7 - (i % 2))
-      fillRect(ctx, '#ffffff', wall + 5 + i * 5, shelf - 4, 2, 1)
-    }
-  }
+  drawAgentOffice(ctx)
   for (const x of [left, right - 4]) fillRect(ctx, METAL.light, x, 30, 3, FLOOR - 30)
   fillRect(ctx, METAL.cap, left - 8, 26, right - left + 16, 5)
   fillRect(ctx, METAL.light, left - 8, 26, right - left + 16, 1)
   fillRect(ctx, '#7ae8ff', left - 6, 31, right - left + 12, 1)
-  drawTaps(ctx, 84 * TILE + 4, 8 * TILE)
   drawBunting(ctx, right + 4, 112 * TILE, 30)
-}
-
-function drawTaps(ctx: Ctx, x: number, counterTop: number): void {
-  fillRect(ctx, '#c8d0d8', x, counterTop - 10, 22, 2)
-  fillRect(ctx, '#8a8e9a', x + 2, counterTop - 8, 18, 8)
-  TAP_HANDLES.forEach((color, i) => {
-    fillRect(ctx, color, x + 3 + i * 7, counterTop - 17, 2, 7)
-    fillRect(ctx, '#c8d0d8', x + 3 + i * 7, counterTop - 6, 2, 2)
-  })
 }
 
 function drawLowWall(ctx: Ctx, left: number, right: number): void {

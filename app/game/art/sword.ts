@@ -115,7 +115,7 @@ function drawGlint(ctx: Ctx, at: Point): void {
   fillRect(ctx, '#ffffff', at.x, at.y - 2, 1, 5)
 }
 
-function drawLimb(ctx: Ctx, from: Point, to: Point, sleeve: string, skin: string): void {
+export function drawLimb(ctx: Ctx, from: Point, to: Point, sleeve: string, skin: string): void {
   const length = Math.hypot(to.x - from.x, to.y - from.y)
   for (let s = 0; s <= length; s += 0.5) {
     const t = length ? s / length : 0
@@ -172,12 +172,19 @@ function drawSmear(ctx: Ctx, hands: Point, facing: number, from: number, to: num
 const ARROW: SpriteRows = ['#######', '.#####.', '..###..', '...#...']
 const ARROW_COLORS: Palette = { '#': '#ffffff' }
 
+export function drawLooseSword(ctx: Ctx, x: number, y: number, spin: number, planted: boolean): void {
+  if (planted) {
+    drawSword(ctx, { x, y: y - (3 + BLADE - BURIED) }, { x: 0, y: 1 }, BURIED)
+    return
+  }
+  const blade = direction(1, spin)
+  drawSword(ctx, { x: x - blade.x * 12, y: y - blade.y * 12 }, blade, 0)
+}
+
 export function drawDroppedSword(ctx: Ctx, drop: SwordDrop, clock: number): void {
   if (!drop.landed) {
-    const blade = direction(1, drop.spin)
-    const hilt: Point = { x: drop.x - blade.x * 12, y: drop.y - 12 - blade.y * 12 }
     addGlow(ctx, 'rgba(255,220,120,.4)', drop.x, drop.y - 12, 20)
-    drawSword(ctx, hilt, blade, 0)
+    drawLooseSword(ctx, drop.x, drop.y - 12, drop.spin, false)
     return
   }
   const hilt: Point = { x: drop.x, y: drop.floor - (3 + BLADE - BURIED) }
@@ -187,7 +194,7 @@ export function drawDroppedSword(ctx: Ctx, drop: SwordDrop, clock: number): void
   fillEllipse(ctx, drop.x, drop.floor, 7, 1, 'rgba(0,0,0,.5)')
   for (const dx of [-5, -3, 3, 4]) fillRect(ctx, '#15121a', drop.x + dx, drop.floor + (dx % 2 ? 1 : 0), 2, 1)
   addGlow(ctx, 'rgba(255,210,90,.45)', drop.x, hilt.y + 6, 20 + Math.round(Math.sin(clock * 4) * 2) * 2)
-  drawSword(ctx, hilt, { x: 0, y: 1 }, BURIED)
+  drawLooseSword(ctx, drop.x, drop.floor, 0, true)
   drawSparkles(ctx, drop.x, hilt.y + 8, clock)
   drawSprite(ctx, ARROW, ARROW_COLORS, drop.x - 3, hilt.y - 14 - Math.round(Math.abs(Math.sin(clock * 5)) * 3))
 }

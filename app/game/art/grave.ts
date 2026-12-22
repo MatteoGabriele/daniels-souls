@@ -1,6 +1,6 @@
-import { graveSpot, type Point } from '../level'
+import type { Point } from '../level'
 import { drawText, fillEllipse, fillRect } from '../pixel'
-import { TOMB, tombTime, type Rise } from '../rise'
+import { riseTime, TOMB, type Rise } from '../rise'
 import { drawDaniel, LOOK_COLORS, type Look } from '../sprites'
 
 type Ctx = CanvasRenderingContext2D
@@ -11,12 +11,8 @@ const WIDTH = 12
 const HEIGHT = 16
 
 export function drawGrave(ctx: Ctx, rise: Rise | null): void {
-  if (!rise) {
-    drawBrokenGrave(ctx, graveSpot)
-    return
-  }
-  if (rise.x !== graveSpot.x || rise.y !== graveSpot.y) drawBrokenGrave(ctx, graveSpot)
-  const time = tombTime(rise)
+  if (!rise || rise.story) return
+  const time = riseTime(rise)
   if (time >= TOMB.shatter) {
     drawBrokenGrave(ctx, rise)
     return
@@ -84,7 +80,7 @@ function drawDust(ctx: Ctx, spot: Point, clock: number, strength: number): void 
 }
 
 export function drawRisingDaniel(ctx: Ctx, rise: Rise, look: Look): void {
-  const time = tombTime(rise)
+  const time = riseTime(rise)
   if (time < TOMB.shatter) return
   const progress = Math.min(1, (time - TOMB.shatter) / (TOMB.stand - TOMB.shatter))
   const climb = 1 - (1 - progress) ** 2

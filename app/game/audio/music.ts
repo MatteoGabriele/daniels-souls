@@ -1,5 +1,6 @@
 import { HYMN_BARS, HYMN_STEP, playHymnLeadIn, playHymnSong } from './hymnSong'
-import { chordFor, INTRO_BARS, playOrganBar, type ChordName } from './song'
+import { INTRO_BARS, playOrganBar } from './organSong'
+import { chordFor, type ChordName } from './song'
 import { createMusicBus, releaseMusicBus, type MusicBus } from './musicBus'
 import { getBus, isMuted } from './synth'
 import { STEP, STEPS_PER_BAR } from './tempo'

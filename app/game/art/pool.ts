@@ -1,32 +1,17 @@
-import { COLS, TILE, WORLD_HEIGHT } from '../constants'
-import { isWater, WATER_Y, type Rider } from '../level'
-import { drawText, fillEllipse, fillRect } from '../pixel'
+import { WORLD_HEIGHT } from '../constants'
+import { isWater, tileSpans, WATER_Y, type Rider, type Span } from '../level'
+import { fillEllipse, fillRect } from '../pixel'
 import type { PoolFloat } from '../pool'
+import { drawRaft } from './raft'
 
 type Ctx = CanvasRenderingContext2D
-
-interface Span {
-  left: number
-  right: number
-}
 
 const WATER = { surface: '#9ad0e0', top: '#1e5a78', middle: '#123e5a', deep: '#0a2238' }
 const NOODLE_COLORS = [['#7ae87a', '#4ab84a'], ['#ff6aa8', '#d84a88']]
 const HOODIES = ['#4a6ea8', '#3a3e4a', '#7a3aa8']
 const SKIN = '#ebb48a'
 
-function findSpans(): Span[] {
-  const spans: Span[] = []
-  for (let col = 0; col < COLS; col++) {
-    if (!isWater(col)) continue
-    const last = spans[spans.length - 1]
-    if (last && last.right === col * TILE) last.right += TILE
-    else spans.push({ left: col * TILE, right: (col + 1) * TILE })
-  }
-  return spans
-}
-
-const SPANS = findSpans()
+const SPANS = tileSpans(isWater)
 
 export function drawPool(ctx: Ctx, floats: PoolFloat[], clock: number): void {
   for (const span of SPANS) drawWater(ctx, span, clock)
@@ -57,18 +42,6 @@ function drawFloat(ctx: Ctx, float: PoolFloat, index: number, clock: number): vo
   const fussing = float.dip > 0.3
   const hoodie = HOODIES[index % HOODIES.length] ?? '#4a6ea8'
   drawRider(ctx, float.rider, x, top, hoodie, fussing && Math.floor(clock * 8) % 2 === 0, clock)
-}
-
-function drawRaft(ctx: Ctx, x: number, top: number, half: number, clock: number): void {
-  fillRect(ctx, '#c9a06a', x - half, top, half * 2, 6)
-  fillRect(ctx, '#e0bc84', x - half, top, half * 2, 1)
-  fillRect(ctx, '#8a6438', x - half, top + 6, half * 2, 1)
-  drawText(ctx, 'SHIP IT', x - 14, top + 1, '#3a2410')
-  const poleX = x + half - 4
-  fillRect(ctx, '#e8e4dc', poleX, top - 12, 1, 12)
-  const wave = Math.floor(clock * 4) % 2
-  fillRect(ctx, '#00dc82', poleX + 1, top - 12, 6, 3)
-  fillRect(ctx, '#00dc82', poleX + 1, top - 9, 5 + wave, 1)
 }
 
 function drawDuck(ctx: Ctx, x: number, top: number, half: number): void {

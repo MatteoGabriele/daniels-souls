@@ -5,11 +5,11 @@ import { createBoss } from './entities'
 import { BOSS_NAME } from './hud'
 import { startHorde } from './horde'
 import { autoLightTerminal, isLit } from './terminal'
-import { arena, exitDoor, terminals, signNear } from './level'
+import { arena, mainPlug, terminals, signNear } from './level'
 import { isAwake } from './agent'
 import { showToast, type World } from './world'
 
-export type Place = 'terminal' | 'door' | null
+export type Place = 'terminal' | 'plug' | null
 
 const REMATCH_PAUSE = 1
 
@@ -20,7 +20,7 @@ export function nearbyTerminal(world: World): number {
 
 export function nearbyPlace(world: World): Place {
   if (isLit(world.save, nearbyTerminal(world))) return 'terminal'
-  if (world.save.hordeCleared && Math.abs(world.player.x - exitDoor.x) < 14) return 'door'
+  if (world.save.hordeCleared && Math.abs(world.player.x - mainPlug.x) < 18) return 'plug'
   return null
 }
 
@@ -55,7 +55,7 @@ function summonBoss(world: World): void {
 function promptText(world: World): string {
   const place = nearbyPlace(world)
   if (place === 'terminal') return 'E · Rest and spend Souls'
-  if (place === 'door') return 'E · Leave the campus'
+  if (place === 'plug') return 'E · Pull the plug'
   return ''
 }
 

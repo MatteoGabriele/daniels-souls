@@ -9,6 +9,7 @@ const screen = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
 const game = shallowRef<Game | null>(null)
 const story = ref<{ advance: () => void } | null>(null)
+const ending = ref<{ advance: () => void } | null>(null)
 const introStep = ref<'title' | 'story'>('title')
 
 onMounted(() => {
@@ -109,6 +110,7 @@ function advanceIntro(): void {
 
 function advanceScreen(event: KeyboardEvent): boolean {
   if (hud.mode === 'start' && isAnyKey(event)) advanceIntro()
+  else if (hud.mode === 'end' && isAnyKey(event)) ending.value?.advance()
   else if (hud.mode === 'pause' && isEnter(event)) begin()
   else return false
   return true
@@ -173,16 +175,9 @@ function onPointerDown(event: PointerEvent): void {
         @close="closeMenu"
       />
 
-      <ScreenOverlay v-else-if="hud.mode === 'end'" title="The End">
-        <p>
-          Daniel kicks open the demo room door. The dark thins, and a grey dawn creeps over the sea. The agents are silent. The soul of open source is back. He opens his laptop.
-        </p>
-        <p>
-          Three thousand notifications. Every one of them from a human. He smiles and opens the first one.
-        </p>
-        <p class="stats">{{ hud.endStats }}</p>
-        <button type="button" @click="restart">Play again</button>
-      </ScreenOverlay>
+      <EndScreen v-else-if="hud.mode === 'end'" ref="ending" :stats="hud.endStats" @restart="restart" />
+
+      <div class="edge-fade" aria-hidden="true" />
 
       <ScreenToggles
         :music-on="hud.musicOn"
@@ -200,7 +195,7 @@ function onPointerDown(event: PointerEvent): void {
   display: grid;
   place-items: center;
   width: 100%;
-  background: #000;
+  height: 100vh;
 }
 
 .screen {
@@ -211,6 +206,16 @@ function onPointerDown(event: PointerEvent): void {
   background: #000;
   overflow: hidden;
   outline: none;
+}
+
+.edge-fade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background:
+    linear-gradient(to right, #000, #0000 4%, #0000 96%, #000),
+    linear-gradient(to bottom, #000, #0000 7%, #0000 93%, #000);
+  pointer-events: none;
 }
 
 .screen:focus-visible {
@@ -233,10 +238,5 @@ canvas {
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
-}
-
-.stats {
-  font: max(13px, 2.4cqw) VT323, monospace;
-  color: var(--ink);
 }
 </style>

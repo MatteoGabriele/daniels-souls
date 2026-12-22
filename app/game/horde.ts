@@ -21,13 +21,13 @@ interface Wave {
 }
 
 const WAVES: Wave[] = [
-  { count: 7, alive: 4, interval: 0.9 },
-  { count: 10, alive: 5, interval: 0.7 },
-  { count: 13, alive: 6, interval: 0.5 },
+  { count: 7, alive: 4, interval: 0.45 },
+  { count: 10, alive: 5, interval: 0.35 },
+  { count: 13, alive: 6, interval: 0.25 },
 ]
 const TOTAL = WAVES.reduce((sum, wave) => sum + wave.count, 0)
-const FIRST_PAUSE = 2.4
-const WAVE_PAUSE = 2.2
+const FIRST_PAUSE = 1.2
+const WAVE_PAUSE = 0.8
 const SAFE_DISTANCE = 64
 const GATE_X = [(arena.left + 1.5) * TILE, (arena.right - 0.5) * TILE]
 
@@ -64,7 +64,6 @@ export function updateHorde(world: World, dt: number): void {
   horde.announced = false
   horde.pause = WAVE_PAUSE
   if (horde.wave >= WAVES.length) clearHorde(world)
-  else showToast(world, 'Breathe. More are coming.')
 }
 
 function announceWave(world: World, horde: Horde): void {
@@ -96,7 +95,7 @@ function clearHorde(world: World): void {
   sounds.shutter()
   sounds.door()
   world.player.brandish = 1.4
-  showToast(world, 'The agents fall silent. The demo room is open.')
+  showToast(world, 'The horde is gone. The main power is open.')
 }
 
 export function hordeLeft(world: World): number {

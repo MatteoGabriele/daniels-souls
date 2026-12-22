@@ -1,5 +1,5 @@
 import { ROWS, TILE } from '../constants'
-import { YARD_END } from '../level'
+import { BACK_DOOR_X, YARD_END } from '../level'
 import { fillEllipse, fillRect } from '../pixel'
 import { drawBunting } from './hackProps'
 
@@ -11,7 +11,6 @@ const STONE = { body: '#5a5a64', shade: '#44444c', edge: '#1c1a20' }
 const BULB = '#ffd890'
 const CANS = ['#00dc82', '#ff5370', '#7ab0ff', '#ffd84a']
 export const GATE_X = YARD_END - 18
-export const BACK_DOOR_X = 36
 
 export function drawYard(ctx: Ctx): void {
   drawAnnex(ctx)

@@ -1,7 +1,9 @@
 import { TILE } from '../constants'
-import { exitDoor, graveSpot } from '../level'
-import { DECK_CENTER, DECK_SIGN_Y, DECK_WATER_Y } from './poolDeck'
-import { BACK_DOOR_X, GATE_X } from './yard'
+import { BACK_DOOR_X, LAVA_Y, startSpot } from '../level'
+import { DC_CENTER, DISPLAY, SOCKET } from './dataCenter'
+import { HEARTH } from './forgeShop'
+import { LAVA_SPANS } from './lava'
+import { GATE_X } from './yard'
 
 interface Light {
   x: number
@@ -30,14 +32,16 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const LIGHTS: Light[] = [
   { x: BACK_DOOR_X, y: 124, radius: 70, strength: 0.4, tint: [50, 26, 0] },
   { x: GATE_X, y: 130, radius: 60, strength: 0.4, tint: [46, 24, 0] },
-  { x: graveSpot.x, y: graveSpot.y - 10, radius: 40, strength: 0.12, tint: [10, 14, 40] },
-  { x: 16 * TILE + 80, y: 44, radius: 90, strength: 0.12, tint: [24, 12, 50] },
-  { x: 84 * TILE, y: 60, radius: 110, strength: 0.15, tint: [50, 20, 0] },
+  { x: startSpot.x, y: startSpot.y - 10, radius: 40, strength: 0.12, tint: [10, 14, 40] },
+  { x: 16 * TILE + 80, y: 44, radius: 90, strength: 0.14, tint: [50, 22, 6] },
+  { x: 84 * TILE + 8, y: 84, radius: 120, strength: 0.22, tint: [6, 20, 44] },
   { x: 102 * TILE, y: 40, radius: 100, strength: 0.12, tint: [40, 20, 6] },
-  { x: 127 * TILE, y: 150, radius: 150, strength: 0.12, tint: [0, 20, 30] },
-  { x: DECK_CENTER, y: DECK_SIGN_Y + 6, radius: 100, strength: 0.14, tint: [24, 12, 50] },
-  { x: DECK_CENTER, y: DECK_WATER_Y + 12, radius: 220, strength: 0.12, tint: [0, 18, 32] },
-  { x: exitDoor.x, y: exitDoor.y - 40, radius: 60, strength: 0.25, tint: [14, 14, 30] },
+  { x: 128 * TILE, y: 150, radius: 150, strength: 0.12, tint: [0, 20, 30] },
+  { x: (HEARTH.left + HEARTH.right) / 2, y: HEARTH.top - 6, radius: 64, strength: 0.3, tint: [60, 24, 0] },
+  ...LAVA_SPANS.map((span): Light => ({ x: (span.left + span.right) / 2, y: LAVA_Y, radius: 30 + span.right - span.left, strength: 0.32, tint: [64, 20, 0] })),
+  { x: DC_CENTER, y: DISPLAY.y + 12, radius: 100, strength: 0.16, tint: [0, 24, 44] },
+  { x: DC_CENTER, y: 120, radius: 240, strength: 0.12, tint: [0, 14, 36] },
+  { x: SOCKET.x, y: SOCKET.y, radius: 60, strength: 0.2, tint: [40, 8, 6] },
 ]
 
 export function applyLighting(ctx: CanvasRenderingContext2D, width: number, height: number): void {

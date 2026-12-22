@@ -1,24 +1,34 @@
 import { drawEnemy, drawPlayer, drawSmoke, drawStash, drawWarningGlow, lookOf } from './art/actors'
+import { LOOK_COLORS } from './sprites'
 import { drawEssence } from './art/soul'
 import { bakeCoast, bakeSky, COAST_WIDTH } from './art/backdrop'
 import { drawNitroAura, drawNitroBeam } from './art/nitroLight'
 import { drawPool } from './art/pool'
+import { drawLava } from './art/lava'
+import { drawForgeLife } from './art/smiths'
+import { bakeVolcano, drawVolcano } from './art/volcano'
+import { eruptionAge } from './eruption'
 import { drawShot } from './art/pullRequest'
 import { drawDroppedSword } from './art/sword'
 import { drawGrave, drawRisingDaniel } from './art/grave'
+import { drawEntrance } from './art/entrance'
 import { drawRecovery } from './art/recovery'
 import { drawSinkingDaniel } from './art/sinking'
 import { drawTerminalState } from './art/terminal'
 import { drawTerminalPunch } from './art/terminalPunch'
-import { drawPoolDeckLights } from './art/poolDeckLights'
+import { drawDataCenterLights } from './art/dataCenterLights'
+import { drawOfficeLife } from './art/agentOffice'
+import { drawForgeSign } from './art/forgeSign'
 import { drawTipMark } from './art/tipMark'
 import { isLightingTerminal, isLit } from './terminal'
 import { bakeWorld } from './art/world'
 import type { View } from './camera'
 import { ROWS, TILE, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
-import { arena, exitDoor, terminals, signNear, signs, YARD_END } from './level'
+import { arena, terminals, signNear, signs } from './level'
 import { addGlow, drawText, fillRect } from './pixel'
 import { isRising } from './rise'
+import { darkness, PLUGGED, unplugPose, type UnplugPose } from './unplug'
+import { drawUnplugDaniel, drawUnplugSword } from './art/unplugScene'
 import type { World } from './world'
 
 type Ctx = CanvasRenderingContext2D
@@ -29,21 +39,24 @@ const FADE_TIME = 1.2
 
 export interface Scenery {
   sky: HTMLCanvasElement
+  volcano: HTMLCanvasElement
   coast: HTMLCanvasElement
   world: HTMLCanvasElement
 }
 
 export function bakeScenery(): Scenery {
-  return { sky: bakeSky(), coast: bakeCoast(), world: bakeWorld() }
+  return { sky: bakeSky(), volcano: bakeVolcano(), coast: bakeCoast(), world: bakeWorld() }
 }
 
 export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View): void {
   ctx.setTransform(1, 0, 0, 1, 0, 0)
-  drawBackdrop(ctx, scenery, view)
+  drawBackdrop(ctx, scenery, view, world)
   ctx.translate(-view.x, -view.y)
-  drawSignsAndLights(ctx, world)
+  const unplug = world.unplug === null ? null : unplugPose(world.unplug, world.save.hasSword)
+  drawSignsAndLights(ctx, world, unplug)
   drawGates(ctx, world)
   drawPool(ctx, world.floats, world.clock)
+  drawLava(ctx, world.clock)
   if (world.save.stash) drawStash(ctx, world.save.stash, world.clock)
   for (const particle of world.particles) {
     if (particle.floor !== null) fillRect(ctx, particle.color, particle.x, particle.y, particle.size, 1)
@@ -55,7 +68,10 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   if (drop) drawDroppedSword(ctx, drop, world.clock)
   drawGrave(ctx, world.rise)
   const look = lookOf(world.save.hasSword)
-  if (world.sink) drawSinkingDaniel(ctx, world.sink, look, world.clock)
+  if (unplug) drawUnplugSword(ctx, unplug)
+  if (unplug && !unplug.armed) drawUnplugDaniel(ctx, unplug, LOOK_COLORS[look])
+  else if (world.sink) drawSinkingDaniel(ctx, world.sink, look, world.clock)
+  else if (world.rise?.story && isRising(world)) drawEntrance(ctx, world.rise, look)
   else if (world.rise && isRising(world)) drawRisingDaniel(ctx, world.rise, look)
   else if (world.terminalFx && isLightingTerminal(world) && !world.save.hasSword) drawTerminalPunch(ctx, world.player, world.terminalFx)
   else drawPlayer(ctx, world.player, world.clock, world.save.hasSword)
@@ -71,6 +87,14 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   for (const floater of world.floaters) drawText(ctx, floater.text, floater.x - 3, floater.y - floater.time * 14, '#ffe27a')
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   if (world.rise?.story) drawFade(ctx, world.rise.time)
+  drawPowerCut(ctx, darkness(world))
+}
+
+function drawPowerCut(ctx: Ctx, amount: number): void {
+  if (amount <= 0) return
+  ctx.globalAlpha = amount * 0.8
+  fillRect(ctx, '#000', 0, 0, VIEW_WIDTH, VIEW_HEIGHT)
+  ctx.globalAlpha = 1
 }
 
 function drawFade(ctx: Ctx, time: number): void {
@@ -80,8 +104,9 @@ function drawFade(ctx: Ctx, time: number): void {
   ctx.globalAlpha = 1
 }
 
-function drawBackdrop(ctx: Ctx, scenery: Scenery, view: View): void {
+function drawBackdrop(ctx: Ctx, scenery: Scenery, view: View, world: World): void {
   ctx.drawImage(scenery.sky, 0, view.y, VIEW_WIDTH, VIEW_HEIGHT, 0, 0, VIEW_WIDTH, VIEW_HEIGHT)
+  drawVolcano(ctx, scenery.volcano, view.x, view.y, world.clock, eruptionAge(world))
   const offset = Math.round(view.x * 0.25) % COAST_WIDTH
   const firstWidth = Math.min(COAST_WIDTH - offset, VIEW_WIDTH)
   ctx.drawImage(scenery.coast, offset, view.y, firstWidth, VIEW_HEIGHT, 0, 0, firstWidth, VIEW_HEIGHT)
@@ -91,27 +116,19 @@ function drawBackdrop(ctx: Ctx, scenery: Scenery, view: View): void {
   ctx.drawImage(scenery.world, view.x, view.y, VIEW_WIDTH, VIEW_HEIGHT, 0, 0, VIEW_WIDTH, VIEW_HEIGHT)
 }
 
-function drawSignsAndLights(ctx: Ctx, world: World): void {
+function drawSignsAndLights(ctx: Ctx, world: World, unplug: UnplugPose | null): void {
   const clock = world.clock
-  const flicker = Math.floor(clock * 7) % 17 === 0
-  drawText(ctx, 'GITHUB ', YARD_END + 42, 40, '#e6edff', 2)
-  drawText(ctx, 'H', YARD_END + 42 + 7 * 8, 40, flicker ? '#e6edff' : '#2a2a48', 2)
-  drawText(ctx, 'Q', YARD_END + 42 + 8 * 8, 40, '#e6edff', 2)
-  addGlow(ctx, 'rgba(150,110,255,.35)', YARD_END + 78, 45, 50, 0.4)
-  drawText(ctx, 'ON TAP', 82 * TILE + 20, 38, '#ffe2b0', 2)
-  addGlow(ctx, 'rgba(255,159,64,.3)', 82 * TILE + 43, 43, 34, 0.6)
+  drawForgeSign(ctx, clock)
+  drawOfficeLife(ctx, clock)
+  drawForgeLife(ctx, clock)
   drawText(ctx, 'POOL', 122 * TILE, 46, '#c8f6ff', 2)
   addGlow(ctx, 'rgba(80,220,255,.3)', 122 * TILE + 15, 50, 24, 0.6)
-  drawPoolDeckLights(ctx, clock)
+  drawDataCenterLights(ctx, clock, world.unplug, unplug?.plug ?? PLUGGED)
   const reading = signNear(world.player)
   signs.forEach((sign, i) => drawTipMark(ctx, sign, i, clock, sign === reading))
   terminals.forEach((box, i) => {
     drawTerminalState(ctx, box, isLit(world.save, i), clock, world.terminalFx?.index === i ? world.terminalFx : null)
   })
-  if (world.save.hordeCleared) {
-    fillRect(ctx, '#06030a', exitDoor.x - 9, exitDoor.y - 28, 18, 28)
-    addGlow(ctx, 'rgba(140,170,255,.5)', exitDoor.x, exitDoor.y - 14, 26)
-  }
 }
 
 function drawGates(ctx: Ctx, world: World): void {

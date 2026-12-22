@@ -7,8 +7,8 @@ const PARAGRAPH_DELAY = 700
 
 export interface TypedParagraph {
   typed: string
+  next: string
   rest: string
-  active: boolean
 }
 
 export function useTypewriter(paragraphs: string[]) {
@@ -23,7 +23,8 @@ export function useTypewriter(paragraphs: string[]) {
       const count = Math.max(0, Math.min(text.length, shown.value - offset))
       const active = !done.value && shown.value >= offset && shown.value < offset + text.length
       offset += text.length
-      return { typed: text.slice(0, count), rest: text.slice(count), active }
+      const next = active ? text.slice(count, count + 1) : ''
+      return { typed: text.slice(0, count), next, rest: text.slice(count + next.length) }
     })
   })
 

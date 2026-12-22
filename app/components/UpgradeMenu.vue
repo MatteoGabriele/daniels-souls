@@ -18,8 +18,8 @@ function costLabel(option: UpgradeOption): string {
 </script>
 
 <template>
-  <ScreenOverlay title="The terminal">
-    <p>Hearts and hotfixes refilled. The dead rise again.</p>
+  <ScreenOverlay title="Reforge">
+    <p>Hearts and hotfixes refilled. Feed your Souls to the Forge. The dead rise again.</p>
     <span class="wallet">Souls to spend: {{ souls }}</span>
     <div class="options">
       <button

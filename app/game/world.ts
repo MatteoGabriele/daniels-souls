@@ -7,7 +7,7 @@ import type { Recovery } from './recovery'
 import type { Rise } from './rise'
 import type { Sink } from './sink'
 import { isBarrier } from './barriers'
-import { floorY, graveSpot, terminals, agentSpawns, soulCaches, type Point } from './level'
+import { floorY, startSpot, terminals, agentSpawns, soulCaches, type Point } from './level'
 import type { Blocked } from './physics'
 import { createFloats, type PoolFloat } from './pool'
 import { maxHealth, type SaveState } from './state'
@@ -29,6 +29,7 @@ export interface World {
   recovery: Recovery | null
   sink: Sink | null
   terminalFx: TerminalFx | null
+  unplug: number | null
   floats: PoolFloat[]
   gatesClosed: boolean
   blocked: Blocked
@@ -43,7 +44,7 @@ export interface World {
 export function createWorld(save: SaveState, hud: HudState): World {
   const world: World = {
     save, hud, player: createPlayer({ x: 0, y: 0 }, maxHealth(save)), enemies: [], smokes: [], essences: [],
-    particles: [], waves: [], floaters: [], shots: [], blast: null, horde: null, rise: null, recovery: null, sink: null, terminalFx: null, floats: createFloats(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, freeze: 0,
+    particles: [], waves: [], floaters: [], shots: [], blast: null, horde: null, rise: null, recovery: null, sink: null, terminalFx: null, unplug: null, floats: createFloats(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, freeze: 0,
     clock: 0, timers: { toast: 0, bubble: 0, bossBubble: 0 },
   }
   world.blocked = (col, row) => isBarrier(world, col, row)
@@ -71,7 +72,7 @@ export function resetLevel(world: World): void {
 
 function respawnSpot(save: SaveState): Point {
   const box = terminals[save.checkpoint]
-  return box ? { x: box.x + 16, y: box.y } : { ...graveSpot }
+  return box ? { x: box.x + 16, y: box.y } : { ...startSpot }
 }
 
 function createCacheEssences(save: SaveState): Essence[] {

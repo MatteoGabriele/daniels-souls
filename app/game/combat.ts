@@ -186,6 +186,6 @@ function pickUpEssence(world: World, essence: Essence): void {
   world.hud.soulPulse++
   if (!save.heardSoul) {
     save.heardSoul = true
-    showToast(world, 'A piece of the soul of open source! Spend Souls at a terminal.')
+    showToast(world, 'A piece of the soul of open source! Reforge with Souls at a terminal.')
   } else if (!wasReady && save.encore >= goal) showToast(world, 'Nitro ready. Press F.')
 }

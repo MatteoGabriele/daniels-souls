@@ -14,6 +14,8 @@ import { checkHeadStomp } from './headStomp'
 import { updateShots } from './shots'
 import { updateSwordDrop } from './swordDrop'
 import { updateHorde } from './horde'
+import { updateEruption } from './eruption'
+import { updateForge } from './forge'
 import { refreshUpgrades, syncHud, tickHudTimers } from './hudSync'
 import { createDoubleTap, type Action, type HeldActions } from './input'
 import { nearbyTerminal, nearbyPlace, updateInteractions } from './interactions'
@@ -25,11 +27,12 @@ import { isLightingTerminal, updateTerminalFx } from './terminal'
 import { updateRecovery } from './recovery'
 import { updateSink } from './sink'
 import { isRising, skipRise, startRise, updateRise } from './rise'
+import { startUnplug, updateUnplug } from './unplug'
 import { bakeScenery, renderWorld } from './render'
 import { createSaveState, encoreGoal, maxHealth, UPGRADES, upgradeCost, type UpgradeId } from './state'
 import { createWorld, resetLevel, showToast, type World } from './world'
 
-const DEATH_LINES = ['Works on my machine.', 'Agents: 1. Daniel: 0.', 'Merged without review.', 'Hydration mismatch.', 'Even the terminal winced.']
+const DEATH_LINES = ['Works on my machine.', 'Agents: 1. Daniel: 0.', 'Merged without review.', 'Hydration mismatch.', 'Even the terminal winced.', 'Back to the Forge.']
 const DEATH_PAUSE = 2.6
 
 export interface Game {
@@ -76,6 +79,11 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     if (hud.mode !== 'play') return
     updateRise(world, dt)
     updateTerminalFx(world, dt)
+    if (world.unplug !== null) {
+      updateEffects(world, dt)
+      if (updateUnplug(world, dt)) finish()
+      return
+    }
     if (isRising(world) || isLightingTerminal(world)) {
       updateFloats(world, dt)
       updateEffects(world, dt)
@@ -102,6 +110,8 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     updateRecovery(world, dt)
     updateSwordDrop(world, dt)
     updateInteractions(world)
+    updateEruption(world)
+    updateForge(world, dt)
     updateHorde(world, dt)
     updateEnemies(world, dt)
     updateBlast(world, dt)
@@ -190,13 +200,12 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     hud.endStats = `Agents stopped: ${save.kills} · Souls: ${save.souls} · Hidden Souls found: ${save.foundSouls.length}/${hidden} · Lost forever: ${save.lostForever}`
     hud.mode = 'end'
     setMusicSection('organ')
-    sounds.door()
   }
 
   function press(action: Action): void {
     if (held.has(action) || hud.cinematic) return
     held.add(action)
-    if (hud.mode !== 'play' || world.player.dead || world.sink || isRising(world) || isLightingTerminal(world)) return
+    if (hud.mode !== 'play' || world.player.dead || world.sink || world.unplug !== null || isRising(world) || isLightingTerminal(world)) return
     const player = world.player
     if (action === 'jump') player.jumpBuffer = 0.12
     if (action === 'punch') {
@@ -212,12 +221,12 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
   function interact(): void {
     const place = nearbyPlace(world)
     if (place === 'terminal') askRest()
-    if (place === 'door') finish()
+    if (place === 'plug') startUnplug(world)
   }
 
   function pointerPunch(screenX: number): void {
     if (hud.mode !== 'play') return
-    if (hud.cinematic || world.sink || isRising(world)) return
+    if (hud.cinematic || world.sink || world.unplug !== null || isRising(world)) return
     const player = world.player
     if (player.attack) {
       queuePunch(world)

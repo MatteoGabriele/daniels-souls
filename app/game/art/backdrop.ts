@@ -1,9 +1,10 @@
 import { VIEW_WIDTH, WORLD_HEIGHT } from '../constants'
 import { context2d, fillRect, seededRandom } from '../pixel'
+import { drawMountains } from './mountains'
 
 export const COAST_WIDTH = 640
 
-const HORIZON = 132
+export const HORIZON = 132
 const SKY_BANDS: [top: number, color: string][] = [
   [0, '#07040c'], [30, '#0e0716'], [55, '#180a1e'], [80, '#2a0e22'], [100, '#421424'], [118, '#5e1c22'],
 ]
@@ -64,45 +65,10 @@ function drawSea(ctx: CanvasRenderingContext2D): void {
   }
 }
 
-interface Peak {
-  x: number
-  height: number
-}
-
-const MOUNTAIN_SLOPE = 1.3
-const MOUNTAIN_PAIRS: Peak[] = [{ x: 130, height: 54 }, { x: 350, height: 44 }, { x: 560, height: 60 }]
-const SILHOUETTE = ['#07050e', '#0b0814']
-const RIM = { dim: [10, 70, 48], bright: [0, 220, 130] } as const
-
-function mountainsOf(pair: Peak): Peak[] {
-  const small = Math.round(pair.height * 0.62)
-  return [pair, { x: pair.x - Math.round(pair.height * 0.62), height: small }]
-}
-
-function rimColor(fromPeak: number): string {
-  const mix = Math.max(0, 1 - fromPeak * 1.6) ** 2
-  const channel = (i: 0 | 1 | 2) => Math.round(RIM.dim[i] + (RIM.bright[i] - RIM.dim[i]) * mix)
-  return `rgb(${channel(0)},${channel(1)},${channel(2)})`
-}
-
-function drawMountain(ctx: CanvasRenderingContext2D, peak: Peak, fill: string): void {
-  const half = Math.floor(peak.height / MOUNTAIN_SLOPE)
-  for (let dx = -half; dx <= half; dx++) {
-    const height = Math.round(peak.height - Math.abs(dx) * MOUNTAIN_SLOPE) - (dx === 0 ? 1 : 0)
-    if (height <= 0) continue
-    const x = (peak.x + dx + COAST_WIDTH) % COAST_WIDTH
-    const top = HORIZON - height
-    fillRect(ctx, fill, x, top, 1, height)
-    fillRect(ctx, rimColor(Math.abs(dx) / half), x, top, 1, Math.ceil(MOUNTAIN_SLOPE))
-  }
-}
-
 export function bakeCoast(): HTMLCanvasElement {
   const random = seededRandom(11)
   const [canvas, ctx] = createCanvas(COAST_WIDTH, WORLD_HEIGHT)
-  for (const pair of MOUNTAIN_PAIRS) {
-    mountainsOf(pair).forEach((peak, i) => drawMountain(ctx, peak, SILHOUETTE[i] ?? '#000'))
-  }
+  drawMountains(ctx, HORIZON, COAST_WIDTH)
   fillRect(ctx, '#05030a', 0, HORIZON - 3, COAST_WIDTH, 3)
   for (let i = 0; i < 40; i++) {
     const x = Math.floor(random() * COAST_WIDTH)

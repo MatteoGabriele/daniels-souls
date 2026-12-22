@@ -64,6 +64,28 @@ export const sounds = {
     tone('triangle', 300, 60, t, 0.35, 0.12, undefined, { slide: 0.3 })
     for (let i = 0; i < 4; i++) tone(0.5, note(76 + i * 3), note(70 + i * 3), t + 0.12 + i * 0.06, 0.06, 0.03)
   }),
+  lavaBurn: () => playNow((t) => {
+    noise(t, 0.6, 0.22, false)
+    noise(t, 0.3, 0.2, true)
+    tone(0.5, 260, 90, t, 0.3, 0.06, undefined, { slide: 0.3 })
+  }),
+  anvil: (volume: number) => playNow((t) => {
+    for (const detune of [0.995, 1.006]) tone(0.125, note(93) * detune, note(93) * detune, t, 0.35, 0.02 * volume, undefined, { hold: 0.02 })
+    tone(0.25, note(81), note(81), t, 0.12, 0.015 * volume)
+    noise(t, 0.02, 0.06 * volume, false)
+  }),
+  eruption: () => playNow((t) => {
+    kick(t, undefined, 1)
+    kick(t + 0.12, undefined, 0.7)
+    noise(t, 3.2, 0.26, true)
+    tone('triangle', 70, 28, t, 3.4, 0.2, undefined, { slide: 3, hold: 0.8, vibrato: 4, vibratoRate: 14 })
+    for (let i = 0; i < 5; i++) kick(t + 0.5 + i * 0.45 + Math.random() * 0.1, undefined, 0.35 - i * 0.05)
+  }),
+  plugTug: () => playNow((t) => {
+    kick(t, undefined, 0.3)
+    tone(0.5, 140, 90, t, 0.18, 0.05, undefined, { slide: 0.18, vibrato: 12, vibratoRate: 30 })
+    noise(t, 0.05, 0.1, false)
+  }),
   floatSqueak: () => playNow((t) => tone(0.25, note(74), note(81), t, 0.12, 0.04, undefined, { slide: 0.1, vibrato: 30, vibratoRate: 30 })),
   hurt: () => playNow((t) => {
     tone(0.5, 330, 110, t, 0.22, 0.1)
@@ -160,6 +182,19 @@ export const sounds = {
     noise(t, 0.5, 0.3, true)
     kick(t, undefined, 0.8)
     ;[0.05, 0.12, 0.2, 0.31].forEach((delay, i) => noise(t + delay, 0.04, 0.12 - i * 0.02, false))
+  }),
+  doorSlam: () => playNow((t) => {
+    kick(t, undefined, 0.9)
+    noise(t, 0.25, 0.28, true)
+    noise(t + 0.02, 0.05, 0.15, false)
+    tone('triangle', 90, 50, t, 0.3, 0.12)
+  }),
+  unplug: () => playNow((t) => {
+    noise(t, 0.08, 0.3, false)
+    kick(t, undefined, 0.7)
+    tone(0.5, 1800, 400, t, 0.08, 0.05)
+    tone('triangle', 220, 30, t + 0.1, 2.6, 0.12, undefined, { slide: 2.6, hold: 0.4 })
+    tone(0.25, note(57), note(33), t + 0.1, 2.2, 0.03, undefined, { slide: 2.2 })
   }),
   terminalHit: () => playNow((t) => {
     kick(t, undefined, 0.3)
