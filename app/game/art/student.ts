@@ -39,7 +39,6 @@ export interface StudentLook {
   y: number
   facing: number
   time: number
-  talking: boolean
   glitch: number
   rise: number
 }
@@ -72,12 +71,7 @@ function drawBody(ctx: Ctx, look: StudentLook): void {
   drawArm(ctx, backShoulder, look.facing, { angle: 1.5, length: 6 }, BACK_SLEEVE)
   drawSprite(ctx, BODY, COLORS, left, top, flip)
   drawSprite(ctx, LEGS, COLORS, left, top + BODY.length, flip)
-  drawArm(ctx, frontShoulder, look.facing, frontReach(look), SLEEVE)
-}
-
-function frontReach(look: StudentLook): Reach {
-  if (!look.talking) return { angle: 1.4 + Math.sin(look.time * 2) * 0.05, length: 6 }
-  return { angle: 0.6 + Math.sin(look.time * 7) * 0.35, length: 5 }
+  drawArm(ctx, frontShoulder, look.facing, { angle: 1.4, length: 6 }, SLEEVE)
 }
 
 function drawArm(ctx: Ctx, shoulder: Point, facing: number, reach: Reach, sleeve: string): void {

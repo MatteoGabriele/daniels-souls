@@ -115,7 +115,6 @@ function drawDisguise(ctx: Ctx, world: World): void {
     y: disguise.y,
     facing: disguise.facing,
     time: world.clock,
-    talking: world.monologue?.lines[world.monologue.page]?.speaker === 'Student',
     glitch: revealing || detected ? 1 : isScanning(world) ? 0.35 : 0,
     rise: revealing ? Math.min(1, disguise.time / BOOT_TIME) : 0,
   })
