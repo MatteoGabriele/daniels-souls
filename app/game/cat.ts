@@ -56,7 +56,7 @@ const GRAVE_SIDE = 18
 const WAKE_DISTANCE = 24
 const WAKE_LINES: Line[] = [
   { speaker: 'Daniel', text: 'Patak, is that you?' },
-  { speaker: 'Cat', text: 'Mweaow.' },
+  { speaker: 'Patak', text: 'Mweaow.' },
   { speaker: 'Daniel', text: 'I agree.' },
 ]
 
