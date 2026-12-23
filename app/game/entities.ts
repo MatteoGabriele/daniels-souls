@@ -18,6 +18,7 @@ export interface Player extends Body {
   health: number
   invulnerable: number
   stunned: number
+  knockedBack: boolean
   dashTime: number
   dashCooldown: number
   airDashReady: boolean
@@ -37,7 +38,7 @@ export interface Player extends Body {
 }
 
 export type EnemyState =
-  | 'dormant' | 'rise' | 'walk' | 'chase' | 'windup' | 'charge' | 'tossWindup' | 'recover' | 'hurt'
+  | 'dormant' | 'rise' | 'walk' | 'chase' | 'windup' | 'charge' | 'tossWindup' | 'recover' | 'hurt' | 'blind'
   | 'drop' | 'slamWindup' | 'hop' | 'chargeWindup' | 'stunned'
 
 export interface Enemy extends Body {
@@ -55,6 +56,9 @@ export interface Enemy extends Body {
   struckPlayer: boolean
   hunting: boolean
   stompGuard: number
+  hopCooldown: number
+  stuckTime: number
+  blind: number
   dead: boolean
 }
 
@@ -70,6 +74,7 @@ export interface Essence extends Point {
   age: number
   cacheKey: number | null
   gone: boolean
+  fetched: boolean
 }
 
 export interface Particle extends Point {
@@ -84,15 +89,22 @@ export interface Particle extends Point {
 
 export interface Shockwave extends Point {
   direction: number
+  scale: number
   time: number
   life: number
   friendly: boolean
   struck: Set<Enemy>
 }
 
+export interface Dent extends Point {
+  radius: number
+  time: number
+  life: number
+}
+
 export interface NitroBlast extends Point {
   time: number
-  struck: Set<Enemy>
+  struck: Map<Enemy, number>
 }
 
 export interface Shot extends Point {
@@ -110,13 +122,13 @@ export interface FloatingText extends Point {
 export function createPlayer(spot: Point, health: number): Player {
   return {
     x: spot.x, y: spot.y, width: 8, height: 18, vx: 0, vy: 0, onGround: false, hitWall: 0,
-    facing: 1, health, invulnerable: 1, stunned: 0, dashTime: 0, dashCooldown: 0, airDashReady: true,
+    facing: 1, health, invulnerable: 1, stunned: 0, knockedBack: false, dashTime: 0, dashCooldown: 0, airDashReady: true,
     airJumps: 0, coyoteTime: 0, jumpBuffer: 0, hotfixes: MAX_HOTFIXES, healTime: 0, brandish: 0, walkTime: 0, trail: [],
     safeSpot: { ...spot }, lockedDirection: 0, attack: null, dead: false, wasOnGround: true,
   }
 }
 
-const ORCHESTRATOR = { width: 10, height: 25, health: 5 }
+const ORCHESTRATOR = { width: 10, height: 21, health: 5 }
 
 export function createAgent({ col, model }: AgentSpawn): Enemy {
   const big = isOrchestrator(model)
@@ -125,7 +137,7 @@ export function createAgent({ col, model }: AgentSpawn): Enemy {
     model, x: col * TILE + 8, y: floorY(col), width: big ? ORCHESTRATOR.width : 8, height: big ? ORCHESTRATOR.height : 18,
     vx: 0, vy: 0, onGround: true, hitWall: 0,
     kind: 'agent', facing: Math.random() < 0.5 ? -1 : 1, spin: 0, health, maxHealth: health, state: 'dormant',
-    timer: 0, cooldown: 0, flash: 0, animTime: Math.random() * 3, struckPlayer: false, hunting: false, stompGuard: 0, dead: false,
+    timer: 0, cooldown: 0, flash: 0, animTime: Math.random() * 3, struckPlayer: false, hunting: false, stompGuard: 0, hopCooldown: 0, stuckTime: 0, blind: 0, dead: false,
   }
 }
 
@@ -143,6 +155,6 @@ export function createBoss(x: number): Enemy {
   return {
     x, y: -10, width: 30, height: 38, vx: 0, vy: 0, onGround: false, hitWall: 0,
     kind: 'boss', model: 'refactorer', facing: -1, spin: 0, health: 26, maxHealth: 26, state: 'drop',
-    timer: 0, cooldown: 1.4, flash: 0, animTime: 0, struckPlayer: false, hunting: true, stompGuard: 0, dead: false,
+    timer: 0, cooldown: 1.4, flash: 0, animTime: 0, struckPlayer: false, hunting: true, stompGuard: 0, hopCooldown: 0, stuckTime: 0, blind: 0, dead: false,
   }
 }

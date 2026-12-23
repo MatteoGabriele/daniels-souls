@@ -1,4 +1,5 @@
 import { sounds } from './audio/sounds'
+import { crossed, HEAL_AT, HEAL_TIME, healElapsed, playDrinkSounds } from './drink'
 import { JUMP_SPEED, TILE } from './constants'
 import { horizontalInput, type HeldActions } from './input'
 import { isFloor, stepBody } from './physics'
@@ -10,6 +11,7 @@ const RUN_SPEED = 92
 const DASH_SPEED = 240
 const GROUND_ACCELERATION = 1100
 const AIR_ACCELERATION = 700
+const DRINK_WALK_SPEED = RUN_SPEED * 0.3
 
 export function updatePlayer(world: World, held: HeldActions, dt: number): void {
   const player = world.player
@@ -20,12 +22,13 @@ export function updatePlayer(world: World, held: HeldActions, dt: number): void 
     player.airDashReady = true
   }
 
-  if (player.healTime > 0) updateHeal(world, dt)
+  if (player.healTime > 0) updateHeal(world, held, dt)
   else if (player.dashTime > 0) updateDash(world, dt)
   else if (player.stunned <= 0) updateControl(world, held, dt)
 
   stepBody(player, dt, world.blocked, player.dashTime <= 0)
   if (player.onGround && !player.wasOnGround) sounds.land()
+  if (player.onGround) player.knockedBack = false
   player.wasOnGround = player.onGround
   rememberSafeSpot(world)
 }
@@ -40,12 +43,16 @@ function tickTimers(world: World, dt: number): void {
   player.brandish = Math.max(0, player.brandish - dt)
 }
 
-function updateHeal(world: World, dt: number): void {
+function updateHeal(world: World, held: HeldActions, dt: number): void {
   const player = world.player
-  player.vx = 0
-  player.healTime -= dt
-  if (player.healTime > 0) return
-  player.healTime = 0
+  const direction = horizontalInput(held)
+  player.vx = direction * DRINK_WALK_SPEED
+  if (direction !== 0) player.walkTime += dt
+  const before = healElapsed(player)
+  player.healTime = Math.max(0, player.healTime - dt)
+  const after = healElapsed(player)
+  playDrinkSounds(before, after)
+  if (!crossed(before, after, HEAL_AT)) return
   player.health = Math.min(maxHealth(world.save), player.health + 2)
   sounds.heal()
 }
@@ -117,9 +124,9 @@ export function startHeal(world: World): boolean {
   const player = world.player
   if (!player.onGround || player.hotfixes <= 0 || player.healTime > 0) return false
   if (player.health >= maxHealth(world.save)) return false
-  player.healTime = 0.6
+  player.healTime = HEAL_TIME
   player.hotfixes--
-  sounds.hotfixChime()
+  world.save.hasHealed = true
   return true
 }
 

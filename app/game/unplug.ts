@@ -42,6 +42,7 @@ export function startUnplug(world: World): void {
   player.attack = null
   player.facing = 1
   world.hud.prompt = ''
+  world.hud.cinematic = true
 }
 
 export function updateUnplug(world: World, dt: number): boolean {

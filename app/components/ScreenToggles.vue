@@ -42,11 +42,11 @@ function toggleFullscreen(): void {
 <style scoped>
 .toggles {
   position: absolute;
-  right: 1.6cqw;
-  bottom: 1.4cqw;
+  right: 1.2cqw;
+  bottom: 1.2cqw;
   z-index: 3;
   display: flex;
-  gap: 0.6cqw;
+  gap: 0.4cqw;
   opacity: 0.55;
   transition: opacity 0.2s;
 }
@@ -60,19 +60,19 @@ button {
   position: relative;
   display: grid;
   place-items: center;
-  width: max(26px, 3.2cqw);
-  height: max(26px, 3.2cqw);
+  width: max(18px, 2.2cqw);
+  height: max(18px, 2.2cqw);
   padding: 0;
   border: max(1px, 0.2cqw) solid #c9b48a66;
-  border-radius: 4px;
+  border-radius: 3px;
   background: #000a;
   color: var(--ink);
   cursor: pointer;
 }
 
 svg {
-  width: 56%;
-  height: 56%;
+  width: 60%;
+  height: 60%;
   fill: currentColor;
   shape-rendering: crispEdges;
 }

@@ -8,6 +8,8 @@ export interface LavaSlab extends SlabPath {
   y: number
   dx: number
   dip: number
+  load: number
+  sunk: number
   ridden: boolean
 }
 
@@ -16,9 +18,13 @@ const BOB = 1
 const DIP = 2
 const DIP_SPEED = 5
 const LANDING_SPEED = 60
+const SINK_DELAY = 0.9
+const SINK_SPEED = 1.6
+const MAX_SINK = 6
+const RELIEF_SPEED = 1.5
 
 export function createSlabs(): LavaSlab[] {
-  return lavaSlabs.map((path) => ({ ...path, x: path.center, y: LAVA_Y - THICKNESS, dx: 0, dip: 0, ridden: false }))
+  return lavaSlabs.map((path) => ({ ...path, x: path.center, y: LAVA_Y - THICKNESS, dx: 0, dip: 0, load: 0, sunk: 0, ridden: false }))
 }
 
 export function updateSlabs(world: World, dt: number): void {
@@ -27,8 +33,10 @@ export function updateSlabs(world: World, dt: number): void {
     slab.dx = x - slab.x
     slab.x = x
     slab.dip += ((slab.ridden ? 1 : 0) - slab.dip) * Math.min(1, dt * DIP_SPEED)
+    slab.load = slab.ridden ? slab.load + dt : Math.max(0, slab.load - dt * RELIEF_SPEED)
+    slab.sunk = Math.min(MAX_SINK, Math.max(0, slab.load - SINK_DELAY) * SINK_SPEED)
     slab.ridden = false
-    slab.y = LAVA_Y - THICKNESS + Math.sin(world.clock * 1.6 + slab.phase) * BOB + slab.dip * DIP
+    slab.y = LAVA_Y - THICKNESS + Math.sin(world.clock * 1.6 + slab.phase) * BOB + slab.dip * DIP + slab.sunk
   }
 }
 

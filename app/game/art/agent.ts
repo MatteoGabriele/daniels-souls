@@ -23,7 +23,7 @@ const BACK_SLEEVE = '#3a3f4a'
 const STREAK = '#e6edf5'
 const CODE = { head: '#c8ffd8', body: '#3aff7a', tail: '#1a8a3a' }
 
-export type AgentPose = 'calm' | 'guard' | 'raise' | 'strike' | 'low'
+export type AgentPose = 'calm' | 'guard' | 'raise' | 'strike' | 'low' | 'flail'
 
 export interface AgentLook {
   x: number
@@ -44,7 +44,7 @@ export interface Reach {
   length: number
 }
 
-interface ArmPair {
+export interface ArmPair {
   front: Reach
   back: Reach
 }
@@ -55,6 +55,7 @@ const GUARD: ArmPair = { front: { angle: -0.6, length: 5 }, back: { angle: -0.3,
 const CALM: ArmPair = { front: { angle: 1.45, length: 6 }, back: { angle: 1.5, length: 6 } }
 const LOW: ArmPair = { front: { angle: 1.1, length: 5 }, back: { angle: 1.25, length: 5 } }
 const HAMMER_UP = -1.9
+const FLAIL_RATE = 11
 const HAMMER_DOWN = 0.7
 
 const RAISE: Record<FightStyle, ArmPair> = {
@@ -122,6 +123,7 @@ function armsFor(look: AgentLook, style: FightStyle): ArmPair {
   if (look.pose === 'low') return LOW
   if (look.pose === 'raise') return RAISE[style]
   if (look.pose === 'guard') return GUARD
+  if (look.pose === 'flail') return flailing(look.time, 6)
   if (style === 'hammer') {
     const t = Math.min(1, look.strikeT)
     return { front: { angle: HAMMER_UP + (HAMMER_DOWN - HAMMER_UP) * t, length: 7 }, back: GUARD.back }
@@ -133,6 +135,11 @@ function armsFor(look: AgentLook, style: FightStyle): ArmPair {
     return left ? { front: out(-0.1), back: back(2.8) } : { front: back(2.9), back: out(0.1) }
   }
   return { front: { angle: 0, length: 8 }, back: GUARD.back }
+}
+
+export function flailing(time: number, length: number): ArmPair {
+  const swing = Math.sin(time * FLAIL_RATE) * 0.6
+  return { front: { angle: -0.7 + swing, length: length + 1 }, back: { angle: -2.4 - swing, length } }
 }
 
 function drawArm(ctx: Ctx, shoulder: Point, fist: Point, sleeve: string): void {

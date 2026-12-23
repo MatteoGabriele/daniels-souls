@@ -2,7 +2,8 @@ import { sounds } from './audio/sounds'
 import { TILE, WORLD_HEIGHT } from './constants'
 import { isLava, LAVA_Y } from './level'
 import { fallBackToSafety } from './safety'
-import { showToast, type World } from './world'
+import { startSink } from './sink'
+import type { World } from './world'
 
 const LAVA_COLORS = ['#ffe08a', '#ff9a2a', '#ff5a1a', '#5a4a4a']
 
@@ -24,6 +25,5 @@ function fallInLava(world: World): void {
     })
   }
   sounds.lavaBurn()
-  showToast(world, 'Too hot to merge.')
-  fallBackToSafety(world)
+  startSink(world)
 }

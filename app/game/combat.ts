@@ -1,8 +1,9 @@
-import { setBossBeat } from './audio/music'
+import { setMusicSection } from './audio/music'
 import { sounds } from './audio/sounds'
 import { playSoulChime } from './audio/soulChime'
 import { TILE } from './constants'
-import type { Attack, Enemy, Essence, Shockwave } from './entities'
+import type { Attack, Enemy, Essence, Player, Shockwave } from './entities'
+import { healElapsed, POP_AT } from './drink'
 import { arena } from './level'
 import { attackProgress, attackStyle } from './attacks'
 import { boxOf, overlaps, type Box } from './physics'
@@ -15,6 +16,7 @@ import { launchSword } from './swordDrop'
 import { cleaveImpact, slashMark } from './swordFx'
 import { FIRST_SOUL_LINES, startMonologue } from './monologue'
 import { startRecovery } from './recovery'
+import { strikeVent } from './vent'
 import { burst, showToast, type World } from './world'
 
 export function startPunch(world: World, combo = 0): void {
@@ -65,6 +67,7 @@ function lunge(world: World, attack: Attack): void {
 function strike(world: World, attack: Attack): void {
   const hitbox = attackStyle(world.save).box(world.player)
   strikeEnemies(world, attack, hitbox)
+  strikeVent(world, attack, hitbox)
   if (world.save.hasSword) cutShots(world, hitbox)
 }
 
@@ -86,12 +89,14 @@ function strikeEnemies(world: World, attack: Attack, hitbox: Box): void {
   }
 }
 
-export function damageEnemy(world: World, enemy: Enemy, amount: number, direction: number, knockback: number): void {
+export function damageEnemy(world: World, enemy: Enemy, amount: number, direction: number, knockback: number, heavy = true): void {
   enemy.health -= amount
   enemy.flash = 0.12
-  world.freeze = Math.max(world.freeze, 0.05)
-  world.shake = Math.max(world.shake, 2)
-  sounds.hit()
+  if (heavy) {
+    world.freeze = Math.max(world.freeze, 0.05)
+    world.shake = Math.max(world.shake, 2)
+    sounds.hit()
+  }
   burst(world, enemy.x, enemy.y - enemy.height * 0.6, '#bff4ff', 5, 60, 220)
   if (enemy.health <= 0) {
     defeatEnemy(world, enemy, direction)
@@ -128,10 +133,9 @@ function bossDefeated(world: World, enemy: Enemy): void {
   world.shake = 10
   burst(world, enemy.x, enemy.y - 30, '#ffffff', 30, 140)
   sounds.swordPop()
-  setBossBeat(false)
+  setMusicSection('main')
   world.hud.bossVisible = false
   world.hud.bossBubble.visible = false
-  showToast(world, 'The soul of open source pours out. It forges a blade.')
 }
 
 export function hurtPlayer(world: World, fromX: number, amount = 1): void {
@@ -140,13 +144,20 @@ export function hurtPlayer(world: World, fromX: number, amount = 1): void {
   player.health -= amount
   player.invulnerable = 1
   player.stunned = 0.25
-  player.healTime = 0
+  player.knockedBack = true
+  interruptHeal(player)
   player.attack = null
   player.vx = (Math.sign(player.x - fromX) || 1) * 150
   player.vy = -180
   world.shake = 5
   sounds.hurt()
   if (player.health <= 0) player.dead = true
+  else if (player.hotfixes > 0 && !world.save.hasHealed) showToast(world, 'Hurt? Press Q to heal.')
+}
+
+function interruptHeal(player: Player): void {
+  if (player.healTime > 0 && healElapsed(player) < POP_AT) player.hotfixes++
+  player.healTime = 0
 }
 
 export function updateShockwaveHits(world: World): void {
@@ -179,10 +190,8 @@ export function collectSouls(world: World): void {
 
 function pickUpEssence(world: World, essence: Essence): void {
   const save = world.save
-  const goal = encoreGoal(save)
-  const wasReady = save.encore >= goal
   save.souls++
-  save.encore = Math.min(goal, save.encore + 1)
+  save.encore = Math.min(encoreGoal(save), save.encore + 1)
   if (essence.cacheKey !== null && !save.foundSouls.includes(essence.cacheKey)) save.foundSouls.push(essence.cacheKey)
   playSoulChime(world.clock)
   world.floaters.push({ x: world.player.x, y: world.player.y - 26, text: '+1', time: 0 })
@@ -191,5 +200,5 @@ function pickUpEssence(world: World, essence: Essence): void {
   if (!save.heardSoul) {
     save.heardSoul = true
     startMonologue(world, FIRST_SOUL_LINES)
-  } else if (!wasReady && save.encore >= goal) showToast(world, 'Nitro ready. Press F.')
+  }
 }

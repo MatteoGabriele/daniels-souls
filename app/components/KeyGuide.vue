@@ -7,7 +7,7 @@ const KEYS = [
   ['← ← / → →', 'dash'],
   ['F', 'Nitro!'],
   ['Q', 'heal'],
-  ['E', 'terminal / plug'],
+  ['E', 'interact'],
   ['H', 'all controls'],
 ]
 </script>

@@ -13,7 +13,7 @@ export interface AttackStyle {
   box: (player: Player) => Box
 }
 
-const PUNCH: AttackStyle = {
+export const PUNCH: AttackStyle = {
   durations: [0.22, 0.22, 0.3],
   strikeFrom: 0.18,
   strikeTo: 0.6,

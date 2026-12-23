@@ -19,7 +19,7 @@ export function drawUnplugDaniel(ctx: Ctx, pose: UnplugPose, palette: Palette): 
   const lift = mainPlug.y - pose.y
   fillEllipse(ctx, pose.x, mainPlug.y, Math.max(2, 5 - lift / 10), 1, 'rgba(0,0,0,.35)')
   const hands = pose.hands
-  const base = { x: pose.x, y: pose.y, facing: 1, legs: pose.legs, reach: 0, palette }
+  const base = { x: pose.x, y: pose.y, facing: 1, legs: pose.legs, palette }
   if (!hands) {
     drawDaniel(ctx, { ...base, arm: 'rest' })
     return

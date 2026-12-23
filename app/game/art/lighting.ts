@@ -1,11 +1,11 @@
-import { TILE } from '../constants'
+import { ROWS, TILE } from '../constants'
 import { BACK_DOOR_X, CAVE_MOUTH_COL, floorY, HQ_DOOR_COL, LAVA_Y, SERVER_HALL_COL, startSpot, UNDERGROUND_X } from '../level'
 import { DC_CENTER, DISPLAY, SOCKET } from './dataCenter'
 import { HEARTH } from './forgeShop'
 import { CEILING_Y } from './headquarters'
 import { LAVA_SPANS } from './lava'
 import { CAMPUS_LAMPS, lampHeadY } from './lamps'
-import { OFFICE_LIGHTS } from './office'
+import { STEADY_LIGHTS } from './officeLights'
 import { FORGE_TORCHES, MOULDS } from './underforge'
 import { GATE_X } from './yard'
 
@@ -24,10 +24,12 @@ interface Zone {
   edge: number
 }
 
+const FLOOR = (ROWS - 2) * TILE
 const SUNSET_LIGHT = 0.32
 const ZONES: Zone[] = [
   { from: 0, to: (HQ_DOOR_COL + 1) * TILE, scale: 0.6, edge: 0 },
-  { from: (HQ_DOOR_COL + 1) * TILE, to: UNDERGROUND_X, scale: 1.7, edge: 0 },
+  { from: (HQ_DOOR_COL + 1) * TILE, to: SERVER_HALL_COL * TILE, scale: 0.5, edge: 0 },
+  { from: SERVER_HALL_COL * TILE, to: UNDERGROUND_X, scale: 1.7, edge: 5 * TILE },
   { from: UNDERGROUND_X, to: CAVE_MOUTH_COL * TILE + TILE, scale: 0.7, edge: 2 * TILE },
 ]
 const MAX_LIGHT = 0.95
@@ -40,7 +42,8 @@ const LIGHTS: Light[] = [
   { x: startSpot.x, y: startSpot.y - 10, radius: 40, strength: 0.12, tint: [10, 14, 40] },
   ...CAMPUS_LAMPS.map((x): Light => ({ x: x + 1, y: lampHeadY(floorY(Math.floor(x / TILE))) + 12, radius: 56, strength: 0.5, tint: [80, 44, 8] })),
   { x: 16 * TILE + 80, y: 44, radius: 90, strength: 0.14, tint: [50, 22, 6] },
-  ...OFFICE_LIGHTS.map((x): Light => ({ x: x + 9, y: CEILING_Y + 30, radius: 60, strength: 0.16, tint: [10, 16, 34] })),
+  ...STEADY_LIGHTS.map((x): Light => ({ x: x + 9, y: CEILING_Y + 40, radius: 72, strength: 0.36, tint: [5, 8, 18] })),
+  ...STEADY_LIGHTS.map((x): Light => ({ x: x + 9, y: FLOOR - 4, radius: 40, strength: 0.3, tint: [5, 8, 18] })),
   { x: SERVER_HALL_COL * TILE + 60, y: 100, radius: 90, strength: 0.18, tint: [0, 24, 44] },
   { x: SERVER_HALL_COL * TILE + 260, y: 110, radius: 110, strength: 0.14, tint: [0, 30, 24] },
   { x: (HEARTH.left + HEARTH.right) / 2, y: HEARTH.top - 6, radius: 64, strength: 0.34, tint: [60, 24, 0] },

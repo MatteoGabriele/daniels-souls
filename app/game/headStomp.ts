@@ -21,7 +21,7 @@ function landsOnHead(world: World, enemy: Enemy, previousY: number): boolean {
 
 export function checkHeadStomp(world: World, held: HeldActions, previousY: number): void {
   const player = world.player
-  if (player.vy <= 0 || player.dead) return
+  if (player.vy <= 0 || player.dead || player.knockedBack) return
   const enemy = world.enemies.find((candidate) => landsOnHead(world, candidate, previousY))
   if (!enemy) return
   player.y = enemy.y - enemy.height

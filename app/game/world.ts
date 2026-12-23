@@ -1,15 +1,20 @@
 import { TILE } from './constants'
 import { cameraRange } from './camera'
-import { createPlayer, createAgent, type Enemy, type Essence, type FloatingText, type NitroBlast, type Particle, type Player, type Shockwave, type Shot, type Smoke } from './entities'
+import { createPlayer, type Dent, type Enemy, type Essence, type FloatingText, type NitroBlast, type Particle, type Player, type Shockwave, type Shot, type Smoke } from './entities'
 import type { Horde } from './horde'
 import type { HudState } from './hud'
 import type { TerminalFx } from './terminal'
 import type { Monologue } from './monologue'
-import { createDisguise, DISGUISE_COL, type Disguise } from './disguise'
+import { createDisguise, type Disguise } from './disguise'
 import type { Recovery } from './recovery'
 import type { Rise } from './rise'
+import type { Sink } from './sink'
+import type { Climb } from './climb'
+import { createVentState, type VentState } from './vent'
+import { createCat, type Cat } from './cat'
+import { rollAgents } from './spawns'
 import { isBarrier } from './barriers'
-import { firstSoul, floorY, startSpot, terminals, agentSpawns, soulCaches, type Point } from './level'
+import { firstSoul, floorY, startSpot, terminals, soulCaches, type Point } from './level'
 import type { Blocked } from './physics'
 import { createSlabs, type LavaSlab } from './slabs'
 import { maxHealth, type SaveState } from './state'
@@ -23,15 +28,20 @@ export interface World {
   essences: Essence[]
   particles: Particle[]
   waves: Shockwave[]
+  dents: Dent[]
   floaters: FloatingText[]
   shots: Shot[]
   blast: NitroBlast | null
   horde: Horde | null
   rise: Rise | null
+  sink: Sink | null
+  climb: Climb | null
   recovery: Recovery | null
   terminalFx: TerminalFx | null
   monologue: Monologue | null
   disguise: Disguise | null
+  vent: VentState
+  cat: Cat | null
   unplug: number | null
   slabs: LavaSlab[]
   gatesClosed: boolean
@@ -48,7 +58,7 @@ export interface World {
 export function createWorld(save: SaveState, hud: HudState): World {
   const world: World = {
     save, hud, player: createPlayer({ x: 0, y: 0 }, maxHealth(save)), enemies: [], smokes: [], essences: [],
-    particles: [], waves: [], floaters: [], shots: [], blast: null, horde: null, rise: null, recovery: null, terminalFx: null, monologue: null, disguise: null, unplug: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
+    particles: [], waves: [], dents: [], floaters: [], shots: [], blast: null, horde: null, rise: null, sink: null, climb: null, recovery: null, terminalFx: null, monologue: null, disguise: null, vent: createVentState(), cat: null, unplug: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
     clock: 0, timers: { toast: 0, bubble: 0, bossBubble: 0 },
   }
   world.blocked = (col, row) => isBarrier(world, col, row)
@@ -59,17 +69,23 @@ export function createWorld(save: SaveState, hud: HudState): World {
 export function resetLevel(world: World): void {
   world.player = createPlayer(respawnSpot(world.save), maxHealth(world.save))
   world.disguise = createDisguise(world.save)
-  world.enemies = agentSpawns.filter((spawn) => !world.disguise || spawn.col !== DISGUISE_COL).map(createAgent)
+  world.enemies = rollAgents(world.disguise !== null)
   world.essences = createCacheEssences(world.save)
-  if (!world.save.heardSoul) world.essences.push({ ...firstSoul, vy: 0, onGround: true, age: 1, cacheKey: null, gone: false })
+  if (!world.save.heardSoul) world.essences.push({ ...firstSoul, vy: 0, onGround: true, age: 1, cacheKey: null, gone: false, fetched: false })
   world.smokes = []
   world.particles = []
   world.waves = []
+  world.dents = []
   world.shots = []
   world.blast = null
   world.recovery = null
+  world.sink = null
   world.horde = null
   world.gatesClosed = false
+  world.climb = null
+  world.vent = createVentState()
+  world.cat = world.save.hasCat ? createCat(world.player) : null
+  world.fade = 0
   const [min, max] = cameraRange(world.player.x)
   world.cameraX = Math.max(min, Math.min(max, world.player.x - 140))
   world.hud.bossVisible = false
@@ -91,14 +107,18 @@ function createCacheEssences(save: SaveState): Essence[] {
       age: 1,
       cacheKey: cache.id * 10 + i,
       gone: false,
+      fetched: false,
     })),
   ).filter((essence) => essence.cacheKey === null || !save.foundSouls.includes(essence.cacheKey))
 }
 
+const READ_BASE = 1.6
+const READ_PER_CHAR = 0.06
+
 export function showToast(world: World, text: string, seconds = 2.8): void {
   world.hud.toast = text
   world.hud.toastVisible = true
-  world.timers.toast = seconds
+  world.timers.toast = Math.max(seconds, READ_BASE + text.length * READ_PER_CHAR)
 }
 
 export function say(world: World, text: string, seconds = 1.1): void {

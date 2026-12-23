@@ -9,7 +9,7 @@ const KEYS = [
   ['Land on a head', 'stomp'],
   ['F', 'Nitro'],
   ['Q', 'heal'],
-  ['E', 'terminal / plug'],
+  ['E', 'interact'],
   ['Enter', 'next line'],
   ['M', 'sound'],
   ['H', 'controls'],

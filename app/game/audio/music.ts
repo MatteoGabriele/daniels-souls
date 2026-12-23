@@ -1,3 +1,4 @@
+import { BOSS_BARS, BOSS_STEP, playBossSong } from './bossSong'
 import { HYMN_BARS, HYMN_STEP, playHymnLeadIn, playHymnSong } from './hymnSong'
 import { INTRO_BARS, playOrganBar } from './organSong'
 import { chordFor, type ChordName } from './song'
@@ -6,7 +7,7 @@ import { getBus, isMuted } from './synth'
 import { STEP, STEPS_PER_BAR } from './tempo'
 import { playTurboLayer } from './turboLayer'
 
-export type MusicSection = 'main' | 'organ' | 'horde'
+export type MusicSection = 'main' | 'organ' | 'horde' | 'boss'
 
 export interface Tick {
   time: number
@@ -16,8 +17,8 @@ export interface Tick {
 
 export const MUSIC_VOLUME = 0.4
 
-const SECTION_BARS: Record<MusicSection, ChordName[]> = { main: HYMN_BARS, organ: INTRO_BARS, horde: HYMN_BARS }
-const SECTION_STEP: Record<MusicSection, number> = { main: HYMN_STEP, organ: STEP, horde: HYMN_STEP }
+const SECTION_BARS: Record<MusicSection, ChordName[]> = { main: HYMN_BARS, organ: INTRO_BARS, horde: HYMN_BARS, boss: BOSS_BARS }
+const SECTION_STEP: Record<MusicSection, number> = { main: HYMN_STEP, organ: STEP, horde: HYMN_STEP, boss: BOSS_STEP }
 
 const music = {
   enabled: true,
@@ -28,7 +29,6 @@ const music = {
   bar: 0,
   loop: 0,
   nextTime: 0,
-  bossBeat: false,
   voiceLevel: 0,
   turboSteps: 0,
   volume: MUSIC_VOLUME,
@@ -107,10 +107,6 @@ export function boostMusic(bars: number): void {
   music.turboSteps = bars * STEPS_PER_BAR
 }
 
-export function setBossBeat(on: boolean): void {
-  music.bossBeat = on
-}
-
 export function setVoiceLevel(level: number): void {
   music.voiceLevel = level
 }
@@ -161,6 +157,7 @@ function advance(): void {
 function playStep(time: number, bus: MusicBus): void {
   const position = { ...music, output: bus.input, echo: bus.echo, hall: bus.hall }
   if (music.section === 'organ') playOrganBar(time, position)
+  else if (music.section === 'boss') playBossSong(time, position)
   else playHymnSong(time, position)
   if (music.section === 'organ' && music.nextSection === 'main') playHymnLeadIn(time, music.step, bus.input, bus.hall)
   if (music.turboSteps <= 0) return

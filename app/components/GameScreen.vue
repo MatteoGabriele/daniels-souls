@@ -7,15 +7,17 @@ const hud = reactive(createHudState())
 const frame = ref<HTMLElement | null>(null)
 const screen = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
+const fxCanvas = ref<HTMLCanvasElement | null>(null)
 const game = shallowRef<Game | null>(null)
 const story = ref<{ advance: () => void } | null>(null)
 const ending = ref<{ advance: () => void } | null>(null)
 const introStep = ref<'title' | 'story'>('title')
 const controlsOpen = ref(false)
 let resumeAfterControls = false
+const DEV_SKIP_KEYS: Record<string, number> = { Digit1: -1, Digit2: 1 }
 
 onMounted(() => {
-  if (canvas.value) game.value = createGame(canvas.value, hud)
+  if (canvas.value && fxCanvas.value) game.value = createGame(canvas.value, fxCanvas.value, hud)
   window.addEventListener('keydown', onPageKeyDown)
   focusScreen()
 })
@@ -97,6 +99,12 @@ function onKeyDown(event: KeyboardEvent): void {
   if (hud.skippable && event.code === 'KeyS') {
     event.preventDefault()
     game.value?.skipIntro()
+    return
+  }
+  const devDirection = DEV_SKIP_KEYS[event.code]
+  if (import.meta.dev && devDirection && hud.mode === 'play') {
+    event.preventDefault()
+    if (!event.repeat) game.value?.devSkip(devDirection)
     return
   }
   if (hud.mode === 'rest' && event.code === 'Escape') {
@@ -182,6 +190,7 @@ function onPointerDown(event: PointerEvent): void {
       @blur="onBlur"
     >
       <canvas ref="canvas" @pointerdown="onPointerDown" />
+      <canvas ref="fxCanvas" class="fx" aria-hidden="true" />
       <GameHud :hud="hud" />
 
       <TitleScreen v-if="hud.mode === 'start' && introStep === 'title'" @start="showStory" />
@@ -272,5 +281,10 @@ canvas {
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
+}
+
+canvas.fx {
+  image-rendering: auto;
+  pointer-events: none;
 }
 </style>

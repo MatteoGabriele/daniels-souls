@@ -1,6 +1,6 @@
 import { sounds } from './audio/sounds'
 import { areaAt } from './level'
-import { showToast, type World } from './world'
+import type { World } from './world'
 
 const RUMBLE_TIME = 2.6
 
@@ -16,5 +16,4 @@ export function updateEruption(world: World): void {
   world.save.eruptedAt = world.clock
   world.shake = Math.max(world.shake, 5)
   sounds.eruption()
-  showToast(world, 'The agents ran the Forge too hot. The mountain erupts.', 3.6)
 }

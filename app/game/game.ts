@@ -1,4 +1,4 @@
-import { MUSIC_VOLUME, musicBeat, queueMusicSection, setBossBeat, setMusicEnabled, setMusicPaused, setMusicSection, setMusicVolume, setVoiceLevel, startMusic, stopMusic } from './audio/music'
+import { MUSIC_VOLUME, musicBeat, queueMusicSection, setMusicEnabled, setMusicPaused, setMusicSection, setMusicVolume, setVoiceLevel, startMusic, stopMusic } from './audio/music'
 import { sounds } from './audio/sounds'
 import { initAudio, setMuted } from './audio/synth'
 import { BEAT } from './audio/tempo'
@@ -17,6 +17,7 @@ import { updateHorde } from './horde'
 import { updateEruption } from './eruption'
 import { updateForge } from './forge'
 import { refreshUpgrades, syncHud, tickHudTimers } from './hudSync'
+import { skipToStation } from './devSkip'
 import { createDoubleTap, type Action, type HeldActions } from './input'
 import { nearbyTerminal, nearbyPlace, updateInteractions } from './interactions'
 import { soulCaches } from './level'
@@ -25,12 +26,16 @@ import { approachInput, isHoldingDaniel, updateDisguise } from './disguise'
 import { startDash, startHeal, updatePlayer } from './player'
 import { context2d } from './pixel'
 import { rideSlabs, updateSlabs } from './slabs'
-import { openTrapdoor, updateDescent } from './trapdoor'
+import { openTrapdoor } from './trapdoor'
+import { isClimbing, startClimb, stepOntoHatch, updateClimb } from './climb'
 import { isLightingTerminal, updateTerminalFx } from './terminal'
 import { updateRecovery } from './recovery'
 import { isRising, skipRise, startRise, updateRise } from './rise'
+import { updateSink } from './sink'
 import { startUnplug, updateUnplug } from './unplug'
-import { bakeScenery, renderWorld } from './render'
+import { restAtGrave, updateCat, wakeCat } from './cat'
+import { bakeScenery, renderFx, renderWorld } from './render'
+import { createFxLayer } from './fx/layer'
 import { createSaveState, encoreGoal, maxHealth, UPGRADES, upgradeCost, type UpgradeId } from './state'
 import { createWorld, resetLevel, showToast, type World } from './world'
 
@@ -40,6 +45,7 @@ const DEATH_PAUSE = 2.6
 export interface Game {
   press: (action: Action) => void
   skipIntro: () => void
+  devSkip: (direction: number) => void
   release: (action: Action) => void
   pointerPunch: (screenX: number) => void
   begin: () => void
@@ -55,8 +61,9 @@ export interface Game {
   destroy: () => void
 }
 
-export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
+export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElement, hud: HudState): Game {
   const ctx = context2d(canvas)
+  const fx = createFxLayer(fxCanvas)
   canvas.width = VIEW_WIDTH
   canvas.height = VIEW_HEIGHT
   ctx.imageSmoothingEnabled = false
@@ -80,14 +87,15 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
       return
     }
     if (hud.mode !== 'play') return
-    updateRise(world, dt)
-    updateTerminalFx(world, dt)
     if (world.unplug !== null) {
       updateEffects(world, dt)
       if (updateUnplug(world, dt)) finish()
       return
     }
+    updateRise(world, dt)
+    updateTerminalFx(world, dt)
     if (isRising(world) || isLightingTerminal(world)) {
+      updateCat(world, dt)
       updateMonologue(world, dt)
       updateSlabs(world, dt)
       updateEffects(world, dt)
@@ -97,9 +105,23 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
       world.freeze -= dt
       return
     }
+    if (world.sink) {
+      updateSink(world, dt)
+      updateSlabs(world, dt)
+      updateEffects(world, dt)
+      if (world.player.dead) die()
+      return
+    }
+    updateClimb(world, dt)
+    if (isClimbing(world)) {
+      updateSlabs(world, dt)
+      updateEffects(world, dt)
+      return
+    }
     updateDisguise(world, dt)
     if (world.monologue || isHoldingDaniel(world)) {
       updateMonologue(world, dt)
+      updateCat(world, dt)
       updatePlayer(world, world.monologue ? still : approachInput(world), dt)
       updateEffects(world, dt)
       return
@@ -111,16 +133,17 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     rideSlabs(world, previousY)
     checkHeadStomp(world, held, previousY)
     updateAttack(world, dt)
-    updateDescent(world, dt)
     checkHazards(world)
     collectSouls(world)
     updateRecovery(world, dt)
     updateSwordDrop(world, dt)
     updateInteractions(world)
+    stepOntoHatch(world)
     updateEruption(world)
     updateForge(world, dt)
     updateHorde(world, dt)
     updateEnemies(world, dt)
+    updateCat(world, dt)
     updateBlast(world, dt)
     updateShockwaveHits(world)
     updateShots(world, dt)
@@ -136,6 +159,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     followPlayer(world)
     const view = currentView(world, reduceMotion.matches)
     renderWorld(ctx, scenery, world, view)
+    renderFx(fx, world, view)
     syncHud(world, view)
     setVoiceLevel(world.save.encore / encoreGoal(world.save))
     frameId = requestAnimationFrame(frame)
@@ -158,16 +182,19 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
       messages.push(`${save.stash.amount} Souls lost forever.`)
     }
     save.stash = save.souls > 0 ? { x: world.player.x, y: world.player.y, amount: save.souls } : null
-    if (save.stash) messages.push('Your Souls wait where you fell.')
+    if (save.stash && !save.heardStash) {
+      save.heardStash = true
+      messages.push('Your Souls wait where you fell.')
+    }
     save.souls = 0
     save.encore = 0
-    const inHorde = world.horde !== null
+    const inFight = world.horde !== null || world.enemies.some((enemy) => enemy.kind === 'boss' && !enemy.dead)
     resetLevel(world)
-    setBossBeat(false)
-    if (inHorde) setMusicSection('main')
+    if (inFight) setMusicSection('main')
     setMusicVolume(MUSIC_VOLUME)
     hud.mode = 'play'
     startRise(world, false)
+    restAtGrave(world)
     if (messages.length) showToast(world, messages.join(' '))
   }
 
@@ -217,7 +244,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     }
     if (hud.cinematic) return
     held.add(action)
-    if (hud.mode !== 'play' || world.player.dead || world.unplug !== null || isRising(world) || isLightingTerminal(world)) return
+    if (hud.mode !== 'play' || world.player.dead || world.sink || world.unplug !== null || isRising(world) || isLightingTerminal(world) || isClimbing(world)) return
     const player = world.player
     if (isHoldingDaniel(world)) return
     if (action === 'jump') player.jumpBuffer = 0.12
@@ -236,11 +263,20 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     if (place === 'terminal') askRest()
     if (place === 'plug') startUnplug(world)
     if (place === 'trapdoor') openTrapdoor(world)
+    if (place === 'hatch') startClimb(world, true)
+    if (place === 'ladder') startClimb(world, false)
+    if (place === 'cat') wakeCat(world)
+  }
+
+  function devSkip(direction: number): void {
+    if (hud.mode !== 'play' || hud.cinematic || world.sink || world.gatesClosed || world.monologue || world.unplug !== null || isRising(world)) return
+    held.clear()
+    skipToStation(world, direction)
   }
 
   function pointerPunch(screenX: number): void {
     if (hud.mode !== 'play') return
-    if (hud.cinematic || world.unplug !== null || isRising(world)) return
+    if (hud.cinematic || world.sink || world.unplug !== null || isRising(world) || isClimbing(world)) return
     if (world.monologue || isHoldingDaniel(world)) return
     const player = world.player
     if (player.attack) {
@@ -261,7 +297,6 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
     save.upgrades[id]++
     world.player.health = maxHealth(save)
     sounds.confirm()
-    if (id === 'jump') showToast(world, 'Double jump: press jump again in the air.')
     refreshUpgrades(world)
   }
 
@@ -317,6 +352,7 @@ export function createGame(canvas: HTMLCanvasElement, hud: HudState): Game {
   return {
     press,
     skipIntro: () => skipRise(world),
+    devSkip,
     release: (action) => held.delete(action),
     pointerPunch,
     begin,

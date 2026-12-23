@@ -1,58 +1,25 @@
-import { addGlow, drawSprite, fillRect, recolor, type Palette, type SpriteRows } from '../pixel'
-import { line, reachOut, type AgentLook, type Point, type Reach } from './agent'
+import { addGlow, drawSprite, fillRect } from '../pixel'
+import { flailing, line, reachOut, type AgentLook, type ArmPair, type Point, type Reach } from './agent'
+import { AGENT, NERD, SKIN, type OrchestratorForm } from './orchestratorForms'
 
 type Ctx = CanvasRenderingContext2D
+type Look = Omit<AgentLook, 'model'>
 
-const BODY: SpriteRows = [
-  '....hhhhh...',
-  '...hhhhhhh..',
-  '..hhhhsssss.',
-  '..heeskkkgk.',
-  '...essssss..',
-  '...emmmss...',
-  '.....sss....',
-  '..ccjwtwjcc.',
-  '.cccjwtwjccc',
-  '.cccjjtjjccc',
-  '.cccjjtjjccc',
-  '.ccccjljcccc',
-  '.ccccjjjcccc',
-  '.ccccjljcccc',
-  '.cccccccccc.',
-  '.cccccccccc.',
-  '.ccccc.cccc.',
-  '.cccc...ccc.',
-  '.Cccc...ccC.',
-]
-
-const LEGS = {
-  stand: ['...pp..pp...', '...pp..pp...', '...pp..pp...', '...pp..pp...', '...pp..pp...', '..bbb..bbb..'],
-  step: ['...pp..pp...', '..pp....pp..', '..pp....pp..', '.pp......pp.', '.pp......pp.', '.bb......bbb'],
-} satisfies Record<string, SpriteRows>
-
-const CALM: Palette = {
-  h: '#9a9ea8', s: '#d0a080', e: '#3a3e48', m: '#b48cff', k: '#0a0a0e', g: '#d0a8ff', c: '#16181f', C: '#2e323e',
-  j: '#363a46', w: '#e6edf5', t: '#9a4ae0', l: '#5a6070', p: '#121418', b: '#050507',
-}
-const ANGRY: Palette = { ...CALM, k: '#ff3030', g: '#ffd0d0', m: '#ff6a6a' }
-const OUTLINE = recolor(CALM, '#140c10')
-const FLASH = recolor(CALM, '#ffffff')
-const SLEEVE = '#4a5060'
-const SKIN = '#d0a080'
-const WIDTH = 12
-const HEIGHT = BODY.length + LEGS.stand.length
-const ARM = 8
-const RAISED = 11
+const WIDTH = 10
+const HEIGHT = NERD.body.length + NERD.legs.stand.length
+const ARM = 7
+const RAISED = 9
 const OVERHEAD = -1.75
 const SLAM_DOWN = 0.7
 const CONDUCT_RATE = 4
+const GLIMPSE_PERIOD = 2.6
+const GLIMPSE_TIME = 0.14
+const FLOAT_RATE = 3
+const GLITCH = ['#3aff7a', '#ff3ad0']
+const AURA = 'rgba(180,140,255,.5)'
+const SPARK = '#d8c0ff'
 
-interface ArmPair {
-  front: Reach
-  back: Reach
-}
-
-function armsFor(look: Omit<AgentLook, 'model'>): ArmPair {
+function armsFor(look: Look): ArmPair {
   const reach = (angle: number, length = ARM): Reach => ({ angle, length })
   if (look.pose === 'calm') {
     const wave = Math.sin(look.time * CONDUCT_RATE) * 0.5
@@ -61,39 +28,71 @@ function armsFor(look: Omit<AgentLook, 'model'>): ArmPair {
   if (look.pose === 'guard') return { front: reach(-0.6, 6), back: reach(-0.3, 5) }
   if (look.pose === 'raise') return { front: reach(OVERHEAD, RAISED), back: reach(OVERHEAD - 0.2, RAISED) }
   if (look.pose === 'low') return { front: reach(1.1, 6), back: reach(1.25, 6) }
+  if (look.pose === 'flail') return flailing(look.time, ARM)
   const angle = OVERHEAD + (SLAM_DOWN - OVERHEAD) * Math.min(1, look.strikeT)
   return { front: reach(angle, RAISED), back: reach(angle - 0.15, RAISED - 1) }
 }
 
-function drawArm(ctx: Ctx, shoulder: Point, fist: Point, sleeve: string): void {
-  line(ctx, shoulder, fist, sleeve)
-  line(ctx, { x: shoulder.x, y: shoulder.y + 1 }, { x: fist.x, y: fist.y + 1 }, sleeve)
+function drawArm(ctx: Ctx, shoulder: Point, fist: Point, form: OrchestratorForm, flash: boolean): void {
+  const elbow = { x: shoulder.x + (fist.x - shoulder.x) * 0.35, y: shoulder.y + (fist.y - shoulder.y) * 0.35 }
+  const sleeve = flash ? '#ffffff' : form.sleeve
+  const forearm = flash ? '#ffffff' : form.forearm
+  for (const dy of [0, 1]) {
+    line(ctx, { x: shoulder.x, y: shoulder.y + dy }, { x: elbow.x, y: elbow.y + dy }, sleeve)
+    line(ctx, { x: elbow.x, y: elbow.y + dy }, { x: fist.x, y: fist.y + dy }, forearm)
+  }
   fillRect(ctx, '#140c10', fist.x - 2, fist.y - 1.5, 4, 4)
-  fillRect(ctx, '#e6edf5', fist.x - 1.5, fist.y - 1, 3, 1)
+  fillRect(ctx, form.cuff, fist.x - 1.5, fist.y - 1, 3, 1)
   fillRect(ctx, SKIN, fist.x - 1.5, fist.y, 3, 2)
 }
 
-export function drawOrchestrator(ctx: Ctx, look: Omit<AgentLook, 'model'>): void {
+const glimpsing = (look: Look): boolean => (look.time + look.x * 0.013) % GLIMPSE_PERIOD < GLIMPSE_TIME
+const floatHeight = (look: Look): number => (look.pose === 'calm' ? 2 + Math.round(Math.sin(look.time * FLOAT_RATE)) : 0)
+
+export function drawOrchestrator(ctx: Ctx, look: Look): void {
+  const glimpse = glimpsing(look)
+  const form = glimpse ? AGENT : NERD
+  const x = glimpse ? look.x + (Math.floor(look.time * 30) % 2 ? 1 : -1) : look.x
+  const top = look.y - HEIGHT - floatHeight(look)
   const flip = look.facing < 0
-  const left = Math.round(look.x - WIDTH / 2)
-  const top = look.y - HEIGHT
-  const legs = look.stepping ? LEGS.step : LEGS.stand
-  const palette = look.flash ? FLASH : look.angry ? ANGRY : CALM
+  const left = Math.round(x - WIDTH / 2)
+  const legs = look.stepping ? form.legs.step : form.legs.stand
+  const palette = look.flash ? form.flash : look.angry ? form.angry : form.calm
   for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) {
-    drawSprite(ctx, BODY, OUTLINE, left + dx, top + dy, flip)
-    drawSprite(ctx, legs, OUTLINE, left + dx, top + BODY.length + dy, flip)
+    drawSprite(ctx, form.body, form.outline, left + dx, top + dy, flip)
+    drawSprite(ctx, legs, form.outline, left + dx, top + form.body.length + dy, flip)
   }
   const arms = armsFor(look)
-  const sleeve = look.flash ? '#ffffff' : SLEEVE
-  const backShoulder: Point = { x: look.x - look.facing * 3, y: top + 8 }
-  const frontShoulder: Point = { x: look.x + look.facing * 3, y: top + 8 }
-  drawArm(ctx, backShoulder, reachOut(backShoulder, look.facing, arms.back), sleeve)
-  drawSprite(ctx, BODY, palette, left, top, flip)
-  drawSprite(ctx, legs, palette, left, top + BODY.length, flip)
-  drawArm(ctx, frontShoulder, reachOut(frontShoulder, look.facing, arms.front), sleeve)
-  if (look.pose === 'calm') addGlow(ctx, 'rgba(180,140,255,.35)', look.x + look.facing * 4, top + 5, 4, 0.6)
+  const backShoulder: Point = { x: x - look.facing * 2, y: top + 9 }
+  const frontShoulder: Point = { x: x + look.facing * 2, y: top + 9 }
+  const backFist = reachOut(backShoulder, look.facing, arms.back)
+  const frontFist = reachOut(frontShoulder, look.facing, arms.front)
+  drawArm(ctx, backShoulder, backFist, form, look.flash)
+  drawSprite(ctx, form.body, palette, left, top, flip)
+  drawSprite(ctx, legs, palette, left, top + form.body.length, flip)
+  drawArm(ctx, frontShoulder, frontFist, form, look.flash)
+  if (glimpse) drawGlitchRows(ctx, x, top, look.time)
+  else drawPsychicHands(ctx, look, [backFist, frontFist])
+}
+
+function drawPsychicHands(ctx: Ctx, look: Look, fists: Point[]): void {
+  if (look.pose !== 'calm' && look.pose !== 'raise') return
+  for (const [i, fist] of fists.entries()) {
+    addGlow(ctx, AURA, fist.x, fist.y, 6, look.pose === 'raise' ? 0.9 : 0.5)
+    const angle = look.time * 7 + i * Math.PI
+    fillRect(ctx, SPARK, fist.x + Math.cos(angle) * 3, fist.y + Math.sin(angle) * 3, 1, 1)
+  }
+}
+
+function drawGlitchRows(ctx: Ctx, x: number, top: number, time: number): void {
+  const tick = Math.floor(time * 30)
+  for (let i = 0; i < 2; i++) {
+    const row = (tick * 7 + i * 11) % HEIGHT
+    const shift = ((tick + i) % 3) - 1
+    fillRect(ctx, GLITCH[i] ?? '#ffffff', x - WIDTH / 2 + shift * 2, top + row, WIDTH, 1)
+  }
 }
 
 export function orchestratorEyeGlow(ctx: Ctx, look: { x: number; y: number; facing: number }): void {
-  addGlow(ctx, 'rgba(255,40,40,.7)', look.x + look.facing * 3, look.y - HEIGHT + 3.5, 7)
+  addGlow(ctx, 'rgba(255,40,40,.7)', look.x + look.facing * 2, look.y - HEIGHT + 4.5, 6)
 }

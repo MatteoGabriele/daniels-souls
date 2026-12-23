@@ -1,7 +1,8 @@
 import type { View } from './camera'
 import { VIEW_HEIGHT, VIEW_WIDTH } from './constants'
 import { hordeLeft } from './horde'
-import type { Bubble } from './hud'
+import type { Bubble, Marker } from './hud'
+import { actionAnchor } from './interactions'
 import { encoreGoal, maxHealth, UPGRADES, upgradeCost } from './state'
 import type { World } from './world'
 
@@ -11,7 +12,7 @@ export function tickHudTimers(world: World, dt: number): void {
   if (timers.bubble > 0 && (timers.bubble -= dt) <= 0) hud.bubble.visible = false
   if (timers.bossBubble > 0) {
     timers.bossBubble -= dt
-    hud.bossBubble.visible = timers.bossBubble > 0 && timers.bossBubble < 2.6
+    hud.bossBubble.visible = timers.bossBubble > 0 && timers.bossBubble < 3.6
   }
 }
 
@@ -25,6 +26,7 @@ export function syncHud(world: World, view: View): void {
   hud.hotfixes = player.hotfixes
   hud.canHeal = player.hotfixes > 0 && player.health > 0 && player.health < hud.maxHealth && player.healTime <= 0
   placeBubble(hud.bubble, player.x - view.x, player.y - 26 - view.y)
+  placeAction(hud.action, world, view)
   if (world.horde) hud.bossHealth = hordeLeft(world)
   const boss = world.enemies.find((enemy) => enemy.kind === 'boss')
   if (!boss) return
@@ -36,6 +38,14 @@ function placeBubble(bubble: Bubble, x: number, y: number): void {
   if (!bubble.visible) return
   bubble.x = (x / VIEW_WIDTH) * 100
   bubble.y = (y / VIEW_HEIGHT) * 100
+}
+
+function placeAction(marker: Marker, world: World, view: View): void {
+  const anchor = actionAnchor(world)
+  marker.visible = anchor !== null
+  if (!anchor) return
+  marker.x = ((anchor.x - view.x) / VIEW_WIDTH) * 100
+  marker.y = ((anchor.y - view.y) / VIEW_HEIGHT) * 100
 }
 
 export function refreshUpgrades(world: World): void {

@@ -12,6 +12,12 @@ export interface Bubble {
   visible: boolean
 }
 
+export interface Marker {
+  x: number
+  y: number
+  visible: boolean
+}
+
 export interface Dialogue {
   speaker: string
   text: string
@@ -46,7 +52,7 @@ export interface HudState {
   walked: boolean
   skippable: boolean
   prompt: string
-  promptDetail: string
+  action: Marker
   bossVisible: boolean
   bossName: string
   bossHealth: number
@@ -79,7 +85,7 @@ export function createHudState(): HudState {
     walked: false,
     skippable: false,
     prompt: '',
-    promptDetail: '',
+    action: { x: 0, y: 0, visible: false },
     bossVisible: false,
     bossName: '',
     bossHealth: 1,

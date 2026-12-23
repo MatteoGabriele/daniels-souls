@@ -52,7 +52,7 @@ export function playHymnSong(time: number, position: SongPosition): void {
   playOstinato(time, step, root, output)
   playBrass(time, step, bar, chord, hall)
   if (step % 8 === 0) choirChant(time, chordLadder(chord, 52, 67).slice(-3), HYMN_STEP * 7.5, 0.016, hall)
-  playDrums(time, step, bar, chord, root, position.bossBeat, output, hall)
+  playDrums(time, step, bar, chord, root, output, hall)
   playMelody(time, bar, step, voiceLevel >= 0.75, hall)
 }
 
@@ -67,9 +67,8 @@ function playBrass(time: number, step: number, bar: number, chord: readonly numb
   if (bar >= HOLD_FROM && step === 0) brassStab(time, chord.slice(1), BAR_LENGTH * 0.95, 0.012, hall)
 }
 
-function playDrums(time: number, step: number, bar: number, chord: readonly number[], root: number, bossBeat: boolean, output?: AudioNode, hall?: AudioNode): void {
+function playDrums(time: number, step: number, bar: number, chord: readonly number[], root: number, output?: AudioNode, hall?: AudioNode): void {
   if (step === 0 || step === 8) timpani(time, root, step === 0 ? 0.3 : 0.22, output)
-  if (bossBeat && (step === 4 || step === 12)) timpani(time, root, 0.18, output)
   if (ROLL_BARS.includes(bar) && step >= 8) {
     timpani(time, root, 0.06 + (step - 8) * 0.025, output)
     noise(time, HYMN_STEP, 0.004 + (step - 8) * 0.004, false, hall)

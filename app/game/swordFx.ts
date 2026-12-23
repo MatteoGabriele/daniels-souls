@@ -26,7 +26,7 @@ export function cleaveImpact(world: World): void {
   const player = world.player
   const x = player.x + player.facing * CLEAVE_REACH
   const floor = player.y
-  world.waves.push({ x, y: floor, direction: player.facing, time: 0, life: 0.7, friendly: true, struck: new Set() })
+  world.waves.push({ x, y: floor, direction: player.facing, scale: 1, time: 0, life: 0.7, friendly: true, struck: new Set() })
   for (let i = 0; i < 16; i++) {
     world.particles.push({
       x, y: floor - 1, vx: (Math.random() - 0.5) * 160, vy: -60 - Math.random() * 140,

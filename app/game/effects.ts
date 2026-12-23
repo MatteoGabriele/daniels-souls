@@ -1,6 +1,8 @@
 import { GRAVITY, TILE, WORLD_HEIGHT } from './constants'
 import type { Particle } from './entities'
 import { isFloor, isSolid } from './physics'
+import { tearUpRubble } from './impact'
+import { flyToPlayer } from './catFetch'
 import type { World } from './world'
 
 export const SMOKE_TIME = 0.35
@@ -11,6 +13,7 @@ export function updateEffects(world: World, dt: number): void {
   updateEssences(world, dt)
   updateParticles(world, dt)
   updateWaves(world, dt)
+  world.dents = world.dents.filter((dent) => (dent.time += dt) < dent.life)
   world.floaters = world.floaters.filter((floater) => (floater.time += dt) < 0.9)
   world.shake = Math.max(0, world.shake - dt * 30)
 }
@@ -20,7 +23,7 @@ function updateSmokes(world: World, dt: number): void {
     smoke.time += dt
     if (smoke.time < SMOKE_TIME) return true
     for (let i = 0; i < smoke.souls; i++) {
-      world.essences.push({ x: smoke.x + (i - (smoke.souls - 1) / 2) * 7, y: smoke.y - 12, vy: -40, onGround: false, age: 0, cacheKey: null, gone: false })
+      world.essences.push({ x: smoke.x + (i - (smoke.souls - 1) / 2) * 7, y: smoke.y - 12, vy: -40, onGround: false, age: 0, cacheKey: null, gone: false, fetched: false })
     }
     return false
   })
@@ -29,6 +32,10 @@ function updateSmokes(world: World, dt: number): void {
 function updateEssences(world: World, dt: number): void {
   for (const essence of world.essences) {
     essence.age += dt
+    if (essence.fetched) {
+      flyToPlayer(world, essence, dt)
+      continue
+    }
     if (essence.onGround) continue
     essence.vy = Math.min(essence.vy + GRAVITY * 0.5 * dt, 250)
     const nextY = essence.y + essence.vy * dt
@@ -83,6 +90,7 @@ function updateWaves(world: World, dt: number): void {
   world.waves = world.waves.filter((wave) => {
     wave.time += dt
     wave.x += wave.direction * WAVE_SPEED * dt
+    tearUpRubble(world, wave, dt)
     const col = Math.floor((wave.x + wave.direction * 4) / TILE)
     const blocked = isSolid(col, Math.floor((wave.y - 4) / TILE), world.blocked)
     const grounded = isFloor(col, Math.floor((wave.y + 1) / TILE), world.blocked)

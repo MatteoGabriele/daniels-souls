@@ -3,7 +3,7 @@ import { sounds } from './audio/sounds'
 import { TILE } from './constants'
 import { createHordeAgent, type Enemy } from './entities'
 import { arena } from './level'
-import { showToast, type World } from './world'
+import type { World } from './world'
 
 export interface Horde {
   wave: number
@@ -21,9 +21,9 @@ interface Wave {
 }
 
 const WAVES: Wave[] = [
-  { count: 7, alive: 4, interval: 0.45 },
-  { count: 10, alive: 5, interval: 0.35 },
-  { count: 13, alive: 6, interval: 0.25 },
+  { count: 9, alive: 5, interval: 0.4 },
+  { count: 12, alive: 6, interval: 0.3 },
+  { count: 16, alive: 7, interval: 0.22 },
 ]
 const TOTAL = WAVES.reduce((sum, wave) => sum + wave.count, 0)
 const FIRST_PAUSE = 1.2
@@ -70,7 +70,6 @@ function announceWave(world: World, horde: Horde): void {
   horde.announced = true
   if (horde.wave === 0) setMusicSection('horde')
   sounds.agentSwarm()
-  showToast(world, `${HORDE_NAME}! Wave ${horde.wave + 1} of ${WAVES.length}.`)
 }
 
 function spawnHunter(world: World, horde: Horde, wave: Wave): void {
@@ -95,7 +94,6 @@ function clearHorde(world: World): void {
   sounds.shutter()
   sounds.door()
   world.player.brandish = 1.4
-  showToast(world, 'The horde is gone. The main power is open.')
 }
 
 export function hordeLeft(world: World): number {

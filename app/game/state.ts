@@ -39,9 +39,13 @@ export interface SaveState {
   hasSword: boolean
   hordeCleared: boolean
   heardSoul: boolean
+  hasHealed: boolean
+  heardStash: boolean
   unmaskedAgent: boolean
   eruptedAt: number | null
   trapdoorOpen: boolean
+  hasCat: boolean
+  ventOpen: boolean
 }
 
 export const UPGRADES: Upgrade[] = [
@@ -67,9 +71,13 @@ export function createSaveState(): SaveState {
     hasSword: false,
     hordeCleared: false,
     heardSoul: false,
+    hasHealed: false,
+    heardStash: false,
     unmaskedAgent: false,
     eruptedAt: null,
     trapdoorOpen: false,
+    hasCat: false,
+    ventOpen: false,
   }
 }
 

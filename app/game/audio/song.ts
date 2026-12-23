@@ -17,7 +17,6 @@ export interface SongPosition {
   step: number
   bar: number
   loop: number
-  bossBeat: boolean
   voiceLevel: number
   output?: AudioNode
   echo?: AudioNode

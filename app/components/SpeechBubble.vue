@@ -13,30 +13,51 @@ defineProps<{ bubble: Bubble; speaker?: string; loud?: boolean }>()
 
 <style scoped>
 .bubble {
+  --px: max(2px, 0.4cqw);
+  --ink: #1a0f12;
+  --paper: #f6eedc;
+  --shade: #d8c9a8;
   position: absolute;
   z-index: 1;
-  transform: translate(-50%, -100%);
+  transform: translate(-50%, calc(-100% - var(--px) * 4));
   width: max-content;
   max-width: 34cqw;
-  padding: 0.3em 0.5em 0.4em;
-  background: #f6eedc;
-  color: #1a0f12;
+  padding: 0.15em 0.55em 0.25em;
+  background: var(--paper);
+  color: var(--ink);
   font: max(11px, 2.6cqw)/1.05 VT323, monospace;
   text-shadow: none;
-  border: max(2px, 0.4cqw) solid #1a0f12;
-  box-shadow: max(2px, 0.4cqw) max(2px, 0.4cqw) 0 #0009;
+  box-shadow:
+    inset 0 calc(var(--px) * -1) 0 var(--shade),
+    0 calc(var(--px) * -1) 0 var(--ink),
+    0 var(--px) 0 var(--ink),
+    calc(var(--px) * -1) 0 0 var(--ink),
+    var(--px) 0 0 var(--ink);
+  filter: drop-shadow(var(--px) var(--px) 0 #000a);
   pointer-events: none;
 }
 
+.bubble::before,
 .bubble::after {
   content: '';
   position: absolute;
   top: 100%;
-  left: 50%;
-  width: 2.2cqw;
-  height: 1.6cqw;
-  background: #1a0f12;
-  clip-path: polygon(0 0, 100% 0, 25% 100%);
+}
+
+.bubble::before {
+  left: calc(50% - var(--px) * 2);
+  width: calc(var(--px) * 4);
+  height: calc(var(--px) * 4);
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 0, 100% 25%, 75% 25%, 75% 50%, 50% 50%, 50% 75%, 25% 75%, 25% 100%, 0 100%);
+}
+
+.bubble::after {
+  left: calc(50% - var(--px));
+  width: calc(var(--px) * 2);
+  height: calc(var(--px) * 2);
+  background: var(--shade);
+  clip-path: polygon(0 0, 100% 0, 100% 50%, 50% 50%, 50% 100%, 0 100%);
 }
 
 b {
@@ -50,12 +71,7 @@ p {
 }
 
 .loud {
-  background: #fff;
   font-size: max(12px, 3cqw);
-  border-color: #1a2a5a;
-}
-
-.loud::after {
-  background: #1a2a5a;
+  letter-spacing: 0.04em;
 }
 </style>

@@ -2,7 +2,7 @@ import { sounds } from './audio/sounds'
 import { castNitro } from './nitro'
 import { startHorde } from './horde'
 import type { SwordDrop } from './state'
-import { burst, showToast, type World } from './world'
+import { burst, type World } from './world'
 
 const LAUNCH_SPEED = 320
 const LAUNCH_HEIGHT = 30
@@ -52,6 +52,5 @@ function takeSword(world: World, drop: SwordDrop): void {
   player.facing = player.x < drop.x ? 1 : -1
   sounds.swordDraw()
   castNitro(world)
-  showToast(world, 'The Edge. Forged from the soul of open source.')
   startHorde(world)
 }

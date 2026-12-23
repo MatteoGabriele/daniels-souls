@@ -1,26 +1,32 @@
 import type { Enemy, Player, Smoke } from '../entities'
 import { drawBoss, drawBossGlow } from './boss'
 import { drawHeldSword, swordLean } from './sword'
-import { addGlow, drawText, fillEllipse, fillRect, recolor } from '../pixel'
+import { drawText, fillEllipse, fillRect, recolor, type Palette } from '../pixel'
 import type { Stash } from '../state'
-import { drawDaniel, LOOK_COLORS, type ArmPose, type LegPose, type Look } from '../sprites'
+import { drawDaniel, LOOK_COLORS, type ArmPose, type LegPose, type Look, type StrikePhase } from '../sprites'
+import { attackProgress, PUNCH } from '../attacks'
 import { isOrchestrator, standsAtPost } from '../agentModels'
 import { BOOT_TIME } from '../agent'
 import { SMOKE_TIME } from '../effects'
 import { agentEyeGlow, drawAgent, type AgentPose } from './agent'
 import { drawOrchestrator, orchestratorEyeGlow } from './orchestrator'
+import { drawDrink } from './drink'
+import { healElapsed } from '../drink'
 
 type Ctx = CanvasRenderingContext2D
 
 const GHOST_COLORS = recolor(LOOK_COLORS.nuxt, '#8a7aff')
 const FLASH_COLORS = recolor(LOOK_COLORS.nuxt, '#ffffff')
+const CHARGED_COLORS = { ...LOOK_COLORS.nuxt, K: '#ffffff', k: '#00a862', Y: '#d8ffe9', s: '#f4e0c8' }
+const STRUCK_TIME = 0.08
+const RAISE_TIME = 0.6
 const WARNING_STATES = new Set<Enemy['state']>(['windup', 'tossWindup', 'slamWindup', 'chargeWindup'])
 
 const isWarning = (enemy: Enemy) => WARNING_STATES.has(enemy.state)
 
 export const lookOf = (armed: boolean): Look => (armed ? 'nuxt' : 'stripes')
 
-export function drawPlayer(ctx: Ctx, player: Player, clock: number, armed: boolean, aiming = false): void {
+export function drawPlayer(ctx: Ctx, player: Player, clock: number, armed: boolean, aiming: boolean, nitroTime: number | null): void {
   const look = lookOf(armed)
   if (player.dead) {
     drawFallenDaniel(ctx, player, look)
@@ -29,59 +35,65 @@ export function drawPlayer(ctx: Ctx, player: Player, clock: number, armed: boole
   if (player.onGround) fillEllipse(ctx, player.x, player.y, armed ? 7 : 5, 1, 'rgba(0,0,0,.35)')
   player.trail.forEach((spot, i) => {
     ctx.globalAlpha = 0.12 + i * 0.08
-    drawDaniel(ctx, { x: spot.x, y: spot.y, facing: player.facing, legs: 'air', arm: 'rest', reach: 0, palette: GHOST_COLORS })
+    drawDaniel(ctx, { x: spot.x, y: spot.y, facing: player.facing, legs: 'air', arm: 'rest', palette: GHOST_COLORS })
   })
   ctx.globalAlpha = 1
-  if (player.invulnerable > 0 && player.dashTime <= 0 && Math.floor(clock * 16) % 2) return
+  const blinking = player.invulnerable > 0 && player.dashTime <= 0 && nitroTime === null
+  if (blinking && Math.floor(clock * 16) % 2) return
 
   const walking = player.onGround && Math.abs(player.vx) > 10
   const step = Math.floor(player.walkTime * 9) % 2
-  const bob = walking && step ? -1 : 0
-  const [arm, reach] = aiming ? (['jab', 1] as const) : armPose(player)
-  const palette = player.stunned > 0 ? FLASH_COLORS : LOOK_COLORS[look]
-  const lean = armed ? swordLean(player) * player.facing : 0
+  const raising = nitroTime !== null && nitroTime < RAISE_TIME && !player.attack && !walking
+  const bob = raising && player.onGround ? -nitroLift(nitroTime) : walking && step ? -1 : 0
+  const [arm, strike] = aiming ? (['jab', 'hit'] as const) : raising ? (['raise', 'hit'] as const) : armPose(player)
+  const palette = player.stunned > 0 ? FLASH_COLORS : nitroPalette(nitroTime) ?? LOOK_COLORS[look]
+  const healing = player.healTime > 0
+  const lean = armed && !healing ? swordLean(player) * player.facing : 0
   drawDaniel(ctx, {
-    x: player.x + lean, y: player.y + bob, facing: player.facing, legs: legPose(player, walking, step, armed),
-    arm: armed ? 'grip' : arm, reach, palette,
+    x: player.x + lean, y: player.y + bob, facing: player.facing, legs: raising && player.onGround ? 'stance' : legPose(player, walking, step, armed),
+    arm: healing ? 'drink' : armed ? 'grip' : arm, strike, palette,
   })
-  if (armed) drawHeldSword(ctx, player, palette, bob, clock)
-  if (player.healTime > 0) drawHealingHotfix(ctx, player, clock)
+  if (healing) drawDrink(ctx, { x: player.x, y: player.y + bob, facing: player.facing, elapsed: healElapsed(player), palette })
+  else if (armed) drawHeldSword(ctx, player, palette, bob, clock)
+}
+
+function nitroLift(time: number): number {
+  return Math.round(2 * Math.sin(Math.min(1, time / RAISE_TIME) * Math.PI))
+}
+
+function nitroPalette(time: number | null): Palette | null {
+  if (time === null) return null
+  if (time < STRUCK_TIME) return FLASH_COLORS
+  if (time < RAISE_TIME) return CHARGED_COLORS
+  return null
 }
 
 function legPose(player: Player, walking: boolean, step: number, armed: boolean): LegPose {
   if (!player.onGround) return 'air'
+  if (player.attack) return 'stance'
   if (!walking) return armed ? 'stance' : 'stand'
   return step ? 'stepA' : 'stepB'
 }
 
-function armPose(player: Player): [ArmPose, number] {
+const COMBO_ARMS: ArmPose[] = ['jab', 'cross', 'hook']
+
+function armPose(player: Player): [ArmPose, StrikePhase] {
   const attack = player.attack
-  if (!attack) return ['rest', 0]
-  const elapsed = attack.duration - attack.timeLeft
-  const reach = Math.min(1, elapsed / 0.06, attack.timeLeft / 0.06)
-  return [attack.combo === 2 ? 'hook' : 'jab', reach]
+  if (!attack) return ['rest', 'hit']
+  return [COMBO_ARMS[attack.combo] ?? 'jab', strikePhase(attackProgress(attack))]
+}
+
+function strikePhase(progress: number): StrikePhase {
+  if (progress < PUNCH.strikeFrom) return 'load'
+  return progress < PUNCH.strikeTo ? 'hit' : 'recover'
 }
 
 function drawFallenDaniel(ctx: Ctx, player: Player, look: Look): void {
   ctx.save()
   ctx.translate(Math.round(player.x), Math.round(player.y))
   ctx.rotate(-Math.PI / 2)
-  drawDaniel(ctx, { x: 4, y: 6, facing: 1, legs: 'stand', arm: 'rest', reach: 0, palette: LOOK_COLORS[look] })
+  drawDaniel(ctx, { x: 4, y: 6, facing: 1, legs: 'stand', arm: 'rest', palette: LOOK_COLORS[look] })
   ctx.restore()
-}
-
-function drawHealingHotfix(ctx: Ctx, player: Player, clock: number): void {
-  const x = Math.round(player.x)
-  const y = Math.round(player.y - 32 - Math.sin(clock * 6))
-  addGlow(ctx, 'rgba(0,220,130,.45)', x, y + 3, 12)
-  addGlow(ctx, 'rgba(200,255,230,.2)', x, player.y - 10, 16)
-  for (let row = 0; row < 5; row++) fillRect(ctx, '#00dc82', x - row, y + row, row * 2 + 1, 1)
-  fillRect(ctx, '#0a5a3a', x - 4, y + 5, 9, 1)
-  fillRect(ctx, '#c8ffe6', x, y + 1, 1, 2)
-  for (let i = 0; i < 3; i++) {
-    const rise = (clock * 0.8 + i / 3) % 1
-    fillRect(ctx, '#a8ffd8', x - 6 + i * 6, player.y - 4 - rise * 18, 1, 2)
-  }
 }
 
 export function drawEnemy(ctx: Ctx, enemy: Enemy, clock: number): void {
@@ -112,6 +124,7 @@ export function drawEnemy(ctx: Ctx, enemy: Enemy, clock: number): void {
 }
 
 function agentPose(enemy: Enemy): AgentPose {
+  if (enemy.state === 'blind') return 'flail'
   if (enemy.state === 'windup') return 'raise'
   if (enemy.state === 'charge') return 'strike'
   if (enemy.state === 'recover' || enemy.state === 'hurt') return 'low'
@@ -158,7 +171,7 @@ export function drawStash(ctx: Ctx, stash: Stash, clock: number): void {
   const pulse = 0.5 + Math.sin(clock * 3) * 0.5
   fillEllipse(ctx, stash.x, stash.y, 6, 2, '#3a1a2a')
   ctx.globalAlpha = 0.35 + pulse * 0.35
-  drawDaniel(ctx, { x: stash.x, y: stash.y - pulse * 2, facing: 1, legs: 'stand', arm: 'rest', reach: 0, palette: GHOST_COLORS })
+  drawDaniel(ctx, { x: stash.x, y: stash.y - pulse * 2, facing: 1, legs: 'stand', arm: 'rest', palette: GHOST_COLORS })
   ctx.globalAlpha = 1
   const label = String(stash.amount)
   drawText(ctx, label, stash.x - label.length * 2, stash.y - 30, '#ffe27a')

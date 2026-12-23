@@ -1,5 +1,5 @@
 import { ROWS, TILE } from '../constants'
-import { SERVER_HALL_COL, trapdoor, UNDERGROUND_X } from '../level'
+import { JUNCTION_COL, SERVER_HALL_COL, trapdoor, TRAY_ROW, UNDERGROUND_X } from '../level'
 import { addGlow, fillRect, seededRandom } from '../pixel'
 import { CABLE_START } from './cableRoute'
 import { CEILING_Y } from './headquarters'
@@ -31,10 +31,13 @@ const CODE = ['#3ae89a', '#7ab0ff', '#b48cff', '#e8e4dc']
 const LED_COLORS = ['#3aff8a', '#3aff8a', '#5ab0ff', '#ffb84a', '#ff4a4a']
 const HOLE = { left: trapdoor.x - 8, width: TILE }
 const SERVER_BLOCK = { left: 102 * TILE, right: 104 * TILE, top: 9 * TILE }
+const TRAY_Y = TRAY_ROW * TILE
+const JUNCTION = { left: JUNCTION_COL * TILE, top: 8 * TILE }
+const SCREENS_TOP = TRAY_Y + 8
 
 const SCREENS: Screen[] = []
 for (let row = 0; row < 3; row++) {
-  for (let col = 0; col < 4; col++) SCREENS.push({ x: LEFT + 6 + col * 26, y: CEILING_Y + 22 + row * 20, phase: row * 4 + col * 3 })
+  for (let col = 0; col < 4; col++) SCREENS.push({ x: LEFT + 6 + col * 26, y: SCREENS_TOP + 4 + row * 20, phase: row * 4 + col * 3 })
 }
 
 const RACK_XS: number[] = []
@@ -48,18 +51,17 @@ const BLINKS: Blink[] = RACK_XS.flatMap((x) => {
     blinks.push({ x: x + 3 + Math.floor(random() * 3) * 2, y, color: LED_COLORS[Math.floor(random() * LED_COLORS.length)] ?? '#3aff8a', rate: 2 + random() * 8, phase: random() * 4 })
   }
   return blinks
-})
+}).filter((blink) => blink.y < JUNCTION.top || blink.x < JUNCTION.left || blink.x >= JUNCTION.left + TILE)
 
 export function drawServerHall(ctx: Ctx): void {
   fillRect(ctx, '#10141c', LEFT, CEILING_Y, RIGHT - LEFT, FLOOR - CEILING_Y)
   for (let x = LEFT + 20; x < RIGHT; x += 40) fillRect(ctx, '#161b25', x, CEILING_Y, 1, FLOOR - CEILING_Y)
   fillRect(ctx, '#0a0c12', LEFT, FLOOR - 6, RIGHT - LEFT, 6)
-  fillRect(ctx, '#5a4e1a', LEFT, CEILING_Y + 8, RIGHT - LEFT, 3)
-  fillRect(ctx, '#a08a2a', LEFT, CEILING_Y + 8, RIGHT - LEFT, 1)
-  fillRect(ctx, '#2a2e38', LEFT + 2, CEILING_Y + 18, 4 * 26 + 6, 3 * 20 + 2)
+  fillRect(ctx, '#2a2e38', LEFT + 2, SCREENS_TOP, 4 * 26 + 6, 3 * 20 + 2)
   for (const screen of SCREENS) drawScreenFrame(ctx, screen)
   for (const x of RACK_XS) drawRack(ctx, x)
   drawCableRun(ctx)
+  drawTray(ctx)
 }
 
 function drawScreenFrame(ctx: Ctx, { x, y }: Screen): void {
@@ -72,14 +74,21 @@ function drawRack(ctx: Ctx, x: number): void {
   fillRect(ctx, '#0c0e12', x + 1, RACK.top + 3, RACK.width - 2, FLOOR - RACK.top - 4)
   fillRect(ctx, '#3a404c', x, RACK.top, RACK.width, 2)
   for (let y = RACK.top + 4; y < FLOOR - 4; y += 4) fillRect(ctx, '#1a1e26', x + 2, y, RACK.width - 4, 3)
-  fillRect(ctx, '#2a6ac0', x + 12, CEILING_Y + 11, 1, RACK.top - CEILING_Y - 11)
+  fillRect(ctx, '#2a6ac0', x + 12, TRAY_Y + 3, 1, RACK.top - TRAY_Y - 3)
+}
+
+function drawTray(ctx: Ctx): void {
+  fillRect(ctx, '#5a4e1a', LEFT, TRAY_Y, RIGHT - LEFT, 3)
+  fillRect(ctx, '#a08a2a', LEFT, TRAY_Y, RIGHT - LEFT, 1)
+  for (let x = LEFT + 24; x < RIGHT; x += 48) fillRect(ctx, '#3a3e48', x, CEILING_Y, 1, TRAY_Y - CEILING_Y)
 }
 
 function drawCableRun(ctx: Ctx): void {
   fillRect(ctx, '#3a3e48', HOLE.left, FLOOR, HOLE.width, 2 * TILE)
   fillRect(ctx, '#24262e', HOLE.left, FLOOR + 15, HOLE.width, 1)
-  fillRect(ctx, '#1a1e26', CABLE_START.x - 4, RACK.top + 40, 10, FLOOR - RACK.top - 40)
-  fillRect(ctx, '#e8c02a', CABLE_START.x - 4, RACK.top + 40, 10, 2)
+  fillRect(ctx, '#1a1e26', JUNCTION.left, JUNCTION.top, TILE, FLOOR - JUNCTION.top)
+  fillRect(ctx, '#e8c02a', JUNCTION.left, JUNCTION.top, TILE, 2)
+  fillRect(ctx, '#2a2e38', CABLE_START.x - 2, JUNCTION.top + 6, 5, 5)
 }
 
 export function drawServerFurniture(ctx: Ctx): void {

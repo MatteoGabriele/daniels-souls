@@ -4,6 +4,7 @@ import { BOSS_CHARGE_TIME } from './constants'
 import { setState } from './enemies'
 import type { Enemy } from './entities'
 import { boxOf, overlaps, stepBody } from './physics'
+import { BOSS_QUAKE, groundImpact } from './impact'
 import { throwPullRequestVolley } from './shots'
 import type { World } from './world'
 
@@ -98,8 +99,8 @@ function chooseAttack(enemy: Enemy, distance: number): void {
 }
 
 function quake(world: World, enemy: Enemy): void {
-  world.shake = 8
-  sounds.slam()
-  const wave = (offset: number, direction: number) => ({ x: enemy.x + offset, y: enemy.y, direction, time: 0, life: 3, friendly: false, struck: new Set<Enemy>() })
+  groundImpact(world, enemy.x, enemy.y, BOSS_QUAKE)
+  world.freeze = Math.max(world.freeze, 0.06)
+  const wave = (offset: number, direction: number) => ({ x: enemy.x + offset, y: enemy.y, direction, scale: 1.6, time: 0, life: 3, friendly: false, struck: new Set<Enemy>() })
   world.waves.push(wave(-10, -1), wave(10, 1))
 }

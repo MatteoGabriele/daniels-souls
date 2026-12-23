@@ -24,7 +24,7 @@ export function drawEntrance(ctx: Ctx, rise: Rise, look: Look): void {
   const walking = walk > 0 && walk < 1
   const legs: LegPose = walking ? (Math.floor(time * 9) % 2 ? 'stepA' : 'stepB') : 'stand'
   const bob = walking && legs === 'stepA' ? -1 : 0
-  drawDaniel(ctx, { x, y: rise.y + bob, facing: 1, legs, arm: 'rest', reach: 0, palette: LOOK_COLORS[look] })
+  drawDaniel(ctx, { x, y: rise.y + bob, facing: 1, legs, arm: 'rest', palette: LOOK_COLORS[look] })
   if (Math.floor(time * 4) % 2 === 0) drawSprite(ctx, ANGER, ANGER_COLORS, x + 4, rise.y - 25 + bob)
 }
 

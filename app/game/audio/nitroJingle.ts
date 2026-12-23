@@ -3,13 +3,11 @@ import { nextTick } from './music'
 import { bassRoot } from './song'
 import { getBus, isMuted, kick, midiToFrequency as note, noise, tone } from './synth'
 
-const KEY_CLICKS = 5
-
-function typeCommand(start: number): void {
-  for (let i = 0; i < KEY_CLICKS; i++) {
-    noise(start + i * 0.035, 0.015, 0.12, false)
-    tone(0.125, note(90 + (i % 3)), note(90), start + i * 0.035, 0.02, 0.03)
-  }
+function surge(start: number): void {
+  const echo = getBus()?.echo
+  noise(start, 0.18, 0.12, false)
+  tone(0.25, note(72), note(96), start, 0.16, 0.04, echo, { slide: 0.14 })
+  tone(0.5, note(84), note(108), start, 0.12, 0.025, undefined, { slide: 0.1 })
 }
 
 function dropBass(drop: number, chord: readonly number[]): void {
@@ -26,6 +24,6 @@ export function playNitroJingle(): void {
   const bus = getBus()
   if (!bus || isMuted()) return
   const start = bus.context.currentTime + 0.01
-  typeCommand(start)
+  surge(start)
   dropBass(start, nextTick(start).chord)
 }

@@ -2,7 +2,7 @@ import { queueMusicSection } from './audio/music'
 import { sounds } from './audio/sounds'
 import { terminals } from './level'
 import type { SaveState } from './state'
-import { say, showToast, type World } from './world'
+import type { World } from './world'
 
 export interface TerminalFx {
   index: number
@@ -62,7 +62,6 @@ function hit(world: World, fx: TerminalFx): void {
   if (!box) return
   sounds.terminalHit()
   if (world.save.litTerminals.length === 0) queueMusicSection('main')
-  say(world, 'LGTM!', 2.2)
   world.shake = 2
   for (let i = 0; i < 14; i++) {
     const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.4
@@ -79,5 +78,4 @@ function turnOn(world: World, fx: TerminalFx): void {
   save.litTerminals.push(fx.index)
   save.checkpoint = fx.index
   sounds.terminalOn()
-  showToast(world, 'Committed.', 3.2)
 }

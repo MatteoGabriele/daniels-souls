@@ -71,7 +71,7 @@ function drawTile(ctx: Ctx, col: number, row: number, random: () => number): voi
     if (exposed) drawSurface(ctx, area, col, x, y, random)
     if (hanging && area === 'forge') drawStalactites(ctx, x, y + TILE, random)
     if (area === 'forge' || area === 'peaks') drawGrit(ctx, stone, x, y, random)
-  } else if (tile === '=') {
+  } else if (tile === '=' && area !== 'servers') {
     drawPlatform(ctx, area, x, y)
   }
 }
@@ -169,6 +169,6 @@ function drawProps(ctx: Ctx): void {
   drawOfficeFurniture(ctx)
   drawServerFurniture(ctx)
   drawForgeShop(ctx)
-  for (const sign of signs) drawSignpost(ctx, sign.x, sign.y)
+  for (const sign of signs) drawSignpost(ctx, sign.x, sign.y, areaAt(sign.x) === 'office')
   for (const box of terminals) drawWorkstation(ctx, box.x, box.y, SCREEN_OFF)
 }

@@ -1,17 +1,18 @@
-import { setBossBeat } from './audio/music'
+import { setMusicSection } from './audio/music'
 import { sounds } from './audio/sounds'
 import { TILE } from './constants'
 import { createBoss } from './entities'
 import { BOSS_NAME } from './hud'
 import { startHorde } from './horde'
 import { autoLightTerminal, isLit } from './terminal'
-import { arena, BOSS_X, mainPlug, terminals, signNear } from './level'
+import { arena, BOSS_X, catSpot, hatchLadder, mainPlug, shaftLadder, signNear, socket, terminals, trapdoor, type Point } from './level'
 import { isAwake } from './agent'
-import { hasDoubleJump } from './state'
 import { isNearClosedTrapdoor } from './trapdoor'
-import { showToast, type World } from './world'
+import { isNearOpenHatch, isNearShaftLadder } from './climb'
+import { isNearSleepingCat } from './cat'
+import type { World } from './world'
 
-export type Place = 'terminal' | 'plug' | 'trapdoor' | null
+export type Place = 'terminal' | 'plug' | 'trapdoor' | 'hatch' | 'ladder' | 'cat' | null
 
 const REMATCH_PAUSE = 1
 
@@ -24,14 +25,34 @@ export function nearbyPlace(world: World): Place {
   if (isLit(world.save, nearbyTerminal(world))) return 'terminal'
   if (world.save.hordeCleared && Math.abs(world.player.x - mainPlug.x) < 18) return 'plug'
   if (isNearClosedTrapdoor(world)) return 'trapdoor'
+  if (isNearOpenHatch(world)) return 'hatch'
+  if (isNearShaftLadder(world)) return 'ladder'
+  if (isNearSleepingCat(world)) return 'cat'
   return null
 }
 
 export function updateInteractions(world: World): void {
   autoLightTerminal(world)
   enterArena(world)
-  world.hud.prompt = promptText(world) || tipText(world)
-  world.hud.promptDetail = terminalDetail(world)
+  world.hud.prompt = tipText(world)
+}
+
+const ABOVE_HEAD = 28
+
+export function actionAnchor(world: World): Point | null {
+  if (world.unplug !== null || world.climb !== null) return null
+  const place = nearbyPlace(world)
+  if (place === 'terminal') return above(terminals[nearbyTerminal(world)], ABOVE_HEAD)
+  if (place === 'plug') return above(socket, 8)
+  if (place === 'trapdoor') return above(trapdoor, ABOVE_HEAD)
+  if (place === 'hatch') return above(hatchLadder, ABOVE_HEAD)
+  if (place === 'ladder') return above(shaftLadder, ABOVE_HEAD)
+  if (place === 'cat') return above(catSpot, 12)
+  return null
+}
+
+function above(point: Point | undefined, height: number): Point | null {
+  return point ? { x: point.x, y: point.y - height } : null
 }
 
 function enterArena(world: World): void {
@@ -49,25 +70,10 @@ function summonBoss(world: World): void {
   world.enemies.push(createBoss(BOSS_X))
   world.hud.bossName = BOSS_NAME
   world.hud.bossVisible = true
-  world.timers.bossBubble = 3.3
-  showToast(world, 'It holds the soul of open source.')
+  world.timers.bossBubble = 4.3
   sounds.shutter()
   sounds.bossArrives()
-  setBossBeat(true)
-}
-
-function promptText(world: World): string {
-  const place = nearbyPlace(world)
-  if (place === 'terminal') return 'E · Rest and Reforge'
-  if (place === 'plug') return 'E · Pull the plug'
-  if (place === 'trapdoor') return 'E · Open the trapdoor'
-  return ''
-}
-
-function terminalDetail(world: World): string {
-  if (nearbyPlace(world) !== 'terminal') return ''
-  const rest = 'Refill your hearts. Spend Souls on upgrades.'
-  return nearbyTerminal(world) === world.save.checkpoint ? `${rest}\nIf you die, you rise here.` : rest
+  setMusicSection('boss')
 }
 
 const TIP_SAFE_RANGE = 120
@@ -78,5 +84,5 @@ function tipText(world: World): string {
   if (danger) return ''
   const sign = signNear(player)
   if (!sign) return ''
-  return (hasDoubleJump(world.save) && sign.doubleJumpText) || sign.text
+  return sign.text
 }
