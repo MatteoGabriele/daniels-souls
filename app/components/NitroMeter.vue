@@ -1,32 +1,20 @@
 <script setup lang="ts">
-import { ARC_BOX, randomArcs } from '~/utils/nitroArcs'
-
 const props = defineProps<{ value: number; goal: number }>()
 
-const ARC_TICK = 60
 const DRAIN_TIME = 900
+const EMBERS = [
+  { left: 8, delay: 0, color: '#d8ffe9' },
+  { left: 27, delay: 0.4, color: '#00dc82' },
+  { left: 46, delay: 0.8, color: '#fff' },
+  { left: 62, delay: 0.2, color: '#00dc82' },
+  { left: 81, delay: 0.6, color: '#d8ffe9' },
+  { left: 94, delay: 1, color: '#fff' },
+]
 
 const ready = computed(() => props.value >= props.goal)
+const fillPercent = computed(() => Math.min(100, Math.max(0, (props.value / props.goal) * 100)))
 const draining = ref(false)
-const arcs = ref<string[]>([])
-let arcTimer: ReturnType<typeof setInterval> | undefined
 let drainTimer: ReturnType<typeof setTimeout> | undefined
-
-const charged = computed(() => ready.value || draining.value)
-
-function stopArcs(): void {
-  clearInterval(arcTimer)
-  arcTimer = undefined
-  arcs.value = []
-}
-
-watch(charged, (on) => {
-  if (!on) return stopArcs()
-  if (arcTimer) return
-  arcTimer = setInterval(() => {
-    arcs.value = randomArcs()
-  }, ARC_TICK)
-}, { immediate: true })
 
 watch(() => props.value, (now, before) => {
   if (now >= before) return
@@ -37,24 +25,26 @@ watch(() => props.value, (now, before) => {
   }, DRAIN_TIME)
 })
 
-onBeforeUnmount(() => {
-  stopArcs()
-  clearTimeout(drainTimer)
-})
+onBeforeUnmount(() => clearTimeout(drainTimer))
 </script>
 
 <template>
   <div class="nitro" :class="{ ready, draining }" :aria-label="ready ? 'Nitro is full. Press F.' : 'Nitro'">
     <span>Nitro</span>
-    <b>
-      <i :style="{ width: `${(value / goal) * 100}%` }" />
-      <svg v-if="arcs.length" :viewBox="`0 0 ${ARC_BOX.width} ${ARC_BOX.height}`" aria-hidden="true">
-        <g v-for="(points, index) in arcs" :key="index">
-          <polyline class="halo" :points="points" />
-          <polyline class="core" :points="points" />
-        </g>
-      </svg>
-    </b>
+    <div class="track">
+      <b>
+        <i :style="{ width: `${fillPercent}%` }" />
+        <u v-if="ready" aria-hidden="true" />
+      </b>
+      <template v-if="ready">
+        <s
+          v-for="ember in EMBERS"
+          :key="ember.left"
+          aria-hidden="true"
+          :style="{ left: `${ember.left}%`, background: ember.color, animationDelay: `${ember.delay}s` }"
+        />
+      </template>
+    </div>
     <kbd>F</kbd>
   </div>
 </template>
@@ -69,11 +59,16 @@ onBeforeUnmount(() => {
   gap: 1cqw;
 }
 
+.track {
+  position: relative;
+}
+
 b {
   position: relative;
   display: block;
   width: 20cqw;
   height: 1.6cqw;
+  overflow: hidden;
   background: #000a;
   border: max(1px, 0.3cqw) solid #0c0608;
   box-shadow: 0 0 0 max(1px, 0.2cqw) #6a5a4a;
@@ -85,31 +80,22 @@ i {
   background: linear-gradient(90deg, #b88a2a, #ffe27a);
 }
 
-svg {
+u {
   position: absolute;
-  left: 0;
-  top: -1.6cqw;
-  width: 100%;
-  height: 4.8cqw;
-  overflow: visible;
+  inset: 0 auto 0 0;
+  width: 2.4cqw;
+  background: linear-gradient(90deg, #fff0, #fff 40%, #fff 60%, #fff0);
+  animation: scan 1.3s ease-in-out infinite;
+}
+
+s {
+  position: absolute;
+  top: 0;
+  width: max(1px, 0.3cqw);
+  height: max(1px, 0.3cqw);
+  opacity: 0;
   pointer-events: none;
-}
-
-polyline {
-  fill: none;
-  stroke-linejoin: miter;
-  vector-effect: non-scaling-stroke;
-}
-
-.halo {
-  stroke: #00dc82;
-  stroke-width: max(2px, 0.55cqw);
-  opacity: 0.85;
-}
-
-.core {
-  stroke: #fff;
-  stroke-width: max(1px, 0.2cqw);
+  animation: rise 1.2s steps(6) infinite;
 }
 
 kbd {
@@ -128,15 +114,11 @@ kbd {
 }
 
 .ready b {
-  animation: strain 0.24s steps(1) infinite, glow 0.5s ease-in-out infinite;
+  animation: hum 0.5s ease-in-out infinite;
 }
 
 .ready i {
-  background:
-    repeating-linear-gradient(115deg, #fff0 0 1.2cqw, #ffffffd0 1.2cqw 1.8cqw),
-    linear-gradient(90deg, #00a862, #00dc82 40%, #d8ffe9 80%, #fff);
-  background-size: 3.6cqw 100%, 100% 100%;
-  animation: surge 0.25s linear infinite;
+  background: linear-gradient(90deg, #00a862, #00dc82 45%, #d8ffe9);
 }
 
 .ready kbd {
@@ -153,38 +135,37 @@ kbd {
   animation: discharge 0.9s ease-out;
 }
 
-@keyframes strain {
-  0% {
-    transform: translate(0, 0);
-  }
-
-  25% {
-    transform: translate(0.35cqw, -0.25cqw);
-  }
-
-  50% {
-    transform: translate(-0.3cqw, 0.2cqw);
-  }
-
-  75% {
-    transform: translate(0.2cqw, 0.3cqw);
-  }
-}
-
-@keyframes glow {
+@keyframes scan {
   0%,
   100% {
-    box-shadow: 0 0 0 max(1px, 0.2cqw) #00dc82, 0 0 1.6cqw #00dc82;
+    left: 0;
   }
 
   50% {
-    box-shadow: 0 0 0 max(1px, 0.2cqw) #fff, 0 0 3.6cqw #5cffb8, 0 0 7cqw #00dc8288;
+    left: calc(100% - 2.4cqw);
   }
 }
 
-@keyframes surge {
+@keyframes rise {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
   to {
-    background-position: 3.6cqw 0, 0 0;
+    transform: translateY(-1.8cqw);
+    opacity: 0;
+  }
+}
+
+@keyframes hum {
+  0%,
+  100% {
+    box-shadow: 0 0 0 max(1px, 0.2cqw) #00dc82, 0 0 0.5cqw #00dc8266;
+  }
+
+  50% {
+    box-shadow: 0 0 0 max(1px, 0.2cqw) #fff, 0 0 1.5cqw #5cffb8;
   }
 }
 
@@ -211,12 +192,13 @@ kbd {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ready :is(span, b, i, kbd),
-  .draining b {
+  .ready :is(span, b, kbd),
+  .draining b,
+  u {
     animation: none;
   }
 
-  svg {
+  s {
     display: none;
   }
 }
