@@ -7,13 +7,26 @@ function beeps(start: number, pitches: readonly number[], gap: number, volume = 
 }
 
 export const sounds = {
-  jump: () => playNow((t) => tone(0.5, note(60), note(67), t, 0.09, 0.05, undefined, { slide: 0.07 })),
-  doubleJump: () => playNow((t) => tone(0.25, note(67), note(76), t, 0.1, 0.05, undefined, { slide: 0.08 })),
-  headStomp: () => playNow((t) => {
-    tone(0.5, note(55), note(79), t, 0.12, 0.07, undefined, { slide: 0.1 })
-    kick(t, undefined, 0.35)
+  jump: () => playNow((t) => noise(t, 0.06, 0.018)),
+  doubleJump: () => playNow((t) => {
+    noise(t, 0.14, 0.045)
+    noise(t + 0.04, 0.08, 0.025, true)
   }),
-  land: () => playNow((t) => noise(t, 0.03, 0.06, true)),
+  headStomp: () => playNow((t) => {
+    kick(t, undefined, 0.45)
+    noise(t, 0.08, 0.16, true)
+    tone('triangle', 130, 60, t, 0.12, 0.08)
+  }),
+  land: () => playNow((t) => {
+    kick(t, undefined, 0.22)
+    noise(t, 0.05, 0.08, true)
+    noise(t + 0.02, 0.04, 0.025)
+  }),
+  agentLand: () => playNow((t) => {
+    kick(t, undefined, 0.18)
+    for (const detune of [0.99, 1.02]) tone(0.125, 620 * detune, 520 * detune, t, 0.09, 0.012)
+    noise(t, 0.04, 0.05, false)
+  }),
   rung: () => playNow((t) => {
     tone('triangle', 520, 440, t, 0.04, 0.025)
     noise(t, 0.02, 0.04, true)
@@ -36,7 +49,10 @@ export const sounds = {
     tone(0.5, note(40), note(64), t, 0.55, 0.05, undefined, { slide: 0.55 })
     beeps(t + 0.2, [72, 76, 79, 84], 0.09)
   }),
-  agentBeep: () => playNow((t) => beeps(t, [81, 76], 0.08)),
+  agentBeep: () => playNow((t) => {
+    tone(0.25, note(52), note(49), t, 0.18, 0.03, undefined, { vibrato: 18, vibratoRate: 24 })
+    noise(t, 0.05, 0.04)
+  }),
   agentZap: () => playNow((t) => {
     noise(t, 0.12, 0.14)
     tone(0.125, 1200, 160, t, 0.16, 0.05, undefined, { slide: 0.16 })
@@ -47,8 +63,8 @@ export const sounds = {
     kick(t + 0.04, undefined, 0.25)
   }),
   agentPing: () => playNow((t) => {
-    tone('triangle', note(83), note(83), t, 0.1, 0.06)
-    tone('triangle', note(88), note(88), t + 0.1, 0.25, 0.05)
+    tone(0.25, note(45), note(57), t, 0.25, 0.03, undefined, { slide: 0.22, vibrato: 12, vibratoRate: 20 })
+    noise(t, 0.08, 0.04)
   }),
   scan: () => playNow((t) => {
     tone(0.25, note(60), note(84), t, 1.5, 0.02, undefined, { slide: 1.5, vibrato: 10, vibratoRate: 18 })
@@ -115,7 +131,8 @@ export const sounds = {
   }),
   dash: () => playNow((t) => noise(t, 0.15, 0.1, true)),
   heal: () => playNow((t) => {
-    ;[72, 76, 79, 84].forEach((pitch, i) => tone(0.25, note(pitch), note(pitch), t + i * 0.05, 0.12, 0.07))
+    noise(t, 0.4, 0.03)
+    organ(t, [60, 64, 67], 0.7, undefined, 0.04)
   }),
   uncork: () => playNow((t) => {
     noise(t, 0.015, 0.12)
@@ -230,10 +247,9 @@ export const sounds = {
     for (let i = 1; i < 4; i++) noise(t + 0.04 + i * 0.06 + Math.random() * 0.02, 0.012, 0.03, false)
   }),
   terminalOn: () => playNow((t) => {
-    tone(0.25, note(71), note(71), t, 0.08, 0.035)
-    tone(0.25, note(76), note(76), t + 0.09, 0.45, 0.035, undefined, { hold: 0.06 })
-    tone('triangle', note(76), note(76), t + 0.09, 0.6, 0.05, undefined, { hold: 0.1 })
-    tone(0.125, note(88), note(88), t + 0.3, 0.25, 0.012)
+    noise(t, 0.05, 0.06, true)
+    tone('triangle', 60, 120, t, 0.25, 0.08, undefined, { slide: 0.2 })
+    organ(t + 0.05, [52, 59, 64], 0.9, undefined, 0.035)
   }),
   ventHit: () => playNow((t) => {
     tone(0.125, 900, 520, t, 0.08, 0.04, undefined, { slide: 0.08 })
@@ -256,6 +272,6 @@ export const sounds = {
     tone(0.25, note(64), note(57), t, 0.12, 0.025, undefined, { vibrato: 30, vibratoRate: 14 })
     tone(0.25, note(62), note(52), t + 0.15, 0.2, 0.025, undefined, { slide: 0.2, vibrato: 30, vibratoRate: 14 })
   }),
-  catHop: () => playNow((t) => tone('triangle', note(79), note(86), t, 0.06, 0.02, undefined, { slide: 0.05 })),
+  catHop: () => playNow((t) => noise(t, 0.04, 0.05, true)),
   door: () => playNow((t) => organ(t, [64, 68, 71, 76], 1.4, undefined, 0.05)),
 }

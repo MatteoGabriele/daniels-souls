@@ -13,6 +13,7 @@ import type { World } from './world'
 const WAKE_RANGE = 84
 export const BOOT_TIME = 0.6
 const SPOT_RANGE = 150
+const HEARING_RANGE = 180
 const LUNGE_RANGE = 52
 const FIST_REACH = 12
 const GIVE_UP_RANGE = 300
@@ -109,8 +110,10 @@ export function updateAgent(world: World, enemy: Enemy, dt: number): void {
       break
   }
   const startX = enemy.x
+  const airborne = !enemy.onGround
   const closing = enemy.state === 'chase' && Math.abs(dx) > LUNGE_RANGE
   stepBody(enemy, dt, world.blocked)
+  if (airborne && enemy.onGround && Math.abs(dx) < HEARING_RANGE) sounds.agentLand()
   const stalled = closing && enemy.onGround && Math.abs(enemy.x - startX) < 0.05
   enemy.stuckTime = stalled ? enemy.stuckTime + dt : 0
   if (enemy.y > WORLD_HEIGHT + 40) enemy.dead = true
