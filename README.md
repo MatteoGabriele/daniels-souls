@@ -22,7 +22,13 @@ pnpm dev
 
 Press <kbd>H</kbd> in the game to see the controls. Desktop only.
 
-Built with [Nuxt](https://nuxt.com), a 320×180 canvas and a synth written in code. The design lives in [GAME.md](GAME.md).
+Built with [Nuxt](https://nuxt.com)
+
+## Made with AI
+
+This game makes heavy use of AI to generate its code. AI is an amazing tool, and it can do much more than spam maintainers.
+
+**Garbage in, fun out!**
 
 <div align="center">
 <sub>made with ♥ by <a href="https://github.com/MatteoGabriele">MatteoGabriele</a></sub>
