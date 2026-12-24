@@ -33,12 +33,16 @@ import { drawTipMark } from './art/tipMark'
 import { drawStudent } from './art/student'
 import { drawVent } from './art/vent'
 import { drawCat } from './art/cat'
+import { drawWarcat } from './art/warcat/draw'
+import { bakeWarcat, type WarcatFrames } from './art/warcat/frames'
+import { drawHeroScene } from './art/heroScene'
 import { drawScanBeam, drawScanner } from './art/scanner'
 import { BOOT_TIME } from './agent'
 import { DETECT_TIME, isScanning } from './disguise'
 import { isLightingTerminal, isLit } from './terminal'
 import { bakeWorld } from './art/world'
 import type { View } from './camera'
+import { isBigCat } from './catGait'
 import { ROWS, TILE, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
 import { arena, areaAt, terminals, signNear, signs } from './level'
 import { drawInfoStandGlow } from './art/props'
@@ -58,10 +62,11 @@ export interface Scenery {
   coast: HTMLCanvasElement
   world: HTMLCanvasElement
   office: OfficeDepth
+  warcat: WarcatFrames
 }
 
 export function bakeScenery(): Scenery {
-  return { sky: bakeSky(), volcano: bakeVolcano(), coast: bakeCoast(), world: bakeWorld(), office: bakeOfficeDepth() }
+  return { sky: bakeSky(), volcano: bakeVolcano(), coast: bakeCoast(), world: bakeWorld(), office: bakeOfficeDepth(), warcat: bakeWarcat() }
 }
 
 export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View): void {
@@ -89,16 +94,17 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   const drop = world.save.swordDrop
   if (drop) drawDroppedSword(ctx, drop, world.clock)
   drawGrave(ctx, world.rise)
-  if (world.cat) drawCat(ctx, world.cat, world.clock)
-  const look = lookOf(world.save.hasSword)
+  if (!world.heroScene) drawCompanion(ctx, scenery, world)
+  const look = lookOf(world.save)
   if (unplug) drawUnplugSword(ctx, unplug)
-  if (unplug && !unplug.armed) drawUnplugDaniel(ctx, unplug, LOOK_COLORS[look])
+  if (world.heroScene) drawHeroScene(ctx, world.heroScene, world.player, world.cat, scenery.warcat, world.clock, view)
+  else if (unplug && !unplug.armed) drawUnplugDaniel(ctx, unplug, look)
   else if (world.rise?.story && isRising(world)) drawEntrance(ctx, world.rise, look)
   else if (world.rise && isRising(world)) drawRisingDaniel(ctx, world.rise, look)
-  else if (world.sink) drawSinkingDaniel(ctx, world.sink, LOOK_COLORS[look], world.clock)
+  else if (world.sink) drawSinkingDaniel(ctx, world.sink, look, world.clock)
   else if (world.climb?.onLadder) drawClimbingDaniel(ctx, world.player, LOOK_COLORS[look])
   else if (world.terminalFx && isLightingTerminal(world) && !world.save.hasSword) drawTerminalPunch(ctx, world.player, world.terminalFx)
-  else drawPlayer(ctx, world.player, world.clock, world.save.hasSword, isScanning(world), world.blast?.time ?? null)
+  else drawPlayer(ctx, world.player, world.clock, look, isScanning(world), world.blast?.time ?? null)
   if (world.disguise && isScanning(world)) {
     drawScanner(ctx, world.player, world.clock)
     drawScanBeam(ctx, world.player, world.disguise)
@@ -117,6 +123,12 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   if (world.rise?.story) drawFade(ctx, world.rise.time)
   drawBlack(ctx, world.fade)
   drawPowerCut(ctx, darkness(world))
+}
+
+function drawCompanion(ctx: Ctx, scenery: Scenery, world: World): void {
+  if (!world.cat) return
+  if (isBigCat(world)) drawWarcat(ctx, scenery.warcat, world.cat, world.clock)
+  else drawCat(ctx, world.cat, world.clock)
 }
 
 export function renderFx(layer: FxLayer, world: World, view: View): void {

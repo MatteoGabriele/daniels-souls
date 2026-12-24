@@ -1,5 +1,5 @@
 import { armFrame, type ArmPose, type StrikePhase } from './danielArms'
-import { drawSprite, fillRect, type Palette, type SpriteRows } from './pixel'
+import { drawSprite, fillRect, recolor, type Palette, type SpriteRows } from './pixel'
 
 export type { ArmPose, StrikePhase } from './danielArms'
 
@@ -21,6 +21,15 @@ const DANIEL_TOP: SpriteRows = [
   '..kkkkkkk...',
 ]
 
+const HERO_TOP: SpriteRows = [
+  ...DANIEL_TOP.slice(0, 10),
+  '.GGkssskkGG.',
+  '.DGDKKKKDGD.',
+  '.kkkDkkDkkk.',
+  '..KKKBBKKK..',
+  '...GDBBDG...',
+]
+
 const DANIEL_LEGS = {
   stand: ['...jjjjj....', '...jjjJj....', '...jj.jj....', '...jj.jj....', '..ooo.ooo...'],
   stepA: ['...jjjjj....', '..jjj.jjj...', '..jj...jj...', '.jj.....jj..', '.oo.....ooo.'],
@@ -30,16 +39,20 @@ const DANIEL_LEGS = {
 } satisfies Record<string, SpriteRows>
 
 export type LegPose = keyof typeof DANIEL_LEGS
-export type Look = 'stripes' | 'nuxt'
+export type Look = 'stripes' | 'nuxt' | 'hero'
 
 const STRIPES_COLORS: Palette = {
   Y: '#a07450', H: '#7a5236', h: '#4e3220', s: '#ecb896', g: '#1a1420', b: '#b88a6c', M: '#a65a48',
   k: '#1c2238', K: '#c8362e', j: '#4a6ea8', J: '#2e4a78', o: '#8a5430',
+  G: '#f2b632', D: '#a8701c', B: '#d8ffe9',
 }
 
 const NUXT_COLORS: Palette = { ...STRIPES_COLORS, K: '#00dc82' }
 
-export const LOOK_COLORS: Record<Look, Palette> = { stripes: STRIPES_COLORS, nuxt: NUXT_COLORS }
+const HERO_COLORS: Palette = { ...NUXT_COLORS, Y: '#ffd86a', H: '#b87a34', h: '#6e4420', k: '#0a5a3c', j: '#3c5a90', o: '#f2b632' }
+
+export const LOOK_COLORS: Record<Look, Palette> = { stripes: STRIPES_COLORS, nuxt: NUXT_COLORS, hero: HERO_COLORS }
+export const FLASH_COLORS = recolor(NUXT_COLORS, '#ffffff')
 
 export interface DanielPose {
   x: number
@@ -48,6 +61,7 @@ export interface DanielPose {
   legs: LegPose
   arm: ArmPose
   strike?: StrikePhase
+  look: Look
   palette: Palette
 }
 
@@ -61,7 +75,7 @@ export function drawDaniel(ctx: CanvasRenderingContext2D, pose: DanielPose): voi
   const flip = pose.facing < 0
   const frame = armFrame(pose.arm, pose.strike ?? 'hit')
   const torso = left + (flip ? -frame.lean : frame.lean)
-  drawSprite(ctx, DANIEL_TOP, pose.palette, torso, top, flip)
+  drawSprite(ctx, pose.look === 'hero' ? HERO_TOP : DANIEL_TOP, pose.palette, torso, top, flip)
   drawSprite(ctx, DANIEL_LEGS[pose.legs], pose.palette, left, top + DANIEL_TOP.length, flip)
   for (const [col, row, ink] of [...frame.back, ...frame.front]) {
     const x = flip ? torso + DANIEL_WIDTH - 1 - col : torso + col

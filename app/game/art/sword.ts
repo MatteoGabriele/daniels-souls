@@ -29,10 +29,17 @@ interface Stance {
   glint: number
 }
 
+export interface SwordPose {
+  from: keyof typeof HOLDS
+  to: keyof typeof HOLDS
+  amount: number
+}
+
 const GRIP = 4
 const BLADE = 22
 const GUARD_WIDTH = 3
 const ARM_LENGTH = 3
+const SHOULDER_HEIGHT = 8.5
 const BURIED = 6
 const REACH = 3 + BLADE
 const MAX_TRAIL = 2.4
@@ -41,6 +48,7 @@ const STEEL = { edge: '#aeb6ca', fuller: '#fff0b8', tip: '#ffffff', guard: '#f2b
 
 const GUARD: Hold = { arm: 0.9, blade: -1.15 }
 const RAISED: Hold = { arm: -1.65, blade: -1.57 }
+const HOLDS = { guard: GUARD, raised: RAISED, aimed: { arm: 0, blade: 0.12 } } satisfies Record<string, Hold>
 const SWINGS: Swing[] = [
   { wind: { arm: -1.5, blade: -2.7 }, strike: { arm: 0.6, blade: 0.85 }, follow: { arm: 1.1, blade: 1.45 } },
   { wind: { arm: 1.3, blade: 2.3 }, strike: { arm: -0.9, blade: -1.35 }, follow: { arm: -1.2, blade: -1.9 } },
@@ -87,12 +95,29 @@ export function swordLean(player: Player): number {
 }
 
 export function drawHeldSword(ctx: Ctx, player: Player, palette: Palette, bob: number, clock: number): void {
-  const facing = player.facing
-  const lean = swordLean(player) * facing
-  const shoulderY = player.y + bob - 8.5
-  const front: Point = { x: player.x + lean + facing * 2.5, y: shoulderY }
-  const back: Point = { x: player.x + lean - facing * 1.5, y: shoulderY }
-  const { hold, smear, glint } = currentStance(player, clock)
+  const lean = swordLean(player) * player.facing
+  drawStance(ctx, { x: player.x + lean, y: player.y + bob }, player.facing, palette, currentStance(player, clock))
+}
+
+const posedHold = ({ from, to, amount }: SwordPose) => mix(HOLDS[from], HOLDS[to], easeInOut(amount))
+
+export function drawPosedSword(ctx: Ctx, player: Player, palette: Palette, pose: SwordPose, glint: number): void {
+  drawStance(ctx, player, player.facing, palette, { hold: posedHold(pose), smear: null, glint })
+}
+
+export function posedSwordTip(player: Player, pose: SwordPose): Point {
+  const hold = posedHold(pose)
+  const arm = direction(player.facing, hold.arm)
+  const blade = direction(player.facing, hold.blade)
+  const shoulder = frontShoulder(player, player.facing)
+  return { x: shoulder.x + arm.x * ARM_LENGTH + blade.x * REACH, y: shoulder.y + arm.y * ARM_LENGTH + blade.y * REACH }
+}
+
+const frontShoulder = (feet: Point, facing: number): Point => ({ x: feet.x + facing * 2.5, y: feet.y - SHOULDER_HEIGHT })
+
+function drawStance(ctx: Ctx, feet: Point, facing: number, palette: Palette, { hold, smear, glint }: Stance): void {
+  const front = frontShoulder(feet, facing)
+  const back: Point = { x: feet.x - facing * 1.5, y: front.y }
   const arm = direction(facing, hold.arm)
   const blade = direction(facing, hold.blade)
   const hands: Point = { x: front.x + arm.x * ARM_LENGTH, y: front.y + arm.y * ARM_LENGTH }

@@ -9,6 +9,7 @@ import { createDisguise, type Disguise } from './disguise'
 import type { Recovery } from './recovery'
 import type { Rise } from './rise'
 import type { Sink } from './sink'
+import type { HeroScene } from './heroScene'
 import type { Climb } from './climb'
 import { createVentState, type VentState } from './vent'
 import { createCat, type Cat } from './cat'
@@ -43,6 +44,7 @@ export interface World {
   vent: VentState
   cat: Cat | null
   unplug: number | null
+  heroScene: HeroScene | null
   slabs: LavaSlab[]
   gatesClosed: boolean
   blocked: Blocked
@@ -58,7 +60,7 @@ export interface World {
 export function createWorld(save: SaveState, hud: HudState): World {
   const world: World = {
     save, hud, player: createPlayer({ x: 0, y: 0 }, maxHealth(save)), enemies: [], smokes: [], essences: [],
-    particles: [], waves: [], dents: [], floaters: [], shots: [], blast: null, horde: null, rise: null, sink: null, climb: null, recovery: null, terminalFx: null, monologue: null, disguise: null, vent: createVentState(), cat: null, unplug: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
+    particles: [], waves: [], dents: [], floaters: [], shots: [], blast: null, horde: null, rise: null, sink: null, climb: null, recovery: null, terminalFx: null, monologue: null, disguise: null, vent: createVentState(), cat: null, unplug: null, heroScene: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
     clock: 0, timers: { toast: 0, bubble: 0, bossBubble: 0 },
   }
   world.blocked = (col, row) => isBarrier(world, col, row)

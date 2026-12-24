@@ -1,6 +1,6 @@
 import { mainPlug } from '../level'
-import { fillEllipse, fillRect, type Palette } from '../pixel'
-import { drawDaniel } from '../sprites'
+import { fillEllipse, fillRect } from '../pixel'
+import { drawDaniel, LOOK_COLORS, type Look } from '../sprites'
 import type { UnplugPose } from '../unplug'
 import { drawLimb, drawLooseSword } from './sword'
 
@@ -15,11 +15,12 @@ export function drawUnplugSword(ctx: Ctx, pose: UnplugPose): void {
   drawLooseSword(ctx, sword.x, sword.y, sword.spin, sword.planted)
 }
 
-export function drawUnplugDaniel(ctx: Ctx, pose: UnplugPose, palette: Palette): void {
+export function drawUnplugDaniel(ctx: Ctx, pose: UnplugPose, look: Look): void {
+  const palette = LOOK_COLORS[look]
   const lift = mainPlug.y - pose.y
   fillEllipse(ctx, pose.x, mainPlug.y, Math.max(2, 5 - lift / 10), 1, 'rgba(0,0,0,.35)')
   const hands = pose.hands
-  const base = { x: pose.x, y: pose.y, facing: 1, legs: pose.legs, palette }
+  const base = { x: pose.x, y: pose.y, facing: 1, legs: pose.legs, look, palette }
   if (!hands) {
     drawDaniel(ctx, { ...base, arm: 'rest' })
     return

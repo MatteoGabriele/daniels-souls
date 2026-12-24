@@ -17,6 +17,7 @@ import { updateHorde } from './horde'
 import { updateEruption } from './eruption'
 import { updateForge } from './forge'
 import { refreshUpgrades, syncHud, tickHudTimers } from './hudSync'
+import { grantGift, type DevGift } from './devGrant'
 import { skipToStation } from './devSkip'
 import { createDoubleTap, type Action, type HeldActions } from './input'
 import { nearbyTerminal, nearbyPlace, updateInteractions } from './interactions'
@@ -32,6 +33,7 @@ import { isLightingTerminal, updateTerminalFx } from './terminal'
 import { updateRecovery } from './recovery'
 import { isRising, skipRise, startRise, updateRise } from './rise'
 import { updateSink } from './sink'
+import { updateHeroScene } from './heroScene'
 import { startUnplug, updateUnplug } from './unplug'
 import { restAtGrave, updateCat, wakeCat } from './cat'
 import { bakeScenery, renderFx, renderWorld } from './render'
@@ -46,6 +48,7 @@ export interface Game {
   press: (action: Action) => void
   skipIntro: () => void
   devSkip: (direction: number) => void
+  devGrant: (gift: DevGift) => void
   release: (action: Action) => void
   pointerPunch: (screenX: number) => void
   begin: () => void
@@ -79,6 +82,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
   let frameId = 0
 
   function update(dt: number): void {
+    if (hud.mode === 'pause') return
     world.clock += dt
     tickHudTimers(world, dt)
     if (hud.mode === 'dead') {
@@ -90,6 +94,11 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     if (world.unplug !== null) {
       updateEffects(world, dt)
       if (updateUnplug(world, dt)) finish()
+      return
+    }
+    if (world.heroScene) {
+      updateEffects(world, dt)
+      updateHeroScene(world, dt)
       return
     }
     updateRise(world, dt)
@@ -274,6 +283,11 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     skipToStation(world, direction)
   }
 
+  function devGrant(gift: DevGift): void {
+    if (hud.mode !== 'play' || hud.cinematic || world.player.dead || world.sink || world.monologue || world.heroScene || world.unplug !== null || isRising(world) || isLightingTerminal(world) || isClimbing(world) || isHoldingDaniel(world)) return
+    grantGift(world, gift)
+  }
+
   function pointerPunch(screenX: number): void {
     if (hud.mode !== 'play') return
     if (hud.cinematic || world.sink || world.unplug !== null || isRising(world) || isClimbing(world)) return
@@ -353,6 +367,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     press,
     skipIntro: () => skipRise(world),
     devSkip,
+    devGrant,
     release: (action) => held.delete(action),
     pointerPunch,
     begin,

@@ -11,6 +11,7 @@ const KEYS = [
   ['Q', 'heal'],
   ['E', 'interact'],
   ['Enter', 'next line'],
+  ['P / Esc', 'pause'],
   ['M', 'sound'],
   ['H', 'controls'],
 ]

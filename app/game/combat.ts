@@ -11,7 +11,7 @@ import { isAwake } from './agent'
 import { isOrchestrator } from './agentModels'
 import { cutShots } from './shots'
 import { splatter } from './splatter'
-import { encoreGoal, punchDamage } from './state'
+import { damageTaken, encoreGoal, punchDamage } from './state'
 import { launchSword } from './swordDrop'
 import { cleaveImpact, slashMark } from './swordFx'
 import { FIRST_SOUL_LINES, startMonologue } from './monologue'
@@ -141,7 +141,7 @@ function bossDefeated(world: World, enemy: Enemy): void {
 export function hurtPlayer(world: World, fromX: number, amount = 1): void {
   const player = world.player
   if (player.invulnerable > 0 || player.dashTime > 0 || player.dead) return
-  player.health -= amount
+  player.health -= amount * damageTaken(world.save)
   player.invulnerable = 1
   player.stunned = 0.25
   player.knockedBack = true

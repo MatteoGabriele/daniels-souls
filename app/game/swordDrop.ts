@@ -1,4 +1,5 @@
 import { sounds } from './audio/sounds'
+import { startHeroScene } from './heroScene'
 import { castNitro } from './nitro'
 import { startHorde } from './horde'
 import type { SwordDrop } from './state'
@@ -45,11 +46,15 @@ function takeSword(world: World, drop: SwordDrop): void {
   if (drop.age < SETTLE_TIME || Math.abs(player.x - drop.x) > 12 || Math.abs(player.y - drop.y) > 30) return
   world.save.swordDrop = null
   world.save.hasSword = true
+  player.facing = player.x < drop.x ? 1 : -1
+  if (world.cat) {
+    startHeroScene(world, world.cat, drop.floor)
+    return
+  }
   player.stunned = TRANSFORM_TIME
   player.brandish = TRANSFORM_TIME + 0.4
   player.vx = 0
   player.attack = null
-  player.facing = player.x < drop.x ? 1 : -1
   sounds.swordDraw()
   castNitro(world)
   startHorde(world)

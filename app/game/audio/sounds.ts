@@ -199,6 +199,32 @@ export const sounds = {
     tone('triangle', 120, 40, t, 0.4, 0.15, undefined, { hold: 0.3 })
     ;[88, 95].forEach((pitch, i) => tone(0.125, note(pitch), note(pitch), t + i * 0.02, 0.5, 0.025, undefined, { hold: 0.05 }))
   }),
+  thunder: () => playNow((t) => {
+    noise(t, 0.08, 0.3, false)
+    kick(t, undefined, 0.8)
+    noise(t + 0.05, 0.9, 0.22, true)
+    tone('triangle', 90, 32, t, 0.8, 0.16, undefined, { slide: 0.7, hold: 0.3 })
+  }),
+  heroBeam: () => playNow((t) => {
+    tone(0.25, note(45), note(69), t, 1, 0.045, undefined, { slide: 1, vibrato: 16, vibratoRate: 26 })
+    noise(t, 1, 0.07, false)
+  }),
+  battleRoar: () => playNow((t) => {
+    for (const detune of [0.97, 1.03]) tone(0.5, 150 * detune, 62 * detune, t, 0.9, 0.09, undefined, { slide: 0.85, hold: 0.5, vibrato: 18, vibratoRate: 32 })
+    noise(t, 0.8, 0.16, true)
+  }),
+  battleGrowl: () => playNow((t) => {
+    for (const detune of [0.98, 1.03]) tone(0.5, 78 * detune, 52 * detune, t, 0.7, 0.06, undefined, { slide: 0.7, vibrato: 12, vibratoRate: 24 })
+    noise(t, 0.6, 0.05, true)
+  }),
+  battlePounce: () => playNow((t) => {
+    noise(t, 0.16, 0.12, true)
+    tone(0.5, 130, 70, t, 0.25, 0.05, undefined, { slide: 0.25, vibrato: 14, vibratoRate: 30 })
+  }),
+  battleLand: () => playNow((t) => {
+    kick(t, undefined, 0.35)
+    noise(t, 0.08, 0.1, true)
+  }),
   confirm: () => playNow((t) => beeps(t, [76, 83], 0.05, 0.02)),
   recover: () => playNow((t) => {
     kick(t, undefined, 0.7)

@@ -1,75 +1,29 @@
-# Nuxt Minimal Starter
+<div align="center">
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+<img src="public/logo.png" width="280" alt="Pixel art emblem: Daniel holds a great sword in front of a setting red sun, with Patak the cat and three blue Souls beside him">
 
-## Setup
+# Daniel's Souls
 
-Make sure to install dependencies:
+**Adventures in the Open Source**
+
+The agents opened nine thousand pull requests.<br>
+Daniel closed his laptop and picked a fight.
+
+An 8-bit action game for your browser, and a tribute to all open source developers.
+
+</div>
+
+---
 
 ```bash
-# npm
-npm install
-
-# pnpm
 pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
-```bash
-# npm
-npm run dev
-
-# pnpm
 pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
 ```
 
-## Production
+Press <kbd>H</kbd> in the game to see the controls. Desktop only.
 
-Build the application for production:
+Built with [Nuxt](https://nuxt.com), a 320×180 canvas and a synth written in code. The design lives in [GAME.md](GAME.md).
 
-```bash
-# npm
-npm run build
-
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
-```
-
-Locally preview production build:
-
-```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+<div align="center">
+<sub>made with ♥ by <a href="https://github.com/MatteoGabriele">MatteoGabriele</a></sub>
+</div>

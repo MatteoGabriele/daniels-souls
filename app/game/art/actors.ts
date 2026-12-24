@@ -2,8 +2,8 @@ import type { Enemy, Player, Smoke } from '../entities'
 import { drawBoss, drawBossGlow } from './boss'
 import { drawHeldSword, swordLean } from './sword'
 import { drawText, fillEllipse, fillRect, recolor, type Palette } from '../pixel'
-import type { Stash } from '../state'
-import { drawDaniel, LOOK_COLORS, type ArmPose, type LegPose, type Look, type StrikePhase } from '../sprites'
+import type { SaveState, Stash } from '../state'
+import { drawDaniel, FLASH_COLORS, LOOK_COLORS, type ArmPose, type LegPose, type Look, type StrikePhase } from '../sprites'
 import { attackProgress, PUNCH } from '../attacks'
 import { isOrchestrator, standsAtPost } from '../agentModels'
 import { BOOT_TIME } from '../agent'
@@ -16,7 +16,6 @@ import { healElapsed } from '../drink'
 type Ctx = CanvasRenderingContext2D
 
 const GHOST_COLORS = recolor(LOOK_COLORS.nuxt, '#8a7aff')
-const FLASH_COLORS = recolor(LOOK_COLORS.nuxt, '#ffffff')
 const CHARGED_COLORS = { ...LOOK_COLORS.nuxt, K: '#ffffff', k: '#00a862', Y: '#d8ffe9', s: '#f4e0c8' }
 const STRUCK_TIME = 0.08
 const RAISE_TIME = 0.6
@@ -24,10 +23,13 @@ const WARNING_STATES = new Set<Enemy['state']>(['windup', 'tossWindup', 'slamWin
 
 const isWarning = (enemy: Enemy) => WARNING_STATES.has(enemy.state)
 
-export const lookOf = (armed: boolean): Look => (armed ? 'nuxt' : 'stripes')
+export function lookOf(save: SaveState): Look {
+  if (save.heroForm) return 'hero'
+  return save.hasSword ? 'nuxt' : 'stripes'
+}
 
-export function drawPlayer(ctx: Ctx, player: Player, clock: number, armed: boolean, aiming: boolean, nitroTime: number | null): void {
-  const look = lookOf(armed)
+export function drawPlayer(ctx: Ctx, player: Player, clock: number, look: Look, aiming: boolean, nitroTime: number | null): void {
+  const armed = look !== 'stripes'
   if (player.dead) {
     drawFallenDaniel(ctx, player, look)
     return
@@ -35,7 +37,7 @@ export function drawPlayer(ctx: Ctx, player: Player, clock: number, armed: boole
   if (player.onGround) fillEllipse(ctx, player.x, player.y, armed ? 7 : 5, 1, 'rgba(0,0,0,.35)')
   player.trail.forEach((spot, i) => {
     ctx.globalAlpha = 0.12 + i * 0.08
-    drawDaniel(ctx, { x: spot.x, y: spot.y, facing: player.facing, legs: 'air', arm: 'rest', palette: GHOST_COLORS })
+    drawDaniel(ctx, { x: spot.x, y: spot.y, facing: player.facing, legs: 'air', arm: 'rest', look, palette: GHOST_COLORS })
   })
   ctx.globalAlpha = 1
   const blinking = player.invulnerable > 0 && player.dashTime <= 0 && nitroTime === null
@@ -51,7 +53,7 @@ export function drawPlayer(ctx: Ctx, player: Player, clock: number, armed: boole
   const lean = armed && !healing ? swordLean(player) * player.facing : 0
   drawDaniel(ctx, {
     x: player.x + lean, y: player.y + bob, facing: player.facing, legs: raising && player.onGround ? 'stance' : legPose(player, walking, step, armed),
-    arm: healing ? 'drink' : armed ? 'grip' : arm, strike, palette,
+    arm: healing ? 'drink' : armed ? 'grip' : arm, strike, look, palette,
   })
   if (healing) drawDrink(ctx, { x: player.x, y: player.y + bob, facing: player.facing, elapsed: healElapsed(player), palette })
   else if (armed) drawHeldSword(ctx, player, palette, bob, clock)
@@ -92,7 +94,7 @@ function drawFallenDaniel(ctx: Ctx, player: Player, look: Look): void {
   ctx.save()
   ctx.translate(Math.round(player.x), Math.round(player.y))
   ctx.rotate(-Math.PI / 2)
-  drawDaniel(ctx, { x: 4, y: 6, facing: 1, legs: 'stand', arm: 'rest', palette: LOOK_COLORS[look] })
+  drawDaniel(ctx, { x: 4, y: 6, facing: 1, legs: 'stand', arm: 'rest', look, palette: LOOK_COLORS[look] })
   ctx.restore()
 }
 
@@ -171,7 +173,7 @@ export function drawStash(ctx: Ctx, stash: Stash, clock: number): void {
   const pulse = 0.5 + Math.sin(clock * 3) * 0.5
   fillEllipse(ctx, stash.x, stash.y, 6, 2, '#3a1a2a')
   ctx.globalAlpha = 0.35 + pulse * 0.35
-  drawDaniel(ctx, { x: stash.x, y: stash.y - pulse * 2, facing: 1, legs: 'stand', arm: 'rest', palette: GHOST_COLORS })
+  drawDaniel(ctx, { x: stash.x, y: stash.y - pulse * 2, facing: 1, legs: 'stand', arm: 'rest', look: 'nuxt', palette: GHOST_COLORS })
   ctx.globalAlpha = 1
   const label = String(stash.amount)
   drawText(ctx, label, stash.x - label.length * 2, stash.y - 30, '#ffe27a')

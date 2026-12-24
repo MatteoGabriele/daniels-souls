@@ -1,3 +1,4 @@
+import { sounds } from './audio/sounds'
 import type { Enemy } from './entities'
 import { burst, type World } from './world'
 
@@ -22,6 +23,15 @@ export function clawMarks(world: World, enemy: Enemy, facing: number): void {
   burst(world, enemy.x, y + 3, FUR, 3, 40, 200)
   world.freeze = Math.max(world.freeze, 0.04)
   world.shake = Math.max(world.shake, 1)
+}
+
+const PAW_SPREAD = [-16, 0, 16]
+const LANDING_SHAKE = 1.5
+
+export function heavyLanding(world: World, x: number, y: number): void {
+  for (const side of PAW_SPREAD) pawDust(world, x + side, y)
+  world.shake = Math.max(world.shake, LANDING_SHAKE)
+  sounds.battleLand()
 }
 
 export function pawDust(world: World, x: number, y: number): void {

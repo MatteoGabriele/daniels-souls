@@ -37,6 +37,7 @@ export interface SaveState {
   foundSouls: number[]
   swordDrop: SwordDrop | null
   hasSword: boolean
+  heroForm: boolean
   hordeCleared: boolean
   heardSoul: boolean
   hasHealed: boolean
@@ -69,6 +70,7 @@ export function createSaveState(): SaveState {
     foundSouls: [],
     swordDrop: null,
     hasSword: false,
+    heroForm: false,
     hordeCleared: false,
     heardSoul: false,
     hasHealed: false,
@@ -82,6 +84,7 @@ export function createSaveState(): SaveState {
 }
 
 export const punchDamage = (save: SaveState) => [1, 1.5, 2, 3][save.upgrades.fist] ?? 3
+export const damageTaken = (save: SaveState) => (save.heroForm ? 0.5 : 1)
 export const maxHealth = (save: SaveState) => 5 + save.upgrades.heart
 export const encoreGoal = (save: SaveState) => 8 - save.upgrades.time
 export const hasDoubleJump = (save: SaveState) => save.upgrades.jump >= 1

@@ -1,4 +1,5 @@
 import type { Cat } from './cat'
+import { SKID_SPEED } from './catGait'
 import { TILE } from './constants'
 import { isFloor, isSolid, type Blocked } from './physics'
 
@@ -11,10 +12,15 @@ export function isWayClear(cat: Cat, direction: number, blocked: Blocked): boole
   return !isSolid(col, row, blocked) && isFloor(col, row + 1, blocked)
 }
 
-export function steer(cat: Cat, speed: number, dt: number): void {
+export function steer(cat: Cat, speed: number, dt: number, acceleration = ACCELERATION): void {
   const slowing = Math.abs(speed) < Math.abs(cat.vx) || speed * cat.vx < 0
-  const rate = (slowing ? BRAKING : ACCELERATION) * dt
+  const rate = (slowing ? BRAKING : acceleration) * dt
   cat.vx += Math.max(-rate, Math.min(rate, speed - cat.vx))
+}
+
+export function turnTo(cat: Cat, direction: number, heavy: boolean): void {
+  cat.skidding = heavy && direction !== cat.facing && cat.vx * cat.facing > SKID_SPEED
+  if (!cat.skidding) cat.facing = direction
 }
 
 export const brake = (cat: Cat, dt: number) => steer(cat, 0, dt)

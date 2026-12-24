@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { createGame, type Game } from '~/game/game'
+import type { DevGift } from '~/game/devGrant'
 import { createHudState } from '~/game/hud'
 import { KEY_ACTIONS } from '~/game/input'
 
@@ -13,8 +14,10 @@ const story = ref<{ advance: () => void } | null>(null)
 const ending = ref<{ advance: () => void } | null>(null)
 const introStep = ref<'title' | 'story'>('title')
 const controlsOpen = ref(false)
+const canPause = computed(() => hud.mode === 'play' || hud.mode === 'pause')
 let resumeAfterControls = false
 const DEV_SKIP_KEYS: Record<string, number> = { Digit1: -1, Digit2: 1 }
+const DEV_GIFT_KEYS: Record<string, DevGift> = { Digit3: 'cat', Digit4: 'sword' }
 
 onMounted(() => {
   if (canvas.value && fxCanvas.value) game.value = createGame(canvas.value, fxCanvas.value, hud)
@@ -62,6 +65,19 @@ function restart(): void {
   focusScreen()
 }
 
+function togglePause(): void {
+  if (hud.mode === 'pause') begin()
+  else game.value?.pause()
+  focusScreen()
+}
+
+function handlePauseKey(event: KeyboardEvent): boolean {
+  if (event.code !== 'KeyP' && event.code !== 'Escape') return false
+  if (event.metaKey || event.ctrlKey || event.altKey || !canPause.value) return false
+  if (!event.repeat) togglePause()
+  return true
+}
+
 function openControls(): void {
   resumeAfterControls = hud.mode === 'play'
   game.value?.pause()
@@ -88,7 +104,7 @@ function handleControlsKey(event: KeyboardEvent): boolean {
 }
 
 function onKeyDown(event: KeyboardEvent): void {
-  if (handleControlsKey(event)) {
+  if (handleControlsKey(event) || handlePauseKey(event)) {
     event.preventDefault()
     return
   }
@@ -105,6 +121,12 @@ function onKeyDown(event: KeyboardEvent): void {
   if (import.meta.dev && devDirection && hud.mode === 'play') {
     event.preventDefault()
     if (!event.repeat) game.value?.devSkip(devDirection)
+    return
+  }
+  const devGift = DEV_GIFT_KEYS[event.code]
+  if (import.meta.dev && devGift && hud.mode === 'play') {
+    event.preventDefault()
+    if (!event.repeat) game.value?.devGrant(devGift)
     return
   }
   if (hud.mode === 'rest' && event.code === 'Escape') {
@@ -157,7 +179,7 @@ function advanceScreen(event: KeyboardEvent): boolean {
 
 function onPageKeyDown(event: KeyboardEvent): void {
   if (event.target !== document.body || event.code === 'KeyM') return
-  if (handleControlsKey(event) || advanceScreen(event)) event.preventDefault()
+  if (handleControlsKey(event) || handlePauseKey(event) || advanceScreen(event)) event.preventDefault()
 }
 
 function onKeyUp(event: KeyboardEvent): void {
@@ -222,9 +244,12 @@ function onPointerDown(event: PointerEvent): void {
       <ControlsPanel v-if="controlsOpen" @close="closeControls" />
 
       <ScreenToggles
+        :can-pause="canPause"
+        :paused="hud.mode === 'pause'"
         :music-on="hud.musicOn"
         :sound-on="hud.soundOn"
         :target="frame"
+        @pause="togglePause"
         @music="game?.toggleMusic()"
         @sound="game?.toggleSound()"
         @controls="toggleControls"

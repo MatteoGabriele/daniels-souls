@@ -1,6 +1,6 @@
 <script setup lang="ts">
-const props = defineProps<{ musicOn: boolean; soundOn: boolean; target: HTMLElement | null }>()
-const emit = defineEmits<{ music: []; sound: []; controls: [] }>()
+const props = defineProps<{ canPause: boolean; paused: boolean; musicOn: boolean; soundOn: boolean; target: HTMLElement | null }>()
+const emit = defineEmits<{ pause: []; music: []; sound: []; controls: [] }>()
 
 const canFullscreen = ref(false)
 const fullscreen = ref(false)
@@ -24,6 +24,9 @@ function toggleFullscreen(): void {
 
 <template>
   <div class="toggles">
+    <button v-if="canPause" type="button" :aria-label="paused ? 'Resume' : 'Pause'" :title="paused ? 'Resume (P)' : 'Pause (P)'" @pointerdown.prevent @click="emit('pause')">
+      <svg viewBox="0 0 8 8" aria-hidden="true"><path :d="paused ? 'M2 0h1v8H2zM3 1h1v6H3zM4 2h1v4H4zM5 3h1v2H5z' : 'M1 1h2v6H1zM5 1h2v6H5z'" /></svg>
+    </button>
     <button type="button" aria-label="Controls" title="Controls (H)" @pointerdown.prevent @click="emit('controls')">
       <svg viewBox="0 0 8 8" aria-hidden="true"><path d="M2 0h4v1H2zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v4H0zM7 2h1v4H7zM1 6h1v1H1zM6 6h1v1H6zM2 7h4v1H2zM3 2h2v1H3zM3 4h2v2H3z" /></svg>
     </button>

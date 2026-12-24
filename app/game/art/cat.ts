@@ -1,14 +1,17 @@
 import type { Cat } from '../cat'
 import { isPatting } from '../catRide'
 import type { Point } from '../level'
-import { drawSprite, fillEllipse, fillRect, type Palette, type SpriteRows } from '../pixel'
+import { drawSprite, fillEllipse, fillRect, recolor, type Palette, type SpriteRows } from '../pixel'
 import { POSE_WIDTH, POSES, type Pose, type PoseName } from './catPoses'
 
 type Ctx = CanvasRenderingContext2D
 
 const WHITE = '#f2f0ea'
 const SHUT = '#6a6a74'
-const COLORS: Palette = { W: WHITE, w: '#c4c0b8', K: '#2c2c38', e: '#e0c060', n: '#ff9aa8', k: SHUT }
+const COLORS: Palette = {
+  W: WHITE, w: '#c4c0b8', K: '#2c2c38', e: '#e0c060', n: '#ff9aa8', k: SHUT,
+}
+const FLASH_COLORS = recolor(COLORS, '#ffffff')
 const SHUT_COLORS: Palette = { ...COLORS, e: SHUT }
 const SHADOW = 'rgba(0,0,0,.35)'
 const BLINK_PERIOD = 3.3
@@ -27,13 +30,13 @@ const SLEEPING: SpriteRows = [
   'KKWWWWWWw',
 ]
 
-export function drawCat(ctx: Ctx, cat: Cat, clock: number): void {
+export function drawCat(ctx: Ctx, cat: Cat, clock: number, flash = false): void {
   const pose: Pose = POSES[poseOf(cat, clock)]
+  const palette = flash ? FLASH_COLORS : eyesShut(cat, clock) ? SHUT_COLORS : COLORS
   const flip = cat.facing < 0
   const left = Math.round(cat.x) - (flip ? 6 : 8)
   const top = Math.round(cat.y) - pose.body.length - (pose.lift ?? 0)
   if (cat.onGround && !cat.perched) fillEllipse(ctx, cat.x, cat.y, 5, 0, SHADOW)
-  const palette = eyesShut(cat, clock) ? SHUT_COLORS : COLORS
   for (const layer of layersOf(pose)) drawLayer(ctx, layer, palette, left, top, flip)
 }
 

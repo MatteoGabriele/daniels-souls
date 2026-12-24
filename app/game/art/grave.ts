@@ -90,7 +90,7 @@ export function drawRisingDaniel(ctx: Ctx, rise: Rise, look: Look): void {
   ctx.clip()
   drawDaniel(ctx, {
     x: rise.x, y: rise.y + Math.round((1 - climb) * 20), facing: 1, legs: progress < 1 ? 'air' : 'stand',
-    arm: progress < 0.6 ? 'hook' : 'rest', palette: LOOK_COLORS[look],
+    arm: progress < 0.6 ? 'hook' : 'rest', look, palette: LOOK_COLORS[look],
   })
   ctx.restore()
 }

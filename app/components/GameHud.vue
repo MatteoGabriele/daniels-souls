@@ -12,7 +12,7 @@ const LOW_HEALTH = 2
     <i class="bar bottom" aria-hidden="true" />
     <small class="skip" :class="{ on: hud.skippable }">Press S to skip</small>
     <div class="hearts" :aria-label="`${hud.health} of ${hud.maxHealth} hearts`">
-      <span v-for="i in hud.maxHealth" :key="i" :class="{ empty: i > hud.health }">♥</span>
+      <span v-for="i in hud.maxHealth" :key="i" :class="{ empty: i > hud.health, half: i - hud.health === 0.5 }">♥</span>
     </div>
     <NitroMeter :value="hud.encore" :goal="hud.encoreGoal" />
     <HealSlot :count="hud.hotfixes" :ready="hud.canHeal" :urgent="hud.health <= LOW_HEALTH" />
@@ -52,6 +52,19 @@ const LOW_HEALTH = 2
 
 .hearts .empty {
   color: #4a2a30;
+}
+
+.hearts .half {
+  position: relative;
+}
+
+.hearts .half::before {
+  content: '♥';
+  position: absolute;
+  left: 0;
+  color: var(--blood);
+  text-shadow: none;
+  clip-path: inset(0 calc(50% + 0.05em) 0 0);
 }
 
 .bar {

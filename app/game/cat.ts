@@ -1,4 +1,5 @@
 import { sounds } from './audio/sounds'
+import { gaitOf, isBigCat } from './catGait'
 import { updateFetch } from './catFetch'
 import { updateFollow } from './catFollow'
 import { updateIdle, wakeFromRest } from './catIdle'
@@ -37,13 +38,13 @@ export interface Cat extends Body {
   stuckTime: number
   apartTime: number
   stride: number
+  skidding: boolean
   fetchTime: number
   fetchRest: number
   mount: Enemy | null
 }
 
 const LEASH = 240
-const FAR = 48
 const APART_HEIGHT = 40
 const APART_WIDTH = 24
 const APART_LIMIT = 4
@@ -53,6 +54,7 @@ const FUR = '#f2f0ea'
 const PERCH_CHANCE = 0.5
 const PERCH_HEIGHT = 17
 const GRAVE_SIDE = 18
+const BATTLE_GRAVE_SIDE = 40
 const WAKE_DISTANCE = 24
 const WAKE_LINES: Line[] = [
   { speaker: 'Daniel', text: 'Patak, is that you?' },
@@ -63,7 +65,7 @@ const WAKE_LINES: Line[] = [
 export const createCat = (spot: Point): Cat => ({
   x: spot.x, y: spot.y, width: 8, height: 8, vx: 0, vy: 0, onGround: false, hitWall: 0,
   facing: 1, mode: 'follow', then: 'follow', activity: 'sit', activityTime: 0, idleTime: 0, reaction: 0, strollX: spot.x, heel: 16,
-  crouch: 0, landTime: 0, leapVx: 0, leapVy: 0, planWait: 0, perched: false, restX: 0, struck: false, cooldown: 0, stuckTime: 0, apartTime: 0, stride: 0, fetchTime: 0, fetchRest: 0, mount: null,
+  crouch: 0, landTime: 0, leapVx: 0, leapVy: 0, planWait: 0, perched: false, restX: 0, struck: false, cooldown: 0, stuckTime: 0, apartTime: 0, stride: 0, skidding: false, fetchTime: 0, fetchRest: 0, mount: null,
 })
 
 export const isNearSleepingCat = (world: World) =>
@@ -81,8 +83,9 @@ export function restAtGrave(world: World): void {
   const cat = world.cat
   const rise = world.rise
   if (!cat || !rise) return
-  const perched = Math.random() < PERCH_CHANCE
-  const spot = perched ? { x: rise.x, y: rise.y - PERCH_HEIGHT } : { x: rise.x - GRAVE_SIDE, y: rise.y }
+  const battle = isBigCat(world)
+  const perched = !battle && Math.random() < PERCH_CHANCE
+  const spot = perched ? { x: rise.x, y: rise.y - PERCH_HEIGHT } : { x: rise.x - (battle ? BATTLE_GRAVE_SIDE : GRAVE_SIDE), y: rise.y }
   Object.assign(cat, createCat(spot), { mode: 'rest', perched, restX: rise.x, onGround: true })
 }
 
@@ -122,14 +125,14 @@ function lounge(world: World, cat: Cat, dt: number): void {
   }
   stepBody(cat, dt, world.blocked)
   if (cat.onGround) cat.vx = 0
-  if (!isRising(world) && Math.abs(world.player.x - cat.restX) > WAKE_DISTANCE) wakeFromRest(cat)
+  if (!isRising(world) && Math.abs(world.player.x - cat.restX) > WAKE_DISTANCE) wakeFromRest(world, cat)
 }
 
 function trackProgress(world: World, cat: Cat, dt: number, moved: number): void {
   const player = world.player
   const gap = Math.abs(player.x - cat.x)
   const still = moved < STILL_SPEED * dt && cat.onGround
-  cat.stuckTime = gap > FAR && still ? cat.stuckTime + dt : 0
+  cat.stuckTime = gap > gaitOf(world).far && still ? cat.stuckTime + dt : 0
   cat.apartTime = gap > APART_WIDTH && Math.abs(player.y - cat.y) > APART_HEIGHT ? cat.apartTime + dt : 0
 }
 

@@ -12,6 +12,6 @@ export function drawTerminalPunch(ctx: CanvasRenderingContext2D, player: Player,
   fillEllipse(ctx, player.x, player.y, 5, 1, 'rgba(0,0,0,.35)')
   drawDaniel(ctx, {
     x: player.x + lean, y: player.y, facing: fx.side, legs: time < LIGHT_FX.step ? 'stepA' : 'stance',
-    arm, palette: LOOK_COLORS.stripes,
+    arm, look: 'stripes', palette: LOOK_COLORS.stripes,
   })
 }

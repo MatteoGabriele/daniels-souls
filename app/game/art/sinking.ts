@@ -1,7 +1,7 @@
 import { LAVA_Y } from '../level'
-import { addGlow, fillRect, type Palette } from '../pixel'
+import { addGlow, fillRect } from '../pixel'
 import { isThrashing, sinkDepth, type Sink } from '../sink'
-import { drawDaniel } from '../sprites'
+import { drawDaniel, LOOK_COLORS, type Look } from '../sprites'
 import { createCanvas } from './backdrop'
 
 type Ctx = CanvasRenderingContext2D
@@ -14,7 +14,7 @@ const PUFFS = 4
 
 let buffer: [HTMLCanvasElement, Ctx] | null = null
 
-export function drawSinkingDaniel(ctx: Ctx, sink: Sink, palette: Palette, clock: number): void {
+export function drawSinkingDaniel(ctx: Ctx, sink: Sink, look: Look, clock: number): void {
   buffer ??= createCanvas(SIZE, SIZE)
   const [canvas, art] = buffer
   const thrashing = isThrashing(sink)
@@ -22,7 +22,7 @@ export function drawSinkingDaniel(ctx: Ctx, sink: Sink, palette: Palette, clock:
   const left = Math.round(sink.x) - FEET.x
   const top = feetY - FEET.y
   const surface = Math.max(0, Math.min(SIZE, LAVA_Y - top))
-  paintDaniel(art, sink, palette, thrashing, surface)
+  paintDaniel(art, sink, look, thrashing, surface)
   addGlow(ctx, 'rgba(255,120,30,.6)', sink.x, LAVA_Y, 14, 0.7)
   if (surface > 0) ctx.drawImage(canvas, 0, 0, SIZE, surface, left, top, SIZE, surface)
   for (let row = surface; row < SIZE; row++) {
@@ -37,12 +37,12 @@ export function drawSinkingDaniel(ctx: Ctx, sink: Sink, palette: Palette, clock:
   drawSmoke(ctx, sink)
 }
 
-function paintDaniel(art: Ctx, sink: Sink, palette: Palette, thrashing: boolean, surface: number): void {
+function paintDaniel(art: Ctx, sink: Sink, look: Look, thrashing: boolean, surface: number): void {
   art.clearRect(0, 0, SIZE, SIZE)
   const flail = thrashing && Math.floor(sink.time * 10) % 2 === 0
   drawDaniel(art, {
     x: FEET.x, y: FEET.y, facing: flail ? -sink.facing : sink.facing, legs: 'air',
-    arm: thrashing ? 'hook' : 'rest', palette,
+    arm: thrashing ? 'hook' : 'rest', look, palette: LOOK_COLORS[look],
   })
   art.globalCompositeOperation = 'source-atop'
   fillRect(art, MOLTEN_TINT, 0, surface, SIZE, SIZE - surface)

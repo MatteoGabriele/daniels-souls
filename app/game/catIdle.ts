@@ -1,5 +1,6 @@
 import { sounds } from './audio/sounds'
 import type { Cat, CatActivity } from './cat'
+import { gaitOf, isBigCat } from './catGait'
 import { findSoul } from './catFetch'
 import { findPrey } from './catHunt'
 import { startJump } from './catJump'
@@ -8,11 +9,8 @@ import { TILE } from './constants'
 import { isWayClear, steer } from './catMotion'
 import type { World } from './world'
 
-const FOLLOW_REACH = 40
-const LAZY_REACH = 64
 const FAR_BELOW = 40
 const ABOVE = TILE + 4
-const STROLL_SPEED = 32
 const STROLL_RANGE = 32
 const EXPLORE_RANGE = 48
 const EXPLORE_REACH = 4
@@ -26,9 +24,9 @@ export function startIdle(cat: Cat): void {
   setActivity(cat, 'sit', between(0.8, 1.8))
 }
 
-export function wakeFromRest(cat: Cat): void {
+export function wakeFromRest(world: World, cat: Cat): void {
   Object.assign(cat, { mode: 'idle', idleTime: 0, reaction: 0 })
-  stretch(cat)
+  stretch(world, cat)
 }
 
 export function updateIdle(world: World, cat: Cat, dt: number): void {
@@ -45,7 +43,7 @@ export function updateIdle(world: World, cat: Cat, dt: number): void {
   }
   if (wantsToFollow(world, cat)) {
     cat.reaction -= dt
-    if (cat.reaction <= 0) leave(cat)
+    if (cat.reaction <= 0) leave(world, cat)
     return
   }
   cat.reaction = between(0.15, 0.5)
@@ -55,23 +53,25 @@ export function updateIdle(world: World, cat: Cat, dt: number): void {
 
 function wantsToFollow(world: World, cat: Cat): boolean {
   const player = world.player
-  const reach = cat.activity === 'loaf' ? LAZY_REACH : FOLLOW_REACH
+  const reach = cat.activity === 'loaf' ? gaitOf(world).lazyReach : gaitOf(world).followReach
   if (Math.abs(player.x - cat.x) > reach) return true
   if (!player.onGround) return false
   return player.y < cat.y - ABOVE || player.y > cat.y + FAR_BELOW
 }
 
-function leave(cat: Cat): void {
+function leave(world: World, cat: Cat): void {
   if (cat.activity === 'loaf') {
-    stretch(cat)
+    stretch(world, cat)
     return
   }
   Object.assign(cat, { mode: 'follow', heel: between(10, 24) })
 }
 
-function stretch(cat: Cat): void {
+function stretch(world: World, cat: Cat): void {
   setActivity(cat, 'stretch', 0.7)
-  if (Math.random() < MEOW_CHANCE) sounds.catMeow()
+  if (Math.random() >= MEOW_CHANCE) return
+  if (isBigCat(world)) sounds.battleGrowl()
+  else sounds.catMeow()
 }
 
 function setActivity(cat: Cat, activity: CatActivity, time: number): void {
@@ -108,7 +108,7 @@ function stroll(world: World, cat: Cat, dt: number): void {
     return
   }
   cat.facing = direction
-  steer(cat, direction * STROLL_SPEED, dt)
+  steer(cat, direction * gaitOf(world).stroll, dt)
 }
 
 function explore(world: World, cat: Cat): boolean {
@@ -116,6 +116,6 @@ function explore(world: World, cat: Cat): boolean {
   const goal = { x: player.x + between(-EXPLORE_RANGE, EXPLORE_RANGE), y: Math.random() < 0.6 ? cat.y - 40 : player.y }
   const leap = findLeap(cat, goal, EXPLORE_REACH, world.blocked)
   if (!leap || Math.abs(leap.x - player.x) > EXPLORE_RANGE) return false
-  startJump(cat, leap.vx, leap.vy, 'idle')
+  startJump(world, cat, leap.vx, leap.vy, 'idle')
   return true
 }
