@@ -3,7 +3,7 @@ const emit = defineEmits<{ wake: [] }>()
 
 const { parts, done, finish } = useTypewriter([
   'AI agents spawned in The Forge by the thousand.\nThe pull requests never stopped.',
-  'Daniel Roe reviewed them all night.\nAt PR nine thousand, he had enough.',
+  'Daniel reviewed them all night.\nAt PR nine thousand, he had enough.',
   'The agents drained the souls of open source devs.\nSo he set out to stop them at the source.',
   'Take it back.',
 ])

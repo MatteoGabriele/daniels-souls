@@ -34,7 +34,7 @@ const student = (text: string): Line => ({ speaker: 'Student', text })
 const daniel = (text: string): Line => ({ speaker: 'Daniel', text })
 
 const SMALL_TALK: Line[] = [
-  student('Wait... Daniel Roe? From Nuxt?'),
+  student('Wait... Daniel? From Nuxt?'),
   daniel("That's me. Still coding?"),
   student('Yes, did you see my PR?'),
   daniel('The 4,000-line one?'),

@@ -298,6 +298,40 @@ export const sounds = {
     tone(0.25, note(64), note(57), t, 0.12, 0.025, undefined, { vibrato: 30, vibratoRate: 14 })
     tone(0.25, note(62), note(52), t + 0.15, 0.2, 0.025, undefined, { slide: 0.2, vibrato: 30, vibratoRate: 14 })
   }),
+  boxesFall: () => playNow((t) => {
+    for (let i = 0; i < 5; i++) noise(t + i * 0.06, 0.05, 0.12 - i * 0.015, true)
+    kick(t, undefined, 0.25)
+  }),
+  glassBreak: () => playNow((t) => {
+    noise(t, 0.08, 0.2)
+    noise(t, 0.7, 0.07, true)
+    ;[2100, 2700, 1800, 2400].forEach((pitch, i) => tone(0.125, pitch, pitch * 0.8, t + i * 0.05, 0.08, 0.02))
+  }),
+  ironDoor: () => playNow((t) => {
+    tone(0.25, 130, 200, t, 0.3, 0.025, undefined, { slide: 0.28, vibrato: 12, vibratoRate: 20 })
+    kick(t + 0.25, undefined, 0.45)
+    noise(t + 0.25, 0.1, 0.12, true)
+  }),
+  duckSqueak: () => playNow((t) => tone(0.25, 700, 480, t, 0.16, 0.04, undefined, { slide: 0.14, vibrato: 30, vibratoRate: 22 })),
+  relic: () => playNow((t) => {
+    kick(t, undefined, 0.35)
+    organ(t + 0.05, [52, 59, 64, 68], 1.4, undefined, 0.045)
+    playBell(t + 0.2, [52], undefined, 0.05)
+  }),
+  scraperWake: () => playNow((t) => tone(0.25, 90, 210, t, 0.4, 0.03, undefined, { slide: 0.35, vibrato: 16, vibratoRate: 34 })),
+  scraperDive: () => playNow((t) => {
+    tone(0.25, 380, 120, t, 0.35, 0.035, undefined, { slide: 0.35, vibrato: 20, vibratoRate: 40 })
+    noise(t, 0.3, 0.07)
+  }),
+  meltdownFuse: () => playNow((t) => {
+    noise(t, 0.8, 0.07)
+    tone(0.5, 110, 330, t, 0.8, 0.03, undefined, { slide: 0.8, vibrato: 14, vibratoRate: 26 })
+  }),
+  meltdown: () => playNow((t) => {
+    kick(t, undefined, 0.8)
+    noise(t, 0.45, 0.24, true)
+    tone('triangle', 110, 36, t, 0.45, 0.12, undefined, { slide: 0.4, hold: 0.3 })
+  }),
   catHop: () => playNow((t) => noise(t, 0.04, 0.05, true)),
   door: () => playNow((t) => organ(t, [64, 68, 71, 76], 1.4, undefined, 0.05)),
 }

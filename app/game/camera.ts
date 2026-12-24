@@ -1,5 +1,5 @@
-import { TILE, VIEW_HEIGHT, VIEW_WIDTH, WORLD_HEIGHT, WORLD_WIDTH } from './constants'
-import { arena, UNDERGROUND_X } from './level'
+import { TILE, VIEW_HEIGHT, VIEW_WIDTH, WORLD_HEIGHT } from './constants'
+import { arena, zoneAt } from './level'
 import type { World } from './world'
 
 export interface View {
@@ -14,12 +14,18 @@ const CATCH_UP = 0.25
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
 
 export function cameraRange(x: number): [number, number] {
-  return x < UNDERGROUND_X ? [0, UNDERGROUND_X - VIEW_WIDTH] : [UNDERGROUND_X, WORLD_WIDTH - VIEW_WIDTH]
+  const zone = zoneAt(x)
+  return [zone.left, zone.right - VIEW_WIDTH]
 }
 
 function cameraLimits(world: World): [number, number] {
   if (!world.gatesClosed) return cameraRange(world.player.x)
   return [arena.left * TILE, (arena.right + 1) * TILE - VIEW_WIDTH]
+}
+
+export function centerCamera(world: World): void {
+  const [min, max] = cameraRange(world.player.x)
+  world.cameraX = clamp(world.player.x - VIEW_WIDTH * 0.4, min, max)
 }
 
 export function followPlayer(world: World): void {

@@ -27,9 +27,9 @@ export function isSolid(col: number, row: number, blocked: Blocked): boolean {
   return tileAt(col, row) === '#' || blocked(col, row)
 }
 
-function isOneWay(col: number, row: number): boolean {
+export function isOneWay(col: number, row: number): boolean {
   const tile = tileAt(col, row)
-  return tile === '=' || tile === '-'
+  return tile === '=' || tile === '-' || tile === '~'
 }
 
 export function isFloor(col: number, row: number, blocked: Blocked): boolean {

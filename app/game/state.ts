@@ -1,3 +1,6 @@
+import type { BreakableId } from './breakables'
+import { MAX_HOTFIXES } from './constants'
+
 export type UpgradeId = 'fist' | 'heart' | 'time' | 'jump'
 
 export interface Upgrade {
@@ -23,6 +26,8 @@ export interface SwordDrop {
   landed: boolean
   age: number
 }
+
+export type RelicId = 'duck' | 'keyboard' | 'mug'
 
 export interface SaveState {
   cycle: number
@@ -50,6 +55,8 @@ export interface SaveState {
   trapdoorOpen: boolean
   hasCat: boolean
   ventOpen: boolean
+  broken: BreakableId[]
+  relics: RelicId[]
 }
 
 export const UPGRADES: Upgrade[] = [
@@ -86,13 +93,20 @@ export function createSaveState(): SaveState {
     trapdoorOpen: false,
     hasCat: false,
     ventOpen: false,
+    broken: [],
+    relics: [],
   }
 }
 
+const KEYBOARD_BOOST = 2
+
+const hasRelic = (save: SaveState, id: RelicId) => save.relics.includes(id)
+
 export const punchDamage = (save: SaveState) => [1, 1.5, 2, 3][save.upgrades.fist] ?? 3
 export const damageTaken = (save: SaveState) => (save.heroForm ? 0.5 : 1)
-export const maxHealth = (save: SaveState) => 5 + save.upgrades.heart
-export const encoreGoal = (save: SaveState) => 8 - save.upgrades.time
+export const maxHealth = (save: SaveState) => 5 + save.upgrades.heart + Number(hasRelic(save, 'mug'))
+export const maxHotfixes = (save: SaveState) => MAX_HOTFIXES + Number(hasRelic(save, 'duck'))
+export const encoreGoal = (save: SaveState) => 8 - save.upgrades.time - (hasRelic(save, 'keyboard') ? KEYBOARD_BOOST : 0)
 export const hasDoubleJump = (save: SaveState) => save.upgrades.jump >= 1
 
 export function upgradeCost(save: SaveState, upgrade: Upgrade): number | undefined {

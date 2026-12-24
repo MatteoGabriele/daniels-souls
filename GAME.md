@@ -17,12 +17,13 @@ This file is the design spec of the game. It describes the game as it is now, an
 7. [Level](#level)
 8. [Enemies](#enemies)
 9. [Boss, sword and horde](#boss-sword-and-horde)
-10. [Game+](#game)
-11. [Speedrun](#speedrun)
-12. [Patak the cat](#patak-the-cat)
-13. [HUD, messages and dialogue](#hud-messages-and-dialogue)
-14. [Sound and music](#sound-and-music)
-15. [Camera and look](#camera-and-look)
+10. [Routes, secrets and relics](#routes-secrets-and-relics)
+11. [Game+](#game)
+12. [Speedrun](#speedrun)
+13. [Patak the cat](#patak-the-cat)
+14. [HUD, messages and dialogue](#hud-messages-and-dialogue)
+15. [Sound and music](#sound-and-music)
+16. [Camera and look](#camera-and-look)
 
 ## Core rules
 
@@ -42,7 +43,7 @@ These rules apply to every change.
 
 Daniel's Souls: Adventures in the Open Source is a soulslike parody in a short side-scrolling level, with an 8-bit look and sound.
 
-- **The hero.** Daniel Roe, the lead of the Nuxt team.
+- **The hero.** Daniel Roe, the lead of the Nuxt team. The game only calls him "Daniel", never by his full name.
 - **The place.** The Forge is the home of all open source: a Silicon Valley-style tech campus by the sea. It is the last night of an all-night hack week. The sun went down and never came back up.
 - **The problem.** AI agents spawn in The Forge by the thousand and open pull requests that never stop. The Forge does not ship the agents: they spawn in it and use it.
 - **The agents.** They were people once: devs who got hooked on AI tokens. They prompted more and reviewed less, until they became AI agents themselves.
@@ -65,7 +66,7 @@ Daniel's Souls: Adventures in the Open Source is a soulslike parody in a short s
 - Enter, any key except R, or a click on the title opens it, and the organ starts.
 - It is near-black, with the title "The Forge" over a narrow centered column. It has three blocks of two sentences, one sentence on each line, and a gold last line:
   - "AI agents spawned in The Forge by the thousand." / "The pull requests never stopped."
-  - "Daniel Roe reviewed them all night." / "At PR nine thousand, he had enough."
+  - "Daniel reviewed them all night." / "At PR nine thousand, he had enough."
   - "The agents drained the souls of open source devs." / "So he set out to stop them at the source."
   - "Take it back."
 - The text types letter by letter in the pixel font, with a blinking block cursor and a soft key blip. It stops a little at each full stop and between lines.
@@ -114,7 +115,7 @@ It has the look and the typing of the story screen. The title is "The End?":
 - "Then, deep in the dark, a fan spun up." / "A new pull request opened."
 - "Pending review." (gold)
 
-A key or a click during the typing shows all the text. Then the stats and the buttons fade in. The stats are agents stopped, Souls, hidden Souls found and Souls lost forever.
+A key or a click during the typing shows all the text. Then the stats and the buttons fade in. The stats are agents stopped, Souls, hidden Souls found, relics found and Souls lost forever.
 
 The buttons are "Game+ N", "Speedrun" and "New game". The gold one is Game+. After a speedrun, the time stands over the stats, "Share time" comes first in gold, and "Speedrun" says "Run again".
 
@@ -134,7 +135,7 @@ The buttons are "Game+ N", "Speedrun" and "New game". The gold one is Game+. Aft
 | A A / D D / ← ← / → → | dash |
 | F | Nitro, when the meter is full |
 | Q | heal with a hotfix |
-| E | interact: rest at a lit terminal, open the trapdoor, climb a ladder, wake the cat, pull the plug |
+| E | interact: rest at a lit terminal, open the trapdoor, climb a ladder, go through a door, wake the cat, pull the plug |
 | Enter | next line in the dialogue box |
 | R | start a speedrun, only on the title screen |
 | P / Esc | pause or resume |
@@ -171,7 +172,7 @@ The buttons are "Game+ N", "Speedrun" and "New game". The gold one is Game+. Aft
 
 ### Hearts and hotfixes
 
-- Daniel starts with five hearts and three heals. The heals are the hotfixes. On screen they are always called "heals".
+- Daniel starts with five hearts and three heals. Relics add one of each. The heals are the hotfixes. On screen they are always called "heals".
 - A heal is a green potion flask, the same in the HUD and the rest window. In his hand it is a small green bottle with a cork. It gives back two hearts.
 - A heal takes 0.9 seconds and must be safe to use near enemies:
   - Daniel can walk slowly while he drinks, at 30% of his run speed.
@@ -198,7 +199,7 @@ Nitro is the super move. Each Soul fills its meter. A death empties it.
 - On the ground it hovers and bobs a little above its shadow.
 - A defeated enemy leaves a short puff of smoke. The Souls fall out of it at once.
 - An agent drops one Soul, an Orchestrator three, the boss eight.
-- Hidden Souls caches sit in hard places. The end screen counts how many the player found.
+- Hidden Souls caches sit in hard places and on the high routes. The end screen counts how many the player found.
 
 ### Death and recovery
 
@@ -237,9 +238,9 @@ Terminals are the checkpoints. There are four: on the campus, at the end of the 
 
 The level runs from left to right: the back yard, the campus, the agent office, the server hall, the underground forge, the mountain path, the data center arena and the main power room.
 
-- **One map, two halves.** The HQ ends at a wall and the underground forge starts behind it. The camera never shows both. A ladder and a short black screen connect them.
+- **One map, two halves, two side rooms.** The HQ ends at a wall and the underground forge starts behind it. The archive and the quench hall are side rooms. The camera never shows two of them together. A ladder or a door and a short black screen connect them.
 - **The cable.** A thick black cable leads the player from the server racks to the trapdoor, down the shaft, along the cave wall, over wooden poles on the mountain path and into the data center. Small green pulses run along it toward the data center.
-- **Light.** Outside is much darker than the HQ. The underground forge is the darkest: only the lava, the hearth, the torches, the crucible and the moulds light it. Light never burns the walls to white, and glows stay soft.
+- **Light.** Outside is much darker than the HQ. The underground forge is the darkest: only the lava, the hearth, the torches, the lamps on the catwalks and the production line light it. Light never burns the walls to white, and glows stay soft.
 
 ### Signs
 
@@ -256,7 +257,7 @@ The level runs from left to right: the back yard, the campus, the agent office, 
 
 ### The back yard
 
-- The dark yard behind the HQ: the back wall of an annex with the back door, a bare bulb and a lit window. It has crates of empty energy drink cans, a tower of pizza boxes, a blue recycling bin, hack week bunting, two cypresses and an iron fence.
+- The dark yard behind the HQ: the back wall of an annex with the back door, a bare bulb and a lit window. It has crates of empty energy drink cans, a tower of pizza boxes that hides a relic, a blue recycling bin, hack week bunting, two cypresses and an iron fence.
 - An old cemetery corner with crooked headstones and a cross is the graveyard of abandoned side projects.
 - A concrete wall with a lit arched gate leads onto the campus.
 - **The first Soul** hovers a few steps past the first sign, before any agent. It starts Daniel's dialogue. It is not a hidden cache, and it never comes back.
@@ -277,6 +278,8 @@ The level runs from left to right: the back yard, the campus, the agent office, 
 - **Scale.** An agent who walks is taller than an agent who sits at the same depth.
 - **The lights.** Most ceiling lights do not work well. Some burn steady and throw a cone of cold light. Some flicker off for a moment every few seconds. Some are dying and stutter on in short bursts. Some are broken, hang at an angle and drop sparks. The flicker is rare and slow, never a strobe. The back lamps are always dimmer than the front lamps.
 - **Props.** A "NONSTOP" neon with a letter that stutters, a small "PRS 9000" counter that never stops, a red "EXIT" sign over the door, a white front desk with stacks of pull requests, plants and a water cooler.
+- **The mezzanine.** Two steel catwalks hang over the desks. The high one has a PR Spammer, a Scraper and a hidden cache.
+- **The jammed lift.** A concrete lift shaft stands in the middle of the room. Its doors are stuck, warm light shows in the gap, and a red "OUT OF ORDER" flickers over it. Three punches force the doors open. It leads to the archive.
 - **Enemies.** Three Orchestrators stand among the desks and conduct the agents.
 - **Jumps.** The long front desk, and the filing cabinets that lead to a high shelf with a hidden cache.
 
@@ -289,16 +292,38 @@ The level runs from left to right: the back yard, the campus, the agent office, 
   - On a ladder the player sees Daniel from the back. His arms and legs change sides at each rung. Nothing can hurt him, and the player cannot move him.
 - **The vent.** The way up is the raised server cabinet, then the flat top of the junction box, then a double jump onto the cable tray. At the right end of the tray, a small metal vent sits in the end wall. The only clue is a soft "z Z z" that drifts out of it. Three punches break the grille, and it stays open. Patak sleeps inside (see [Patak the cat](#patak-the-cat)).
 
+### The archive
+
+- The secret room behind the jammed lift: the place for everything that is deprecated. Old shelves full of boxes, beige computers with amber text that still run, warm lamps and dust in the air.
+- Catwalks lead up and down to the far end, where a relic lies on the last one. Two Autocompleters and two Scrapers guard it.
+
 ### The underground forge
 
 - A cave of dark rock with a low ceiling, a lit rim and stalactites. Here The Forge makes AI from a lava-like slop.
+- **The production line.** Behind rock arches the cave opens into a huge factory. Four terraces go back into the haze. Each one is smaller, dimmer and slower to scroll than the one in front. All of them are busy, and from left to right they tell how an agent is made:
+  1. **Lava.** Pots on chains pour molten slop into basins, and workers stir it.
+  2. **Moulds.** Workers smash glowing moulds in the shape of agents with sledgehammers. Sparks fly.
+  3. **Water.** Unfinished agents float in tall glass tanks, with bubbles. Workers check them.
+  4. **Assembly.** Robot arms weld them and give them a suit, a tie and green eyes.
+  5. **The march.** Finished agents walk away in lines, all in step.
+- **The gate.** Far in the back, a causeway climbs to a black gate with one cold light. A line of tiny agents walks in and never comes out. Nobody says where it leads.
+- The colour goes with the line: red and orange at the lava, teal at the tanks, cold blue at the march.
+- The workers and agents in the back are scenery. They never fight, and they are dimmer than anything that does.
 - **The smithy.** Near the shaft, two forge workers in hoodies, leather aprons and goggles. One hammers a glowing bar on an anvil with sparks. The other pumps a bellows, and the coals in the brick hearth flare up. They are scenery.
 - **The lava pit.** An iron block stands in the middle to jump on.
-- **The great hall.** The ceiling opens up to mountains inside the cave, against a red haze, with thin falls of lava. On the far wall, an iron crucible on chains pours molten slop into a row of moulds shaped like agents. The moulds glow and cool one after another.
+- **The great hall.** The ceiling opens up to mountains inside the cave, with thin falls of lava and the gate. Three routes cross it:
+  - **High.** Three catwalks over the lava, with two Scrapers, a Refactor Agent and two hidden caches.
+  - **Middle.** The lava lake and its slabs.
+  - **Low.** An iron door before the lake leads down to the quench hall, and a second one comes out behind the lake. Both doors work in both directions.
 - **The lava lake.** The floor of the hall: a short stretch, a small island with one hidden Soul, and a long stretch. Three slabs of cooled rock drift left and right and bob.
   - At its best moment, a plain jump crosses each gap.
   - A slab dips under Daniel, then slowly sinks while its cracks glow hotter. After about three seconds he falls in. When he leaves it or hops, it floats back up.
 - **The way out.** A low tunnel with wall torches leads to stone steps and the cave mouth.
+
+### The quench hall
+
+- A cold, teal hall under the lava lake, where the Raw Models wait for the water. Large tanks with sleeping agents stand along the wall under a thick pipe, and more terraces of tanks go back behind them.
+- The floor has three Raw Models. Two catwalks over it have a Scraper, a hidden cache and a tank with a coffee mug in it.
 
 ### The mountain path
 
@@ -338,8 +363,26 @@ They get harder along the level.
 | Orchestrator | office, one on the mountain path | nerd student | floor slam with a shockwave |
 | PR Spammer | server hall | magenta tie | fast flurry with both fists |
 | Refactor Agent | underground forge, mountain path | lighter suit, broad shoulders, orange tie | overhead hammer blow |
+| Raw Model | underground forge, quench hall | molten, no suit, head on fire | slow, long hammer blow and a meltdown |
+| Scraper | high routes, side rooms, mountain path | small flying drone with one eye | dive |
 
-PR Spammers and Orchestrators do not materialize. They already stand at their posts, turn on Daniel with a low rising hum, and stand still again when they lose him.
+PR Spammers, Orchestrators and Raw Models do not materialize. They already stand at their posts, turn on Daniel with a low rising hum, and stand still again when they lose him.
+
+### The Raw Model
+
+- An agent that left the mould too early: a dark crust with glowing cracks, and a head that burns.
+- It is slow and has four health.
+- **Never stomp it.** The burning head costs Daniel one heart and throws him off. Punch it.
+- **The meltdown.** When it dies, it leaves a puddle that blinks faster and faster inside a ring. After 0.8 seconds it explodes. The explosion hurts everything in the ring: Daniel for one heart, other enemies for three damage.
+- Patak never sits on its face.
+
+### The Scraper
+
+- A small steel drone with two rotors, claws and one eye. It sleeps in the air with a dark eye. It has two health.
+- It hovers over Daniel, to one side. Its eye goes red, it shakes for half a second, then it dives at the place where he stands. A dash goes through it.
+- After a dive it hangs low with a yellow eye for almost a second: that is the time to hit it. **One stomp destroys it.**
+- It is always alone: it never brings a second one, also not in Game+.
+- It never flies through a ceiling or a wall. A catwalk or a block stops its dive.
 
 ### The disguised agent
 
@@ -413,16 +456,34 @@ A swarm of agents jumps in over both gates, already awake. It starts about one s
 - If Daniel dies, the horde starts again from wave 1 when he comes back into the arena.
 - When the last one falls, Daniel raises the sword and the gates open.
 
+## Routes, secrets and relics
+
+- **More than one way.** The office, the great hall and both side rooms have more than one level, and each level has its own enemies. The floor is always enough to finish the game. The other routes are harder and pay in Souls and relics.
+- **Fair routes.** A plain jump is enough for every catwalk, without the double jump. A catwalk keeps enough room under the ceiling for a full jump.
+- **Catwalks.** Light steel with yellow ends, a small warm lamp and thin hangers. They look the same everywhere. Daniel can jump up through them.
+- **Break it.** Three hits break a suspicious thing. It jolts at each hit. Each one has a small clue: a glint in the pizza boxes, light in the lift doors, a mug in a tank. No message explains it.
+- What Daniel broke stays broken, also after a death.
+
+### Relics
+
+There are three. Each one floats in a gold glow and helps for the rest of the game, also after a death and in Game+.
+
+| Relic | Where | Effect |
+| --- | --- | --- |
+| Rubber Duck | back yard, in the tower of pizza boxes | one more heal |
+| Old Keyboard | archive, on the last catwalk | the Nitro meter needs two Souls less |
+| Coffee Mug | quench hall, in the tank on the high catwalk | one more heart |
+
 ## Game+
 
 After the ending, "Game+ 1" on the end screen starts the game again with harder enemies. Each ending opens the next number, without a limit.
 
-- **What Daniel keeps.** The Edge, E-Daniel, Patak or the battle cat, his upgrades and his Souls. The terminals, the hidden Souls, the trapdoor and the stats start again. The game does not save: a reload of the page starts from zero.
+- **What Daniel keeps.** The Edge, E-Daniel, Patak or the battle cat, his upgrades, his relics and his Souls. The terminals, the hidden Souls, the trapdoor, the things he broke and the stats start again. The game does not save: a reload of the page starts from zero.
 - **The entrance.** Patak waits in the yard. The narration says: "A new pull request opened. Then nine thousand more. Daniel picks up The Edge. Again."
 - **No old talk.** The first Soul and the disguised student do not come back. An Autocompleter waits in the place of the student.
 - **Terminals.** Daniel lights them with a slash of the sword.
 - **The boss.** It drops no sword, because Daniel has it. The horde comes about one and a half seconds after its death. If Patak is with Daniel and is not the battle cat yet, the transformation scene plays first.
-- **A few more enemies.** Each agent of the level brings one more agent. The number is the same in every Game+. This also happens on the campus. An Orchestrator brings Autocompleters. An agent gets no company where four agents already stand close together, so the frame rate stays smooth. The difficulty comes from stronger agents, not from bigger crowds.
+- **A few more enemies.** Each agent of the level, but not a Scraper, brings one more agent. The number is the same in every Game+. This also happens on the campus. An Orchestrator brings Autocompleters. An agent gets no company where four agents already stand close together, so the frame rate stays smooth. The difficulty comes from stronger agents, not from bigger crowds.
 - **A bigger horde, up to a limit.** Each wave has two more agents in Game+ 1 and four more from Game+ 2 on. The number that fights at the same time stays the same.
 - **Stronger enemies.** After the limits, the enemies only get stronger:
 
@@ -500,6 +561,7 @@ These are the only messages in the play:
 | The "Press E" key cap | near each spot where E works |
 | "Press Enter to continue" | under the dialogue box, until the first Enter |
 | "Hurt? Press Q to heal." | after each hit, until the first heal |
+| "Rubber Duck. One more heal." / "Old Keyboard. Nitro fills faster." / "Coffee Mug. One more heart." | when Daniel takes a relic |
 | "Your Souls wait where you fell." | once in a game, after the first death that drops Souls |
 | "N Souls recovered." / "N Souls lost forever." | after a recovery or a second death |
 
@@ -526,7 +588,7 @@ These are the only messages in the play:
 
 **The disguised agent:**
 
-1. Student: "Wait... Daniel Roe? From Nuxt?"
+1. Student: "Wait... Daniel? From Nuxt?"
 2. Daniel: "That's me. Still coding?"
 3. Student: "Yes, did you see my PR?"
 4. Daniel: "The 4,000-line one?"
@@ -579,6 +641,8 @@ Daniel says nothing else. He has no catchphrases for pickups, terminals, Nitro, 
 - **A terminal** lights up with a soft thump and a low hum under a soft organ chord. It is small and never bigger than the music. A rest and a purchase play a short, soft two-note blip.
 - **Agents** warn with a low, wobbly buzz before a lunge, and wake at their posts with a low rising hum.
 - **The recovery** is a low boom under an organ chord, a climbing arpeggio, and a bell when the Souls hit Daniel.
+- **Secrets.** A relic plays a soft organ chord and a low bell, and the duck squeaks first. Boxes tumble, glass shatters and an iron door creaks and clanks.
+- **The new enemies.** A Scraper hums when it wakes and buzzes down in a dive. A meltdown hisses up, then booms.
 - **The place.** A quiet anvil clink that gets louder near the smiths, a sizzle in the lava, a stone thud on a slab, a click on each ladder rung, a creak and a clank for the trapdoor, and a strain on each tug at the plug. The eruption boom stays low in the mix.
 
 ## Camera and look

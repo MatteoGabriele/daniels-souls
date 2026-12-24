@@ -2,6 +2,7 @@ import { sounds } from './audio/sounds'
 import { damageEnemy, hurtPlayer } from './combat'
 import type { Enemy } from './entities'
 import type { HeldActions } from './input'
+import { isRaw } from './agentModels'
 import { isAwake } from './agent'
 import { punchDamage } from './state'
 import { burst, type World } from './world'
@@ -25,7 +26,7 @@ export function checkHeadStomp(world: World, held: HeldActions, previousY: numbe
   const enemy = world.enemies.find((candidate) => landsOnHead(world, candidate, previousY))
   if (!enemy) return
   player.y = enemy.y - enemy.height
-  if (enemy.stompGuard > 0) {
+  if (enemy.stompGuard > 0 || isRaw(enemy.model)) {
     burnOff(world, enemy)
     return
   }

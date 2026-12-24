@@ -9,7 +9,14 @@ import { drawSlabs } from './art/slabs'
 import { drawTrapdoor } from './art/trapdoor'
 import { drawCablePulses } from './art/cableRoute'
 import { drawServerLights } from './art/serverHall'
-import { drawForgeDepths } from './art/underforge'
+import { drawTorches } from './art/underforge'
+import { bakeFoundry, drawFoundry, type FoundryDepth } from './art/foundry/depth'
+import { drawArchiveLife } from './art/archive'
+import { drawBreakables } from './art/breakables'
+import { drawCatwalkLamps } from './art/catwalk'
+import { drawQuenchTanks } from './art/quenchHall'
+import { drawMeltdown } from './art/rawModel'
+import { drawRelics } from './art/relics'
 import { drawClimbingDaniel } from './art/climb'
 import { drawSinkingDaniel } from './art/sinking'
 import { drawLava } from './art/lava'
@@ -63,11 +70,12 @@ export interface Scenery {
   coast: HTMLCanvasElement
   world: HTMLCanvasElement
   office: OfficeDepth
+  foundry: FoundryDepth[]
   warcat: WarcatFrames
 }
 
 export function bakeScenery(): Scenery {
-  return { sky: bakeSky(), volcano: bakeVolcano(), coast: bakeCoast(), world: bakeWorld(), office: bakeOfficeDepth(), warcat: bakeWarcat() }
+  return { sky: bakeSky(), volcano: bakeVolcano(), coast: bakeCoast(), world: bakeWorld(), office: bakeOfficeDepth(), foundry: bakeFoundry(), warcat: bakeWarcat() }
 }
 
 export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View): void {
@@ -75,9 +83,10 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   drawBackdrop(ctx, scenery, view, world)
   ctx.translate(-view.x, -view.y)
   drawOfficeDepth(ctx, scenery.office, view.x, world.clock)
+  drawFoundry(ctx, scenery.foundry, view.x, world.clock)
   ctx.drawImage(scenery.world, view.x, view.y, VIEW_WIDTH, VIEW_HEIGHT, view.x, view.y, VIEW_WIDTH, VIEW_HEIGHT)
   const unplug = world.unplug === null ? null : unplugPose(world.unplug, world.save.hasSword)
-  drawSignsAndLights(ctx, world, unplug)
+  drawSignsAndLights(ctx, world, unplug, view)
   drawGates(ctx, world)
   drawTrapdoor(ctx, world.save.trapdoorOpen)
   drawCablePulses(ctx, world.clock, view.x)
@@ -89,6 +98,7 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
     if (particle.floor !== null) fillRect(ctx, particle.color, particle.x, particle.y - particle.size + 1, particle.size, particle.size)
   }
   for (const essence of world.essences) drawEssence(ctx, essence)
+  drawRelics(ctx, world)
   drawVent(ctx, world.vent, world.save.ventOpen, world.save.hasCat, world.clock)
   const visibleEnemies = world.enemies.filter((enemy) => enemy.x > view.x - OFFSCREEN_MARGIN && enemy.x < view.x + VIEW_WIDTH + OFFSCREEN_MARGIN)
   for (const enemy of visibleEnemies) drawEnemy(ctx, enemy, world.clock)
@@ -111,6 +121,7 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
     drawScanner(ctx, world.player, world.clock)
     drawScanBeam(ctx, world.player, world.disguise)
   }
+  for (const meltdown of world.meltdowns) drawMeltdown(ctx, meltdown)
   for (const shot of world.shots) drawShot(ctx, shot)
   for (const wave of world.waves) drawShockwave(ctx, wave, world.clock)
   for (const enemy of visibleEnemies) drawWarningGlow(ctx, enemy)
@@ -184,12 +195,16 @@ function drawBackdrop(ctx: Ctx, scenery: Scenery, view: View, world: World): voi
   }
 }
 
-function drawSignsAndLights(ctx: Ctx, world: World, unplug: UnplugPose | null): void {
+function drawSignsAndLights(ctx: Ctx, world: World, unplug: UnplugPose | null, view: View): void {
   const clock = world.clock
   drawForgeSign(ctx, clock)
   drawOfficeLife(ctx, clock)
   drawServerLights(ctx, clock)
-  drawForgeDepths(ctx, clock)
+  drawTorches(ctx, clock)
+  drawArchiveLife(ctx, clock, view.x)
+  drawQuenchTanks(ctx, clock, view.x)
+  drawCatwalkLamps(ctx, view.x)
+  drawBreakables(ctx, world)
   drawForgeLife(ctx, clock)
   drawDataCenterLights(ctx, clock, world.unplug, unplug?.plug ?? PLUGGED)
   const reading = signNear(world.player)

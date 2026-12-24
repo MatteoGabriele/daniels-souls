@@ -6,7 +6,11 @@ import { CEILING_Y } from './headquarters'
 import { LAVA_SPANS } from './lava'
 import { CAMPUS_LAMPS, lampHeadY } from './lamps'
 import { STEADY_LIGHTS } from './officeLights'
-import { FORGE_TORCHES, MOULDS } from './underforge'
+import { ARCHIVE_LAMPS } from './archive'
+import { CATWALK_LAMPS } from './catwalk'
+import { QUENCH_TANKS } from './quenchHall'
+import { DOORWAYS } from '../doorways'
+import { FORGE_TORCHES } from './underforge'
 import { GATE_X } from './yard'
 
 interface Light {
@@ -48,7 +52,10 @@ const LIGHTS: Light[] = [
   { x: SERVER_HALL_COL * TILE + 260, y: 110, radius: 110, strength: 0.14, tint: [0, 30, 24] },
   { x: (HEARTH.left + HEARTH.right) / 2, y: HEARTH.top - 6, radius: 64, strength: 0.34, tint: [60, 24, 0] },
   ...FORGE_TORCHES.map((torch): Light => ({ x: torch.x, y: torch.y - 6, radius: 44, strength: 0.26, tint: [56, 22, 0] })),
-  ...MOULDS.map((x): Light => ({ x, y: 100, radius: 30, strength: 0.18, tint: [60, 20, 0] })),
+  ...CATWALK_LAMPS.map(({ x, y }): Light => ({ x, y, radius: 34, strength: 0.42, tint: [26, 16, 4] })),
+  ...ARCHIVE_LAMPS.map((x): Light => ({ x, y: 90, radius: 84, strength: 0.3, tint: [44, 26, 6] })),
+  ...QUENCH_TANKS.map((x): Light => ({ x, y: 120, radius: 70, strength: 0.26, tint: [0, 34, 38] })),
+  ...DOORWAYS.map(({ x, y }): Light => ({ x, y: y - 14, radius: 34, strength: 0.28, tint: [10, 20, 22] })),
   ...LAVA_SPANS.map((span): Light => ({ x: (span.left + span.right) / 2, y: LAVA_Y, radius: 30 + span.right - span.left, strength: 0.32, tint: [64, 20, 0] })),
   { x: DC_CENTER, y: DISPLAY.y + 12, radius: 100, strength: 0.16, tint: [0, 24, 44] },
   { x: DC_CENTER, y: 120, radius: 240, strength: 0.12, tint: [0, 14, 36] },

@@ -1,6 +1,5 @@
 import { sounds } from './audio/sounds'
-import { cameraRange } from './camera'
-import { VIEW_WIDTH } from './constants'
+import { centerCamera } from './camera'
 import { hatchLadder, shaftLadder, type Point } from './level'
 import type { World } from './world'
 
@@ -82,8 +81,7 @@ function darken(world: World, climb: Climb): void {
   const player = world.player
   player.x = climb.down ? shaftLadder.x : hatchLadder.x
   player.y = climb.down ? SHAFT_TOP : hatchLadder.y + HATCH_DEPTH
-  const [min, max] = cameraRange(player.x)
-  world.cameraX = Math.max(min, Math.min(max, player.x - VIEW_WIDTH * 0.4))
+  centerCamera(world)
   climb.stage = 'arrive'
   climb.time = 0
 }

@@ -11,14 +11,17 @@ import type { Rise } from './rise'
 import type { Sink } from './sink'
 import type { HeroScene } from './heroScene'
 import type { Climb } from './climb'
+import { createCracks, type BreakableId, type Crack } from './breakables'
+import type { Crossing } from './doorways'
+import type { Meltdown } from './meltdown'
 import { createVentState, type VentState } from './vent'
 import { createCat, type Cat } from './cat'
 import { rollAgents } from './spawns'
 import { isBarrier } from './barriers'
-import { firstSoul, floorY, startSpot, terminals, soulCaches, type Point } from './level'
+import { firstSoul, standY, startSpot, terminals, soulCaches, type Point } from './level'
 import type { Blocked } from './physics'
 import { createSlabs, type LavaSlab } from './slabs'
-import { maxHealth, type SaveState } from './state'
+import { maxHealth, maxHotfixes, type SaveState } from './state'
 
 export interface World {
   save: SaveState
@@ -42,6 +45,9 @@ export interface World {
   monologue: Monologue | null
   disguise: Disguise | null
   vent: VentState
+  cracks: Record<BreakableId, Crack>
+  crossing: Crossing | null
+  meltdowns: Meltdown[]
   cat: Cat | null
   unplug: number | null
   heroScene: HeroScene | null
@@ -60,8 +66,8 @@ export interface World {
 
 export function createWorld(save: SaveState, hud: HudState): World {
   const world: World = {
-    save, hud, player: createPlayer({ x: 0, y: 0 }, maxHealth(save)), enemies: [], smokes: [], essences: [],
-    particles: [], waves: [], dents: [], floaters: [], shots: [], blast: null, horde: null, rise: null, sink: null, climb: null, recovery: null, terminalFx: null, monologue: null, disguise: null, vent: createVentState(), cat: null, unplug: null, heroScene: null, aftermath: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
+    save, hud, player: createPlayer({ x: 0, y: 0 }, maxHealth(save), maxHotfixes(save)), enemies: [], smokes: [], essences: [],
+    particles: [], waves: [], dents: [], floaters: [], shots: [], blast: null, horde: null, rise: null, sink: null, climb: null, recovery: null, terminalFx: null, monologue: null, disguise: null, vent: createVentState(), cracks: createCracks(), crossing: null, meltdowns: [], cat: null, unplug: null, heroScene: null, aftermath: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
     clock: 0, timers: { toast: 0, bubble: 0, bossBubble: 0 },
   }
   world.blocked = (col, row) => isBarrier(world, col, row)
@@ -70,7 +76,7 @@ export function createWorld(save: SaveState, hud: HudState): World {
 }
 
 export function resetLevel(world: World): void {
-  world.player = createPlayer(respawnSpot(world.save), maxHealth(world.save))
+  world.player = createPlayer(respawnSpot(world.save), maxHealth(world.save), maxHotfixes(world.save))
   world.disguise = createDisguise(world.save)
   world.enemies = rollAgents(world.disguise !== null, world.save.cycle)
   world.essences = createCacheEssences(world.save)
@@ -88,6 +94,9 @@ export function resetLevel(world: World): void {
   world.gatesClosed = false
   world.climb = null
   world.vent = createVentState()
+  world.cracks = createCracks()
+  world.crossing = null
+  world.meltdowns = []
   world.cat = world.save.hasCat ? createCat(world.player) : null
   world.fade = 0
   const [min, max] = cameraRange(world.player.x)
@@ -105,7 +114,7 @@ function createCacheEssences(save: SaveState): Essence[] {
   return soulCaches.flatMap((cache) =>
     Array.from({ length: cache.count }, (_, i) => ({
       x: cache.col * TILE + 4 + i * 8,
-      y: floorY(cache.col),
+      y: standY(cache.col, cache.row),
       vy: 0,
       onGround: true,
       age: 1,

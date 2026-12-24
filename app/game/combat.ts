@@ -8,7 +8,9 @@ import { arena } from './level'
 import { attackProgress, attackStyle } from './attacks'
 import { boxOf, overlaps, type Box } from './physics'
 import { isAwake } from './agent'
-import { isOrchestrator } from './agentModels'
+import { strikeBreakables } from './breakables'
+import { startMeltdown } from './meltdown'
+import { isOrchestrator, isRaw } from './agentModels'
 import { cutShots } from './shots'
 import { splatter } from './splatter'
 import { damageTaken, encoreGoal, punchDamage } from './state'
@@ -70,6 +72,7 @@ function strike(world: World, attack: Attack): void {
   const hitbox = attackStyle(world.save).box(world.player)
   strikeEnemies(world, attack, hitbox)
   strikeVent(world, attack, hitbox)
+  strikeBreakables(world, attack, hitbox)
   if (world.save.hasSword) cutShots(world, hitbox)
 }
 
@@ -124,6 +127,7 @@ function defeatEnemy(world: World, enemy: Enemy, direction: number): void {
     x: enemy.x, y: enemy.y, time: 0, souls: big ? 8 : isOrchestrator(enemy.model) ? ORCHESTRATOR_SOULS : 1,
     puffs: Array.from({ length: big ? 26 : 14 }, () => ({ angle: Math.random() * Math.PI * 2, radius: 4 + Math.random() * (big ? 16 : 9), size: 2 + Math.random() * 2 })),
   })
+  if (isRaw(enemy.model)) startMeltdown(world, enemy)
   if (big) bossDefeated(world, enemy)
 }
 

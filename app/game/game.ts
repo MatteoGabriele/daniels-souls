@@ -32,6 +32,9 @@ import { rideSlabs, updateSlabs } from './slabs'
 import { openTrapdoor } from './trapdoor'
 import { isClimbing, startClimb, stepOntoHatch, updateClimb } from './climb'
 import { isLightingTerminal, updateTerminalFx } from './terminal'
+import { enterDoorway, isCrossing, updateCrossing } from './doorways'
+import { updateMeltdowns } from './meltdown'
+import { collectRelics, RELICS } from './relics'
 import { updateRecovery } from './recovery'
 import { isRising, skipRise, startRise, updateRise } from './rise'
 import { updateSink } from './sink'
@@ -124,6 +127,11 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
       if (world.player.dead) die()
       return
     }
+    if (isCrossing(world)) {
+      updateCrossing(world, dt)
+      updateEffects(world, dt)
+      return
+    }
     updateClimb(world, dt)
     if (isClimbing(world)) {
       updateSlabs(world, dt)
@@ -147,6 +155,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     updateAttack(world, dt)
     checkHazards(world)
     collectSouls(world)
+    collectRelics(world)
     updateRecovery(world, dt)
     updateSwordDrop(world, dt)
     updateInteractions(world)
@@ -159,6 +168,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     updateCat(world, dt)
     updateBlast(world, dt)
     updateShockwaveHits(world)
+    updateMeltdowns(world, dt)
     updateShots(world, dt)
     updateEffects(world, dt)
     if (world.player.dead) die()
@@ -243,7 +253,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
   function finish(): void {
     const save = world.save
     const hidden = soulCaches.reduce((total, cache) => total + cache.count, 0)
-    hud.endStats = `Agents stopped: ${save.kills} · Souls: ${save.souls} · Hidden Souls found: ${save.foundSouls.length}/${hidden} · Lost forever: ${save.lostForever}`
+    hud.endStats = `Agents stopped: ${save.kills} · Souls: ${save.souls} · Hidden Souls found: ${save.foundSouls.length}/${hidden} · Relics: ${save.relics.length}/${RELICS.length} · Lost forever: ${save.lostForever}`
     hud.mode = 'end'
     setMusicSection('organ')
   }
@@ -257,7 +267,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     }
     if (hud.cinematic) return
     held.add(action)
-    if (hud.mode !== 'play' || world.player.dead || world.sink || world.unplug !== null || isRising(world) || isLightingTerminal(world) || isClimbing(world)) return
+    if (hud.mode !== 'play' || world.player.dead || world.sink || world.unplug !== null || isRising(world) || isLightingTerminal(world) || isClimbing(world) || isCrossing(world)) return
     const player = world.player
     if (isHoldingDaniel(world)) return
     if (action === 'jump') player.jumpBuffer = 0.12
@@ -279,22 +289,23 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     if (place === 'hatch') startClimb(world, true)
     if (place === 'ladder') startClimb(world, false)
     if (place === 'cat') wakeCat(world)
+    if (place === 'door') enterDoorway(world)
   }
 
   function devSkip(direction: number): void {
-    if (hud.mode !== 'play' || hud.cinematic || world.sink || world.gatesClosed || world.monologue || world.unplug !== null || isRising(world)) return
+    if (hud.mode !== 'play' || hud.cinematic || world.sink || world.gatesClosed || world.monologue || world.unplug !== null || isRising(world) || isCrossing(world)) return
     held.clear()
     skipToStation(world, direction)
   }
 
   function devGrant(gift: DevGift): void {
-    if (hud.mode !== 'play' || hud.cinematic || world.player.dead || world.sink || world.monologue || world.heroScene || world.unplug !== null || isRising(world) || isLightingTerminal(world) || isClimbing(world) || isHoldingDaniel(world)) return
+    if (hud.mode !== 'play' || hud.cinematic || world.player.dead || world.sink || world.monologue || world.heroScene || world.unplug !== null || isRising(world) || isLightingTerminal(world) || isClimbing(world) || isCrossing(world) || isHoldingDaniel(world)) return
     grantGift(world, gift)
   }
 
   function pointerPunch(screenX: number): void {
     if (hud.mode !== 'play') return
-    if (hud.cinematic || world.sink || world.unplug !== null || isRising(world) || isClimbing(world)) return
+    if (hud.cinematic || world.sink || world.unplug !== null || isRising(world) || isClimbing(world) || isCrossing(world)) return
     if (world.monologue || isHoldingDaniel(world)) return
     const player = world.player
     if (player.attack) {

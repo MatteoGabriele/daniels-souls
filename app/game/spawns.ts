@@ -1,9 +1,10 @@
-import { isOrchestrator } from './agentModels'
+import { isOrchestrator, isScraper } from './agentModels'
 import { CROWD_LIMIT } from './difficulty'
 import { DISGUISE_COL } from './disguise'
 import { createAgent, type Enemy } from './entities'
 import { agentSpawns, floorY, HQ_DOOR_COL, terminals, type AgentSpawn } from './level'
 import { TILE } from './constants'
+import { isOneWay } from './physics'
 
 const BUDDY_CHANCE = 0.4
 const NEAR_OFFSETS = [2, -2, 3, -3]
@@ -18,13 +19,14 @@ export function rollAgents(disguised: boolean, cycle: number): Enemy[] {
 }
 
 function addBuddies(placed: AgentSpawn[], spawn: AgentSpawn, cycle: number): void {
+  if (isScraper(spawn.model)) return
   if (cycle === 0 && (spawn.col <= HQ_DOOR_COL || isOrchestrator(spawn.model))) return
   const model = isOrchestrator(spawn.model) ? 'autocompleter' : spawn.model
   if (cycle === 0 && Math.random() >= BUDDY_CHANCE) return
   for (const offset of buddyOffsets(cycle)) {
     const col = spawn.col + offset
-    if (!fitsBuddy(placed, spawn.col, col) || crowdAt(placed, col) >= CROWD_LIMIT) continue
-    placed.push({ col, model })
+    if (!fitsBuddy(placed, spawn, col) || crowdAt(placed, col) >= CROWD_LIMIT) continue
+    placed.push({ col, row: spawn.row, model })
     return
   }
 }
@@ -37,9 +39,13 @@ function buddyOffsets(cycle: number): number[] {
 
 const crowdAt = (placed: AgentSpawn[], col: number) => placed.filter((spawn) => Math.abs(spawn.col - col) <= CROWD_RADIUS).length
 
-function fitsBuddy(placed: AgentSpawn[], home: number, col: number): boolean {
-  const step = Math.sign(col - home)
-  for (let c = home + step; c !== col + step; c += step) if (floorY(c) !== floorY(home)) return false
+function isLevelWith(home: AgentSpawn, col: number): boolean {
+  return home.row === undefined ? floorY(col) === floorY(home.col) : isOneWay(col, home.row)
+}
+
+function fitsBuddy(placed: AgentSpawn[], home: AgentSpawn, col: number): boolean {
+  const step = Math.sign(col - home.col)
+  for (let c = home.col + step; c !== col + step; c += step) if (!isLevelWith(home, c)) return false
   if (placed.some((spawn) => spawn.col === col)) return false
   return terminals.every((terminal) => Math.abs(terminal.x - col * TILE) > TERMINAL_MARGIN * TILE)
 }

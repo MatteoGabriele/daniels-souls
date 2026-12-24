@@ -1,7 +1,7 @@
 import type { AgentModel } from './agentModels'
-import { COLS, ROWS, TILE, WORLD_HEIGHT } from './constants'
+import { COLS, MAIN_COLS, ROWS, TILE, WORLD_HEIGHT } from './constants'
 
-export type Tile = '.' | '#' | '=' | '-' | '*'
+export type Tile = '.' | '#' | '=' | '-' | '~' | '*'
 
 export interface Point {
   x: number
@@ -15,11 +15,13 @@ export interface Sign extends Point {
 export interface SoulCache {
   id: number
   col: number
+  row?: number
   count: number
 }
 
 export interface AgentSpawn {
   col: number
+  row?: number
   model: AgentModel
 }
 
@@ -58,6 +60,10 @@ function tray(from: number, to: number, row: number): void {
   for (let col = from; col <= to; col++) setTile(col, row, '-')
 }
 
+function catwalk(from: number, to: number, row: number): void {
+  for (let col = from; col <= to; col++) setTile(col, row, '~')
+}
+
 function lava(from: number, to: number): void {
   for (let col = from; col <= to; col++) {
     for (let row = ROWS - 2; row < ROWS; row++) setTile(col, row, '*')
@@ -72,6 +78,8 @@ export const CAVE_MOUTH_COL = 177
 export const HALL_WALL_COL = 118
 export const TRAY_ROW = 4
 export const JUNCTION_COL = 104
+export const ARCHIVE = { left: MAIN_COLS, right: 290 }
+export const QUENCH = { left: 291, right: COLS - 1 }
 
 ground(0, 0, 12)
 ground(0, 39, 2)
@@ -113,6 +121,32 @@ ground(197, 203, 2)
 ground(204, 254, 2)
 ground(254, 254, 12)
 
+catwalk(57, 59, 7)
+catwalk(61, 71, 5)
+
+catwalk(142, 143, 8)
+catwalk(145, 149, 6)
+catwalk(152, 156, 6)
+catwalk(159, 163, 6)
+
+for (const room of [ARCHIVE, QUENCH]) {
+  ground(room.left, room.right, 2)
+  ceiling(room.left, room.right, 2)
+  wall(room.left, 0, ROWS - 1)
+  wall(room.right, 0, ROWS - 1)
+}
+
+catwalk(262, 266, 7)
+catwalk(268, 273, 4)
+catwalk(275, 278, 7)
+ground(281, 282, 4)
+catwalk(284, 288, 5)
+
+ground(299, 301, 4)
+catwalk(303, 308, 7)
+catwalk(311, 319, 5)
+ground(323, 325, 3)
+
 export function tileAt(col: number, row: number): Tile {
   return grid[row]?.[col] ?? '.'
 }
@@ -126,6 +160,8 @@ export function floorY(col: number): number {
   return WORLD_HEIGHT
 }
 
+export const standY = (col: number, row?: number) => (row === undefined ? floorY(col) : row * TILE)
+
 const atColumn = (col: number): Point => ({ x: col * TILE + 8, y: floorY(col) })
 
 export const terminals: Point[] = [19, 89, 123, 201].map(atColumn)
@@ -134,14 +170,20 @@ export const startSpot: Point = atColumn(7)
 
 export const firstSoul: Point = atColumn(13)
 
+const spawn = (model: AgentModel, col: number, row?: number): AgentSpawn => ({ model, col, row })
+
 export const agentSpawns: AgentSpawn[] = [
-  [28, 'autocompleter'], [37, 'autocompleter'],
-  [53, 'orchestrator'], [70, 'orchestrator'], [84, 'orchestrator'],
-  [98, 'spammer'], [107, 'spammer'], [110, 'spammer'],
-  [129, 'refactorer'], [139, 'refactorer'], [144, 'refactorer'],
-  [165, 'refactorer'], [167, 'refactorer'], [170, 'refactorer'],
-  [180, 'orchestrator'], [183, 'refactorer'], [192, 'refactorer'], [197, 'refactorer'],
-].map(([col, model]) => ({ col: Number(col), model: model as AgentModel }))
+  spawn('autocompleter', 28), spawn('autocompleter', 37),
+  spawn('orchestrator', 53), spawn('orchestrator', 70), spawn('orchestrator', 84),
+  spawn('scraper', 64, 4), spawn('spammer', 69, 5),
+  spawn('spammer', 98), spawn('spammer', 107), spawn('spammer', 110),
+  spawn('refactorer', 129), spawn('raw', 139), spawn('raw', 145),
+  spawn('scraper', 147, 4), spawn('scraper', 158, 4), spawn('refactorer', 162, 6),
+  spawn('refactorer', 168), spawn('raw', 171),
+  spawn('orchestrator', 180), spawn('refactorer', 183), spawn('scraper', 187, 6), spawn('refactorer', 192), spawn('refactorer', 197),
+  spawn('autocompleter', 266), spawn('scraper', 270, 3), spawn('autocompleter', 278), spawn('scraper', 283, 5),
+  spawn('raw', 305), spawn('scraper', 309, 5), spawn('raw', 313), spawn('raw', 321),
+]
 
 export const LAVA_Y = (ROWS - 2) * TILE + 8
 
@@ -177,9 +219,13 @@ export const lavaSlabs: SlabPath[] = [
   { center: 2558, amplitude: 12, width: 28, speed: 1.3, phase: 0 },
 ]
 
-export const soulCaches: SoulCache[] = [[34, 2], [79, 2], [152, 1], [189, 2], [190, 2], [191, 2]].map(
-  ([col = 0, count = 1], id) => ({ id, col, count }),
-)
+const HIDDEN_SOULS: Omit<SoulCache, 'id'>[] = [
+  { col: 34, count: 2 }, { col: 79, count: 2 }, { col: 152, row: 10, count: 1 }, { col: 189, count: 2 }, { col: 190, count: 2 }, { col: 191, count: 2 },
+  { col: 71, row: 5, count: 2 }, { col: 154, row: 6, count: 2 }, { col: 163, row: 6, count: 2 },
+  { col: 272, row: 4, count: 2 }, { col: 277, row: 7, count: 1 }, { col: 307, row: 7, count: 2 }, { col: 324, count: 1 },
+]
+
+export const soulCaches: SoulCache[] = HIDDEN_SOULS.map((cache, id) => ({ ...cache, id }))
 
 export const signs: Sign[] = ([
   [9, 'Walk with A / D or the arrows. Jump with Space.'],
@@ -203,6 +249,16 @@ export const shaftLadder: Point = { x: SHAFT_COL * TILE + 7, y: floorY(SHAFT_COL
 
 export const UNDERGROUND_X = (SHAFT_COL - 1) * TILE
 
+const CAMERA_ZONES: Span[] = [
+  { left: 0, right: UNDERGROUND_X },
+  { left: UNDERGROUND_X, right: MAIN_COLS * TILE },
+  ...[ARCHIVE, QUENCH].map((room) => ({ left: room.left * TILE, right: (room.right + 1) * TILE })),
+]
+
+export function zoneAt(x: number): Span {
+  return CAMERA_ZONES.find((zone) => x < zone.right) ?? { left: 0, right: COLS * TILE }
+}
+
 export const arena = { left: 205, right: 233 }
 
 export const BOSS_X = (arena.left + 18) * TILE
@@ -215,10 +271,10 @@ export const YARD_END = 16 * TILE
 
 export const BACK_DOOR_X = 36
 
-export type Area = 'yard' | 'campus' | 'office' | 'servers' | 'forge' | 'peaks' | 'dataCenter'
+export type Area = 'yard' | 'campus' | 'office' | 'servers' | 'forge' | 'peaks' | 'dataCenter' | 'archive' | 'quench'
 
 const areaStarts: [Area, number][] = [
-  ['yard', 0], ['campus', 16], ['office', HQ_DOOR_COL + 1], ['servers', SERVER_HALL_COL], ['forge', SHAFT_COL - 1], ['peaks', CAVE_MOUTH_COL], ['dataCenter', 204],
+  ['yard', 0], ['campus', 16], ['office', HQ_DOOR_COL + 1], ['servers', SERVER_HALL_COL], ['forge', SHAFT_COL - 1], ['peaks', CAVE_MOUTH_COL], ['dataCenter', 204], ['archive', ARCHIVE.left], ['quench', QUENCH.left],
 ]
 
 export function areaAt(x: number): Area {

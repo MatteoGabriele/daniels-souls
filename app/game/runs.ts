@@ -24,6 +24,7 @@ function nextCycle(save: SaveState): SaveState {
     hasHealed: save.hasHealed,
     heardStash: save.heardStash,
     unmaskedAgent: true,
+    relics: [...save.relics],
   }
 }
 

@@ -9,6 +9,10 @@ import { drawHeadquarters, drawSectionWall } from './headquarters'
 import { drawOffice, drawOfficeFurniture } from './office'
 import { drawServerHall, drawServerFurniture } from './serverHall'
 import { drawUnderforge } from './underforge'
+import { drawArchive } from './archive'
+import { drawCatwalk } from './catwalk'
+import { drawDoorFrames } from './doorways'
+import { drawQuenchHall } from './quenchHall'
 import { drawPeaks } from './peaks'
 import { drawDataCenter } from './dataCenter'
 import { drawCableRoute } from './cableRoute'
@@ -33,6 +37,8 @@ const STONES: Record<Area, Stone> = {
   forge: { fill: '#3e2c2e', shade: '#35262a', edge: '#22171a' },
   peaks: { fill: '#3a2e34', shade: '#32282e', edge: '#221a20' },
   dataCenter: { fill: '#2a2e38', shade: '#262a33', edge: '#1a1d24' },
+  archive: { fill: '#4a4440', shade: '#423c38', edge: '#2a2624' },
+  quench: { fill: '#2e424a', shade: '#283a42', edge: '#1a282e' },
 }
 
 export function bakeWorld(): HTMLCanvasElement {
@@ -45,7 +51,10 @@ export function bakeWorld(): HTMLCanvasElement {
   drawUnderforge(ctx)
   drawPeaks(ctx)
   drawDataCenter(ctx)
+  drawArchive(ctx)
+  drawQuenchHall(ctx)
   drawCableRoute(ctx)
+  drawDoorFrames(ctx)
   for (let row = 0; row < ROWS; row++) {
     for (let col = 0; col < COLS; col++) drawTile(ctx, col, row, random)
   }
@@ -73,6 +82,8 @@ function drawTile(ctx: Ctx, col: number, row: number, random: () => number): voi
     if (area === 'forge' || area === 'peaks') drawGrit(ctx, stone, x, y, random)
   } else if (tile === '=' && area !== 'servers') {
     drawPlatform(ctx, area, x, y)
+  } else if (tile === '~') {
+    drawCatwalk(ctx, col, row)
   }
 }
 
@@ -115,7 +126,7 @@ function drawSurface(ctx: Ctx, area: Area, col: number, x: number, y: number, ra
     fillRect(ctx, '#2e3444', x, y, TILE, 4)
     fillRect(ctx, '#4a5266', x, y, TILE, 1)
     for (let k = col % 2; k < TILE; k += 3) fillRect(ctx, '#262b38', x + k, y + 2, 1, 1)
-  } else if (area === 'servers' || area === 'dataCenter') {
+  } else if (area === 'servers' || area === 'dataCenter' || area === 'archive' || area === 'quench') {
     fillRect(ctx, '#5a606c', x, y, TILE, 4)
     fillRect(ctx, '#7a808c', x, y, TILE, 1)
     for (let k = 2; k < TILE; k += 4) fillRect(ctx, '#3a3e48', x + k, y + 2, 1, 1)

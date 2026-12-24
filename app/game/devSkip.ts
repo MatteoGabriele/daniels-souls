@@ -1,5 +1,5 @@
-import { cameraRange } from './camera'
-import { TILE, VIEW_WIDTH } from './constants'
+import { centerCamera } from './camera'
+import { TILE } from './constants'
 import { SHAFT_COL, terminals } from './level'
 import { showToast, type World } from './world'
 
@@ -23,7 +23,6 @@ export function skipToStation(world: World, direction: number): void {
   player.safeSpot = { ...station }
   world.climb = null
   world.fade = 0
-  const [min, max] = cameraRange(station.x)
-  world.cameraX = Math.max(min, Math.min(max, station.x - VIEW_WIDTH * 0.4))
+  centerCamera(world)
   showToast(world, `Dev skip: station ${index + 1}`, 1.2)
 }

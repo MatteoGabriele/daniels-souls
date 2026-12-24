@@ -4,7 +4,7 @@ import { TILE, WORLD_HEIGHT } from './constants'
 import { setState } from './enemies'
 import type { Enemy } from './entities'
 import { boxOf, overlaps, stepBody, type Box } from './physics'
-import { isOrchestrator, standsAtPost } from './agentModels'
+import { isOrchestrator, isRaw, standsAtPost } from './agentModels'
 import { pathClear, planMove } from './agentMoves'
 import { AGENT_SLAM, groundImpact } from './impact'
 import { stumble } from './agentBlind'
@@ -31,10 +31,11 @@ const PACE_TIME = 1.1
 const SLAM_WAVE_LIFE = 0.6
 const SLAM_WINDUP = 0.75
 const SLAM_STEP = 40
+const RAW = { speed: 34, windup: 0.6, lunge: 120 }
 
-const windupTime = (enemy: Enemy, pace: number) => (isOrchestrator(enemy.model) ? SLAM_WINDUP : enemy.hunting ? 0.35 : 0.45) / pace
-const lungeSpeed = (enemy: Enemy) => (isOrchestrator(enemy.model) ? SLAM_STEP : enemy.hunting ? 200 : 180)
-const chaseSpeed = (enemy: Enemy, pace: number) => (enemy.hunting ? 62 : 52) * pace
+const windupTime = (enemy: Enemy, pace: number) => (isOrchestrator(enemy.model) ? SLAM_WINDUP : isRaw(enemy.model) ? RAW.windup : enemy.hunting ? 0.35 : 0.45) / pace
+const lungeSpeed = (enemy: Enemy) => (isOrchestrator(enemy.model) ? SLAM_STEP : isRaw(enemy.model) ? RAW.lunge : enemy.hunting ? 200 : 180)
+const chaseSpeed = (enemy: Enemy, pace: number) => (isRaw(enemy.model) ? RAW.speed : enemy.hunting ? 62 : 52) * pace
 
 export const isAwake = (enemy: Enemy) => enemy.state !== 'dormant' && enemy.state !== 'rise'
 

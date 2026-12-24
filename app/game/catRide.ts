@@ -1,4 +1,5 @@
 import { sounds } from './audio/sounds'
+import { isRaw, isScraper } from './agentModels'
 import { blindAgent } from './agentBlind'
 import type { Cat } from './cat'
 import { clawMarks } from './catFx'
@@ -16,7 +17,7 @@ const RIDE_REST = 1.6
 const THREATS = new Set<Enemy['state']>(['windup', 'charge'])
 
 export const canRide = (prey: Enemy) =>
-  prey.kind === 'agent' && !prey.dead && (THREATS.has(prey.state) || Math.random() < RIDE_CHANCE)
+  prey.kind === 'agent' && !isRaw(prey.model) && !isScraper(prey.model) && !prey.dead && (THREATS.has(prey.state) || Math.random() < RIDE_CHANCE)
 
 export function startRide(cat: Cat, prey: Enemy): void {
   blindAgent(prey, RIDE_TIME)

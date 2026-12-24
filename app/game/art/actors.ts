@@ -5,7 +5,9 @@ import { drawText, fillEllipse, fillRect, recolor, type Palette } from '../pixel
 import type { SaveState, Stash } from '../state'
 import { drawDaniel, FLASH_COLORS, LOOK_COLORS, type ArmPose, type LegPose, type Look, type StrikePhase } from '../sprites'
 import { attackProgress, PUNCH } from '../attacks'
-import { isOrchestrator, standsAtPost } from '../agentModels'
+import { drawRawModel } from './rawModel'
+import { drawScraper, scraperEyeGlow } from './scraper'
+import { isOrchestrator, isRaw, isScraper, standsAtPost } from '../agentModels'
 import { BOOT_TIME } from '../agent'
 import { SMOKE_TIME } from '../effects'
 import { agentEyeGlow, drawAgent, type AgentPose } from './agent'
@@ -100,6 +102,10 @@ function drawFallenDaniel(ctx: Ctx, player: Player, look: Look): void {
 
 export function drawEnemy(ctx: Ctx, enemy: Enemy, clock: number): void {
   const warning = isWarning(enemy)
+  if (isScraper(enemy.model)) {
+    drawScraper(ctx, enemy)
+    return
+  }
   if (enemy.kind === 'boss') {
     drawBoss(ctx, enemy, warning)
     if (enemy.state === 'stunned') drawDizzyStars(ctx, enemy, clock)
@@ -122,6 +128,7 @@ export function drawEnemy(ctx: Ctx, enemy: Enemy, clock: number): void {
     time: enemy.animTime,
   }
   if (enemy.model === 'orchestrator') drawOrchestrator(ctx, look)
+  else if (enemy.model === 'raw') drawRawModel(ctx, look)
   else drawAgent(ctx, { ...look, model: enemy.model })
 }
 
@@ -143,7 +150,8 @@ function drawDizzyStars(ctx: Ctx, enemy: Enemy, clock: number): void {
 
 export function drawWarningGlow(ctx: Ctx, enemy: Enemy): void {
   if (enemy.kind === 'boss') drawBossGlow(ctx, enemy, isWarning(enemy))
-  else if (isWarning(enemy)) (isOrchestrator(enemy.model) ? orchestratorEyeGlow : agentEyeGlow)(ctx, enemy)
+  else if (isWarning(enemy) && isScraper(enemy.model)) scraperEyeGlow(ctx, enemy)
+  else if (isWarning(enemy) && !isRaw(enemy.model)) (isOrchestrator(enemy.model) ? orchestratorEyeGlow : agentEyeGlow)(ctx, enemy)
 }
 
 const SMOKE_RISE = SMOKE_TIME * 0.6

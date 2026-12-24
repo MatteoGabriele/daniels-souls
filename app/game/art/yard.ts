@@ -36,7 +36,6 @@ function drawAnnex(ctx: Ctx): void {
   fillRect(ctx, '#2a2020', 70, 82, 14, 10)
   fillRect(ctx, '#ffb860', 72, 84, 10, 6)
   drawCanCrates(ctx, 58, FLOOR)
-  drawPizzaBoxes(ctx, 84, FLOOR)
   drawRecyclingBin(ctx, 12, FLOOR)
 }
 
@@ -48,15 +47,6 @@ function drawCanCrates(ctx: Ctx, x: number, floor: number): void {
       fillRect(ctx, CANS[(k + dx) % CANS.length] ?? '#fff', x + dx + 1 + k * 3, floor - 12 + dy, 2, 3)
       fillRect(ctx, '#c8d0d8', x + dx + 1 + k * 3, floor - 12 + dy, 2, 1)
     }
-  }
-}
-
-function drawPizzaBoxes(ctx: Ctx, x: number, floor: number): void {
-  for (let i = 0; i < 6; i++) {
-    const shift = (i * 3) % 4 - 1
-    fillRect(ctx, '#c9a06a', x + shift, floor - 3 - i * 3, 14, 3)
-    fillRect(ctx, '#e0bc84', x + shift, floor - 3 - i * 3, 14, 1)
-    fillRect(ctx, '#c0263a', x + shift + 5, floor - 2 - i * 3, 4, 1)
   }
 }
 

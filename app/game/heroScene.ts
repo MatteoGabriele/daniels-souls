@@ -2,12 +2,12 @@ import { duckMusic } from './audio/music'
 import { sounds } from './audio/sounds'
 import { createCat, type Cat } from './cat'
 import { pawDust } from './catFx'
-import { MAX_HOTFIXES, TILE } from './constants'
+import { TILE } from './constants'
 import { startHorde } from './horde'
 import { arena, type Point } from './level'
 import { castNitro, updateBlast } from './nitro'
 import { stepBody } from './physics'
-import { maxHealth } from './state'
+import { maxHealth, maxHotfixes } from './state'
 import { burst, type World } from './world'
 
 export const HERO = { lift: 0.3, raised: 0.9, charge: 1.3, hero: 2.9, aim: 3.5, beam: 3.8, battleCat: 4.8, salute: 5.3, saluted: 5.6, end: 6.8 }
@@ -98,7 +98,7 @@ function thunder(world: World): void {
 function becomeHero(world: World): void {
   castNitro(world)
   world.player.health = maxHealth(world.save)
-  world.player.hotfixes = MAX_HOTFIXES
+  world.player.hotfixes = maxHotfixes(world.save)
   sounds.thunder()
   world.shake = 8
   burst(world, world.player.x, world.player.y - 12, MINT, 24, 130)

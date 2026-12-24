@@ -1,4 +1,4 @@
-import { ROWS, TILE, WORLD_WIDTH } from '../constants'
+import { MAIN_COLS, ROWS, TILE } from '../constants'
 import { arena, mainPlug, socket } from '../level'
 import { drawText, fillRect, seededRandom } from '../pixel'
 
@@ -20,7 +20,7 @@ export interface Led {
 
 const FLOOR = (ROWS - 2) * TILE
 const LEFT = (arena.left - 1) * TILE
-const RIGHT = WORLD_WIDTH
+const RIGHT = MAIN_COLS * TILE
 const CEILING = 20
 const TRAY_Y = 30
 const RACK_WIDTH = 18

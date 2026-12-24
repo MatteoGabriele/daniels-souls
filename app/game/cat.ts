@@ -142,6 +142,13 @@ function isLost(world: World, cat: Cat): boolean {
   return cat.stuckTime > STUCK_LIMIT || cat.apartTime > APART_LIMIT
 }
 
+export function bringCat(world: World): void {
+  const cat = world.cat
+  if (!cat) return
+  const { x, y, facing } = world.player
+  Object.assign(cat, createCat({ x: x - facing * cat.heel, y }), { facing })
+}
+
 function regroup(world: World, cat: Cat): void {
   const spot = world.player.safeSpot
   burst(world, cat.x, cat.y - 4, FUR, 5, 30)

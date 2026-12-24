@@ -9,10 +9,11 @@ import { arena, BOSS_X, catSpot, hatchLadder, mainPlug, shaftLadder, signNear, s
 import { isAwake } from './agent'
 import { isNearClosedTrapdoor } from './trapdoor'
 import { isNearOpenHatch, isNearShaftLadder } from './climb'
+import { nearbyDoorway } from './doorways'
 import { isNearSleepingCat } from './cat'
 import type { World } from './world'
 
-export type Place = 'terminal' | 'plug' | 'trapdoor' | 'hatch' | 'ladder' | 'cat' | null
+export type Place = 'terminal' | 'plug' | 'trapdoor' | 'hatch' | 'ladder' | 'cat' | 'door' | null
 
 const REMATCH_PAUSE = 1
 
@@ -28,6 +29,7 @@ export function nearbyPlace(world: World): Place {
   if (isNearOpenHatch(world)) return 'hatch'
   if (isNearShaftLadder(world)) return 'ladder'
   if (isNearSleepingCat(world)) return 'cat'
+  if (nearbyDoorway(world)) return 'door'
   return null
 }
 
@@ -38,9 +40,10 @@ export function updateInteractions(world: World): void {
 }
 
 const ABOVE_HEAD = 28
+const DOOR_LABEL = 38
 
 export function actionAnchor(world: World): Point | null {
-  if (world.unplug !== null || world.climb !== null) return null
+  if (world.unplug !== null || world.climb !== null || world.crossing !== null) return null
   const place = nearbyPlace(world)
   if (place === 'terminal') return above(terminals[nearbyTerminal(world)], ABOVE_HEAD)
   if (place === 'plug') return above(socket, 8)
@@ -48,6 +51,7 @@ export function actionAnchor(world: World): Point | null {
   if (place === 'hatch') return above(hatchLadder, ABOVE_HEAD)
   if (place === 'ladder') return above(shaftLadder, ABOVE_HEAD)
   if (place === 'cat') return above(catSpot, 12)
+  if (place === 'door') return above(nearbyDoorway(world), DOOR_LABEL)
   return null
 }
 
