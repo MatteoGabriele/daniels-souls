@@ -14,6 +14,8 @@ import { checkHeadStomp } from './headStomp'
 import { updateShots } from './shots'
 import { updateSwordDrop } from './swordDrop'
 import { updateHorde } from './horde'
+import { updateAftermath } from './aftermath'
+import { createRun, tickRunClock, type RunKind } from './runs'
 import { updateEruption } from './eruption'
 import { updateForge } from './forge'
 import { refreshUpgrades, syncHud, tickHudTimers } from './hudSync'
@@ -58,7 +60,7 @@ export interface Game {
   cancelRest: () => void
   buyUpgrade: (id: UpgradeId) => void
   closeMenu: () => void
-  restart: () => void
+  startRun: (kind: RunKind) => void
   toggleMusic: () => void
   toggleSound: () => void
   destroy: () => void
@@ -84,6 +86,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
   function update(dt: number): void {
     if (hud.mode === 'pause') return
     world.clock += dt
+    tickRunClock(world, dt)
     tickHudTimers(world, dt)
     if (hud.mode === 'dead') {
       updateEffects(world, dt)
@@ -150,6 +153,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     stepOntoHatch(world)
     updateEruption(world)
     updateForge(world, dt)
+    updateAftermath(world, dt)
     updateHorde(world, dt)
     updateEnemies(world, dt)
     updateCat(world, dt)
@@ -161,7 +165,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
   }
 
   function frame(now: number): void {
-    const dt = Math.min(MAX_FRAME_TIME, (now - lastTime) / 1000)
+    const dt = Math.max(0, Math.min(MAX_FRAME_TIME, (now - lastTime) / 1000))
     lastTime = now
     update(dt)
     world.beat = musicBeat() ?? world.clock / BEAT
@@ -344,11 +348,13 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     setMusicPaused(true)
   }
 
-  function restart(): void {
-    world = createWorld(createSaveState(), hud)
-    setMusicSection('organ')
+  function startRun(kind: RunKind): void {
+    world = createWorld(createRun(kind, world.save), hud)
+    playStoryMusic()
     hud.mode = 'play'
+    lastTime = performance.now()
     startRise(world, true)
+    if (world.save.speedrun) skipRise(world)
   }
 
   function toggleMusic(): void {
@@ -377,7 +383,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     cancelRest,
     buyUpgrade,
     closeMenu,
-    restart,
+    startRun,
     toggleMusic,
     toggleSound,
     destroy: () => {

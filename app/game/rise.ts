@@ -23,6 +23,8 @@ const narrate = (text: string): Line => ({ speaker: '', text })
 
 const BEFORE_DOOR: Line[] = [narrate('Behind The Forge, the review queue hits nine thousand. Daniel closes his laptop. Enough.')]
 
+const BEFORE_NEXT_DOOR: Line[] = [narrate('A new pull request opened. Then nine thousand more. Daniel picks up The Edge. Again.')]
+
 export function startRise(world: World, story: boolean): void {
   const { x, y } = world.player
   world.rise = { x, y, time: 0, lead: story ? STORY_LEAD : RESPAWN_LEAD, story }
@@ -53,6 +55,8 @@ const endTime = (rise: Rise) => (rise.story ? ENTRANCE.story : TOMB.story)
 
 export const isRising = (world: World) => world.rise !== null && riseTime(world.rise) < lockTime(world.rise)
 
+export const isEntering = (world: World) => world.rise !== null && world.rise.story && riseTime(world.rise) < ENTRANCE.story
+
 export function updateRise(world: World, dt: number): void {
   const rise = world.rise
   if (!rise || (riseTime(rise) >= endTime(rise) && !world.hud.cinematic)) return
@@ -65,7 +69,7 @@ export function updateRise(world: World, dt: number): void {
     updateTomb(world, rise, at)
     return
   }
-  if (passed(OPENING_TALK)) startMonologue(world, BEFORE_DOOR, openDoor)
+  if (passed(OPENING_TALK)) startMonologue(world, world.save.cycle > 0 ? BEFORE_NEXT_DOOR : BEFORE_DOOR, openDoor)
   if (riseTime(rise) >= endTime(rise) && !world.monologue) world.hud.cinematic = false
 }
 

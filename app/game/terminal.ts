@@ -1,5 +1,6 @@
 import { queueMusicSection } from './audio/music'
 import { sounds } from './audio/sounds'
+import { SWORD } from './attacks'
 import { terminals } from './level'
 import type { SaveState } from './state'
 import type { World } from './world'
@@ -13,6 +14,8 @@ export interface TerminalFx {
 
 export const LIGHT_FX = { step: 0.22, hit: 0.3, on: 0.85, unlock: 1.15, done: 2.6 }
 
+const SWING_TIME = SWORD.durations[0] ?? 0.34
+const SWING_AT = LIGHT_FX.hit - SWING_TIME * SWORD.strikeFrom
 const REACH = 26
 const STAND_OFF = 10
 const SPARKS = ['#ffffff', '#bfe6ff', '#ffe27a']
@@ -52,9 +55,22 @@ export function updateTerminalFx(world: World, dt: number): void {
     player.x = fx.fromX + (standX(fx) - fx.fromX) * Math.min(1, fx.time / LIGHT_FX.step)
     player.vx = 0
   }
+  if (world.save.hasSword) swingSword(world, dt, passed(SWING_AT))
   if (passed(LIGHT_FX.hit)) hit(world, fx)
   if (passed(LIGHT_FX.on)) turnOn(world, fx)
   if (fx.time >= LIGHT_FX.done) world.terminalFx = null
+}
+
+function swingSword(world: World, dt: number, starts: boolean): void {
+  const player = world.player
+  if (starts) {
+    player.attack = { combo: 0, timeLeft: SWING_TIME, duration: SWING_TIME, struck: new Set(), queued: false, lunged: true, impact: true }
+    sounds.swordSwing(0)
+    return
+  }
+  if (!player.attack || !isLightingTerminal(world)) return
+  player.attack.timeLeft -= dt
+  if (player.attack.timeLeft <= 0) player.attack = null
 }
 
 function hit(world: World, fx: TerminalFx): void {

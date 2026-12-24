@@ -1,6 +1,7 @@
 import { sounds } from './audio/sounds'
 import { hurtPlayer } from './combat'
 import { BOSS_CHARGE_TIME } from './constants'
+import { enemyPace } from './difficulty'
 import { setState } from './enemies'
 import type { Enemy } from './entities'
 import { boxOf, overlaps, stepBody } from './physics'
@@ -17,7 +18,7 @@ const HOP_SPIN = 6
 export function updateBoss(world: World, enemy: Enemy, dt: number): void {
   const player = world.player
   const dx = player.x - enemy.x
-  const pace = enemy.health < enemy.maxHealth / 2 ? 0.65 : 1
+  const pace = (enemy.health < enemy.maxHealth / 2 ? 0.65 : 1) / enemyPace(world.save.cycle)
 
   switch (enemy.state) {
     case 'drop':

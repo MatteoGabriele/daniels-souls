@@ -17,10 +17,12 @@ This file is the design spec of the game. It describes the game as it is now, an
 7. [Level](#level)
 8. [Enemies](#enemies)
 9. [Boss, sword and horde](#boss-sword-and-horde)
-10. [Patak the cat](#patak-the-cat)
-11. [HUD, messages and dialogue](#hud-messages-and-dialogue)
-12. [Sound and music](#sound-and-music)
-13. [Camera and look](#camera-and-look)
+10. [Game+](#game)
+11. [Speedrun](#speedrun)
+12. [Patak the cat](#patak-the-cat)
+13. [HUD, messages and dialogue](#hud-messages-and-dialogue)
+14. [Sound and music](#sound-and-music)
+15. [Camera and look](#camera-and-look)
 
 ## Core rules
 
@@ -54,12 +56,13 @@ Daniel's Souls: Adventures in the Open Source is a soulslike parody in a short s
 ### Title screen
 
 - It shows the logo, the subtitle "Adventures in the Open Source" and a slow, pulsing "Press Enter" with a smaller "or any key" below it.
+- Below the prompt, a small, dim "R Speedrun" starts a speedrun with the R key or a click. It shows the best time next to it, if there is one.
 - The background is its own calm, dimmed painting, not the live level. A dying red sun sits in the middle of a dark sea, between two pairs of snowy mountains. The sea has no glints. There are no buildings and nothing else. The middle is near-black, so the title stands out.
 - A small, dim credit at the bottom left says "made with ♥ by MatteoGabriele". The heart is a red pixel heart and the name is underlined. It links to the owner's GitHub page and does not start the game. It sits clear of the dark screen edge.
 
 ### Story screen
 
-- Enter, any key or a click on the title opens it, and the organ starts.
+- Enter, any key except R, or a click on the title opens it, and the organ starts.
 - It is near-black, with the title "The Forge" over a narrow centered column. It has three blocks of two sentences, one sentence on each line, and a gold last line:
   - "AI agents spawned in The Forge by the thousand." / "The pull requests never stopped."
   - "Daniel Roe reviewed them all night." / "At PR nine thousand, he had enough."
@@ -111,7 +114,9 @@ It has the look and the typing of the story screen. The title is "The End?":
 - "Then, deep in the dark, a fan spun up." / "A new pull request opened."
 - "Pending review." (gold)
 
-A key or a click during the typing shows all the text. Then the stats and the "Play again" button fade in. The stats are agents stopped, Souls, hidden Souls found and Souls lost forever.
+A key or a click during the typing shows all the text. Then the stats and the buttons fade in. The stats are agents stopped, Souls, hidden Souls found and Souls lost forever.
+
+The buttons are "Game+ N", "Speedrun" and "New game". The gold one is Game+. After a speedrun, the time stands over the stats, "Share time" comes first in gold, and "Speedrun" says "Run again".
 
 ### Phones, tablets and sharing
 
@@ -131,6 +136,7 @@ A key or a click during the typing shows all the text. Then the stats and the "P
 | Q | heal with a hotfix |
 | E | interact: rest at a lit terminal, open the trapdoor, climb a ladder, wake the cat, pull the plug |
 | Enter | next line in the dialogue box |
+| R | start a speedrun, only on the title screen |
 | P / Esc | pause or resume |
 | M | sound on or off |
 | H | show or hide the controls panel |
@@ -319,6 +325,7 @@ The level runs from left to right: the back yard, the campus, the agent office, 
 - **They jump.** They jump over low walls, short gaps and lava, jump up at Daniel and drop down ledges after him. They never jump into lava or a pit.
 - **They do not get stuck.** An agent that does not move jumps. An agent that cannot reach Daniel turns away, paces for about a second and tries again.
 - **Random seconds.** After the campus, each agent that is not an Orchestrator has a chance of two in five to bring a second agent of its model. It stands two or three tiles away on the same floor, never near a terminal. The level rolls again at each death and rest.
+- **More of them in Game+.** See [Game+](#game).
 - **Death burst.** An agent bursts in the direction of the last hit: suit scraps, shirt bits, green code and sparks. The bits land only on real ground, never in the air, and stay for a few seconds.
 
 ### Models
@@ -406,12 +413,43 @@ A swarm of agents jumps in over both gates, already awake. It starts about one s
 - If Daniel dies, the horde starts again from wave 1 when he comes back into the arena.
 - When the last one falls, Daniel raises the sword and the gates open.
 
+## Game+
+
+After the ending, "Game+ 1" on the end screen starts the game again with harder enemies. Each ending opens the next number, without a limit.
+
+- **What Daniel keeps.** The Edge, E-Daniel, Patak or the battle cat, his upgrades and his Souls. The terminals, the hidden Souls, the trapdoor and the stats start again. The game does not save: a reload of the page starts from zero.
+- **The entrance.** Patak waits in the yard. The narration says: "A new pull request opened. Then nine thousand more. Daniel picks up The Edge. Again."
+- **No old talk.** The first Soul and the disguised student do not come back. An Autocompleter waits in the place of the student.
+- **Terminals.** Daniel lights them with a slash of the sword.
+- **The boss.** It drops no sword, because Daniel has it. The horde comes about one and a half seconds after its death. If Patak is with Daniel and is not the battle cat yet, the transformation scene plays first.
+- **A few more enemies.** Each agent of the level brings one more agent. The number is the same in every Game+. This also happens on the campus. An Orchestrator brings Autocompleters. An agent gets no company where four agents already stand close together, so the frame rate stays smooth. The difficulty comes from stronger agents, not from bigger crowds.
+- **A bigger horde, up to a limit.** Each wave has two more agents in Game+ 1 and four more from Game+ 2 on. The number that fights at the same time stays the same.
+- **Stronger enemies.** After the limits, the enemies only get stronger:
+
+| Strength | Game+ N | Limit |
+| --- | --- | --- |
+| Health of agents, horde and boss | N + 1 times | none |
+| Speed of the chase, the wind-up, the recovery and the pauses of the boss | 15% faster per Game+ | 40% |
+| Damage of each hit | twice from Game+ 1, three times from Game+ 3 | three times |
+
+- Agents are always slower than Daniel. A fall or lava always costs one heart.
+
+## Speedrun
+
+A new game from zero against the clock.
+
+- **No waiting.** There is no story screen, no narration and no dialogue. The door bangs open at once, and an Autocompleter waits in the place of the student. The fights, the level and the transformation scene are the same as in a normal game.
+- **The clock.** It starts when Daniel can move and stops when he grabs for the plug with E. It counts game time: it also runs in a death, a rest, the upgrade menu and the transformation scene, and it stops in a pause.
+- **The best time** stays in the browser. The end screen says "New best time!" or shows the best time.
+- **Share time** copies a short text to the clipboard, and the button says "Copied!": "I pulled the plug on the AI agents in 6:42.31. Can you beat my time?", the name of the game and the link.
+- Game+ after a speedrun has no clock.
+
 ## Patak the cat
 
 Patak looks like the owner's cat: mostly white, a black cap over both ears and eyes, a white blaze down to a pink nose, a black saddle patch, white legs, amber eyes and a black tail.
 
 - **Waking him.** He sleeps curled up in the vent of the server hall. E wakes him: he meows, jumps out and talks with Daniel. No message explains what he does.
-- He stays for the rest of the game, also after a death. A new game starts without him. Agents never hurt him.
+- He stays for the rest of the game, also after a death. A new game starts without him, and Game+ starts with him. Agents never hurt him.
 
 ### Movement
 
@@ -448,6 +486,7 @@ The HUD follows the Dark Souls layout. It fades out in every cinematic.
   - With no heals left, the flask is grey and the number is red.
 - **Bottom right.** The Souls counter: a blue flame icon, the number and "Souls". Under it are small pixel icon buttons for pause, controls, music, sound and full screen. A red slash marks one that is off. The pause button shows only in the play, and turns into a play icon while the game is paused.
 - **The Nitro bar.** It is labelled "Nitro" and is gold while it fills. No text says that it is full: it looks about to burst. The fill turns green, a white-hot core runs back and forth inside it, the frame hums and pixel embers float up. The label and a small "F" key cap flicker. The fill always stays inside the frame. After use, the bar drains in under a second with a white flash.
+- **Top right.** In a speedrun, the clock in minutes, seconds and hundredths. It stays on the screen in a cinematic. In Game+, a small, dim "Game+ N".
 - There is no map.
 
 ### Messages

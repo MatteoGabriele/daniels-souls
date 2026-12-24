@@ -45,6 +45,7 @@ export interface World {
   cat: Cat | null
   unplug: number | null
   heroScene: HeroScene | null
+  aftermath: number | null
   slabs: LavaSlab[]
   gatesClosed: boolean
   blocked: Blocked
@@ -60,7 +61,7 @@ export interface World {
 export function createWorld(save: SaveState, hud: HudState): World {
   const world: World = {
     save, hud, player: createPlayer({ x: 0, y: 0 }, maxHealth(save)), enemies: [], smokes: [], essences: [],
-    particles: [], waves: [], dents: [], floaters: [], shots: [], blast: null, horde: null, rise: null, sink: null, climb: null, recovery: null, terminalFx: null, monologue: null, disguise: null, vent: createVentState(), cat: null, unplug: null, heroScene: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
+    particles: [], waves: [], dents: [], floaters: [], shots: [], blast: null, horde: null, rise: null, sink: null, climb: null, recovery: null, terminalFx: null, monologue: null, disguise: null, vent: createVentState(), cat: null, unplug: null, heroScene: null, aftermath: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
     clock: 0, timers: { toast: 0, bubble: 0, bossBubble: 0 },
   }
   world.blocked = (col, row) => isBarrier(world, col, row)
@@ -71,7 +72,7 @@ export function createWorld(save: SaveState, hud: HudState): World {
 export function resetLevel(world: World): void {
   world.player = createPlayer(respawnSpot(world.save), maxHealth(world.save))
   world.disguise = createDisguise(world.save)
-  world.enemies = rollAgents(world.disguise !== null)
+  world.enemies = rollAgents(world.disguise !== null, world.save.cycle)
   world.essences = createCacheEssences(world.save)
   if (!world.save.heardSoul) world.essences.push({ ...firstSoul, vy: 0, onGround: true, age: 1, cacheKey: null, gone: false, fetched: false })
   world.smokes = []
@@ -83,6 +84,7 @@ export function resetLevel(world: World): void {
   world.recovery = null
   world.sink = null
   world.horde = null
+  world.aftermath = null
   world.gatesClosed = false
   world.climb = null
   world.vent = createVentState()

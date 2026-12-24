@@ -55,6 +55,7 @@ import type { World } from './world'
 type Ctx = CanvasRenderingContext2D
 
 const FADE_TIME = 1.2
+const OFFSCREEN_MARGIN = 48
 
 export interface Scenery {
   sky: HTMLCanvasElement
@@ -89,7 +90,8 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   }
   for (const essence of world.essences) drawEssence(ctx, essence)
   drawVent(ctx, world.vent, world.save.ventOpen, world.save.hasCat, world.clock)
-  for (const enemy of world.enemies) drawEnemy(ctx, enemy, world.clock)
+  const visibleEnemies = world.enemies.filter((enemy) => enemy.x > view.x - OFFSCREEN_MARGIN && enemy.x < view.x + VIEW_WIDTH + OFFSCREEN_MARGIN)
+  for (const enemy of visibleEnemies) drawEnemy(ctx, enemy, world.clock)
   drawDisguise(ctx, world)
   const drop = world.save.swordDrop
   if (drop) drawDroppedSword(ctx, drop, world.clock)
@@ -111,7 +113,7 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   }
   for (const shot of world.shots) drawShot(ctx, shot)
   for (const wave of world.waves) drawShockwave(ctx, wave, world.clock)
-  for (const enemy of world.enemies) drawWarningGlow(ctx, enemy)
+  for (const enemy of visibleEnemies) drawWarningGlow(ctx, enemy)
   for (const smoke of world.smokes) drawSmoke(ctx, smoke)
   for (const particle of world.particles) {
     if (particle.floor === null) fillRect(ctx, particle.color, particle.x, particle.y, 1, 1)

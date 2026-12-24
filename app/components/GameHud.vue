@@ -14,6 +14,8 @@ const LOW_HEALTH = 2
     <div class="hearts" :aria-label="`${hud.health} of ${hud.maxHealth} hearts`">
       <span v-for="i in hud.maxHealth" :key="i" :class="{ empty: i > hud.health, half: i - hud.health === 0.5 }">♥</span>
     </div>
+    <RunClock v-if="hud.speedrun && hud.mode !== 'end'" :hud="hud" />
+    <small v-if="hud.cycle > 0" class="cycle">Game+ {{ hud.cycle }}</small>
     <NitroMeter :value="hud.encore" :goal="hud.encoreGoal" />
     <HealSlot :count="hud.hotfixes" :ready="hud.canHeal" :urgent="hud.health <= LOW_HEALTH" />
     <SoulCounter :souls="hud.souls" :pulse="hud.soulPulse" />
@@ -88,11 +90,19 @@ const LOW_HEALTH = 2
   height: 11%;
 }
 
-:is(.hearts, .nitro, .heal, .souls) {
+.cycle {
+  position: absolute;
+  right: 4cqw;
+  top: 3cqw;
+  font: max(11px, 2cqw)/1 VT323, monospace;
+  color: #c9b48f;
+}
+
+:is(.hearts, .nitro, .heal, .souls, .cycle) {
   transition: opacity 0.6s;
 }
 
-.cinematic :is(.hearts, .nitro, .heal, .souls, .toast, .prompt),
+.cinematic :is(.hearts, .nitro, .heal, .souls, .cycle, .toast, .prompt),
 .title :is(.hearts, .nitro, .heal, .souls) {
   opacity: 0;
 }

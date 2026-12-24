@@ -12,6 +12,8 @@ import { isOrchestrator } from './agentModels'
 import { cutShots } from './shots'
 import { splatter } from './splatter'
 import { damageTaken, encoreGoal, punchDamage } from './state'
+import { startAftermath } from './aftermath'
+import { hitStrength } from './difficulty'
 import { launchSword } from './swordDrop'
 import { cleaveImpact, slashMark } from './swordFx'
 import { FIRST_SOUL_LINES, startMonologue } from './monologue'
@@ -127,21 +129,26 @@ function defeatEnemy(world: World, enemy: Enemy, direction: number): void {
 
 function bossDefeated(world: World, enemy: Enemy): void {
   world.save.bossDefeated = true
-  const arenaCenter = ((arena.left + arena.right) / 2) * TILE
-  world.save.swordDrop = launchSword(enemy.x, enemy.y, Math.sign(arenaCenter - enemy.x) || 1)
+  if (world.save.hasSword) startAftermath(world)
+  else dropSword(world, enemy)
   world.freeze = 0.25
   world.shake = 10
   burst(world, enemy.x, enemy.y - 30, '#ffffff', 30, 140)
-  sounds.swordPop()
   setMusicSection('main')
   world.hud.bossVisible = false
   world.hud.bossBubble.visible = false
 }
 
+function dropSword(world: World, enemy: Enemy): void {
+  const arenaCenter = ((arena.left + arena.right) / 2) * TILE
+  world.save.swordDrop = launchSword(enemy.x, enemy.y, Math.sign(arenaCenter - enemy.x) || 1)
+  sounds.swordPop()
+}
+
 export function hurtPlayer(world: World, fromX: number, amount = 1): void {
   const player = world.player
   if (player.invulnerable > 0 || player.dashTime > 0 || player.dead) return
-  player.health -= amount * damageTaken(world.save)
+  player.health -= amount * hitStrength(world.save.cycle) * damageTaken(world.save)
   player.invulnerable = 1
   player.stunned = 0.25
   player.knockedBack = true

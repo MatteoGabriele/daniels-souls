@@ -25,6 +25,9 @@ export interface SwordDrop {
 }
 
 export interface SaveState {
+  cycle: number
+  speedrun: boolean
+  runTime: number
   souls: number
   upgrades: Record<UpgradeId, number>
   kills: number
@@ -58,6 +61,9 @@ export const UPGRADES: Upgrade[] = [
 
 export function createSaveState(): SaveState {
   return {
+    cycle: 0,
+    speedrun: false,
+    runTime: 0,
     souls: 0,
     upgrades: { fist: 0, heart: 0, time: 0, jump: 0 },
     kills: 0,

@@ -3,6 +3,7 @@ import { createGame, type Game } from '~/game/game'
 import type { DevGift } from '~/game/devGrant'
 import { createHudState } from '~/game/hud'
 import { KEY_ACTIONS } from '~/game/input'
+import type { RunKind } from '~/game/runs'
 
 const hud = reactive(createHudState())
 const frame = ref<HTMLElement | null>(null)
@@ -14,6 +15,8 @@ const story = ref<{ advance: () => void } | null>(null)
 const ending = ref<{ advance: () => void } | null>(null)
 const introStep = ref<'title' | 'story'>('title')
 const controlsOpen = ref(false)
+const { best, recordTime } = useBestTime()
+const newBest = ref(false)
 const canPause = computed(() => hud.mode === 'play' || hud.mode === 'pause')
 let resumeAfterControls = false
 const DEV_SKIP_KEYS: Record<string, number> = { Digit1: -1, Digit2: 1 }
@@ -28,6 +31,10 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onPageKeyDown)
   game.value?.destroy()
+})
+
+watch(() => hud.mode, (mode) => {
+  if (mode === 'end') newBest.value = hud.speedrun && recordTime(hud.runTime)
 })
 
 function focusScreen(): void {
@@ -60,8 +67,8 @@ function cancelRest(): void {
   focusScreen()
 }
 
-function restart(): void {
-  game.value?.restart()
+function startRun(kind: RunKind): void {
+  game.value?.startRun(kind)
   focusScreen()
 }
 
@@ -169,8 +176,13 @@ function advanceIntro(): void {
   else story.value?.advance()
 }
 
+function isSpeedrunKey(event: KeyboardEvent): boolean {
+  return introStep.value === 'title' && event.code === 'KeyR' && isAnyKey(event)
+}
+
 function advanceScreen(event: KeyboardEvent): boolean {
-  if (hud.mode === 'start' && isAnyKey(event)) advanceIntro()
+  if (hud.mode === 'start' && isSpeedrunKey(event)) startRun('speedrun')
+  else if (hud.mode === 'start' && isAnyKey(event)) advanceIntro()
   else if (hud.mode === 'end' && isAnyKey(event)) ending.value?.advance()
   else if (hud.mode === 'pause' && isEnter(event)) begin()
   else return false
@@ -215,7 +227,7 @@ function onPointerDown(event: PointerEvent): void {
       <canvas ref="fxCanvas" class="fx" aria-hidden="true" />
       <GameHud :hud="hud" />
 
-      <TitleScreen v-if="hud.mode === 'start' && introStep === 'title'" @start="showStory" />
+      <TitleScreen v-if="hud.mode === 'start' && introStep === 'title'" :best="best" @start="showStory" @speedrun="startRun('speedrun')" />
 
       <StoryScreen v-else-if="hud.mode === 'start'" ref="story" @wake="begin" />
 
@@ -237,7 +249,7 @@ function onPointerDown(event: PointerEvent): void {
         @close="closeMenu"
       />
 
-      <EndScreen v-else-if="hud.mode === 'end'" ref="ending" :stats="hud.endStats" @restart="restart" />
+      <EndScreen v-else-if="hud.mode === 'end'" ref="ending" :hud="hud" :best="best" :new-best="newBest" @run="startRun" />
 
       <div class="edge-fade" aria-hidden="true" />
 

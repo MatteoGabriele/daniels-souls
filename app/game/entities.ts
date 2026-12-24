@@ -1,5 +1,6 @@
 import { floorY, type AgentSpawn, type Point } from './level'
 import { HORDE_MODELS, isOrchestrator, type AgentModel } from './agentModels'
+import { enemyHealth } from './difficulty'
 import type { Body } from './physics'
 import { MAX_HOTFIXES, TILE } from './constants'
 
@@ -130,9 +131,9 @@ export function createPlayer(spot: Point, health: number): Player {
 
 const ORCHESTRATOR = { width: 10, height: 21, health: 5 }
 
-export function createAgent({ col, model }: AgentSpawn): Enemy {
+export function createAgent({ col, model }: AgentSpawn, cycle: number): Enemy {
   const big = isOrchestrator(model)
-  const health = big ? ORCHESTRATOR.health : 3
+  const health = enemyHealth(big ? ORCHESTRATOR.health : 3, cycle)
   return {
     model, x: col * TILE + 8, y: floorY(col), width: big ? ORCHESTRATOR.width : 8, height: big ? ORCHESTRATOR.height : 18,
     vx: 0, vy: 0, onGround: true, hitWall: 0,
@@ -141,20 +142,22 @@ export function createAgent({ col, model }: AgentSpawn): Enemy {
   }
 }
 
-export function createHordeAgent(x: number, facing: number): Enemy {
+export function createHordeAgent(x: number, facing: number, cycle: number): Enemy {
+  const health = enemyHealth(4, cycle)
   const col = Math.floor(x / TILE)
   const model = HORDE_MODELS[Math.floor(Math.random() * HORDE_MODELS.length)] ?? 'autocompleter'
   return {
-    ...createAgent({ col, model }),
+    ...createAgent({ col, model }, cycle),
     x, y: floorY(col) - 40, onGround: false, vx: facing * 60, vy: -120, facing,
-    state: 'chase', cooldown: 0.9, hunting: true, health: 4, maxHealth: 4,
+    state: 'chase', cooldown: 0.9, hunting: true, health, maxHealth: health,
   }
 }
 
-export function createBoss(x: number): Enemy {
+export function createBoss(x: number, cycle: number): Enemy {
+  const health = enemyHealth(26, cycle)
   return {
     x, y: -10, width: 30, height: 38, vx: 0, vy: 0, onGround: false, hitWall: 0,
-    kind: 'boss', model: 'refactorer', facing: -1, spin: 0, health: 26, maxHealth: 26, state: 'drop',
+    kind: 'boss', model: 'refactorer', facing: -1, spin: 0, health, maxHealth: health, state: 'drop',
     timer: 0, cooldown: 1.4, flash: 0, animTime: 0, struckPlayer: false, hunting: true, stompGuard: 0, hopCooldown: 0, stuckTime: 0, blind: 0, dead: false,
   }
 }

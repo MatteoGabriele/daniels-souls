@@ -1,32 +1,45 @@
 import { isOrchestrator } from './agentModels'
+import { CROWD_LIMIT } from './difficulty'
 import { DISGUISE_COL } from './disguise'
 import { createAgent, type Enemy } from './entities'
 import { agentSpawns, floorY, HQ_DOOR_COL, terminals, type AgentSpawn } from './level'
 import { TILE } from './constants'
 
 const BUDDY_CHANCE = 0.4
-const BUDDY_OFFSETS = [2, -2, 3, -3]
+const NEAR_OFFSETS = [2, -2, 3, -3]
+const FAR_OFFSETS = [4, -4, 5, -5]
 const TERMINAL_MARGIN = 5
+const CROWD_RADIUS = 10
 
-export function rollAgents(disguised: boolean): Enemy[] {
-  const spawns = agentSpawns.filter((spawn) => !disguised || spawn.col !== DISGUISE_COL)
-  const buddies = spawns.flatMap((spawn) => (Math.random() < BUDDY_CHANCE ? buddyOf(spawn) : []))
-  return [...spawns, ...buddies].map(createAgent)
+export function rollAgents(disguised: boolean, cycle: number): Enemy[] {
+  const placed = agentSpawns.filter((spawn) => !disguised || spawn.col !== DISGUISE_COL)
+  for (const spawn of [...placed]) addBuddies(placed, spawn, cycle)
+  return placed.map((spawn) => createAgent(spawn, cycle))
 }
 
-function buddyOf(spawn: AgentSpawn): AgentSpawn[] {
-  if (spawn.col <= HQ_DOOR_COL || isOrchestrator(spawn.model)) return []
-  const start = Math.floor(Math.random() * BUDDY_OFFSETS.length)
-  for (let i = 0; i < BUDDY_OFFSETS.length; i++) {
-    const col = spawn.col + (BUDDY_OFFSETS[(start + i) % BUDDY_OFFSETS.length] ?? 0)
-    if (fitsBuddy(spawn.col, col)) return [{ col, model: spawn.model }]
+function addBuddies(placed: AgentSpawn[], spawn: AgentSpawn, cycle: number): void {
+  if (cycle === 0 && (spawn.col <= HQ_DOOR_COL || isOrchestrator(spawn.model))) return
+  const model = isOrchestrator(spawn.model) ? 'autocompleter' : spawn.model
+  if (cycle === 0 && Math.random() >= BUDDY_CHANCE) return
+  for (const offset of buddyOffsets(cycle)) {
+    const col = spawn.col + offset
+    if (!fitsBuddy(placed, spawn.col, col) || crowdAt(placed, col) >= CROWD_LIMIT) continue
+    placed.push({ col, model })
+    return
   }
-  return []
 }
 
-function fitsBuddy(home: number, col: number): boolean {
+function buddyOffsets(cycle: number): number[] {
+  const start = Math.floor(Math.random() * NEAR_OFFSETS.length)
+  const near = [...NEAR_OFFSETS.slice(start), ...NEAR_OFFSETS.slice(0, start)]
+  return cycle > 0 ? [...near, ...FAR_OFFSETS] : near
+}
+
+const crowdAt = (placed: AgentSpawn[], col: number) => placed.filter((spawn) => Math.abs(spawn.col - col) <= CROWD_RADIUS).length
+
+function fitsBuddy(placed: AgentSpawn[], home: number, col: number): boolean {
   const step = Math.sign(col - home)
   for (let c = home + step; c !== col + step; c += step) if (floorY(c) !== floorY(home)) return false
-  if (agentSpawns.some((spawn) => spawn.col === col)) return false
+  if (placed.some((spawn) => spawn.col === col)) return false
   return terminals.every((terminal) => Math.abs(terminal.x - col * TILE) > TERMINAL_MARGIN * TILE)
 }

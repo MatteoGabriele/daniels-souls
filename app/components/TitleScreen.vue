@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { drawTitleScene } from '~/game/art/titleScene'
 
-defineEmits<{ start: [] }>()
+defineProps<{ best: number | null }>()
+defineEmits<{ start: []; speedrun: [] }>()
 
 const scene = ref<HTMLCanvasElement | null>(null)
 
@@ -16,6 +17,7 @@ onMounted(() => {
     <GameLogo />
     <p class="subtitle">Adventures in the Open Source</p>
     <PressPrompt class="prompt" />
+    <SpeedrunButton :best="best" @start="$emit('speedrun')" />
     <a
       class="credit"
       href="https://github.com/MatteoGabriele"

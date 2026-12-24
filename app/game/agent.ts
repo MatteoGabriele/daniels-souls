@@ -8,6 +8,7 @@ import { isOrchestrator, standsAtPost } from './agentModels'
 import { pathClear, planMove } from './agentMoves'
 import { AGENT_SLAM, groundImpact } from './impact'
 import { stumble } from './agentBlind'
+import { enemyPace } from './difficulty'
 import type { World } from './world'
 
 const WAKE_RANGE = 84
@@ -31,9 +32,9 @@ const SLAM_WAVE_LIFE = 0.6
 const SLAM_WINDUP = 0.75
 const SLAM_STEP = 40
 
-const windupTime = (enemy: Enemy) => (isOrchestrator(enemy.model) ? SLAM_WINDUP : enemy.hunting ? 0.35 : 0.45)
+const windupTime = (enemy: Enemy, pace: number) => (isOrchestrator(enemy.model) ? SLAM_WINDUP : enemy.hunting ? 0.35 : 0.45) / pace
 const lungeSpeed = (enemy: Enemy) => (isOrchestrator(enemy.model) ? SLAM_STEP : enemy.hunting ? 200 : 180)
-const chaseSpeed = (enemy: Enemy) => (enemy.hunting ? 62 : 52)
+const chaseSpeed = (enemy: Enemy, pace: number) => (enemy.hunting ? 62 : 52) * pace
 
 export const isAwake = (enemy: Enemy) => enemy.state !== 'dormant' && enemy.state !== 'rise'
 
@@ -88,7 +89,7 @@ export function updateAgent(world: World, enemy: Enemy, dt: number): void {
       }
       if (enemy.timer <= 0) {
         enemy.vx = 0
-        setState(enemy, 'recover', 0.55)
+        setState(enemy, 'recover', 0.55 / enemyPace(world.save.cycle))
       }
       break
     case 'recover':
@@ -127,6 +128,7 @@ function slam(world: World, enemy: Enemy): void {
 function chase(world: World, enemy: Enemy, dx: number, dy: number): void {
   if (!enemy.onGround) return
   const distance = Math.abs(dx)
+  const speed = chaseSpeed(enemy, enemyPace(world.save.cycle))
   enemy.facing = Math.sign(dx) || enemy.facing
   if (!enemy.hunting && (distance > GIVE_UP_RANGE || Math.abs(dy) > GIVE_UP_HEIGHT)) {
     enemy.state = standsAtPost(enemy.model) ? 'dormant' : 'walk'
@@ -135,16 +137,16 @@ function chase(world: World, enemy: Enemy, dx: number, dy: number): void {
   }
   const move = distance > 18 ? planMove(enemy, enemy.facing, dy > TILE, world.blocked) : 'stop'
   const canHop = enemy.hopCooldown <= 0
-  enemy.vx = move === 'walk' || (move === 'jump' && canHop) ? enemy.facing * chaseSpeed(enemy) : 0
+  enemy.vx = move === 'walk' || (move === 'jump' && canHop) ? enemy.facing * speed : 0
   if (enemy.stuckTime > STUCK_LIMIT) {
     pace(enemy)
     return
   }
   if (move === 'jump' && canHop) hop(enemy, LEAP_SPEED, HOP_COOLDOWN)
-  else if (canHop && move === 'walk' && enemy.stuckTime > STUCK_HOP) hop(enemy, chaseSpeed(enemy), HOP_COOLDOWN)
-  else if (canHop && dy < -TILE && distance < REACH_UP_RANGE) hop(enemy, move === 'walk' ? chaseSpeed(enemy) : 0, REACH_UP_COOLDOWN)
+  else if (canHop && move === 'walk' && enemy.stuckTime > STUCK_HOP) hop(enemy, speed, HOP_COOLDOWN)
+  else if (canHop && dy < -TILE && distance < REACH_UP_RANGE) hop(enemy, move === 'walk' ? speed : 0, REACH_UP_COOLDOWN)
   if (enemy.cooldown > 0 || !enemy.onGround) return
-  if (distance < LUNGE_RANGE && Math.abs(dy) < 20) setState(enemy, 'windup', windupTime(enemy), sounds.agentBeep)
+  if (distance < LUNGE_RANGE && Math.abs(dy) < 20) setState(enemy, 'windup', windupTime(enemy, enemyPace(world.save.cycle)), sounds.agentBeep)
 }
 
 function pace(enemy: Enemy): void {

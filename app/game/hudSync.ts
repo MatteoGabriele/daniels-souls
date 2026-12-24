@@ -18,6 +18,9 @@ export function tickHudTimers(world: World, dt: number): void {
 
 export function syncHud(world: World, view: View): void {
   const { hud, save, player } = world
+  hud.cycle = save.cycle
+  hud.speedrun = save.speedrun
+  hud.runTime = save.runTime
   hud.health = Math.max(0, player.health)
   hud.maxHealth = maxHealth(save)
   hud.souls = save.souls

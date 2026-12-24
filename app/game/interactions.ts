@@ -67,7 +67,7 @@ function enterArena(world: World): void {
 
 function summonBoss(world: World): void {
   world.gatesClosed = true
-  world.enemies.push(createBoss(BOSS_X))
+  world.enemies.push(createBoss(BOSS_X, world.save.cycle))
   world.hud.bossName = BOSS_NAME
   world.hud.bossVisible = true
   world.timers.bossBubble = 4.3

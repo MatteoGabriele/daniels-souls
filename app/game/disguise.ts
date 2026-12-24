@@ -111,7 +111,7 @@ function startScan(world: World): void {
 function scan(world: World, disguise: Disguise, dt: number): void {
   if (disguise.time - dt < DETECT_TIME && disguise.time >= DETECT_TIME) sounds.aiDetected()
   if (disguise.time < SCAN_TIME) return
-  const agent = createAgent({ col: DISGUISE_COL, model: 'autocompleter' })
+  const agent = createAgent({ col: DISGUISE_COL, model: 'autocompleter' }, world.save.cycle)
   agent.x = disguise.x
   agent.facing = disguise.facing
   agent.state = 'rise'

@@ -30,6 +30,10 @@ const STOP_TIME = 0.3
 const textOf = (talk: Monologue) => talk.lines[talk.page]?.text ?? ''
 
 export function startMonologue(world: World, lines: Line[], onDone: Monologue['onDone'] = null): void {
+  if (world.save.speedrun) {
+    onDone?.(world)
+    return
+  }
   world.monologue = { lines, page: 0, shown: 0, wait: START_TIME, onDone }
   world.player.attack = null
   showPage(world)

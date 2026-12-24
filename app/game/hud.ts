@@ -38,6 +38,9 @@ export interface UpgradeOption {
 
 export interface HudState {
   mode: GameMode
+  cycle: number
+  speedrun: boolean
+  runTime: number
   health: number
   maxHealth: number
   souls: number
@@ -71,6 +74,9 @@ const hiddenBubble = (text = ''): Bubble => ({ text, x: 0, y: 0, visible: false 
 export function createHudState(): HudState {
   return {
     mode: 'start',
+    cycle: 0,
+    speedrun: false,
+    runTime: 0,
     health: 5,
     maxHealth: 5,
     souls: 0,
