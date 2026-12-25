@@ -49,6 +49,7 @@ export interface SaveState {
   eruptedAt: number | null
   trapdoorOpen: boolean
   hasCat: boolean
+  hasMatteo: boolean
   ventOpen: boolean
 }
 
@@ -85,6 +86,7 @@ export function createSaveState(): SaveState {
     eruptedAt: null,
     trapdoorOpen: false,
     hasCat: false,
+    hasMatteo: false,
     ventOpen: false,
   }
 }

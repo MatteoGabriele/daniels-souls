@@ -20,7 +20,7 @@ const newBest = ref(false)
 const canPause = computed(() => hud.mode === 'play' || hud.mode === 'pause')
 let resumeAfterControls = false
 const DEV_SKIP_KEYS: Record<string, number> = { Digit1: -1, Digit2: 1 }
-const DEV_GIFT_KEYS: Record<string, DevGift> = { Digit3: 'cat', Digit4: 'sword' }
+const DEV_GIFT_KEYS: Record<string, DevGift> = { Digit3: 'cat', Digit4: 'sword', Digit5: 'matteo' }
 
 onMounted(() => {
   if (canvas.value && fxCanvas.value) game.value = createGame(canvas.value, fxCanvas.value, hud)

@@ -3,7 +3,7 @@ import { addGlow, drawText, fillRect, noise } from '../pixel'
 import { CEILING_Y } from './headquarters'
 import { drawLightFixtures, drawOfficeLights } from './officeLights'
 import { OFFICE_LEFT as LEFT, OFFICE_RIGHT as RIGHT } from './officeRoom'
-import { DESKS, drawSeatedAgent, drawTyping } from './seatedAgent'
+import { DESKS, drawEmptyDesk, drawSeatedAgent, drawTyping, isMatteoDesk } from './seatedAgent'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -24,7 +24,7 @@ export function drawOffice(ctx: Ctx): void {
   drawPlant(ctx, LEFT + 6, FLOOR)
   drawPlant(ctx, 61 * TILE + 4, FLOOR)
   drawWaterCooler(ctx, 74 * TILE + 4, FLOOR)
-  DESKS.forEach((desk) => drawSeatedAgent(ctx, desk))
+  DESKS.forEach((desk) => (isMatteoDesk(desk) ? drawEmptyDesk : drawSeatedAgent)(ctx, desk))
 }
 
 function drawPillar(ctx: Ctx, x: number): void {
@@ -85,9 +85,11 @@ function drawPullRequestStack(ctx: Ctx, x: number, floor: number, sheets: number
   fillRect(ctx, '#ff5370', x + 6, floor - sheets, 2, 1)
 }
 
-export function drawOfficeLife(ctx: Ctx, clock: number): void {
+export function drawOfficeLife(ctx: Ctx, clock: number, matteoAtDesk: boolean): void {
   drawOfficeLights(ctx, clock)
-  DESKS.forEach((desk) => drawTyping(ctx, desk, clock))
+  for (const desk of DESKS) {
+    if (matteoAtDesk || !isMatteoDesk(desk)) drawTyping(ctx, desk, clock)
+  }
   drawNeon(ctx, clock)
   drawText(ctx, `PRS ${9000 + Math.floor(clock * 3)}`, TICKER.x + 4, TICKER.y + 3, '#3ae89a')
   drawText(ctx, 'EXIT', EXIT.x, EXIT.y, '#ff3a3a')

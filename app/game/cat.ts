@@ -8,6 +8,7 @@ import { updateRide } from './catRide'
 import { TILE, WORLD_HEIGHT } from './constants'
 import type { Enemy } from './entities'
 import { catSpot, isLava, LAVA_Y, vent, type Point } from './level'
+import { isMeetingMatteo, isPointingAtDesk, pointAtDesk } from './matteoDesk'
 import { stepBody, type Body } from './physics'
 import { isRising, riseTime, TOMB } from './rise'
 import { startMonologue, type Line } from './monologue'
@@ -92,6 +93,10 @@ export function restAtGrave(world: World): void {
 export function updateCat(world: World, dt: number): void {
   const cat = world.cat
   if (!cat) return
+  if (isPointingAtDesk(world) || isMeetingMatteo(world)) {
+    pointAtDesk(world, cat, dt)
+    return
+  }
   if (cat.mode === 'rest') {
     lounge(world, cat, dt)
     return

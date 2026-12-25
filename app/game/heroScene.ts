@@ -2,6 +2,7 @@ import { duckMusic } from './audio/music'
 import { sounds } from './audio/sounds'
 import { createCat, type Cat } from './cat'
 import { pawDust } from './catFx'
+import { walkCatTo } from './catMotion'
 import { MAX_HOTFIXES, TILE } from './constants'
 import { startHorde } from './horde'
 import { arena, type Point } from './level'
@@ -77,17 +78,7 @@ export function updateHeroScene(world: World, dt: number): void {
 function walkCat(world: World, cat: Cat, scene: HeroScene, dt: number): void {
   const goal = catMark(world, scene.floor).x
   Object.assign(cat, { mode: scene.time < HERO.beam ? 'idle' : 'follow', activity: 'sit', crouch: 0, landTime: 0 })
-  const gap = goal - cat.x
-  const step = CAT_SPEED * dt
-  if (Math.abs(gap) <= step) {
-    Object.assign(cat, { x: goal, vx: 0, facing: -world.player.facing })
-    return
-  }
-  const direction = Math.sign(gap)
-  cat.facing = direction
-  cat.vx = direction * CAT_SPEED
-  cat.x += direction * step
-  cat.stride += step
+  walkCatTo(cat, goal, -world.player.facing, CAT_SPEED, dt)
 }
 
 function thunder(world: World): void {

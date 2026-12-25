@@ -3,6 +3,7 @@ import { VIEW_HEIGHT, VIEW_WIDTH } from './constants'
 import { hordeLeft } from './horde'
 import type { Bubble, Marker } from './hud'
 import { actionAnchor } from './interactions'
+import { syncScout } from './scout'
 import { encoreGoal, maxHealth, UPGRADES, upgradeCost } from './state'
 import type { World } from './world'
 
@@ -30,6 +31,7 @@ export function syncHud(world: World, view: View): void {
   hud.canHeal = player.hotfixes > 0 && player.health > 0 && player.health < hud.maxHealth && player.healTime <= 0
   placeBubble(hud.bubble, player.x - view.x, player.y - 26 - view.y)
   placeAction(hud.action, world, view)
+  syncScout(world, view)
   if (world.horde) hud.bossHealth = hordeLeft(world)
   const boss = world.enemies.find((enemy) => enemy.kind === 'boss')
   if (!boss) return

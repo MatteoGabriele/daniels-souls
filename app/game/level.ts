@@ -197,6 +197,8 @@ export const vent: Point = { x: HALL_WALL_COL * TILE, y: TRAY_ROW * TILE }
 
 export const catSpot: Point = { x: vent.x + 6, y: vent.y - 1 }
 
+export const matteoDesk: Point = { x: 1300, y: floorY(81) }
+
 export const hatchLadder: Point = { x: trapdoor.x + 1, y: trapdoor.y }
 
 export const shaftLadder: Point = { x: SHAFT_COL * TILE + 7, y: floorY(SHAFT_COL) }

@@ -5,14 +5,15 @@ import { createBoss } from './entities'
 import { BOSS_NAME } from './hud'
 import { startHorde } from './horde'
 import { autoLightTerminal, isLit } from './terminal'
-import { arena, BOSS_X, catSpot, hatchLadder, mainPlug, shaftLadder, signNear, socket, terminals, trapdoor, type Point } from './level'
+import { arena, BOSS_X, catSpot, hatchLadder, mainPlug, matteoDesk, shaftLadder, signNear, socket, terminals, trapdoor, type Point } from './level'
 import { isAwake } from './agent'
 import { isNearClosedTrapdoor } from './trapdoor'
 import { isNearOpenHatch, isNearShaftLadder } from './climb'
 import { isNearSleepingCat } from './cat'
+import { isNearDeskFind } from './matteoDesk'
 import type { World } from './world'
 
-export type Place = 'terminal' | 'plug' | 'trapdoor' | 'hatch' | 'ladder' | 'cat' | null
+export type Place = 'terminal' | 'plug' | 'trapdoor' | 'hatch' | 'ladder' | 'cat' | 'matteo' | null
 
 const REMATCH_PAUSE = 1
 
@@ -28,6 +29,7 @@ export function nearbyPlace(world: World): Place {
   if (isNearOpenHatch(world)) return 'hatch'
   if (isNearShaftLadder(world)) return 'ladder'
   if (isNearSleepingCat(world)) return 'cat'
+  if (isNearDeskFind(world)) return 'matteo'
   return null
 }
 
@@ -48,6 +50,7 @@ export function actionAnchor(world: World): Point | null {
   if (place === 'hatch') return above(hatchLadder, ABOVE_HEAD)
   if (place === 'ladder') return above(shaftLadder, ABOVE_HEAD)
   if (place === 'cat') return above(catSpot, 12)
+  if (place === 'matteo') return above(matteoDesk, ABOVE_HEAD)
   return null
 }
 

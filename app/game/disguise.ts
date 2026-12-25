@@ -4,7 +4,8 @@ import { createAgent } from './entities'
 import { floorY, type Point } from './level'
 import { startMonologue, type Line } from './monologue'
 import { TILE } from './constants'
-import type { Action, HeldActions } from './input'
+import type { HeldActions } from './input'
+import { hasArrived, STAND_STILL, walkTowards } from './approach'
 import type { SaveState } from './state'
 import type { World } from './world'
 
@@ -24,11 +25,7 @@ const TALK_RANGE = 30
 const PASS_RANGE = 90
 const NOTICE_RANGE = 110
 const TALK_SPOT = 20
-const SPOT_TOLERANCE = 2
 const APPROACH_TIMEOUT = 3
-const STAND_STILL: HeldActions = new Set<Action>()
-const WALK_LEFT: HeldActions = new Set<Action>(['left'])
-const WALK_RIGHT: HeldActions = new Set<Action>(['right'])
 
 const student = (text: string): Line => ({ speaker: 'Student', text })
 const daniel = (text: string): Line => ({ speaker: 'Daniel', text })
@@ -57,11 +54,7 @@ const talkSpot = (disguise: Disguise) => disguise.x - TALK_SPOT
 
 export function approachInput(world: World): HeldActions {
   const disguise = world.disguise
-  const player = world.player
-  if (disguise?.phase !== 'approach' || !player.onGround) return STAND_STILL
-  const dx = talkSpot(disguise) - player.x
-  if (Math.abs(dx) <= SPOT_TOLERANCE) return STAND_STILL
-  return dx < 0 ? WALK_LEFT : WALK_RIGHT
+  return disguise?.phase === 'approach' ? walkTowards(world.player, talkSpot(disguise)) : STAND_STILL
 }
 
 export function updateDisguise(world: World, dt: number): void {
@@ -90,7 +83,7 @@ function waitForDaniel(world: World, disguise: Disguise): void {
 function approach(world: World, disguise: Disguise): void {
   const player = world.player
   disguise.facing = Math.sign(player.x - disguise.x) || disguise.facing
-  const arrived = player.onGround && Math.abs(talkSpot(disguise) - player.x) <= SPOT_TOLERANCE
+  const arrived = hasArrived(player, talkSpot(disguise))
   if (!arrived && disguise.time < APPROACH_TIMEOUT) return
   player.x = talkSpot(disguise)
   player.vx = 0

@@ -20,9 +20,10 @@ This file is the design spec of the game. It describes the game as it is now, an
 10. [Game+](#game)
 11. [Speedrun](#speedrun)
 12. [Patak the cat](#patak-the-cat)
-13. [HUD, messages and dialogue](#hud-messages-and-dialogue)
-14. [Sound and music](#sound-and-music)
-15. [Camera and look](#camera-and-look)
+13. [Matteo](#matteo)
+14. [HUD, messages and dialogue](#hud-messages-and-dialogue)
+15. [Sound and music](#sound-and-music)
+16. [Camera and look](#camera-and-look)
 
 ## Core rules
 
@@ -134,7 +135,7 @@ The buttons are "Game+ N", "Speedrun" and "New game". The gold one is Game+. Aft
 | A A / D D / ← ← / → → | dash |
 | F | Nitro, when the meter is full |
 | Q | heal with a hotfix |
-| E | interact: rest at a lit terminal, open the trapdoor, climb a ladder, wake the cat, pull the plug |
+| E | interact: rest at a lit terminal, open the trapdoor, climb a ladder, wake the cat, look at the cat's find, pull the plug |
 | Enter | next line in the dialogue box |
 | R | start a speedrun, only on the title screen |
 | P / Esc | pause or resume |
@@ -145,7 +146,7 @@ The buttons are "Game+ N", "Speedrun" and "New game". The gold one is Game+. Aft
 - **Controls panel.** H or the pixel "i" button opens it at any time. It lists every key and pauses the play. H, Esc, Enter or Back closes it and resumes the play.
 - **Pause.** P, Esc or the pixel pause button stops the play, also in a cutscene or a dialogue. The world, the messages and the music stop. The screen says "Paused" with a "Keep going" button. P, Esc, Enter or either button resumes the play. The game also pauses when it loses the focus.
 - **Dev skip.** Only in `pnpm dev`, 1 moves Daniel to the previous terminal and 2 to the next. It does nothing in a cutscene, a dialogue or the closed arena.
-- **Dev gifts.** Only in `pnpm dev`, 3 brings Patak. A second 3 makes him the battle cat and Daniel E-Daniel with The Edge, without the scene. 4 gives The Edge. They do nothing in a cutscene or a dialogue.
+- **Dev gifts.** Only in `pnpm dev`, 3 brings Patak. A second 3 makes him the battle cat and Daniel E-Daniel with The Edge, without the scene. 4 gives The Edge. 5 brings Matteo. They do nothing in a cutscene or a dialogue.
 
 ## Daniel
 
@@ -417,7 +418,7 @@ A swarm of agents jumps in over both gates, already awake. It starts about one s
 
 After the ending, "Game+ 1" on the end screen starts the game again with harder enemies. Each ending opens the next number, without a limit.
 
-- **What Daniel keeps.** The Edge, E-Daniel, Patak or the battle cat, his upgrades and his Souls. The terminals, the hidden Souls, the trapdoor and the stats start again. The game does not save: a reload of the page starts from zero.
+- **What Daniel keeps.** The Edge, E-Daniel, Patak or the battle cat, Matteo, his upgrades and his Souls. The terminals, the hidden Souls, the trapdoor and the stats start again. The game does not save: a reload of the page starts from zero.
 - **The entrance.** Patak waits in the yard. The narration says: "A new pull request opened. Then nine thousand more. Daniel picks up The Edge. Again."
 - **No old talk.** The first Soul and the disguised student do not come back. An Autocompleter waits in the place of the student.
 - **Terminals.** Daniel lights them with a slash of the sword.
@@ -473,6 +474,34 @@ Patak looks like the owner's cat: mostly white, a black cap over both ears and e
 - **Pounce.** He presses himself to the floor, wiggles his hips and leaps up to five tiles with a growl. It does three damage: one pounce stops a normal agent and two stop a horde agent. It pushes the agent back, and he keeps going past it. He lands with a thud, a small shake and dust.
 - **Size.** He keeps more distance from Daniel. He never sits on faces. At the tomb he sleeps next to the headstone, never on it.
 - He still chills like a normal cat now and then. He growls and does not meow.
+
+## Matteo
+
+Matteo is the creator of the game, and a secret friend. He got lost in his work, and he sits in a suit between the agents in the office.
+
+- **Look.** A round man, a little shorter than Daniel: a brown moustache, a big nose, an orange cap, a purple hoodie with mint strings, jeans and brown shoes. He holds a small tablet with a mint screen. The look is a wink at his avatar, but it is an original drawing: no letter on the cap, no overalls and no gloves.
+
+### The find
+
+- **The disguise.** He types at the third desk from the end of the office, clear of the terminal, in the same suit and the same dark light as the agents. Only his brown hair and his moustache are different. Without Patak, nothing happens at the desk.
+- **The clue.** In the server hall, Patak now and then sits, looks back to the office and meows.
+- **The floating word.** With each of these meows, a small "MEOW" drifts up from Patak, letter by letter, like the "z Z z" at the vent. The battle cat's word is "RAWR".
+- **Patak points.** When Daniel comes near the desk with Patak and no awake agent is close, Patak runs to the desk, sits in front of it and meows. "Press E" shows over the desk. If Daniel walks away, Patak follows him.
+- **The scene.** E starts it:
+  1. Daniel walks to his spot right of the desk, and they talk (see [Dialogue scripts](#dialogue-scripts)).
+  2. He holds out the scanner. The readout counts up as with the disguised agent, but it ends with "HUMAN 99%" in gold and a warm chord.
+  3. The suit glitches and bursts, and Matteo jumps out of the chair. The desk stays empty.
+  4. Daniel recognises him only now. Matteo thanks him and comes along.
+- He stays for the rest of the game, also after a death. A new game starts without him, and Game+ starts with him. In a speedrun, the scene has no dialogue.
+
+### Help
+
+- **He scouts.** He runs a little ahead of Daniel. In a fight he moves behind him.
+- **Agent Scan.** This is his own app, on his tablet. Every few seconds, a line of mint light runs out from his tablet to both sides. It marks each sleeping agent with corner brackets and a short tag in the colour of its model: "AUTO", "ORCH", "SPAM" or "REFAC". The mark fades after about four seconds. The light never wakes an agent.
+- **The arrows.** An arrow at the left or right edge of the screen shows how many agents and how many Souls are past that edge. The Souls are the ones on the ground, in the hidden caches and where Daniel fell. He senses agents about one and a half screens far. He senses Souls across the whole half of the map, so a missed Soul stays on the arrow until Daniel takes it. He never senses through the ladder to the other half. The arrows hide in a dialogue, a cinematic and the closed arena.
+- **He never fights.** He does no damage, and nothing can hurt him. He jumps away from agents, shockwaves, pull requests and the boss in a somersault, and never into lava.
+- **He never gets lost.** If he falls behind or cannot get through, he pops back next to Daniel with a mint puff.
+- In the transformation scene and at the plug, he stands behind Daniel.
 
 ## HUD, messages and dialogue
 
@@ -540,6 +569,19 @@ These are the only messages in the play:
 1. Daniel: "Patak, is that you?"
 2. Patak: "Mweaow."
 3. Daniel: "I agree."
+
+**Finding Matteo:**
+
+1. Daniel: "What is it, buddy? Who is this?"
+2. Patak: "Meow." The battle cat says "Grrraow."
+3. Daniel: "Hold on..."
+
+After the scan, when Matteo is out of the suit:
+
+1. Daniel: "Matteo, is that you? Why the moustache?"
+2. Matteo: "Thank you, Daniel! I got so lost in work, I forgot to even look around."
+3. Matteo: "I did make this app... I call it Agent Scan. We'll have an easier time filtering PRs ahead, I think."
+4. Matteo: "It finds lost Souls, too."
 
 Daniel says nothing else. He has no catchphrases for pickups, terminals, Nitro, heals, the sword or the horde.
 

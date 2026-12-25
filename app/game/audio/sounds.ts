@@ -74,6 +74,10 @@ export const sounds = {
     beeps(t, [88, 79, 88, 79], 0.12, 0.04)
     noise(t + 0.48, 0.18, 0.1)
   }),
+  humanDetected: () => playNow((t) => {
+    beeps(t, [64, 68, 71], 0.12, 0.04)
+    organ(t + 0.36, [64, 68, 71], 0.7, undefined, 0.04)
+  }),
   typeKey: () => playNow((t) => tone(0.125, note(79 + Math.floor(Math.random() * 3)), note(79), t, 0.02, 0.025)),
   prThrow: () => playNow((t) => {
     noise(t, 0.1, 0.08)

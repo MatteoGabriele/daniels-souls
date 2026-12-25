@@ -24,6 +24,8 @@ import { skipToStation } from './devSkip'
 import { createDoubleTap, type Action, type HeldActions } from './input'
 import { nearbyTerminal, nearbyPlace, updateInteractions } from './interactions'
 import { soulCaches } from './level'
+import { updateMatteo } from './matteo'
+import { deskInput, isMeetingMatteo, startDeskFind, updateDeskFind } from './matteoDesk'
 import { advanceMonologue, updateMonologue } from './monologue'
 import { approachInput, isHoldingDaniel, updateDisguise } from './disguise'
 import { startDash, startHeal, updatePlayer } from './player'
@@ -45,6 +47,8 @@ import { createWorld, resetLevel, showToast, type World } from './world'
 
 const DEATH_LINES = ['Works on my machine.', 'Agents: 1. Daniel: 0.', 'Merged without review.', 'Hydration mismatch.', 'Even the terminal winced.', 'Back to the Forge.']
 const DEATH_PAUSE = 2.6
+
+const isHeld = (world: World) => isHoldingDaniel(world) || isMeetingMatteo(world)
 
 export interface Game {
   press: (action: Action) => void
@@ -96,18 +100,21 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     if (hud.mode !== 'play') return
     if (world.unplug !== null) {
       updateEffects(world, dt)
+      updateMatteo(world, dt)
       if (updateUnplug(world, dt)) finish()
       return
     }
     if (world.heroScene) {
       updateEffects(world, dt)
       updateHeroScene(world, dt)
+      updateMatteo(world, dt)
       return
     }
     updateRise(world, dt)
     updateTerminalFx(world, dt)
     if (isRising(world) || isLightingTerminal(world)) {
       updateCat(world, dt)
+      updateMatteo(world, dt)
       updateMonologue(world, dt)
       updateSlabs(world, dt)
       updateEffects(world, dt)
@@ -126,15 +133,18 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     }
     updateClimb(world, dt)
     if (isClimbing(world)) {
+      updateMatteo(world, dt)
       updateSlabs(world, dt)
       updateEffects(world, dt)
       return
     }
     updateDisguise(world, dt)
-    if (world.monologue || isHoldingDaniel(world)) {
+    updateDeskFind(world, dt)
+    if (world.monologue || isHeld(world)) {
       updateMonologue(world, dt)
       updateCat(world, dt)
-      updatePlayer(world, world.monologue ? still : approachInput(world), dt)
+      updateMatteo(world, dt)
+      updatePlayer(world, world.monologue ? still : isMeetingMatteo(world) ? deskInput(world) : approachInput(world), dt)
       updateEffects(world, dt)
       return
     }
@@ -157,6 +167,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     updateHorde(world, dt)
     updateEnemies(world, dt)
     updateCat(world, dt)
+    updateMatteo(world, dt)
     updateBlast(world, dt)
     updateShockwaveHits(world)
     updateShots(world, dt)
@@ -259,7 +270,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     held.add(action)
     if (hud.mode !== 'play' || world.player.dead || world.sink || world.unplug !== null || isRising(world) || isLightingTerminal(world) || isClimbing(world)) return
     const player = world.player
-    if (isHoldingDaniel(world)) return
+    if (isHeld(world)) return
     if (action === 'jump') player.jumpBuffer = 0.12
     if (action === 'punch') {
       if (player.attack) queuePunch(world)
@@ -279,23 +290,24 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     if (place === 'hatch') startClimb(world, true)
     if (place === 'ladder') startClimb(world, false)
     if (place === 'cat') wakeCat(world)
+    if (place === 'matteo') startDeskFind(world)
   }
 
   function devSkip(direction: number): void {
-    if (hud.mode !== 'play' || hud.cinematic || world.sink || world.gatesClosed || world.monologue || world.unplug !== null || isRising(world)) return
+    if (hud.mode !== 'play' || hud.cinematic || world.sink || world.gatesClosed || world.monologue || world.unplug !== null || isRising(world) || isHeld(world)) return
     held.clear()
     skipToStation(world, direction)
   }
 
   function devGrant(gift: DevGift): void {
-    if (hud.mode !== 'play' || hud.cinematic || world.player.dead || world.sink || world.monologue || world.heroScene || world.unplug !== null || isRising(world) || isLightingTerminal(world) || isClimbing(world) || isHoldingDaniel(world)) return
+    if (hud.mode !== 'play' || hud.cinematic || world.player.dead || world.sink || world.monologue || world.heroScene || world.unplug !== null || isRising(world) || isLightingTerminal(world) || isClimbing(world) || isHeld(world)) return
     grantGift(world, gift)
   }
 
   function pointerPunch(screenX: number): void {
     if (hud.mode !== 'play') return
     if (hud.cinematic || world.sink || world.unplug !== null || isRising(world) || isClimbing(world)) return
-    if (world.monologue || isHoldingDaniel(world)) return
+    if (world.monologue || isHeld(world)) return
     const player = world.player
     if (player.attack) {
       queuePunch(world)

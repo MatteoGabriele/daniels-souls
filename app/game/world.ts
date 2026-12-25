@@ -13,6 +13,8 @@ import type { HeroScene } from './heroScene'
 import type { Climb } from './climb'
 import { createVentState, type VentState } from './vent'
 import { createCat, type Cat } from './cat'
+import { createMatteo, type Matteo } from './matteo'
+import { createDeskFind, type DeskFind } from './matteoDesk'
 import { rollAgents } from './spawns'
 import { isBarrier } from './barriers'
 import { firstSoul, floorY, startSpot, terminals, soulCaches, type Point } from './level'
@@ -43,6 +45,8 @@ export interface World {
   disguise: Disguise | null
   vent: VentState
   cat: Cat | null
+  matteo: Matteo | null
+  deskFind: DeskFind
   unplug: number | null
   heroScene: HeroScene | null
   aftermath: number | null
@@ -58,10 +62,12 @@ export interface World {
   timers: { toast: number; bubble: number; bossBubble: number }
 }
 
+const MATTEO_SIDE = 24
+
 export function createWorld(save: SaveState, hud: HudState): World {
   const world: World = {
     save, hud, player: createPlayer({ x: 0, y: 0 }, maxHealth(save)), enemies: [], smokes: [], essences: [],
-    particles: [], waves: [], dents: [], floaters: [], shots: [], blast: null, horde: null, rise: null, sink: null, climb: null, recovery: null, terminalFx: null, monologue: null, disguise: null, vent: createVentState(), cat: null, unplug: null, heroScene: null, aftermath: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
+    particles: [], waves: [], dents: [], floaters: [], shots: [], blast: null, horde: null, rise: null, sink: null, climb: null, recovery: null, terminalFx: null, monologue: null, disguise: null, vent: createVentState(), cat: null, matteo: null, deskFind: createDeskFind(), unplug: null, heroScene: null, aftermath: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
     clock: 0, timers: { toast: 0, bubble: 0, bossBubble: 0 },
   }
   world.blocked = (col, row) => isBarrier(world, col, row)
@@ -89,6 +95,8 @@ export function resetLevel(world: World): void {
   world.climb = null
   world.vent = createVentState()
   world.cat = world.save.hasCat ? createCat(world.player) : null
+  world.deskFind = createDeskFind()
+  world.matteo = world.save.hasMatteo ? createMatteo({ x: world.player.x + MATTEO_SIDE, y: world.player.y }) : null
   world.fade = 0
   const [min, max] = cameraRange(world.player.x)
   world.cameraX = Math.max(min, Math.min(max, world.player.x - 140))
