@@ -10,9 +10,14 @@ import type { Recovery } from './recovery'
 import type { Rise } from './rise'
 import type { Sink } from './sink'
 import type { HeroScene } from './heroScene'
+import { createDuctLife, type DuctLife } from './ductLife'
 import type { Climb } from './climb'
 import { createCracks, type BreakableId, type Crack } from './breakables'
+import { createJunk, type Junk } from './junk'
 import type { Crossing } from './doorways'
+import type { DoorSwing } from './doorSwing'
+import type { Follower } from './followers'
+import { bossFog } from './fog'
 import type { Meltdown } from './meltdown'
 import { createVentState, type VentState } from './vent'
 import { createCat, type Cat } from './cat'
@@ -21,11 +26,13 @@ import { isBarrier } from './barriers'
 import { firstSoul, standY, startSpot, terminals, soulCaches, type Point } from './level'
 import type { Blocked } from './physics'
 import { createSlabs, type LavaSlab } from './slabs'
-import { maxHealth, maxHotfixes, type SaveState } from './state'
+import { hasBackupDuck, maxHealth, maxHotfixes, type SaveState } from './state'
+import type { Tips } from './tips'
 
 export interface World {
   save: SaveState
   hud: HudState
+  tips: Tips
   player: Player
   enemies: Enemy[]
   smokes: Smoke[]
@@ -41,12 +48,18 @@ export interface World {
   sink: Sink | null
   climb: Climb | null
   recovery: Recovery | null
+  rescue: number | null
   terminalFx: TerminalFx | null
   monologue: Monologue | null
   disguise: Disguise | null
   vent: VentState
+  ductLife: DuctLife
   cracks: Record<BreakableId, Crack>
+  junk: Junk[]
   crossing: Crossing | null
+  doorSwing: DoorSwing | null
+  followers: Follower[]
+  fog: number
   meltdowns: Meltdown[]
   cat: Cat | null
   unplug: number | null
@@ -64,10 +77,10 @@ export interface World {
   timers: { toast: number; bubble: number; bossBubble: number }
 }
 
-export function createWorld(save: SaveState, hud: HudState): World {
+export function createWorld(save: SaveState, hud: HudState, tips: Tips): World {
   const world: World = {
-    save, hud, player: createPlayer({ x: 0, y: 0 }, maxHealth(save), maxHotfixes(save)), enemies: [], smokes: [], essences: [],
-    particles: [], waves: [], dents: [], floaters: [], shots: [], blast: null, horde: null, rise: null, sink: null, climb: null, recovery: null, terminalFx: null, monologue: null, disguise: null, vent: createVentState(), cracks: createCracks(), crossing: null, meltdowns: [], cat: null, unplug: null, heroScene: null, aftermath: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
+    save, hud, tips, player: createPlayer({ x: 0, y: 0 }, maxHealth(save), maxHotfixes(save), hasBackupDuck(save)), enemies: [], smokes: [], essences: [],
+    particles: [], waves: [], dents: [], floaters: [], shots: [], blast: null, horde: null, rise: null, sink: null, climb: null, recovery: null, rescue: null, terminalFx: null, monologue: null, disguise: null, vent: createVentState(), ductLife: createDuctLife(), cracks: createCracks(), junk: [], crossing: null, doorSwing: null, followers: [], fog: 0, meltdowns: [], cat: null, unplug: null, heroScene: null, aftermath: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
     clock: 0, timers: { toast: 0, bubble: 0, bossBubble: 0 },
   }
   world.blocked = (col, row) => isBarrier(world, col, row)
@@ -76,7 +89,7 @@ export function createWorld(save: SaveState, hud: HudState): World {
 }
 
 export function resetLevel(world: World): void {
-  world.player = createPlayer(respawnSpot(world.save), maxHealth(world.save), maxHotfixes(world.save))
+  world.player = createPlayer(respawnSpot(world.save), maxHealth(world.save), maxHotfixes(world.save), hasBackupDuck(world.save))
   world.disguise = createDisguise(world.save)
   world.enemies = rollAgents(world.disguise !== null, world.save.cycle)
   world.essences = createCacheEssences(world.save)
@@ -88,14 +101,20 @@ export function resetLevel(world: World): void {
   world.shots = []
   world.blast = null
   world.recovery = null
+  world.rescue = null
   world.sink = null
   world.horde = null
   world.aftermath = null
   world.gatesClosed = false
   world.climb = null
   world.vent = createVentState()
+  world.ductLife = createDuctLife()
   world.cracks = createCracks()
+  world.junk = createJunk(world.save)
   world.crossing = null
+  world.doorSwing = null
+  world.followers = []
+  world.fog = bossFog(world)
   world.meltdowns = []
   world.cat = world.save.hasCat ? createCat(world.player) : null
   world.fade = 0

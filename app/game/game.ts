@@ -4,13 +4,18 @@ import { initAudio, setMuted } from './audio/synth'
 import { BEAT } from './audio/tempo'
 import { currentView, followPlayer } from './camera'
 import { collectSouls, queuePunch, startPunch, updateAttack, updateShockwaveHits } from './combat'
-import { MAX_FRAME_TIME, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
+import { MAX_FRAME_TIME, MAX_STEP_TIME, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
 import { updateEffects } from './effects'
 import { updateEnemies } from './enemies'
 import { releaseNitro, updateBlast } from './nitro'
 import type { HudState } from './hud'
 import { checkHazards } from './hazards'
 import { checkHeadStomp } from './headStomp'
+import { isCrawling } from './crawl'
+import { dropDown } from './dropDown'
+import { updateDuctLife } from './ductLife'
+import { updateJunk } from './junk'
+import { stepThroughPassage } from './passages'
 import { updateShots } from './shots'
 import { updateSwordDrop } from './swordDrop'
 import { updateHorde } from './horde'
@@ -21,11 +26,16 @@ import { updateForge } from './forge'
 import { refreshUpgrades, syncHud, tickHudTimers } from './hudSync'
 import { grantGift, type DevGift } from './devGrant'
 import { skipToStation } from './devSkip'
+import { updateDoorSwing } from './doorSwing'
+import { updateFog } from './fog'
+import { updateFollowers } from './followers'
 import { createDoubleTap, type Action, type HeldActions } from './input'
 import { nearbyTerminal, nearbyPlace, updateInteractions } from './interactions'
 import { soulCaches } from './level'
 import { advanceMonologue, updateMonologue } from './monologue'
 import { approachInput, isHoldingDaniel, updateDisguise } from './disguise'
+import { updateHealHint } from './healHint'
+import { createSaveRecorder, createTipsRecorder, loadSave, loadTips } from './memory'
 import { startDash, startHeal, updatePlayer } from './player'
 import { context2d } from './pixel'
 import { rideSlabs, updateSlabs } from './slabs'
@@ -43,11 +53,14 @@ import { startUnplug, updateUnplug } from './unplug'
 import { restAtGrave, updateCat, wakeCat } from './cat'
 import { bakeScenery, renderFx, renderWorld } from './render'
 import { createFxLayer } from './fx/layer'
-import { createSaveState, encoreGoal, maxHealth, UPGRADES, upgradeCost, type UpgradeId } from './state'
+import { createSaveState, encoreGoal, maxHealth, UPGRADES, upgradeCost, type SaveState, type UpgradeId } from './state'
 import { createWorld, resetLevel, showToast, type World } from './world'
 
 const DEATH_LINES = ['Works on my machine.', 'Agents: 1. Daniel: 0.', 'Merged without review.', 'Hydration mismatch.', 'Even the terminal winced.', 'Back to the Forge.']
 const DEATH_PAUSE = 2.6
+const AUTOSAVE_TIME = 1
+
+const sceneMusic = (save: SaveState) => (save.litTerminals.length > 0 && !save.hordeCleared ? 'main' : 'organ')
 
 export interface Game {
   press: (action: Action) => void
@@ -58,6 +71,8 @@ export interface Game {
   pointerPunch: (screenX: number) => void
   begin: () => void
   playStoryMusic: () => void
+  canContinue: () => boolean
+  resume: () => void
   pause: () => void
   rest: () => void
   cancelRest: () => void
@@ -81,10 +96,25 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
   const held: HeldActions = new Set()
   const still: HeldActions = new Set()
   const isDoubleTap = createDoubleTap()
-  let world: World = createWorld(createSaveState(), hud)
+  const tips = loadTips()
+  const saveRecorder = createSaveRecorder()
+  const tipsRecorder = createTipsRecorder()
+  let world: World = createWorld(createSaveState(), hud, tips)
+  let autosaveTimer = 0
   let deathTimer = 0
   let lastTime = performance.now()
   let frameId = 0
+
+  saveRecorder.restart(world.save)
+  tipsRecorder.restart(tips)
+
+  function autosave(dt: number): void {
+    if ((autosaveTimer += dt) < AUTOSAVE_TIME) return
+    autosaveTimer = 0
+    tipsRecorder.record(tips)
+    if (hud.mode === 'start' || hud.mode === 'dead' || world.save.speedrun) return
+    saveRecorder.record(world.save)
+  }
 
   function update(dt: number): void {
     if (hud.mode === 'pause') return
@@ -139,6 +169,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
       return
     }
     updateDisguise(world, dt)
+    updateHealHint(world)
     if (world.monologue || isHoldingDaniel(world)) {
       updateMonologue(world, dt)
       updateCat(world, dt)
@@ -149,7 +180,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     updateSlabs(world, dt)
     const previousY = world.player.y
     updatePlayer(world, held, dt)
-    if (Math.abs(world.player.vx) > 10) hud.walked = true
+    if (Math.abs(world.player.vx) > 10) tips.walk = true
     rideSlabs(world, previousY)
     checkHeadStomp(world, held, previousY)
     updateAttack(world, dt)
@@ -160,16 +191,22 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     updateSwordDrop(world, dt)
     updateInteractions(world)
     stepOntoHatch(world)
+    stepThroughPassage(world)
+    updateDuctLife(world, dt)
     updateEruption(world)
     updateForge(world, dt)
     updateAftermath(world, dt)
     updateHorde(world, dt)
+    updateFog(world, dt)
+    updateFollowers(world, dt)
+    updateDoorSwing(world, dt)
     updateEnemies(world, dt)
     updateCat(world, dt)
     updateBlast(world, dt)
     updateShockwaveHits(world)
     updateMeltdowns(world, dt)
     updateShots(world, dt)
+    updateJunk(world, dt)
     updateEffects(world, dt)
     if (world.player.dead) die()
   }
@@ -177,7 +214,9 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
   function frame(now: number): void {
     const dt = Math.max(0, Math.min(MAX_FRAME_TIME, (now - lastTime) / 1000))
     lastTime = now
-    update(dt)
+    const steps = Math.ceil(dt / MAX_STEP_TIME)
+    for (let i = 0; i < steps; i++) update(dt / steps)
+    autosave(dt)
     world.beat = musicBeat() ?? world.clock / BEAT
     followPlayer(world)
     const view = currentView(world, reduceMotion.matches)
@@ -205,8 +244,8 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
       messages.push(`${save.stash.amount} Souls lost forever.`)
     }
     save.stash = save.souls > 0 ? { x: world.player.x, y: world.player.y, amount: save.souls } : null
-    if (save.stash && !save.heardStash) {
-      save.heardStash = true
+    if (save.stash && !tips.stash) {
+      tips.stash = true
       messages.push('Your Souls wait where you fell.')
     }
     save.souls = 0
@@ -247,13 +286,12 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     hud.mode = 'menu'
     refreshUpgrades(world)
     setMusicSection('organ')
-    sounds.confirm()
   }
 
   function finish(): void {
     const save = world.save
     const hidden = soulCaches.reduce((total, cache) => total + cache.count, 0)
-    hud.endStats = `Agents stopped: ${save.kills} · Souls: ${save.souls} · Hidden Souls found: ${save.foundSouls.length}/${hidden} · Relics: ${save.relics.length}/${RELICS.length} · Lost forever: ${save.lostForever}`
+    hud.endStats = `Agents stopped: ${save.kills} · Souls: ${save.souls} · Hidden Souls found: ${save.foundSouls.length}/${hidden} · Relics: ${RELICS.filter(({ id }) => save.relics.includes(id)).length}/${RELICS.length} · Lost forever: ${save.lostForever}`
     hud.mode = 'end'
     setMusicSection('organ')
   }
@@ -269,8 +307,9 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     held.add(action)
     if (hud.mode !== 'play' || world.player.dead || world.sink || world.unplug !== null || isRising(world) || isLightingTerminal(world) || isClimbing(world) || isCrossing(world)) return
     const player = world.player
-    if (isHoldingDaniel(world)) return
-    if (action === 'jump') player.jumpBuffer = 0.12
+    if (isHoldingDaniel(world) || isCrawling(player)) return
+    if (action === 'down') dropDown(world)
+    if (action === 'jump') jumpOrDrop()
     if (action === 'punch') {
       if (player.attack) queuePunch(world)
       else startPunch(world)
@@ -279,6 +318,12 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     if (action === 'nitro') releaseNitro(world)
     if (action === 'heal') startHeal(world)
     if (action === 'interact') interact()
+  }
+
+  function jumpOrDrop(): void {
+    const player = world.player
+    if (held.has('down') && (dropDown(world) || !player.onGround)) return
+    player.jumpBuffer = 0.12
   }
 
   function interact(): void {
@@ -293,7 +338,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
   }
 
   function devSkip(direction: number): void {
-    if (hud.mode !== 'play' || hud.cinematic || world.sink || world.gatesClosed || world.monologue || world.unplug !== null || isRising(world) || isCrossing(world)) return
+    if (hud.mode !== 'play' || hud.cinematic || world.sink || world.gatesClosed || world.monologue || world.unplug !== null || isRising(world) || isCrossing(world) || isHoldingDaniel(world)) return
     held.clear()
     skipToStation(world, direction)
   }
@@ -306,7 +351,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
   function pointerPunch(screenX: number): void {
     if (hud.mode !== 'play') return
     if (hud.cinematic || world.sink || world.unplug !== null || isRising(world) || isClimbing(world) || isCrossing(world)) return
-    if (world.monologue || isHoldingDaniel(world)) return
+    if (world.monologue || isHoldingDaniel(world) || isCrawling(world.player)) return
     const player = world.player
     if (player.attack) {
       queuePunch(world)
@@ -325,7 +370,6 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     save.souls -= cost
     save.upgrades[id]++
     world.player.health = maxHealth(save)
-    sounds.confirm()
     refreshUpgrades(world)
   }
 
@@ -352,6 +396,19 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     if (firstTime) startRise(world, true)
   }
 
+  function resume(): void {
+    const saved = loadSave()
+    if (!saved) return
+    world = createWorld(saved, hud, tips)
+    saveRecorder.restart(saved)
+    initAudio()
+    startMusic()
+    setMusicSection(sceneMusic(saved))
+    setMusicPaused(false)
+    hud.mode = 'play'
+    lastTime = performance.now()
+  }
+
   function pause(): void {
     held.clear()
     if (hud.mode !== 'play') return
@@ -360,7 +417,8 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
   }
 
   function startRun(kind: RunKind): void {
-    world = createWorld(createRun(kind, world.save), hud)
+    world = createWorld(createRun(kind, world.save), hud, tips)
+    saveRecorder.restart(world.save)
     playStoryMusic()
     hud.mode = 'play'
     lastTime = performance.now()
@@ -389,6 +447,8 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     pointerPunch,
     begin,
     playStoryMusic,
+    canContinue: () => loadSave() !== null,
+    resume,
     pause,
     rest,
     cancelRest,

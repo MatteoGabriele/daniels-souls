@@ -21,8 +21,10 @@ const DANIEL_TOP: SpriteRows = [
   '..kkkkkkk...',
 ]
 
+export const DANIEL_HEAD: SpriteRows = DANIEL_TOP.slice(0, 10)
+
 const HERO_TOP: SpriteRows = [
-  ...DANIEL_TOP.slice(0, 10),
+  ...DANIEL_HEAD,
   '.GGkssskkGG.',
   '.DGDKKKKDGD.',
   '.kkkDkkDkkk.',

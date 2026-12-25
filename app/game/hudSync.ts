@@ -3,7 +3,7 @@ import { VIEW_HEIGHT, VIEW_WIDTH } from './constants'
 import { hordeLeft } from './horde'
 import type { Bubble, Marker } from './hud'
 import { actionAnchor } from './interactions'
-import { encoreGoal, maxHealth, UPGRADES, upgradeCost } from './state'
+import { encoreGoal, hasBackupDuck, maxHealth, UPGRADES, upgradeCost } from './state'
 import type { World } from './world'
 
 export function tickHudTimers(world: World, dt: number): void {
@@ -18,6 +18,8 @@ export function tickHudTimers(world: World, dt: number): void {
 
 export function syncHud(world: World, view: View): void {
   const { hud, save, player } = world
+  hud.walked = world.tips.walk
+  hud.dialogue.learned = world.tips.dialogue
   hud.cycle = save.cycle
   hud.speedrun = save.speedrun
   hud.runTime = save.runTime
@@ -27,6 +29,8 @@ export function syncHud(world: World, view: View): void {
   hud.encore = save.encore
   hud.encoreGoal = encoreGoal(save)
   hud.hotfixes = player.hotfixes
+  hud.hasDuck = hasBackupDuck(save)
+  hud.duckReady = player.duckReady
   hud.canHeal = player.hotfixes > 0 && player.health > 0 && player.health < hud.maxHealth && player.healTime <= 0
   placeBubble(hud.bubble, player.x - view.x, player.y - 26 - view.y)
   placeAction(hud.action, world, view)

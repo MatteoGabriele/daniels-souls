@@ -1,6 +1,7 @@
 import { drawSprite, fillRect, mixColor, seededRandom, type Palette, type SpriteRows } from '../../pixel'
 import { createCanvas } from '../backdrop'
-import { slotsIn, spanOf, stageSpan, type Region, type Stage, type Terrace, type Window } from './layout'
+import { layerX, slotsIn, spanOf, stageSpan, type Region, type Stage, type Terrace, type Window } from './layout'
+import { bakePortal, type PortalArt } from './portal'
 import { AGENT_LOOKS, AGENTS, WORKER_LOOKS, WORKERS } from './people'
 
 type Ctx = CanvasRenderingContext2D
@@ -14,6 +15,7 @@ export interface TerraceArt {
   stages: StageArt[]
   workers: HTMLCanvasElement[]
   agents: Record<AgentLook, HTMLCanvasElement[]>
+  portal: PortalArt
 }
 
 export interface StageArt {
@@ -51,8 +53,11 @@ export function bakeTerrace(region: Region, terrace: Terrace, index: number): Te
   })
   for (const stage of stages) drawGround(ctx, region, terrace, stage, index)
   const bakeAgent = (look: AgentLook) => AGENTS[terrace.size].map((rows) => bakeSprite(rows, fogged(terrace, AGENT_LOOKS[look], false)))
+  const portal = bakePortal(terrace, layerX(region, terrace, region.portal), span.to, AGENTS[terrace.size][0].length, {
+    rock: fogOf(terrace, '#34424e', false), lit: fogOf(terrace, ROCK.coldTop, false), frame: fogOf(terrace, '#9aa8b8', false),
+  })
   return {
-    terrace, ground, groundTop, span, stages,
+    terrace, ground, groundTop, span, stages, portal,
     workers: WORKER_LOOKS.map((palette) => bakeSprite(WORKERS[terrace.size], fogged(terrace, palette, true))),
     agents: { bare: bakeAgent('bare'), half: bakeAgent('half'), suited: bakeAgent('suited') },
   }

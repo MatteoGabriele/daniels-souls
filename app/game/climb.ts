@@ -78,12 +78,19 @@ function leave(world: World, climb: Climb, dt: number): void {
 function darken(world: World, climb: Climb): void {
   world.fade = Math.min(1, climb.time / DARK_TIME)
   if (climb.time < DARK_TIME) return
+  if (!climb.down) pushLidOpen(world)
   const player = world.player
   player.x = climb.down ? shaftLadder.x : hatchLadder.x
   player.y = climb.down ? SHAFT_TOP : hatchLadder.y + HATCH_DEPTH
   centerCamera(world)
   climb.stage = 'arrive'
   climb.time = 0
+}
+
+function pushLidOpen(world: World): void {
+  if (world.save.trapdoorOpen) return
+  world.save.trapdoorOpen = true
+  sounds.hatch()
 }
 
 function arrive(world: World, climb: Climb, dt: number): void {

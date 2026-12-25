@@ -1,9 +1,10 @@
 import { ROWS, TILE, VIEW_WIDTH } from '../constants'
-import { QUENCH } from '../level'
+import { QUENCH, QUENCH_DOOR_COLS } from '../level'
 import { drawSprite, fillRect, mixColor, recolor, type SpriteRows } from '../pixel'
 import { createCanvas } from './backdrop'
 import { drawTankWater } from './foundry/stages'
 import { MODEL_LOOKS } from './agentModels'
+import { drawStairTower, type Masonry } from './stairTower'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -11,7 +12,9 @@ const FLOOR = (ROWS - 2) * TILE
 const TOP = 2 * TILE
 const TANK_SCALE = 1.45
 const PIPE = { body: '#4a6a74', light: '#8ab0ba', dark: '#22343c' }
-const COLS_OF_TANKS = [297, 310, 315, 320, 327]
+const TOWER_STONE: Masonry = { fill: '#34464e', light: '#5a727c', dark: '#1c2a30', joint: '#26363e' }
+const TOWER_REACH = 26
+const COLS_OF_TANKS = [297, 310, 315, 320]
 export const QUENCH_TANKS = COLS_OF_TANKS.map((col) => col * TILE + 8)
 const SLEEPING_LEGS: SpriteRows = ['...pp.pp..', '...pp.pp..', '...pp.pp..', '....p..p..']
 const SLEEPER_KEYS = { ...MODEL_LOOKS.autocompleter.calm, k: '#2a4a54', g: '#2a4a54' }
@@ -29,6 +32,10 @@ export function drawQuenchHall(ctx: Ctx): void {
     fillRect(ctx, PIPE.light, x - 2, TOP + 11, 1, FLOOR - TOP - 60)
     fillRect(ctx, PIPE.light, x - 4, TOP + 12, 8, 2)
   }
+  const leftDoor = QUENCH_DOOR_COLS.left * TILE + 8
+  const rightDoor = QUENCH_DOOR_COLS.right * TILE + 8
+  drawStairTower(ctx, { left, right: leftDoor + TOWER_REACH, top: TOP, bottom: FLOOR }, TOWER_STONE)
+  drawStairTower(ctx, { left: rightDoor - TOWER_REACH, right, top: TOP, bottom: FLOOR }, TOWER_STONE)
 }
 
 export function drawQuenchTanks(ctx: Ctx, clock: number, viewX: number): void {

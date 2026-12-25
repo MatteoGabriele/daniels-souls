@@ -6,7 +6,7 @@ const POLE = { body: '#2a2e38', light: '#4a505e' }
 const HEIGHT = 46
 const BULB = '#ffe2a0'
 
-export const CAMPUS_LAMPS: number[] = [300, 456, 626]
+export const CAMPUS_LAMPS: number[] = [300, 456, 616]
 
 export const lampHeadY = (floor: number) => floor - HEIGHT + 2
 

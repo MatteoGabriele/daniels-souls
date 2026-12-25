@@ -1,6 +1,7 @@
 import { COLS, ROWS, TILE, VIEW_WIDTH } from '../constants'
-import { tileAt } from '../level'
+import { areaAt, tileAt } from '../level'
 import { addGlow, fillRect } from '../pixel'
+import { CEILING_Y } from './headquarters'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -29,7 +30,7 @@ export function drawCatwalk(ctx: Ctx, col: number, row: number): void {
 function drawHanger(ctx: Ctx, x: number, y: number): void {
   let top = y
   while (top > 0 && tileAt(Math.floor(x / TILE), Math.floor((top - 1) / TILE)) === '.') top -= TILE
-  for (let line = Math.max(0, top); line < y; line += 4) fillRect(ctx, '#4a505c', x, line, 1, 3)
+  for (let line = Math.max(areaAt(x) === 'office' ? CEILING_Y : 0, top); line < y; line += 4) fillRect(ctx, '#4a505c', x, line, 1, 3)
 }
 
 const LAMPS: Point[] = Array.from({ length: ROWS * COLS }, (_, i) => ({ col: i % COLS, row: Math.floor(i / COLS) }))

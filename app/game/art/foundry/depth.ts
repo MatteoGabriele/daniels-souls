@@ -26,7 +26,9 @@ export function drawFoundry(ctx: Ctx, depths: FoundryDepth[], viewX: number, clo
 function drawDepth(ctx: Ctx, { region, cavern, terraces }: FoundryDepth, viewX: number, clock: number): void {
   ctx.save()
   ctx.beginPath()
-  ctx.rect(region.left, region.top, region.right - region.left, region.bottom - region.top)
+  const hallEnd = region.tunnel?.from ?? region.right
+  ctx.rect(region.left, region.top, hallEnd - region.left, region.bottom - region.top)
+  if (region.tunnel) ctx.rect(hallEnd, region.tunnel.top, region.right - hallEnd, region.bottom - region.tunnel.top)
   ctx.clip()
   drawCavern(ctx, region, cavern, viewX, clock)
   for (const art of [...terraces].reverse()) {

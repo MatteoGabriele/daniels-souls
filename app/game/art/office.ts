@@ -1,8 +1,10 @@
 import { ROWS, TILE } from '../constants'
+import { mainDoors } from '../level'
 import { addGlow, drawText, fillRect, noise } from '../pixel'
 import { CEILING_Y } from './headquarters'
 import { drawLightFixtures, drawOfficeLights } from './officeLights'
 import { OFFICE_LEFT as LEFT, OFFICE_RIGHT as RIGHT } from './officeRoom'
+import { drawDoorWall } from './slidingDoor'
 import { DESKS, drawSeatedAgent, drawTyping } from './seatedAgent'
 
 type Ctx = CanvasRenderingContext2D
@@ -11,17 +13,18 @@ const FLOOR = (ROWS - 2) * TILE
 const PILLAR_PITCH = 192
 const NEON = { x: LEFT + 60, y: CEILING_Y + 8, text: 'NONSTOP' }
 const TICKER = { x: LEFT + 420, y: CEILING_Y + 8 }
-const EXIT = { x: LEFT + 6, y: CEILING_Y + 12 }
+const EXIT = { x: mainDoors.officeStart.x - 7, y: 98 }
 const CABINET = { left: 76 * TILE, right: 78 * TILE, top: 8 * TILE }
 const SHELF = { left: 78 * TILE, right: 81 * TILE, y: 6 * TILE }
 
 export function drawOffice(ctx: Ctx): void {
   for (let x = LEFT + 70; x < RIGHT - 10; x += PILLAR_PITCH) drawPillar(ctx, x)
+  for (const { x } of [mainDoors.officeStart, mainDoors.officeEnd]) drawDoorWall(ctx, x, CEILING_Y)
   drawLightFixtures(ctx)
   fillRect(ctx, '#0a0d16', NEON.x - 4, NEON.y, 64, 12)
   fillRect(ctx, '#0a0d16', TICKER.x, TICKER.y, 52, 11)
   fillRect(ctx, '#0a0d16', EXIT.x - 2, EXIT.y - 2, 19, 9)
-  drawPlant(ctx, LEFT + 6, FLOOR)
+  drawPlant(ctx, LEFT + 1, FLOOR)
   drawPlant(ctx, 61 * TILE + 4, FLOOR)
   drawWaterCooler(ctx, 74 * TILE + 4, FLOOR)
   DESKS.forEach((desk) => drawSeatedAgent(ctx, desk))

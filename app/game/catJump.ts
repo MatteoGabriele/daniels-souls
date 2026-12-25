@@ -4,6 +4,7 @@ import { heavyLanding, pawDust } from './catFx'
 import { gaitOf, isBigCat } from './catGait'
 import { pounceSpeed, scratch } from './catHunt'
 import type { Enemy } from './entities'
+import { DROP_NUDGE } from './physics'
 import type { World } from './world'
 
 type Landing = Extract<CatMode, 'follow' | 'idle'>
@@ -42,6 +43,7 @@ function launch(world: World, cat: Cat): void {
   cat.vx = cat.leapVx
   cat.vy = cat.leapVy
   cat.onGround = false
+  if (cat.leapVy === 0) cat.y += DROP_NUDGE
   if (cat.mode === 'pounce') {
     if (isBigCat(world)) sounds.battlePounce()
     else sounds.catHop()

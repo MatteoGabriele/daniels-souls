@@ -49,6 +49,8 @@ export interface HudState {
   encoreGoal: number
   hotfixes: number
   canHeal: boolean
+  hasDuck: boolean
+  duckReady: boolean
   toast: string
   toastVisible: boolean
   cinematic: boolean
@@ -85,6 +87,8 @@ export function createHudState(): HudState {
     encoreGoal: 8,
     hotfixes: MAX_HOTFIXES,
     canHeal: false,
+    hasDuck: false,
+    duckReady: false,
     toast: '',
     toastVisible: false,
     cinematic: false,

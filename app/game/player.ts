@@ -1,4 +1,5 @@
 import { sounds } from './audio/sounds'
+import { fitBody, isCrawling, updateCrawl } from './crawl'
 import { crossed, HEAL_AT, HEAL_TIME, healElapsed, playDrinkSounds } from './drink'
 import { JUMP_SPEED, TILE } from './constants'
 import { horizontalInput, type HeldActions } from './input'
@@ -16,13 +17,15 @@ const DRINK_WALK_SPEED = RUN_SPEED * 0.3
 export function updatePlayer(world: World, held: HeldActions, dt: number): void {
   const player = world.player
   tickTimers(world, dt)
+  fitBody(player)
   if (player.onGround) {
     player.coyoteTime = 0.1
     player.airJumps = 0
     player.airDashReady = true
   }
 
-  if (player.healTime > 0) updateHeal(world, held, dt)
+  if (isCrawling(player)) updateCrawl(world, horizontalInput(held), dt)
+  else if (player.healTime > 0) updateHeal(world, held, dt)
   else if (player.dashTime > 0) updateDash(world, dt)
   else if (player.stunned <= 0) updateControl(world, held, dt)
 
@@ -126,7 +129,7 @@ export function startHeal(world: World): boolean {
   if (player.health >= maxHealth(world.save)) return false
   player.healTime = HEAL_TIME
   player.hotfixes--
-  world.save.hasHealed = true
+  world.tips.heal = true
   return true
 }
 

@@ -56,7 +56,7 @@ export function updateMonologue(world: World, dt: number): void {
 export function advanceMonologue(world: World): void {
   const talk = world.monologue
   if (!talk) return
-  world.hud.dialogue.learned = true
+  world.tips.dialogue = true
   if (talk.shown < textOf(talk).length) talk.shown = textOf(talk).length
   else nextPage(world, talk)
   showPage(world)

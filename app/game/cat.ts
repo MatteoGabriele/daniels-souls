@@ -5,10 +5,11 @@ import { updateFollow } from './catFollow'
 import { updateIdle, wakeFromRest } from './catIdle'
 import { updateJump } from './catJump'
 import { updateRide } from './catRide'
+import { isCrawling } from './crawl'
 import { TILE, WORLD_HEIGHT } from './constants'
 import type { Enemy } from './entities'
 import { catSpot, isLava, LAVA_Y, vent, type Point } from './level'
-import { stepBody, type Body } from './physics'
+import { isSolid, stepBody, type Body } from './physics'
 import { isRising, riseTime, TOMB } from './rise'
 import { startMonologue, type Line } from './monologue'
 import { burst, type World } from './world'
@@ -91,7 +92,7 @@ export function restAtGrave(world: World): void {
 
 export function updateCat(world: World, dt: number): void {
   const cat = world.cat
-  if (!cat) return
+  if (!cat || (isBigCat(world) && isCrawling(world.player))) return
   if (cat.mode === 'rest') {
     lounge(world, cat, dt)
     return
@@ -146,7 +147,9 @@ export function bringCat(world: World): void {
   const cat = world.cat
   if (!cat) return
   const { x, y, facing } = world.player
-  Object.assign(cat, createCat({ x: x - facing * cat.heel, y }), { facing })
+  const heelX = x - facing * cat.heel
+  const blocked = isSolid(Math.floor(heelX / TILE), Math.floor((y - 1) / TILE), world.blocked)
+  Object.assign(cat, createCat({ x: blocked ? x : heelX, y }), { facing })
 }
 
 function regroup(world: World, cat: Cat): void {

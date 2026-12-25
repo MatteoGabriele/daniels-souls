@@ -93,5 +93,6 @@ function turnOn(world: World, fx: TerminalFx): void {
   const save = world.save
   save.litTerminals.push(fx.index)
   save.checkpoint = fx.index
+  world.tips.signs = true
   sounds.terminalOn()
 }

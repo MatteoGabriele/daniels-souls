@@ -18,7 +18,7 @@ const SHELF_GAP = 24
 const BOXES = ['#8a6a44', '#a08050', '#6a5a4a', '#4a5a7a', '#7a4a4a']
 const BEIGE = { body: '#a89c84', dark: '#6a6252', screen: '#10201a' }
 const SCREENS: Screen[] = [{ x: LEFT + 130, y: FLOOR }, { x: LEFT + 214, y: FLOOR }, { x: LEFT + 372, y: FLOOR }, { x: LEFT + 482, y: FLOOR }]
-export const ARCHIVE_LAMPS = [LEFT + 60, LEFT + 220, LEFT + 380, LEFT + 500]
+export const ARCHIVE_LAMPS = [LEFT + 74, LEFT + 220, LEFT + 380, LEFT + 456]
 
 export function drawArchive(ctx: Ctx): void {
   const random = seededRandom(404)

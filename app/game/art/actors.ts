@@ -136,8 +136,8 @@ function agentPose(enemy: Enemy): AgentPose {
   if (enemy.state === 'blind') return 'flail'
   if (enemy.state === 'windup') return 'raise'
   if (enemy.state === 'charge') return 'strike'
-  if (enemy.state === 'recover' || enemy.state === 'hurt') return 'low'
-  if (enemy.state === 'walk' || enemy.state === 'dormant') return 'calm'
+  if (enemy.state === 'recover' || enemy.state === 'hurt' || enemy.state === 'search') return 'low'
+  if (enemy.state === 'walk' || enemy.state === 'return' || enemy.state === 'dormant') return 'calm'
   return 'guard'
 }
 

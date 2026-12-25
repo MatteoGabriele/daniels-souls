@@ -83,6 +83,7 @@ function summonBoss(world: World): void {
 const TIP_SAFE_RANGE = 120
 
 function tipText(world: World): string {
+  if (world.tips.signs) return ''
   const player = world.player
   const danger = world.enemies.some((enemy) => !enemy.dead && isAwake(enemy) && Math.abs(enemy.x - player.x) < TIP_SAFE_RANGE)
   if (danger) return ''

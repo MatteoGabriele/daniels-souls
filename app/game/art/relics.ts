@@ -1,4 +1,4 @@
-import { addGlow, drawSprite, fillRect, type Palette, type SpriteRows } from '../pixel'
+import { addGlow, context2d, drawSprite, fillRect, type Palette, type SpriteRows } from '../pixel'
 import { visibleRelics } from '../relics'
 import type { RelicId } from '../state'
 import type { World } from '../world'
@@ -6,12 +6,13 @@ import { createCanvas } from './backdrop'
 
 type Ctx = CanvasRenderingContext2D
 
-const COLORS: Palette = { y: '#ffd84a', Y: '#e0a020', o: '#ff8a2a', k: '#1a1418', w: '#f2ead8', g: '#b8b0a0', d: '#7a7468', n: '#00dc82', c: '#5a3018' }
+const COLORS: Palette = { y: '#ffd84a', Y: '#e0a020', o: '#ff8a2a', k: '#1a1418', w: '#f2ead8', g: '#b8b0a0', d: '#7a7468', n: '#00dc82', c: '#5a3018', r: '#e0303a' }
 
 const SPRITES: Record<RelicId, SpriteRows> = {
   duck: ['...yyy...', '..yykyo..', '..yyyyoo.', 'y..yyy...', 'yyyyyyyy.', 'yyyYYyyy.', '.yyyyyy..'],
-  keyboard: ['wwwwwwwwwwwww', 'wgdgdgdgdgdgw', 'wdgdgdgdgdgnw', 'wgdgdddddgdgw', 'ggggggggggggg'],
+  glove: ['..rrrrr..', '.rwrrrrr.', '.rrrrrrrr', 'rrrrrrrrr', 'rrrrrrrr.', '.rrrrrr..', '..wwwww..', '..rrrrr..'],
   mug: ['ccccccc..', 'wwwwwwwww', 'wwnwnww.w', 'wwnnnwwww', 'wwwnwww..', 'gwwwwwg..'],
+  backupDuck: ['...yyy...', '..yykyo..', '..yyyyoo.', 'y..yyy...', 'rrwwrrwwr', 'rrwwrrwwr', '.yyyyyy..'],
 }
 
 export function bakeRelic(id: RelicId): HTMLCanvasElement {
@@ -19,6 +20,13 @@ export function bakeRelic(id: RelicId): HTMLCanvasElement {
   const [canvas, ctx] = createCanvas(rows[0]?.length ?? 1, rows.length)
   drawSprite(ctx, rows, COLORS, 0, 0)
   return canvas
+}
+
+export function drawRelicIcon(canvas: HTMLCanvasElement, id: RelicId): void {
+  const rows = SPRITES[id]
+  canvas.width = rows[0]?.length ?? 1
+  canvas.height = rows.length
+  drawSprite(context2d(canvas), rows, COLORS, 0, 0)
 }
 
 export function drawRelics(ctx: Ctx, world: World): void {

@@ -3,12 +3,16 @@ import { sounds } from './audio/sounds'
 import { playSoulChime } from './audio/soulChime'
 import { TILE } from './constants'
 import type { Attack, Enemy, Essence, Player, Shockwave } from './entities'
+import { isAmbushed } from './disguise'
 import { healElapsed, POP_AT } from './drink'
+import { canPush, pushEnemy } from './forcePush'
+import { suggestHeal } from './healHint'
 import { arena } from './level'
 import { attackProgress, attackStyle } from './attacks'
 import { boxOf, overlaps, type Box } from './physics'
 import { isAwake } from './agent'
 import { strikeBreakables } from './breakables'
+import { strikeJunk } from './junk'
 import { startMeltdown } from './meltdown'
 import { isOrchestrator, isRaw } from './agentModels'
 import { cutShots } from './shots'
@@ -20,8 +24,9 @@ import { launchSword } from './swordDrop'
 import { cleaveImpact, slashMark } from './swordFx'
 import { FIRST_SOUL_LINES, startMonologue } from './monologue'
 import { startRecovery } from './recovery'
+import { losePlayer } from './secondChance'
 import { strikeVent } from './vent'
-import { burst, showToast, type World } from './world'
+import { burst, type World } from './world'
 
 export function startPunch(world: World, combo = 0): void {
   const player = world.player
@@ -73,6 +78,7 @@ function strike(world: World, attack: Attack): void {
   strikeEnemies(world, attack, hitbox)
   strikeVent(world, attack, hitbox)
   strikeBreakables(world, attack, hitbox)
+  strikeJunk(world, attack, hitbox)
   if (world.save.hasSword) cutShots(world, hitbox)
 }
 
@@ -90,7 +96,9 @@ function strikeEnemies(world: World, attack: Attack, hitbox: Box): void {
     if (enemy.dead || !isAwake(enemy) || attack.struck.has(enemy) || !overlaps(hitbox, boxOf(enemy))) continue
     attack.struck.add(enemy)
     if (world.save.hasSword) slashMark(world, enemy, attack.combo)
-    damageEnemy(world, enemy, comboDamage(world, attack), player.facing, attack.combo === 2 ? style.finisherKnockback : style.knockback)
+    const finisher = attack.combo === 2
+    if (finisher && canPush(world, enemy)) pushEnemy(world, enemy, comboDamage(world, attack), player.facing)
+    else damageEnemy(world, enemy, comboDamage(world, attack), player.facing, finisher ? style.finisherKnockback : style.knockback)
   }
 }
 
@@ -116,7 +124,7 @@ export function damageEnemy(world: World, enemy: Enemy, amount: number, directio
 
 const ORCHESTRATOR_SOULS = 3
 
-function defeatEnemy(world: World, enemy: Enemy, direction: number): void {
+export function defeatEnemy(world: World, enemy: Enemy, direction: number): void {
   const big = enemy.kind === 'boss'
   enemy.dead = true
   world.save.kills++
@@ -162,8 +170,8 @@ export function hurtPlayer(world: World, fromX: number, amount = 1): void {
   player.vy = -180
   world.shake = 5
   sounds.hurt()
-  if (player.health <= 0) player.dead = true
-  else if (player.hotfixes > 0 && !world.save.hasHealed) showToast(world, 'Hurt? Press Q to heal.')
+  if (player.health <= 0) losePlayer(world)
+  else if (!isAmbushed(world)) suggestHeal(world)
 }
 
 function interruptHeal(player: Player): void {

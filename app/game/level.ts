@@ -74,20 +74,32 @@ export const TRAPDOOR_COL = 114
 export const SHAFT_COL = 120
 export const HQ_DOOR_COL = 40
 export const SERVER_HALL_COL = 93
+export const SERVER_WALL_COL = 92
+export const DATA_CENTER_WALL_COL = 204
+const CAMPUS_END_COL = 39
+export const CLIFF_COL = 203
 export const CAVE_MOUTH_COL = 177
 export const HALL_WALL_COL = 118
 export const TRAY_ROW = 4
+export const DUCT_FLOOR_ROW = 6
 export const JUNCTION_COL = 104
 export const ARCHIVE = { left: MAIN_COLS, right: 290 }
-export const QUENCH = { left: 291, right: COLS - 1 }
+export const QUENCH = { left: 291, right: 334 }
+export const QUENCH_DOOR_COLS = { left: 294, right: 331 }
+export const DUCT = { left: 335, exit: 349, right: 360, floorRow: 8 }
+export const DUCT_GRATE = { x: (DUCT.left + 1) * TILE + 70, width: 35 }
+export const SERVICE = { left: 361, right: 384 }
+export const ATTIC = { left: 385, right: 409 }
+export const ROOF = { left: 410, right: COLS - 1 }
+export const ROOFTOP_OPEN: boolean = false
 
 ground(0, 0, 12)
 ground(0, 39, 2)
 platform(30, 31, 7)
 platform(33, 35, 5)
-ground(36, 38, 3)
 
-wall(HQ_DOOR_COL, 2, 6)
+for (const col of [HQ_DOOR_COL, SERVER_WALL_COL]) wall(col, 3, ROWS - 1)
+wall(CAMPUS_END_COL, 2, ROWS - 1)
 ground(40, 117, 2)
 platform(46, 49, 8)
 ground(76, 77, 4)
@@ -95,6 +107,7 @@ platform(78, 80, 6)
 ground(102, 103, 3)
 platform(JUNCTION_COL, JUNCTION_COL, 8)
 tray(SERVER_HALL_COL, HALL_WALL_COL - 1, TRAY_ROW)
+tray(HALL_WALL_COL - 1, HALL_WALL_COL - 1, DUCT_FLOOR_ROW)
 hole(TRAPDOOR_COL)
 ground(HALL_WALL_COL, SHAFT_COL - 1, 12)
 
@@ -119,22 +132,34 @@ lava(194, 196)
 ground(197, 203, 2)
 
 ground(204, 254, 2)
+wall(CLIFF_COL, 0, ROWS - 1)
+wall(DATA_CENTER_WALL_COL, 1, ROWS - 1)
 ground(254, 254, 12)
 
 catwalk(57, 59, 7)
 catwalk(61, 71, 5)
 
-catwalk(142, 143, 8)
+catwalk(143, 144, 8)
 catwalk(145, 149, 6)
 catwalk(152, 156, 6)
 catwalk(159, 163, 6)
 
-for (const room of [ARCHIVE, QUENCH]) {
+for (const room of [ARCHIVE, QUENCH, SERVICE, ATTIC]) {
   ground(room.left, room.right, 2)
   ceiling(room.left, room.right, 2)
   wall(room.left, 0, ROWS - 1)
   wall(room.right, 0, ROWS - 1)
 }
+
+catwalk(390, 393, 8)
+catwalk(396, 400, 6)
+ground(403, 408, 5)
+
+ground(ROOF.left, ROOF.right, 2)
+for (const col of [ROOF.left, ROOF.right]) wall(col, 9, ROWS - 1)
+
+ceiling(DUCT.left, DUCT.right, ROWS)
+for (let col = DUCT.left + 1; col < DUCT.exit; col++) setTile(col, DUCT.floorRow - 1, '.')
 
 catwalk(262, 266, 7)
 catwalk(268, 273, 4)
@@ -164,7 +189,7 @@ export const standY = (col: number, row?: number) => (row === undefined ? floorY
 
 const atColumn = (col: number): Point => ({ x: col * TILE + 8, y: floorY(col) })
 
-export const terminals: Point[] = [19, 89, 123, 201].map(atColumn)
+export const terminals: Point[] = [19, 86, 123, 198].map(atColumn)
 
 export const startSpot: Point = atColumn(7)
 
@@ -174,15 +199,16 @@ const spawn = (model: AgentModel, col: number, row?: number): AgentSpawn => ({ m
 
 export const agentSpawns: AgentSpawn[] = [
   spawn('autocompleter', 28), spawn('autocompleter', 37),
-  spawn('orchestrator', 53), spawn('orchestrator', 70), spawn('orchestrator', 84),
+  spawn('orchestrator', 53), spawn('orchestrator', 70), spawn('orchestrator', 81),
   spawn('scraper', 64, 4), spawn('spammer', 69, 5),
-  spawn('spammer', 98), spawn('spammer', 107), spawn('spammer', 110),
+  spawn('spammer', 100), spawn('spammer', 107), spawn('spammer', 110),
   spawn('refactorer', 129), spawn('raw', 139), spawn('raw', 145),
   spawn('scraper', 147, 4), spawn('scraper', 158, 4), spawn('refactorer', 162, 6),
   spawn('refactorer', 168), spawn('raw', 171),
-  spawn('orchestrator', 180), spawn('refactorer', 183), spawn('scraper', 187, 6), spawn('refactorer', 192), spawn('refactorer', 197),
-  spawn('autocompleter', 266), spawn('scraper', 270, 3), spawn('autocompleter', 278), spawn('scraper', 283, 5),
+  spawn('orchestrator', 180), spawn('refactorer', 183), spawn('scraper', 187, 6), spawn('refactorer', 188), spawn('refactorer', 192),
   spawn('raw', 305), spawn('scraper', 309, 5), spawn('raw', 313), spawn('raw', 321),
+  spawn('autocompleter', 371), spawn('spammer', 375),
+  spawn('spammer', 398), spawn('scraper', 394, 4), spawn('refactorer', 404),
 ]
 
 export const LAVA_Y = (ROWS - 2) * TILE + 8
@@ -222,7 +248,7 @@ export const lavaSlabs: SlabPath[] = [
 const HIDDEN_SOULS: Omit<SoulCache, 'id'>[] = [
   { col: 34, count: 2 }, { col: 79, count: 2 }, { col: 152, row: 10, count: 1 }, { col: 189, count: 2 }, { col: 190, count: 2 }, { col: 191, count: 2 },
   { col: 71, row: 5, count: 2 }, { col: 154, row: 6, count: 2 }, { col: 163, row: 6, count: 2 },
-  { col: 272, row: 4, count: 2 }, { col: 277, row: 7, count: 1 }, { col: 307, row: 7, count: 2 }, { col: 324, count: 1 },
+  { col: 307, row: 7, count: 2 }, { col: 324, count: 1 },
 ]
 
 export const soulCaches: SoulCache[] = HIDDEN_SOULS.map((cache, id) => ({ ...cache, id }))
@@ -243,23 +269,53 @@ export const vent: Point = { x: HALL_WALL_COL * TILE, y: TRAY_ROW * TILE }
 
 export const catSpot: Point = { x: vent.x + 6, y: vent.y - 1 }
 
+export const liftSpot: Point = atColumn(379)
+
+export const ropeSpot: Point = { x: 1141, y: 5 * TILE }
+
+export const atticHole: Point = atColumn(387)
+
+export const atticDoor: Point = atColumn(407)
+
+export const roofDoor: Point = atColumn(414)
+
+export const quenchLift: Point = atColumn(327)
+
+export const grilleSpot: Point = { x: HALL_WALL_COL * TILE, y: DUCT_FLOOR_ROW * TILE }
+
+export const serviceGrille: Point = { x: (SERVICE.left + 1) * TILE, y: floorY(SERVICE.left + 1) }
+
 export const hatchLadder: Point = { x: trapdoor.x + 1, y: trapdoor.y }
 
 export const shaftLadder: Point = { x: SHAFT_COL * TILE + 7, y: floorY(SHAFT_COL) }
 
 export const UNDERGROUND_X = (SHAFT_COL - 1) * TILE
 
+const FLOOR_Y = (ROWS - 2) * TILE
+
+export const mainDoors = {
+  campus: { x: 552, y: FLOOR_Y },
+  officeStart: { x: 680, y: FLOOR_Y },
+  officeEnd: { x: 1448, y: FLOOR_Y },
+  servers: { x: 1512, y: FLOOR_Y },
+  peaks: { x: 3224, y: FLOOR_Y },
+  dataCenter: { x: 3304, y: FLOOR_Y },
+}
+
 const CAMERA_ZONES: Span[] = [
-  { left: 0, right: UNDERGROUND_X },
-  { left: UNDERGROUND_X, right: MAIN_COLS * TILE },
-  ...[ARCHIVE, QUENCH].map((room) => ({ left: room.left * TILE, right: (room.right + 1) * TILE })),
+  { left: 0, right: HQ_DOOR_COL * TILE },
+  { left: HQ_DOOR_COL * TILE, right: SERVER_HALL_COL * TILE },
+  { left: SERVER_WALL_COL * TILE, right: UNDERGROUND_X },
+  { left: UNDERGROUND_X, right: DATA_CENTER_WALL_COL * TILE },
+  { left: DATA_CENTER_WALL_COL * TILE, right: MAIN_COLS * TILE },
+  ...[ARCHIVE, QUENCH, DUCT, SERVICE, ATTIC, ROOF].map((room) => ({ left: room.left * TILE, right: (room.right + 1) * TILE })),
 ]
 
 export function zoneAt(x: number): Span {
   return CAMERA_ZONES.find((zone) => x < zone.right) ?? { left: 0, right: COLS * TILE }
 }
 
-export const arena = { left: 205, right: 233 }
+export const arena = { left: 211, right: 237 }
 
 export const BOSS_X = (arena.left + 18) * TILE
 
@@ -271,10 +327,10 @@ export const YARD_END = 16 * TILE
 
 export const BACK_DOOR_X = 36
 
-export type Area = 'yard' | 'campus' | 'office' | 'servers' | 'forge' | 'peaks' | 'dataCenter' | 'archive' | 'quench'
+export type Area = 'yard' | 'campus' | 'office' | 'servers' | 'forge' | 'peaks' | 'dataCenter' | 'archive' | 'quench' | 'duct' | 'service' | 'attic' | 'roof'
 
 const areaStarts: [Area, number][] = [
-  ['yard', 0], ['campus', 16], ['office', HQ_DOOR_COL + 1], ['servers', SERVER_HALL_COL], ['forge', SHAFT_COL - 1], ['peaks', CAVE_MOUTH_COL], ['dataCenter', 204], ['archive', ARCHIVE.left], ['quench', QUENCH.left],
+  ['yard', 0], ['campus', 16], ['office', HQ_DOOR_COL + 1], ['servers', SERVER_HALL_COL], ['forge', SHAFT_COL - 1], ['peaks', CAVE_MOUTH_COL], ['dataCenter', 204], ['archive', ARCHIVE.left], ['quench', QUENCH.left], ['duct', DUCT.left], ['service', SERVICE.left], ['attic', ATTIC.left], ['roof', ROOF.left],
 ]
 
 export function areaAt(x: number): Area {

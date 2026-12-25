@@ -1,6 +1,7 @@
 import { floorY, standY, type AgentSpawn, type Point } from './level'
 import { HORDE_MODELS, type AgentModel } from './agentModels'
 import { enemyHealth } from './difficulty'
+import type { Push } from './forcePush'
 import type { Body } from './physics'
 import { TILE } from './constants'
 
@@ -12,6 +13,7 @@ export interface Attack {
   queued: boolean
   lunged: boolean
   impact: boolean
+  threwJunk?: boolean
 }
 
 export interface Player extends Body {
@@ -27,6 +29,7 @@ export interface Player extends Body {
   coyoteTime: number
   jumpBuffer: number
   hotfixes: number
+  duckReady: boolean
   healTime: number
   brandish: number
   walkTime: number
@@ -39,7 +42,7 @@ export interface Player extends Body {
 }
 
 export type EnemyState =
-  | 'dormant' | 'rise' | 'walk' | 'chase' | 'windup' | 'charge' | 'tossWindup' | 'recover' | 'hurt' | 'blind'
+  | 'dormant' | 'rise' | 'walk' | 'chase' | 'search' | 'return' | 'windup' | 'charge' | 'tossWindup' | 'recover' | 'hurt' | 'blind'
   | 'drop' | 'slamWindup' | 'hop' | 'chargeWindup' | 'stunned'
 
 export interface Enemy extends Body {
@@ -59,7 +62,11 @@ export interface Enemy extends Body {
   stompGuard: number
   hopCooldown: number
   stuckTime: number
+  unseenTime: number
+  lastSeenX: number
+  post: Point
   blind: number
+  push: Push | null
   dead: boolean
 }
 
@@ -120,11 +127,11 @@ export interface FloatingText extends Point {
   time: number
 }
 
-export function createPlayer(spot: Point, health: number, hotfixes: number): Player {
+export function createPlayer(spot: Point, health: number, hotfixes: number, duckReady: boolean): Player {
   return {
     x: spot.x, y: spot.y, width: 8, height: 18, vx: 0, vy: 0, onGround: false, hitWall: 0,
     facing: 1, health, invulnerable: 1, stunned: 0, knockedBack: false, dashTime: 0, dashCooldown: 0, airDashReady: true,
-    airJumps: 0, coyoteTime: 0, jumpBuffer: 0, hotfixes, healTime: 0, brandish: 0, walkTime: 0, trail: [],
+    airJumps: 0, coyoteTime: 0, jumpBuffer: 0, hotfixes, duckReady, healTime: 0, brandish: 0, walkTime: 0, trail: [],
     safeSpot: { ...spot }, lockedDirection: 0, attack: null, dead: false, wasOnGround: true,
   }
 }
@@ -146,11 +153,12 @@ const BUILDS: Partial<Record<AgentModel, Build>> = {
 export function createAgent({ col, row, model }: AgentSpawn, cycle: number): Enemy {
   const build = BUILDS[model] ?? SUIT
   const health = enemyHealth(build.health, cycle)
+  const post = { x: col * TILE + 8, y: standY(col, row) }
   return {
-    model, x: col * TILE + 8, y: standY(col, row), width: build.width, height: build.height,
+    model, x: post.x, y: post.y, width: build.width, height: build.height,
     vx: 0, vy: 0, onGround: true, hitWall: 0,
     kind: 'agent', facing: Math.random() < 0.5 ? -1 : 1, spin: 0, health, maxHealth: health, state: 'dormant',
-    timer: 0, cooldown: 0, flash: 0, animTime: Math.random() * 3, struckPlayer: false, hunting: false, stompGuard: 0, hopCooldown: 0, stuckTime: 0, blind: 0, dead: false,
+    timer: 0, cooldown: 0, flash: 0, animTime: Math.random() * 3, struckPlayer: false, hunting: false, stompGuard: 0, hopCooldown: 0, stuckTime: 0, unseenTime: 0, lastSeenX: post.x, post, blind: 0, push: null, dead: false,
   }
 }
 
@@ -170,6 +178,6 @@ export function createBoss(x: number, cycle: number): Enemy {
   return {
     x, y: -10, width: 30, height: 38, vx: 0, vy: 0, onGround: false, hitWall: 0,
     kind: 'boss', model: 'refactorer', facing: -1, spin: 0, health, maxHealth: health, state: 'drop',
-    timer: 0, cooldown: 1.4, flash: 0, animTime: 0, struckPlayer: false, hunting: true, stompGuard: 0, hopCooldown: 0, stuckTime: 0, blind: 0, dead: false,
+    timer: 0, cooldown: 1.4, flash: 0, animTime: 0, struckPlayer: false, hunting: true, stompGuard: 0, hopCooldown: 0, stuckTime: 0, unseenTime: 0, lastSeenX: x, post: { x, y: 0 }, blind: 0, push: null, dead: false,
   }
 }

@@ -24,7 +24,9 @@ export interface Region {
   right: number
   top: number
   bottom: number
+  tunnel?: { from: number; top: number }
   molten: boolean
+  portal: number
   terraces: Terrace[]
   stages: Stage[]
 }
@@ -36,13 +38,16 @@ export interface Window {
 
 const FLOOR = (ROWS - 2) * TILE
 const CULL = 30
+const MOUTH_EDGE = 14
 
 export const CAVE: Region = {
   left: (SHAFT_COL + 2) * TILE,
-  right: CAVE_MOUTH_COL * TILE - 10,
+  right: CAVE_MOUTH_COL * TILE - MOUTH_EDGE,
   top: 0,
   bottom: FLOOR,
+  tunnel: { from: 165 * TILE, top: 5 * TILE },
   molten: true,
+  portal: 2732,
   terraces: [
     { size: 'near', floor: 144, scale: 0.8, factor: 0.8, fog: 0.5 },
     { size: 'mid', floor: 120, scale: 0.62, factor: 0.62, fog: 0.56 },
@@ -64,6 +69,7 @@ export const QUENCH_HALL: Region = {
   top: 2 * TILE,
   bottom: FLOOR,
   molten: false,
+  portal: 5284,
   terraces: [
     { size: 'near', floor: 144, scale: 0.8, factor: 0.76, fog: 0.58 },
     { size: 'mid', floor: 118, scale: 0.62, factor: 0.55, fog: 0.66 },

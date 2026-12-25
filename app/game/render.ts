@@ -30,11 +30,13 @@ import { drawDroppedSword } from './art/sword'
 import { drawGrave, drawRisingDaniel } from './art/grave'
 import { drawEntrance } from './art/entrance'
 import { drawRecovery } from './art/recovery'
+import { drawRescue } from './art/rescue'
 import { drawTerminalState } from './art/terminal'
 import { drawTerminalPunch } from './art/terminalPunch'
 import { drawDataCenterLights } from './art/dataCenterLights'
 import { drawOfficeLife } from './art/office'
 import { bakeOfficeDepth, drawOfficeDepth, type OfficeDepth } from './art/officeDepth'
+import { bakeServerDepth, drawServerDepth, type ServerDepth } from './art/serverRoom/depth'
 import { drawForgeSign } from './art/forgeSign'
 import { drawTipMark } from './art/tipMark'
 import { drawStudent } from './art/student'
@@ -45,9 +47,11 @@ import { bakeWarcat, type WarcatFrames } from './art/warcat/frames'
 import { drawHeroScene } from './art/heroScene'
 import { drawScanBeam, drawScanner } from './art/scanner'
 import { BOOT_TIME } from './agent'
-import { DETECT_TIME, isScanning } from './disguise'
+import { DETECT_TIME, isAmbushed, isScanning } from './disguise'
 import { isLightingTerminal, isLit } from './terminal'
 import { bakeWorld } from './art/world'
+import { bakeFog, drawFog, type FogArt } from './art/fog'
+import { drawSlidingDoors, drawStepInShade } from './art/slidingDoor'
 import type { View } from './camera'
 import { isBigCat } from './catGait'
 import { ROWS, TILE, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
@@ -57,6 +61,16 @@ import { drawText, fillRect } from './pixel'
 import { isRising } from './rise'
 import { darkness, PLUGGED, unplugPose, type UnplugPose } from './unplug'
 import { drawUnplugDaniel, drawUnplugSword } from './art/unplugScene'
+import { drawCrawlingDaniel } from './art/crawl'
+import { drawDuctFront, drawDuctLife } from './art/duct'
+import { drawGrilles } from './art/grille'
+import { drawJunk } from './art/junk'
+import { drawAtticLife } from './art/attic'
+import { drawRooftopLife } from './art/rooftop'
+import { drawServiceLife } from './art/serviceRoom'
+import { isCrawling } from './crawl'
+import { drawLift, drawTapeTear } from './art/lift'
+import { tearTime } from './tape'
 import type { World } from './world'
 
 type Ctx = CanvasRenderingContext2D
@@ -69,13 +83,15 @@ export interface Scenery {
   volcano: HTMLCanvasElement
   coast: HTMLCanvasElement
   world: HTMLCanvasElement
+  fog: FogArt
   office: OfficeDepth
+  servers: ServerDepth
   foundry: FoundryDepth[]
   warcat: WarcatFrames
 }
 
 export function bakeScenery(): Scenery {
-  return { sky: bakeSky(), volcano: bakeVolcano(), coast: bakeCoast(), world: bakeWorld(), office: bakeOfficeDepth(), foundry: bakeFoundry(), warcat: bakeWarcat() }
+  return { sky: bakeSky(), volcano: bakeVolcano(), coast: bakeCoast(), world: bakeWorld(), fog: bakeFog(), office: bakeOfficeDepth(), servers: bakeServerDepth(), foundry: bakeFoundry(), warcat: bakeWarcat() }
 }
 
 export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View): void {
@@ -83,11 +99,14 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   drawBackdrop(ctx, scenery, view, world)
   ctx.translate(-view.x, -view.y)
   drawOfficeDepth(ctx, scenery.office, view.x, world.clock)
+  drawServerDepth(ctx, scenery.servers, view.x, world.clock)
   drawFoundry(ctx, scenery.foundry, view.x, world.clock)
   ctx.drawImage(scenery.world, view.x, view.y, VIEW_WIDTH, VIEW_HEIGHT, view.x, view.y, VIEW_WIDTH, VIEW_HEIGHT)
   const unplug = world.unplug === null ? null : unplugPose(world.unplug, world.save.hasSword)
   drawSignsAndLights(ctx, world, unplug, view)
-  drawGates(ctx, world)
+  drawSlidingDoors(ctx, world, view.x, VIEW_WIDTH)
+  drawFog(ctx, scenery.fog, world, view.x, 'back')
+  drawGate(ctx, world)
   drawTrapdoor(ctx, world.save.trapdoorOpen)
   drawCablePulses(ctx, world.clock, view.x)
   drawLava(ctx, world.clock)
@@ -108,6 +127,7 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   drawGrave(ctx, world.rise)
   if (!world.heroScene) drawCompanion(ctx, scenery, world)
   const look = lookOf(world.save)
+  const tear = tearTime(world)
   if (unplug) drawUnplugSword(ctx, unplug)
   if (world.heroScene) drawHeroScene(ctx, world.heroScene, world.player, world.cat, scenery.warcat, world.clock, view)
   else if (unplug && !unplug.armed) drawUnplugDaniel(ctx, unplug, look)
@@ -115,8 +135,11 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   else if (world.rise && isRising(world)) drawRisingDaniel(ctx, world.rise, look)
   else if (world.sink) drawSinkingDaniel(ctx, world.sink, look, world.clock)
   else if (world.climb?.onLadder) drawClimbingDaniel(ctx, world.player, LOOK_COLORS[look])
+  else if (isCrawling(world.player)) drawCrawlingDaniel(ctx, world.player, look)
+  else if (tear !== null) drawTapeTear(ctx, world.player, look, tear)
   else if (world.terminalFx && isLightingTerminal(world) && !world.save.hasSword) drawTerminalPunch(ctx, world.player, world.terminalFx)
   else drawPlayer(ctx, world.player, world.clock, look, isScanning(world), world.blast?.time ?? null)
+  drawStepInShade(ctx, world)
   if (world.disguise && isScanning(world)) {
     drawScanner(ctx, world.player, world.clock)
     drawScanBeam(ctx, world.player, world.disguise)
@@ -129,7 +152,10 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   for (const particle of world.particles) {
     if (particle.floor === null) fillRect(ctx, particle.color, particle.x, particle.y, 1, 1)
   }
+  drawFog(ctx, scenery.fog, world, view.x, 'front')
+  if (isCrawling(world.player)) drawDuctFront(ctx, world, view)
   if (world.recovery) drawRecovery(ctx, world.recovery, world.player)
+  if (world.rescue !== null) drawRescue(ctx, world.rescue, world.player)
   for (const floater of world.floaters) drawText(ctx, floater.text, floater.x - 3, floater.y - floater.time * 14, '#ffe27a')
   if (world.blast) drawNitroFocus(ctx, world.blast, view)
   ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -139,7 +165,7 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
 }
 
 function drawCompanion(ctx: Ctx, scenery: Scenery, world: World): void {
-  if (!world.cat) return
+  if (!world.cat || (isBigCat(world) && isCrawling(world.player))) return
   if (isBigCat(world)) drawWarcat(ctx, scenery.warcat, world.cat, world.clock)
   else drawCat(ctx, world.cat, world.clock)
 }
@@ -154,7 +180,7 @@ export function renderFx(layer: FxLayer, world: World, view: View): void {
 function drawDisguise(ctx: Ctx, world: World): void {
   const disguise = world.disguise
   if (!disguise) return
-  const revealing = disguise.phase === 'reveal'
+  const revealing = isAmbushed(world)
   const detected = disguise.phase === 'scan' && disguise.time >= DETECT_TIME
   drawStudent(ctx, {
     x: disguise.x,
@@ -205,6 +231,13 @@ function drawSignsAndLights(ctx: Ctx, world: World, unplug: UnplugPose | null, v
   drawQuenchTanks(ctx, clock, view.x)
   drawCatwalkLamps(ctx, view.x)
   drawBreakables(ctx, world)
+  drawLift(ctx, world)
+  drawGrilles(ctx, world)
+  drawServiceLife(ctx, clock)
+  drawAtticLife(ctx, clock, view.x)
+  drawRooftopLife(ctx, clock, view.x)
+  if (isCrawling(world.player)) drawDuctLife(ctx, world.player, world.ductLife, clock)
+  for (const junk of world.junk) drawJunk(ctx, junk)
   drawForgeLife(ctx, clock)
   drawDataCenterLights(ctx, clock, world.unplug, unplug?.plug ?? PLUGGED)
   const reading = signNear(world.player)
@@ -217,12 +250,11 @@ function drawSignsAndLights(ctx: Ctx, world: World, unplug: UnplugPose | null, v
   })
 }
 
-function drawGates(ctx: Ctx, world: World): void {
+function drawGate(ctx: Ctx, world: World): void {
   if (!world.gatesClosed) return
-  for (const col of [arena.left, arena.right]) {
-    fillRect(ctx, '#5a5c64', col * TILE, 0, TILE, (ROWS - 2) * TILE)
-    for (let y = 0; y < (ROWS - 2) * TILE; y += 6) fillRect(ctx, '#3a3c44', col * TILE, y, TILE, 2)
-    fillRect(ctx, '#e0303c', col * TILE + 6, 8, 4, 4)
-  }
+  const left = arena.right * TILE
+  const height = (ROWS - 2) * TILE
+  fillRect(ctx, '#5a5c64', left, 0, TILE, height)
+  for (let y = 0; y < height; y += 6) fillRect(ctx, '#3a3c44', left, y, TILE, 2)
+  fillRect(ctx, '#e0303c', left + 6, 8, 4, 4)
 }
-

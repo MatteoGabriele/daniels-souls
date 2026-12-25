@@ -13,6 +13,7 @@ const LOW_HEALTH = 2
     <small class="skip" :class="{ on: hud.skippable }">Press S to skip</small>
     <div class="hearts" :aria-label="`${hud.health} of ${hud.maxHealth} hearts`">
       <span v-for="i in hud.maxHealth" :key="i" :class="{ empty: i > hud.health, half: i - hud.health === 0.5 }">♥</span>
+      <BackupDuck v-if="hud.duckReady" />
     </div>
     <RunClock v-if="hud.speedrun && hud.mode !== 'end'" :hud="hud" />
     <small v-if="hud.cycle > 0" class="cycle">Game+ {{ hud.cycle }}</small>

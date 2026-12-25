@@ -1,32 +1,75 @@
 <script setup lang="ts">
+import { sounds } from '~/game/audio/sounds'
+import { MOVE_CONTROLS, SYSTEM_CONTROLS, type MoveControl } from '~/game/controls'
+
 const emit = defineEmits<{ close: [] }>()
 
-const KEYS = [
-  ['A D / ← →', 'walk'],
-  ['Space / W / Z', 'jump'],
-  ['J / X', 'punch'],
-  ['← ← / → →', 'dash'],
-  ['Land on a head', 'stomp'],
-  ['F', 'Nitro'],
-  ['Q', 'heal'],
-  ['E', 'interact'],
-  ['Enter', 'next line'],
-  ['P / Esc', 'pause'],
-  ['M', 'sound'],
-  ['H', 'controls'],
-]
+const BACK = MOVE_CONTROLS.length
+const STOPS = MOVE_CONTROLS.length + 1
+
+const cursor = ref(0)
+const shown = shallowRef<MoveControl | undefined>(MOVE_CONTROLS[0])
+
+function select(index: number): void {
+  if (index === cursor.value) return
+  cursor.value = index
+  shown.value = MOVE_CONTROLS[index] ?? shown.value
+  sounds.menuMove()
+}
+
+function moveCursor(step: number): void {
+  select((cursor.value + step + STOPS) % STOPS)
+}
+
+function handleKey(event: KeyboardEvent): void {
+  if (event.code === 'ArrowUp' || event.code === 'KeyW') moveCursor(-1)
+  else if (event.code === 'ArrowDown' || event.code === 'KeyS') moveCursor(1)
+  else if (event.code === 'Space' && !event.repeat && cursor.value === BACK) emit('close')
+}
+
+defineExpose({ handleKey })
 </script>
 
 <template>
   <div class="controls" role="dialog" aria-label="Controls">
     <h2>Controls</h2>
-    <dl>
-      <template v-for="[key, label] in KEYS" :key="key">
-        <dt><kbd>{{ key }}</kbd></dt>
-        <dd>{{ label }}</dd>
-      </template>
-    </dl>
-    <button type="button" @pointerdown.prevent @click="emit('close')">Back <kbd>H</kbd></button>
+    <div class="columns">
+      <div v-if="shown" aria-live="polite">
+        <MovePreview :key="shown.move" :move="shown.move" />
+        <p class="name">{{ shown.label }}</p>
+        <p class="hint">{{ shown.hint }}</p>
+      </div>
+      <div>
+        <ul class="moves">
+          <li
+            v-for="(control, index) in MOVE_CONTROLS"
+            :key="control.move"
+            :class="{ selected: index === cursor }"
+            :aria-current="index === cursor"
+            @pointerenter="select(index)"
+          >
+            {{ control.label }}
+            <span class="how">
+              <small v-if="control.note">{{ control.note }}</small>
+              <KeyCaps v-if="control.keys.length" :keys="control.keys" />
+            </span>
+          </li>
+        </ul>
+        <ul class="system">
+          <li v-for="{ label, keys } in SYSTEM_CONTROLS" :key="label">
+            {{ label }} <KeyCaps :keys="keys" quiet />
+          </li>
+        </ul>
+      </div>
+    </div>
+    <button
+      type="button"
+      :class="{ selected: cursor === BACK }"
+      @pointerenter="select(BACK)"
+      @focus="select(BACK)"
+      @pointerdown.prevent
+      @click="emit('close')"
+    >◄ Back</button>
   </div>
 </template>
 
@@ -35,70 +78,110 @@ const KEYS = [
   position: absolute;
   inset: 0;
   z-index: 4;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 2cqw;
-  background: #0b0507ee;
-  font: max(13px, 2.6cqw)/1.3 VT323, monospace;
+  padding: 4cqw 8cqw;
+  background: radial-gradient(ellipse at center, #1c0c12 0%, #080305 75%);
+  font: max(10px, 2cqw)/1.2 VT323, monospace;
   color: var(--ink);
 }
 
 h2 {
   margin: 0;
-  font: 600 max(20px, 4.4cqw)/1 Cinzel, serif;
+  text-align: center;
+  font: 600 max(16px, 3.4cqw)/1 Cinzel, serif;
+  letter-spacing: 0.08em;
   color: #f4ead6;
 }
 
-dl {
+.columns {
   display: grid;
-  grid-template-columns: auto auto;
-  gap: 0.5cqw 2.4cqw;
-  margin: 0;
+  grid-template-columns: 36cqw 1fr;
+  align-items: start;
+  gap: 5cqw;
+  margin-top: 2.4cqw;
 }
 
-dt {
-  text-align: right;
+p,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-dd {
-  margin: 0;
-  color: var(--dim);
+.name {
+  margin: 1.6cqw 0 0.4cqw;
+  font-size: 1.6em;
+  line-height: 1;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 
-kbd {
-  font: inherit;
+.hint,
+small {
+  color: var(--dim);
+}
+
+small {
+  font-size: 0.85em;
+}
+
+li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 3.35cqw;
+  padding: 0 0.8cqw 0 2.4cqw;
+}
+
+.how {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.selected {
+  background: #3a2018;
   color: #ffe27a;
 }
 
+li.selected::before {
+  content: '►';
+  position: absolute;
+  left: 0.5cqw;
+}
+
+.system {
+  margin-top: 0.9cqw;
+  padding-top: 0.9cqw;
+  border-top: max(1px, 0.15cqw) solid #4a3428;
+  font-size: 0.875em;
+  color: var(--dim);
+}
+
+.system li {
+  height: 2.5cqw;
+}
+
 button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  font: max(14px, 2cqw)/1 VT323, monospace;
-  min-height: 32px;
-  padding: 0.25em 0.8em;
-  border-radius: 6px;
-  border: 2px solid var(--gold);
-  background: var(--gold);
-  color: #1a0a10;
+  position: absolute;
+  left: 7.4cqw;
+  bottom: 3.2cqw;
+  padding: 0.3em 0.4em;
+  border: 0;
+  background: none;
+  font: max(12px, 2.3cqw)/1 VT323, monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dim);
   cursor: pointer;
 }
 
-button kbd {
-  padding: 0 0.35em;
-  border: 1px solid currentColor;
-  border-radius: 3px;
-  background: none;
-  color: inherit;
-  font-size: 0.85em;
-  line-height: 1.2;
+button.selected {
+  background: #3a2018;
+  color: #ffe27a;
 }
 
 button:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 2px;
+  outline: 2px solid var(--gold);
 }
 </style>

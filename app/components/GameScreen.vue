@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { sounds } from '~/game/audio/sounds'
+import { initAudio } from '~/game/audio/synth'
 import { createGame, type Game } from '~/game/game'
 import type { DevGift } from '~/game/devGrant'
 import { createHudState } from '~/game/hud'
@@ -12,11 +14,14 @@ const canvas = ref<HTMLCanvasElement | null>(null)
 const fxCanvas = ref<HTMLCanvasElement | null>(null)
 const game = shallowRef<Game | null>(null)
 const story = ref<{ advance: () => void } | null>(null)
+const title = ref<{ handleKey: (event: KeyboardEvent) => boolean } | null>(null)
 const ending = ref<{ advance: () => void } | null>(null)
 const introStep = ref<'title' | 'story'>('title')
 const controlsOpen = ref(false)
+const controls = ref<{ handleKey: (event: KeyboardEvent) => void } | null>(null)
 const { best, recordTime } = useBestTime()
 const newBest = ref(false)
+const canContinue = ref(false)
 const canPause = computed(() => hud.mode === 'play' || hud.mode === 'pause')
 let resumeAfterControls = false
 const DEV_SKIP_KEYS: Record<string, number> = { Digit1: -1, Digit2: 1 }
@@ -24,6 +29,7 @@ const DEV_GIFT_KEYS: Record<string, DevGift> = { Digit3: 'cat', Digit4: 'sword' 
 
 onMounted(() => {
   if (canvas.value && fxCanvas.value) game.value = createGame(canvas.value, fxCanvas.value, hud)
+  canContinue.value = game.value?.canContinue() ?? false
   window.addEventListener('keydown', onPageKeyDown)
   focusScreen()
 })
@@ -49,6 +55,11 @@ function showStory(): void {
 
 function begin(): void {
   game.value?.begin()
+  focusScreen()
+}
+
+function resume(): void {
+  game.value?.resume()
   focusScreen()
 }
 
@@ -105,8 +116,9 @@ function toggleControls(): void {
 
 function handleControlsKey(event: KeyboardEvent): boolean {
   if (event.code === 'KeyH' && !event.repeat) toggleControls()
-  else if (controlsOpen.value && (event.code === 'Escape' || isEnter(event))) closeControls()
-  else return controlsOpen.value && event.code !== 'KeyM'
+  else if (controlsOpen.value && !event.repeat && (event.code === 'Escape' || isEnter(event))) closeControls()
+  else if (controlsOpen.value && event.code !== 'KeyM') controls.value?.handleKey(event)
+  else return false
   return true
 }
 
@@ -143,6 +155,7 @@ function onKeyDown(event: KeyboardEvent): void {
   }
   if (hud.mode === 'rest' && event.code === 'KeyE' && !event.repeat) {
     event.preventDefault()
+    sounds.confirm()
     rest()
     return
   }
@@ -171,18 +184,9 @@ function isAnyKey(event: KeyboardEvent): boolean {
   return !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey && !IGNORED_KEYS.has(event.key)
 }
 
-function advanceIntro(): void {
-  if (introStep.value === 'title') showStory()
-  else story.value?.advance()
-}
-
-function isSpeedrunKey(event: KeyboardEvent): boolean {
-  return introStep.value === 'title' && event.code === 'KeyR' && isAnyKey(event)
-}
-
 function advanceScreen(event: KeyboardEvent): boolean {
-  if (hud.mode === 'start' && isSpeedrunKey(event)) startRun('speedrun')
-  else if (hud.mode === 'start' && isAnyKey(event)) advanceIntro()
+  if (hud.mode === 'start' && introStep.value === 'title') return title.value?.handleKey(event) ?? false
+  if (hud.mode === 'start' && isAnyKey(event)) story.value?.advance()
   else if (hud.mode === 'end' && isAnyKey(event)) ending.value?.advance()
   else if (hud.mode === 'pause' && isEnter(event)) begin()
   else return false
@@ -203,6 +207,13 @@ function onBlur(): void {
   game.value?.pause()
 }
 
+function onButtonClick(event: MouseEvent): void {
+  const button = event.target instanceof Element ? event.target.closest('button') : null
+  if (!button || button.getAttribute('aria-disabled') === 'true') return
+  initAudio()
+  sounds.confirm()
+}
+
 function onPointerDown(event: PointerEvent): void {
   if (hud.mode !== 'play' || !canvas.value) return
   event.preventDefault()
@@ -221,13 +232,23 @@ function onPointerDown(event: PointerEvent): void {
       aria-label="Daniel's Souls. Click to focus, then use the keyboard."
       @keydown="onKeyDown"
       @keyup="onKeyUp"
+      @click.capture="onButtonClick"
       @blur="onBlur"
     >
       <canvas ref="canvas" @pointerdown="onPointerDown" />
       <canvas ref="fxCanvas" class="fx" aria-hidden="true" />
       <GameHud :hud="hud" />
 
-      <TitleScreen v-if="hud.mode === 'start' && introStep === 'title'" :best="best" @start="showStory" @speedrun="startRun('speedrun')" />
+      <TitleScreen
+        v-if="hud.mode === 'start' && introStep === 'title'"
+        ref="title"
+        :best="best"
+        :can-continue="canContinue"
+        @start="showStory"
+        @resume="resume"
+        @speedrun="startRun('speedrun')"
+        @controls="openControls"
+      />
 
       <StoryScreen v-else-if="hud.mode === 'start'" ref="story" @wake="begin" />
 
@@ -239,7 +260,7 @@ function onPointerDown(event: PointerEvent): void {
         <p>{{ hud.deathLine }}</p>
       </ScreenOverlay>
 
-      <RestPrompt v-else-if="hud.mode === 'rest'" @rest="rest" @cancel="cancelRest" />
+      <RestPrompt v-else-if="hud.mode === 'rest'" :has-duck="hud.hasDuck" @rest="rest" @cancel="cancelRest" />
 
       <UpgradeMenu
         v-else-if="hud.mode === 'menu'"
@@ -253,7 +274,7 @@ function onPointerDown(event: PointerEvent): void {
 
       <div class="edge-fade" aria-hidden="true" />
 
-      <ControlsPanel v-if="controlsOpen" @close="closeControls" />
+      <ControlsPanel v-if="controlsOpen" ref="controls" @close="closeControls" />
 
       <ScreenToggles
         :can-pause="canPause"

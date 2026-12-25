@@ -1,9 +1,10 @@
-export type Action = 'left' | 'right' | 'jump' | 'punch' | 'nitro' | 'heal' | 'interact' | 'advance'
+export type Action = 'left' | 'right' | 'jump' | 'down' | 'punch' | 'nitro' | 'heal' | 'interact' | 'advance'
 
 export const KEY_ACTIONS: Record<string, Action> = {
   ArrowLeft: 'left', KeyA: 'left',
   ArrowRight: 'right', KeyD: 'right',
   ArrowUp: 'jump', KeyW: 'jump', Space: 'jump', KeyZ: 'jump',
+  ArrowDown: 'down', KeyS: 'down',
   KeyJ: 'punch', KeyX: 'punch',
   KeyF: 'nitro', KeyL: 'nitro',
   KeyQ: 'heal',

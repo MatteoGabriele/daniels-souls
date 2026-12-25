@@ -225,7 +225,8 @@ export const sounds = {
     kick(t, undefined, 0.35)
     noise(t, 0.08, 0.1, true)
   }),
-  confirm: () => playNow((t) => beeps(t, [76, 83], 0.05, 0.02)),
+  confirm: () => playNow((t) => beeps(t, [72, 79, 84], 0.05, 0.04)),
+  menuMove: () => playNow((t) => tone(0.25, note(76), note(76), t, 0.045, 0.035)),
   recover: () => playNow((t) => {
     kick(t, undefined, 0.7)
     noise(t, 0.9, 0.08, true)
@@ -307,6 +308,36 @@ export const sounds = {
     noise(t, 0.7, 0.07, true)
     ;[2100, 2700, 1800, 2400].forEach((pitch, i) => tone(0.125, pitch, pitch * 0.8, t + i * 0.05, 0.08, 0.02))
   }),
+  junkThrow: () => playNow((t) => {
+    kick(t, undefined, 0.35)
+    noise(t, 0.07, 0.14, true)
+  }),
+  waterBurst: () => playNow((t) => {
+    noise(t, 0.1, 0.16, true)
+    noise(t + 0.05, 0.4, 0.07)
+    kick(t, undefined, 0.25)
+  }),
+  crawl: () => playNow((t) => {
+    kick(t, undefined, 0.1)
+    noise(t, 0.05, 0.03, true)
+    tone('triangle', 150, 118, t, 0.12, 0.02)
+  }),
+  webTear: () => playNow((t) => {
+    noise(t, 0.12, 0.05)
+    noise(t + 0.06, 0.16, 0.03)
+  }),
+  ratSqueak: () => playNow((t) => {
+    tone(0.25, 1500, 1050, t, 0.07, 0.016, undefined, { slide: 0.07, vibrato: 60, vibratoRate: 40 })
+    for (let i = 1; i < 6; i++) noise(t + 0.06 + i * 0.07, 0.015, 0.025, false)
+  }),
+  tapeRip: () => playNow((t) => {
+    for (let i = 0; i < 6; i++) noise(t + i * 0.025, 0.03, 0.05 + i * 0.01)
+  }),
+  slidingDoor: () => playNow((t) => {
+    noise(t, 0.26, 0.07, true)
+    tone(0.25, 220, 330, t, 0.22, 0.018, undefined, { slide: 0.2 })
+    kick(t + 0.26, undefined, 0.2)
+  }),
   ironDoor: () => playNow((t) => {
     tone(0.25, 130, 200, t, 0.3, 0.025, undefined, { slide: 0.28, vibrato: 12, vibratoRate: 20 })
     kick(t + 0.25, undefined, 0.45)
@@ -322,6 +353,12 @@ export const sounds = {
   scraperDive: () => playNow((t) => {
     tone(0.25, 380, 120, t, 0.35, 0.035, undefined, { slide: 0.35, vibrato: 20, vibratoRate: 40 })
     noise(t, 0.3, 0.07)
+  }),
+  forcePush: () => playNow((t) => {
+    kick(t, undefined, 0.75)
+    noise(t, 0.05, 0.28)
+    noise(t + 0.03, 0.3, 0.16, true)
+    tone('triangle', 240, 60, t, 0.28, 0.12, undefined, { slide: 0.26 })
   }),
   meltdownFuse: () => playNow((t) => {
     noise(t, 0.8, 0.07)

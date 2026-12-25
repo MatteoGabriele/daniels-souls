@@ -5,7 +5,7 @@ import { createCanvas } from './backdrop'
 import { drawBeanBag, drawHackBanner, drawPingPongTable, drawScooterRack, drawWhiteboard } from './hackProps'
 import { drawForgeShop } from './forgeShop'
 import { applyLighting } from './lighting'
-import { drawHeadquarters, drawSectionWall } from './headquarters'
+import { drawHeadquarters } from './headquarters'
 import { drawOffice, drawOfficeFurniture } from './office'
 import { drawServerHall, drawServerFurniture } from './serverHall'
 import { drawUnderforge } from './underforge'
@@ -13,10 +13,16 @@ import { drawArchive } from './archive'
 import { drawCatwalk } from './catwalk'
 import { drawDoorFrames } from './doorways'
 import { drawQuenchHall } from './quenchHall'
+import { drawDuct } from './duct'
+import { drawAttic } from './attic'
+import { drawRooftop } from './rooftop'
+import { drawServiceRoom } from './serviceRoom'
 import { drawPeaks } from './peaks'
 import { drawDataCenter } from './dataCenter'
+import { drawDataCenterFront } from './dataCenterFront'
 import { drawCableRoute } from './cableRoute'
 import { drawYard } from './yard'
+import { drawSections } from './sections'
 import { drawWorkstation, SCREEN_OFF } from './workstation'
 import { drawSignpost } from './props'
 import { CAMPUS_LAMPS, drawLamp } from './lamps'
@@ -39,6 +45,10 @@ const STONES: Record<Area, Stone> = {
   dataCenter: { fill: '#2a2e38', shade: '#262a33', edge: '#1a1d24' },
   archive: { fill: '#4a4440', shade: '#423c38', edge: '#2a2624' },
   quench: { fill: '#2e424a', shade: '#283a42', edge: '#1a282e' },
+  duct: { fill: '#08090c', shade: '#08090c', edge: '#08090c' },
+  service: { fill: '#3e4046', shade: '#383a40', edge: '#26282c' },
+  attic: { fill: '#4a3c34', shade: '#42352e', edge: '#2c221c' },
+  roof: { fill: '#7a7e8a', shade: '#6e727e', edge: '#50545e' },
 }
 
 export function bakeWorld(): HTMLCanvasElement {
@@ -50,16 +60,22 @@ export function bakeWorld(): HTMLCanvasElement {
   drawServerHall(ctx)
   drawUnderforge(ctx)
   drawPeaks(ctx)
+  drawDataCenterFront(ctx)
   drawDataCenter(ctx)
   drawArchive(ctx)
   drawQuenchHall(ctx)
-  drawCableRoute(ctx)
+  drawServiceRoom(ctx)
+  drawAttic(ctx)
+  drawRooftop(ctx)
   drawDoorFrames(ctx)
+  drawCableRoute(ctx)
   for (let row = 0; row < ROWS; row++) {
     for (let col = 0; col < COLS; col++) drawTile(ctx, col, row, random)
   }
+  drawDuct(ctx)
   drawProps(ctx)
   applyLighting(ctx, WORLD_WIDTH, WORLD_HEIGHT)
+  drawSections(ctx)
   return canvas
 }
 
@@ -81,7 +97,7 @@ function drawTile(ctx: Ctx, col: number, row: number, random: () => number): voi
     if (hanging && area === 'forge') drawStalactites(ctx, x, y + TILE, random)
     if (area === 'forge' || area === 'peaks') drawGrit(ctx, stone, x, y, random)
   } else if (tile === '=' && area !== 'servers') {
-    drawPlatform(ctx, area, x, y)
+    drawPlatform(ctx, area, col, row)
   } else if (tile === '~') {
     drawCatwalk(ctx, col, row)
   }
@@ -126,11 +142,18 @@ function drawSurface(ctx: Ctx, area: Area, col: number, x: number, y: number, ra
     fillRect(ctx, '#2e3444', x, y, TILE, 4)
     fillRect(ctx, '#4a5266', x, y, TILE, 1)
     for (let k = col % 2; k < TILE; k += 3) fillRect(ctx, '#262b38', x + k, y + 2, 1, 1)
-  } else if (area === 'servers' || area === 'dataCenter' || area === 'archive' || area === 'quench') {
+  } else if (area === 'servers' || area === 'dataCenter' || area === 'archive' || area === 'quench' || area === 'service') {
     fillRect(ctx, '#5a606c', x, y, TILE, 4)
     fillRect(ctx, '#7a808c', x, y, TILE, 1)
     for (let k = 2; k < TILE; k += 4) fillRect(ctx, '#3a3e48', x + k, y + 2, 1, 1)
     fillRect(ctx, '#2a2e38', x + 15, y, 1, 4)
+  } else if (area === 'attic') {
+    fillRect(ctx, '#6a5240', x, y, TILE, 4)
+    fillRect(ctx, '#8a6c50', x, y, TILE, 1)
+    fillRect(ctx, '#3a2c22', x + (col % 2) * 8, y, 1, 4)
+  } else if (area === 'roof') {
+    fillRect(ctx, '#565a66', x, y, TILE, 4)
+    fillRect(ctx, '#a8acb8', x, y, TILE, 1)
   } else if (area === 'forge') {
     fillRect(ctx, '#3a2a2a', x, y, TILE, 3)
     fillRect(ctx, '#5a4440', x, y, TILE, 1)
@@ -145,7 +168,15 @@ function drawSurface(ctx: Ctx, area: Area, col: number, x: number, y: number, ra
   }
 }
 
-function drawPlatform(ctx: Ctx, area: Area, x: number, y: number): void {
+function groundBelow(col: number, row: number): number {
+  let below = row + 1
+  while (below < ROWS && tileAt(col, below) !== '#') below++
+  return below * TILE
+}
+
+function drawPlatform(ctx: Ctx, area: Area, col: number, row: number): void {
+  const x = col * TILE
+  const y = row * TILE
   if (area === 'office' && y > 6 * TILE) {
     fillRect(ctx, '#d8dce4', x, y, TILE, 4)
     fillRect(ctx, '#ffffff', x, y, TILE, 1)
@@ -158,13 +189,24 @@ function drawPlatform(ctx: Ctx, area: Area, x: number, y: number): void {
   } else if (area === 'peaks') {
     fillRect(ctx, '#4a3e44', x, y, TILE, 5)
     fillRect(ctx, '#6a5a5e', x, y, TILE, 1)
-    fillRect(ctx, '#2a2026', x + 2, y + 5, TILE - 4, 2)
-    fillRect(ctx, '#2a2026', x + 5, y + 7, TILE - 9, 2)
+    if (tileAt(col - 1, row) === '=' && tileAt(col + 1, row) === '=') drawRockStack(ctx, x + TILE / 2, y + 5, groundBelow(col, row))
   } else {
     fillRect(ctx, '#e8e0d0', x, y, TILE, 3)
     fillRect(ctx, '#ffffff', x, y, TILE, 1)
-    fillRect(ctx, '#9a9080', x + 3, y + 3, 2, 30)
-    fillRect(ctx, '#9a9080', x + 11, y + 3, 2, 30)
+    fillRect(ctx, '#9a9080', x, y + 3, TILE, 2)
+    const height = groundBelow(col, row) - y - 3
+    if (tileAt(col - 1, row) !== '=') fillRect(ctx, '#9a9080', x + 2, y + 3, 2, height)
+    if (tileAt(col + 1, row) !== '=') fillRect(ctx, '#9a9080', x + TILE - 4, y + 3, 2, height)
+  }
+}
+
+function drawRockStack(ctx: Ctx, center: number, top: number, bottom: number): void {
+  for (let y = top; y < bottom; y++) {
+    const spread = Math.max(0, 14 - (y - top)) + Math.max(0, 16 - (bottom - y)) * 0.6
+    const half = Math.round(8 + spread + Math.sin(y * 0.35) * 1.5)
+    fillRect(ctx, y % 9 === 0 ? '#1e161c' : '#2a2026', center - half, y, half * 2, 1)
+    fillRect(ctx, '#4a3e44', center - half, y, 2, 1)
+    fillRect(ctx, '#1e161c', center + half - 3, y, 3, 1)
   }
 }
 
@@ -176,7 +218,6 @@ function drawProps(ctx: Ctx): void {
   drawBeanBag(ctx, 23 * TILE, floorY(23), '#c0263a')
   drawBeanBag(ctx, 29 * TILE + 8, floorY(29), '#4a6ea8')
   drawPingPongTable(ctx, 36 * TILE + 8, floorY(36))
-  drawSectionWall(ctx)
   drawOfficeFurniture(ctx)
   drawServerFurniture(ctx)
   drawForgeShop(ctx)

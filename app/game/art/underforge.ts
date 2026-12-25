@@ -30,8 +30,8 @@ export const FORGE_TORCHES: Point[] = [{ x: 2104, y: 100 }, { x: 2696, y: 112 },
 const PILLARS: Pillar[] = [
   { x: SHAFT.right, half: 9, top: LOW_ROOF },
   { x: 2104, half: 9, top: LOW_ROOF },
-  { x: 143 * TILE, half: 11, top: HALL_ROOF },
-  { x: 164 * TILE + 4, half: 12, top: HALL_ROOF },
+  { x: 141 * TILE + 12, half: 28, top: HALL_ROOF },
+  { x: 164 * TILE + 8, half: 24, top: HALL_ROOF },
   { x: 2696, half: 9, top: TUNNEL_ROOF },
   { x: 2776, half: 9, top: TUNNEL_ROOF },
 ]
@@ -45,7 +45,7 @@ export function drawUnderforge(ctx: Ctx): void {
   for (const torch of FORGE_TORCHES) drawTorchBracket(ctx, torch)
 }
 
-function mouthEdge(y: number): number {
+export function mouthEdge(y: number): number {
   return MOUTH - Math.round(4 + Math.abs(Math.sin(y * 0.21) * 6 + Math.sin(y * 0.07) * 4))
 }
 

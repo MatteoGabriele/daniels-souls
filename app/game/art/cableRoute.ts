@@ -2,6 +2,7 @@ import { ROWS, TILE, VIEW_WIDTH } from '../constants'
 import { CAVE_MOUTH_COL, floorY, SHAFT_COL, trapdoor } from '../level'
 import { addGlow, fillRect } from '../pixel'
 import { drawCable } from './cable'
+import { DC_FRONT } from './dataCenterFront'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -20,12 +21,12 @@ const FLOOR = (ROWS - 2) * TILE
 const PULSE_GAP = 56
 const PULSE_SPEED = 42
 const MOUTH = { x: CAVE_MOUTH_COL * TILE + 8, y: 90 }
-const DC_WALL = { x: 204 * TILE, y: 34 }
+const DC_WALL = { x: DC_FRONT.left + 1, y: DC_FRONT.top + 8 }
 export const CABLE_START = { x: 1676, y: FLOOR - 2 }
 export const HATCH_EDGE = { x: trapdoor.x - 4, y: FLOOR - 2 }
 
 const poleAt = (x: number, height: number): Point => ({ x, y: floorY(Math.floor(x / TILE)) - height })
-export const POLES: Point[] = [poleAt(2904, 66), poleAt(3080, 70), poleAt(3176, 104)]
+export const POLES: Point[] = [poleAt(2904, 66), poleAt(3080, 70), poleAt(3158, 104)]
 
 const shaftX = (SHAFT_COL + 2) * TILE - 4
 const run = (points: Point[], sag = 0): Segment[] =>

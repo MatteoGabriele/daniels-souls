@@ -1,3 +1,4 @@
+import { canSee, type Reach } from './agentSenses'
 import { sounds } from './audio/sounds'
 import { hurtPlayer } from './combat'
 import { enemyPace } from './difficulty'
@@ -6,8 +7,9 @@ import type { Enemy } from './entities'
 import { boxOf, overlaps, stepBody } from './physics'
 import type { World } from './world'
 
-const WAKE = { x: 100, y: 72 }
-const GIVE_UP_RANGE = 260
+const WAKE: Reach = { range: 100, up: 64, down: 80 }
+const KEEP: Reach = { range: 260, up: 180, down: 180 }
+const GIVE_UP_TIME = 1.5
 const HOVER = { side: 38, height: 40, speed: 70, grip: 4, ceiling: 60 }
 const AIM_TIME = 0.55
 const DIVE = { speed: 185, time: 0.55, reach: 10, drop: 6 }
@@ -25,13 +27,15 @@ export function updateScraper(world: World, enemy: Enemy, dt: number): void {
     case 'dormant':
       enemy.vx = 0
       enemy.vy = 0
-      if (Math.abs(dx) < WAKE.x && Math.abs(dy) < WAKE.y) {
+      if (canSee(world, enemy, WAKE)) {
+        enemy.unseenTime = 0
         setState(enemy, 'chase', 0, sounds.scraperWake)
         enemy.cooldown = REST.cooldown
       }
       break
     case 'chase':
-      if (Math.abs(dx) > GIVE_UP_RANGE) enemy.state = 'dormant'
+      enemy.unseenTime = canSee(world, enemy, KEEP) ? 0 : enemy.unseenTime + dt
+      if (enemy.unseenTime > GIVE_UP_TIME) enemy.state = 'dormant'
       else hover(enemy, dx, dy, pace, dt)
       break
     case 'windup':

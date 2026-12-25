@@ -1,6 +1,8 @@
 import { MAIN_COLS, ROWS, TILE } from '../constants'
-import { arena, mainPlug, socket } from '../level'
+import { arena, DATA_CENTER_WALL_COL, mainDoors, mainPlug, socket } from '../level'
 import { drawText, fillRect, seededRandom } from '../pixel'
+import { FOG_CENTER } from './fog'
+import { drawDoorWall } from './slidingDoor'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -19,7 +21,7 @@ export interface Led {
 }
 
 const FLOOR = (ROWS - 2) * TILE
-const LEFT = (arena.left - 1) * TILE
+const LEFT = DATA_CENTER_WALL_COL * TILE
 const RIGHT = MAIN_COLS * TILE
 const CEILING = 20
 const TRAY_Y = 30
@@ -39,7 +41,7 @@ export const LIGHT_STRIPS: number[] = []
 for (let x = LEFT + 30; x < RIGHT - 20; x += 56) LIGHT_STRIPS.push(x)
 
 export const RACKS: Rack[] = []
-for (let x = LEFT + 20, i = 0; x + RACK_WIDTH <= RACKS_END; i++) {
+for (let x = LEFT + 72, i = 0; x + RACK_WIDTH <= RACKS_END; i++) {
   RACKS.push({ x, top: FLOOR - RACK_HEIGHT })
   x += RACK_WIDTH + ((i + 1) % GROUP ? 1 : GROUP_GAP)
 }
@@ -60,6 +62,8 @@ export function drawDataCenter(ctx: Ctx): void {
   drawShell(ctx)
   drawCableTray(ctx)
   RACKS.forEach((rack) => drawRack(ctx, rack))
+  drawDoorWall(ctx, mainDoors.dataCenter.x, CEILING + 9)
+  drawChiller(ctx)
   drawDisplayFrame(ctx)
   drawPowerRoom(ctx)
 }
@@ -71,9 +75,7 @@ function drawShell(ctx: Ctx): void {
   fillRect(ctx, '#0a0c12', LEFT, CEILING, RIGHT - LEFT, 8)
   fillRect(ctx, METAL.cap, LEFT - 2, CEILING - 4, RIGHT - LEFT + 2, 4)
   fillRect(ctx, METAL.light, LEFT - 2, CEILING - 4, RIGHT - LEFT + 2, 1)
-  fillRect(ctx, '#2a2e38', LEFT, CEILING, 6, 64)
-  fillRect(ctx, '#3a3e4a', LEFT + 5, CEILING, 1, 64)
-  drawText(ctx, 'DATA CENTER', LEFT + 12, CEILING + 1, '#7ae8ff')
+  drawText(ctx, 'DATA CENTER', LEFT + 22, CEILING + 1, '#7ae8ff')
   for (const x of LIGHT_STRIPS) {
     fillRect(ctx, METAL.dark, x - 1, CEILING + 7, 18, 2)
     fillRect(ctx, '#cfe8ff', x, CEILING + 8, 16, 1)
@@ -90,6 +92,18 @@ function drawCableTray(ctx: Ctx): void {
       fillRect(ctx, color, rack.x + dx, TRAY_Y + 4, 1, rack.top - TRAY_Y - 4)
     }
   })
+}
+
+function drawChiller(ctx: Ctx): void {
+  const left = FOG_CENTER - 34
+  fillRect(ctx, METAL.dark, left, TRAY_Y + 5, 68, 10)
+  fillRect(ctx, '#8a96aa', left + 1, TRAY_Y + 5, 66, 3)
+  fillRect(ctx, METAL.light, left + 1, TRAY_Y + 8, 66, 4)
+  for (const dx of [8, 24, 40, 56]) {
+    fillRect(ctx, METAL.cap, left + dx, TRAY_Y + 14, 6, 4)
+    fillRect(ctx, '#c8d8e8', left + dx + 1, TRAY_Y + 17, 4, 1)
+  }
+  for (const dx of [4, 62]) fillRect(ctx, METAL.cap, left + dx, CEILING, 2, TRAY_Y + 5 - CEILING)
 }
 
 function drawRack(ctx: Ctx, rack: Rack): void {

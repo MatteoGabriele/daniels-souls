@@ -1,20 +1,8 @@
 const STORAGE_KEY = 'daniels-souls:best-time'
 
 function readBest(): number | null {
-  try {
-    const stored = Number(localStorage.getItem(STORAGE_KEY))
-    return Number.isFinite(stored) && stored > 0 ? stored : null
-  } catch {
-    return null
-  }
-}
-
-function writeBest(time: number): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, String(time))
-  } catch {
-    return
-  }
+  const stored = readStored(STORAGE_KEY)
+  return typeof stored === 'number' && stored > 0 ? stored : null
 }
 
 export function useBestTime() {
@@ -27,7 +15,7 @@ export function useBestTime() {
   function recordTime(time: number): boolean {
     if (best.value !== null && best.value <= time) return false
     best.value = time
-    writeBest(time)
+    writeStored(STORAGE_KEY, String(time))
     return true
   }
 

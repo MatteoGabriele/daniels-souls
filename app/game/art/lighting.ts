@@ -6,9 +6,12 @@ import { CEILING_Y } from './headquarters'
 import { LAVA_SPANS } from './lava'
 import { CAMPUS_LAMPS, lampHeadY } from './lamps'
 import { STEADY_LIGHTS } from './officeLights'
+import { ATTIC_LIGHTS } from './attic'
+import { ROOF_LIGHTS } from './rooftop'
 import { ARCHIVE_LAMPS } from './archive'
 import { CATWALK_LAMPS } from './catwalk'
 import { QUENCH_TANKS } from './quenchHall'
+import { SERVICE_BULBS } from './serviceRoom'
 import { DOORWAYS } from '../doorways'
 import { FORGE_TORCHES } from './underforge'
 import { GATE_X } from './yard'
@@ -33,12 +36,14 @@ const SUNSET_LIGHT = 0.32
 const ZONES: Zone[] = [
   { from: 0, to: (HQ_DOOR_COL + 1) * TILE, scale: 0.6, edge: 0 },
   { from: (HQ_DOOR_COL + 1) * TILE, to: SERVER_HALL_COL * TILE, scale: 0.5, edge: 0 },
-  { from: SERVER_HALL_COL * TILE, to: UNDERGROUND_X, scale: 1.7, edge: 5 * TILE },
+  { from: SERVER_HALL_COL * TILE, to: UNDERGROUND_X, scale: 0.5, edge: 0 },
   { from: UNDERGROUND_X, to: CAVE_MOUTH_COL * TILE + TILE, scale: 0.7, edge: 2 * TILE },
 ]
 const MAX_LIGHT = 0.95
 const SUNSET_TINT: [number, number, number] = [12, 4, 26]
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+
+const SERVER_POOLS = [1512, 1632, 1760, 1850]
 
 const LIGHTS: Light[] = [
   { x: BACK_DOOR_X, y: 124, radius: 70, strength: 0.4, tint: [50, 26, 0] },
@@ -48,14 +53,16 @@ const LIGHTS: Light[] = [
   { x: 16 * TILE + 80, y: 44, radius: 90, strength: 0.14, tint: [50, 22, 6] },
   ...STEADY_LIGHTS.map((x): Light => ({ x: x + 9, y: CEILING_Y + 40, radius: 72, strength: 0.36, tint: [5, 8, 18] })),
   ...STEADY_LIGHTS.map((x): Light => ({ x: x + 9, y: FLOOR - 4, radius: 40, strength: 0.3, tint: [5, 8, 18] })),
-  { x: SERVER_HALL_COL * TILE + 60, y: 100, radius: 90, strength: 0.18, tint: [0, 24, 44] },
-  { x: SERVER_HALL_COL * TILE + 260, y: 110, radius: 110, strength: 0.14, tint: [0, 30, 24] },
+  ...SERVER_POOLS.map((x): Light => ({ x, y: FLOOR, radius: 62, strength: 0.42, tint: [4, 14, 20] })),
   { x: (HEARTH.left + HEARTH.right) / 2, y: HEARTH.top - 6, radius: 64, strength: 0.34, tint: [60, 24, 0] },
   ...FORGE_TORCHES.map((torch): Light => ({ x: torch.x, y: torch.y - 6, radius: 44, strength: 0.26, tint: [56, 22, 0] })),
   ...CATWALK_LAMPS.map(({ x, y }): Light => ({ x, y, radius: 34, strength: 0.42, tint: [26, 16, 4] })),
   ...ARCHIVE_LAMPS.map((x): Light => ({ x, y: 90, radius: 84, strength: 0.3, tint: [44, 26, 6] })),
   ...QUENCH_TANKS.map((x): Light => ({ x, y: 120, radius: 70, strength: 0.26, tint: [0, 34, 38] })),
-  ...DOORWAYS.map(({ x, y }): Light => ({ x, y: y - 14, radius: 34, strength: 0.28, tint: [10, 20, 22] })),
+  ...SERVICE_BULBS.map((x): Light => ({ x, y: 84, radius: 84, strength: 0.36, tint: [40, 26, 8] })),
+  ...ATTIC_LIGHTS.map((x): Light => ({ x: x + 14, y: 70, radius: 74, strength: 0.3, tint: [40, 16, 10] })),
+  ...ROOF_LIGHTS.map((x): Light => ({ x, y: 120, radius: 110, strength: 0.34, tint: [22, 18, 10] })),
+  ...DOORWAYS.filter(({ kind }) => kind !== 'rope').map(({ x, y }): Light => ({ x, y: y - 14, radius: 34, strength: 0.28, tint: [10, 20, 22] })),
   ...LAVA_SPANS.map((span): Light => ({ x: (span.left + span.right) / 2, y: LAVA_Y, radius: 30 + span.right - span.left, strength: 0.32, tint: [64, 20, 0] })),
   { x: DC_CENTER, y: DISPLAY.y + 12, radius: 100, strength: 0.16, tint: [0, 24, 44] },
   { x: DC_CENTER, y: 120, radius: 240, strength: 0.12, tint: [0, 14, 36] },
@@ -83,7 +90,7 @@ export function applyLighting(ctx: CanvasRenderingContext2D, width: number, heig
 function ambientScale(x: number): number {
   let scale = 1
   for (const zone of ZONES) {
-    const depth = Math.min(x - zone.from, zone.to - x)
+    const depth = Math.min(x - zone.from, zone.to - 1 - x)
     const inside = zone.edge ? Math.min(1, Math.max(0, depth / zone.edge)) : Number(depth >= 0)
     scale += (zone.scale - 1) * inside
   }
