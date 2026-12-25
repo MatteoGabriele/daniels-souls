@@ -1,9 +1,9 @@
-import { YARD_END } from '../level'
 import { addGlow, drawText, fillRect } from '../pixel'
+import { FORGE_BOARD } from './campus/layout'
 
 type Ctx = CanvasRenderingContext2D
 
-const SIGN = { x: YARD_END + 42, y: 40, width: 70 }
+const SIGN = { x: FORGE_BOARD.x + 24, y: FORGE_BOARD.y + 3, width: 70 }
 const MOLTEN = '#ffb868'
 const COOLED = '#4a2418'
 const EMBERS = ['#ff9f40', '#ffd890', '#ff6a2a']

@@ -1,6 +1,6 @@
 import { TILE } from './constants'
 import { cameraRange } from './camera'
-import { createPlayer, type Dent, type Enemy, type Essence, type FloatingText, type NitroBlast, type Particle, type Player, type Shockwave, type Shot, type Smoke } from './entities'
+import { createPlayer, looseSoul, type Dent, type Enemy, type Essence, type FloatingText, type NitroBlast, type Particle, type Player, type Shockwave, type Shot, type Smoke } from './entities'
 import type { Horde } from './horde'
 import type { HudState } from './hud'
 import type { TerminalFx } from './terminal'
@@ -10,21 +10,41 @@ import type { Recovery } from './recovery'
 import type { Rise } from './rise'
 import type { Sink } from './sink'
 import type { HeroScene } from './heroScene'
+import { createDuctLife, type DuctLife } from './ductLife'
 import type { Climb } from './climb'
+import { createCracks, type BreakableId, type Crack } from './breakables'
+import { createJunk, type Junk } from './junk'
+import type { Crossing } from './doorways'
+import type { DoorSwing } from './doorSwing'
+import type { Follower } from './followers'
+import { createCrows, type Crow } from './crows'
+import { createEntryDoor, type EntryDoor } from './entryDoor'
+import { createMessageGlows } from './groundMessages'
+import { createSoulGuide, type SoulGuide } from './soulGuide'
+import { fogLevel } from './fog'
+import type { Meltdown } from './meltdown'
+import { createParty, type Party } from './party'
+import { createVeil } from './veil'
+import { createMatteo, type Matteo } from './matteo'
+import { createTrashRats, type TrashRat } from './trashRats'
+import { createWarning, type MatteoWarning } from './matteoWarning'
+import { createPassersby, type Passerby } from './passersby'
+import { createVacuum, type Vacuum } from './vacuum'
 import { createVentState, type VentState } from './vent'
 import { createCat, type Cat } from './cat'
-import { createMatteo, type Matteo } from './matteo'
-import { createDeskFind, type DeskFind } from './matteoDesk'
 import { rollAgents } from './spawns'
 import { isBarrier } from './barriers'
-import { firstSoul, floorY, startSpot, terminals, soulCaches, type Point } from './level'
+import { firstSoul, standY, startSpot, terminals, soulCaches, type Point } from './level'
 import type { Blocked } from './physics'
 import { createSlabs, type LavaSlab } from './slabs'
-import { maxHealth, type SaveState } from './state'
+import { hasBackupDuck, maxHealth, maxHotfixes, type SaveState } from './state'
+import type { Tips } from './tips'
 
 export interface World {
   save: SaveState
   hud: HudState
+  tips: Tips
+  guided: boolean
   player: Player
   enemies: Enemy[]
   smokes: Smoke[]
@@ -40,13 +60,34 @@ export interface World {
   sink: Sink | null
   climb: Climb | null
   recovery: Recovery | null
+  rescue: number | null
   terminalFx: TerminalFx | null
   monologue: Monologue | null
   disguise: Disguise | null
   vent: VentState
+  vacuum: Vacuum
+  ductLife: DuctLife
+  cracks: Record<BreakableId, Crack>
+  junk: Junk[]
+  crossing: Crossing | null
+  liftShutTime: number | null
+  party: Party
+  cordPull: number | null
+  veilTime: number
+  rackExit: number | null
+  doorSwing: DoorSwing | null
+  followers: Follower[]
+  entryDoor: EntryDoor
+  crows: Crow[]
+  matteo: Matteo
+  warning: MatteoWarning
+  trashRats: TrashRat[]
+  passersby: Passerby[]
+  messageGlows: number[]
+  guide: SoulGuide | null
+  fog: number
+  meltdowns: Meltdown[]
   cat: Cat | null
-  matteo: Matteo | null
-  deskFind: DeskFind
   unplug: number | null
   heroScene: HeroScene | null
   aftermath: number | null
@@ -62,12 +103,10 @@ export interface World {
   timers: { toast: number; bubble: number; bossBubble: number }
 }
 
-const MATTEO_SIDE = 24
-
-export function createWorld(save: SaveState, hud: HudState): World {
+export function createWorld(save: SaveState, hud: HudState, tips: Tips, guided = false): World {
   const world: World = {
-    save, hud, player: createPlayer({ x: 0, y: 0 }, maxHealth(save)), enemies: [], smokes: [], essences: [],
-    particles: [], waves: [], dents: [], floaters: [], shots: [], blast: null, horde: null, rise: null, sink: null, climb: null, recovery: null, terminalFx: null, monologue: null, disguise: null, vent: createVentState(), cat: null, matteo: null, deskFind: createDeskFind(), unplug: null, heroScene: null, aftermath: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
+    save, hud, tips, guided, player: createPlayer({ x: 0, y: 0 }, maxHealth(save), maxHotfixes(save), hasBackupDuck(save)), enemies: [], smokes: [], essences: [],
+    particles: [], waves: [], dents: [], floaters: [], shots: [], blast: null, horde: null, rise: null, sink: null, climb: null, recovery: null, rescue: null, terminalFx: null, monologue: null, disguise: null, vent: createVentState(), vacuum: createVacuum(), ductLife: createDuctLife(), cracks: createCracks(), junk: [], crossing: null, liftShutTime: null, party: createParty(save), cordPull: null, veilTime: createVeil(save), rackExit: null, doorSwing: null, followers: [], entryDoor: createEntryDoor(), crows: createCrows(), matteo: createMatteo(save), warning: createWarning(save), trashRats: createTrashRats(), passersby: createPassersby(save), messageGlows: createMessageGlows(), guide: null, fog: 0, meltdowns: [], cat: null, unplug: null, heroScene: null, aftermath: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
     clock: 0, timers: { toast: 0, bubble: 0, bossBubble: 0 },
   }
   world.blocked = (col, row) => isBarrier(world, col, row)
@@ -76,11 +115,12 @@ export function createWorld(save: SaveState, hud: HudState): World {
 }
 
 export function resetLevel(world: World): void {
-  world.player = createPlayer(respawnSpot(world.save), maxHealth(world.save))
+  world.player = createPlayer(respawnSpot(world.save), maxHealth(world.save), maxHotfixes(world.save), hasBackupDuck(world.save))
   world.disguise = createDisguise(world.save)
   world.enemies = rollAgents(world.disguise !== null, world.save.cycle)
   world.essences = createCacheEssences(world.save)
-  if (!world.save.heardSoul) world.essences.push({ ...firstSoul, vy: 0, onGround: true, age: 1, cacheKey: null, gone: false, fetched: false })
+  world.guide = world.guided && !world.save.heardSoul ? createSoulGuide() : null
+  if (!world.guided && !world.save.heardSoul) world.essences.push(looseSoul(firstSoul))
   world.smokes = []
   world.particles = []
   world.waves = []
@@ -88,15 +128,33 @@ export function resetLevel(world: World): void {
   world.shots = []
   world.blast = null
   world.recovery = null
+  world.rescue = null
   world.sink = null
   world.horde = null
   world.aftermath = null
   world.gatesClosed = false
   world.climb = null
   world.vent = createVentState()
+  world.ductLife = createDuctLife()
+  world.cracks = createCracks()
+  world.junk = createJunk(world.save)
+  world.crossing = null
+  world.liftShutTime = null
+  world.party = createParty(world.save)
+  world.cordPull = null
+  world.veilTime = createVeil(world.save)
+  world.rackExit = null
+  world.doorSwing = null
+  world.followers = []
+  world.entryDoor = createEntryDoor()
+  world.crows = createCrows()
+  world.matteo = createMatteo(world.save)
+  world.warning = createWarning(world.save)
+  world.trashRats = createTrashRats()
+  world.passersby = createPassersby(world.save)
+  world.fog = fogLevel(world)
+  world.meltdowns = []
   world.cat = world.save.hasCat ? createCat(world.player) : null
-  world.deskFind = createDeskFind()
-  world.matteo = world.save.hasMatteo ? createMatteo({ x: world.player.x + MATTEO_SIDE, y: world.player.y }) : null
   world.fade = 0
   const [min, max] = cameraRange(world.player.x)
   world.cameraX = Math.max(min, Math.min(max, world.player.x - 140))
@@ -113,7 +171,7 @@ function createCacheEssences(save: SaveState): Essence[] {
   return soulCaches.flatMap((cache) =>
     Array.from({ length: cache.count }, (_, i) => ({
       x: cache.col * TILE + 4 + i * 8,
-      y: floorY(cache.col),
+      y: standY(cache.col, cache.row),
       vy: 0,
       onGround: true,
       age: 1,

@@ -3,10 +3,13 @@ import { drawBoss, drawBossGlow } from './boss'
 import { drawHeldSword, swordLean } from './sword'
 import { drawText, fillEllipse, fillRect, recolor, type Palette } from '../pixel'
 import type { SaveState, Stash } from '../state'
-import { drawDaniel, FLASH_COLORS, LOOK_COLORS, type ArmPose, type LegPose, type Look, type StrikePhase } from '../sprites'
+import { drawDaniel, FLASH_COLORS, LOOK_COLORS, soulPalette, type ArmPose, type LegPose, type Look, type StrikePhase } from '../sprites'
 import { attackProgress, PUNCH } from '../attacks'
-import { isOrchestrator, standsAtPost } from '../agentModels'
+import { drawRawModel } from './rawModel'
+import { drawScraper, scraperEyeGlow } from './scraper'
+import { isOrchestrator, isRaw, isScraper, standsAtPost } from '../agentModels'
 import { BOOT_TIME } from '../agent'
+import { SOUL_GLOW_TIME } from '../soulGuide'
 import { SMOKE_TIME } from '../effects'
 import { agentEyeGlow, drawAgent, type AgentPose } from './agent'
 import { drawOrchestrator, orchestratorEyeGlow } from './orchestrator'
@@ -48,7 +51,7 @@ export function drawPlayer(ctx: Ctx, player: Player, clock: number, look: Look, 
   const raising = nitroTime !== null && nitroTime < RAISE_TIME && !player.attack && !walking
   const bob = raising && player.onGround ? -nitroLift(nitroTime) : walking && step ? -1 : 0
   const [arm, strike] = aiming ? (['jab', 'hit'] as const) : raising ? (['raise', 'hit'] as const) : armPose(player)
-  const palette = player.stunned > 0 ? FLASH_COLORS : nitroPalette(nitroTime) ?? LOOK_COLORS[look]
+  const palette = player.stunned > 0 ? FLASH_COLORS : nitroPalette(nitroTime) ?? glowPalette(player) ?? LOOK_COLORS[look]
   const healing = player.healTime > 0
   const lean = armed && !healing ? swordLean(player) * player.facing : 0
   drawDaniel(ctx, {
@@ -61,6 +64,10 @@ export function drawPlayer(ctx: Ctx, player: Player, clock: number, look: Look, 
 
 function nitroLift(time: number): number {
   return Math.round(2 * Math.sin(Math.min(1, time / RAISE_TIME) * Math.PI))
+}
+
+function glowPalette({ soulGlow }: Player): Palette | null {
+  return soulGlow > 0 ? soulPalette(soulGlow / SOUL_GLOW_TIME) : null
 }
 
 function nitroPalette(time: number | null): Palette | null {
@@ -100,6 +107,10 @@ function drawFallenDaniel(ctx: Ctx, player: Player, look: Look): void {
 
 export function drawEnemy(ctx: Ctx, enemy: Enemy, clock: number): void {
   const warning = isWarning(enemy)
+  if (isScraper(enemy.model)) {
+    drawScraper(ctx, enemy)
+    return
+  }
   if (enemy.kind === 'boss') {
     drawBoss(ctx, enemy, warning)
     if (enemy.state === 'stunned') drawDizzyStars(ctx, enemy, clock)
@@ -122,6 +133,7 @@ export function drawEnemy(ctx: Ctx, enemy: Enemy, clock: number): void {
     time: enemy.animTime,
   }
   if (enemy.model === 'orchestrator') drawOrchestrator(ctx, look)
+  else if (enemy.model === 'raw') drawRawModel(ctx, look)
   else drawAgent(ctx, { ...look, model: enemy.model })
 }
 
@@ -129,8 +141,8 @@ function agentPose(enemy: Enemy): AgentPose {
   if (enemy.state === 'blind') return 'flail'
   if (enemy.state === 'windup') return 'raise'
   if (enemy.state === 'charge') return 'strike'
-  if (enemy.state === 'recover' || enemy.state === 'hurt') return 'low'
-  if (enemy.state === 'walk' || enemy.state === 'dormant') return 'calm'
+  if (enemy.state === 'recover' || enemy.state === 'hurt' || enemy.state === 'search') return 'low'
+  if (enemy.state === 'walk' || enemy.state === 'return' || enemy.state === 'dormant') return 'calm'
   return 'guard'
 }
 
@@ -143,7 +155,8 @@ function drawDizzyStars(ctx: Ctx, enemy: Enemy, clock: number): void {
 
 export function drawWarningGlow(ctx: Ctx, enemy: Enemy): void {
   if (enemy.kind === 'boss') drawBossGlow(ctx, enemy, isWarning(enemy))
-  else if (isWarning(enemy)) (isOrchestrator(enemy.model) ? orchestratorEyeGlow : agentEyeGlow)(ctx, enemy)
+  else if (isWarning(enemy) && isScraper(enemy.model)) scraperEyeGlow(ctx, enemy)
+  else if (isWarning(enemy) && !isRaw(enemy.model)) (isOrchestrator(enemy.model) ? orchestratorEyeGlow : agentEyeGlow)(ctx, enemy)
 }
 
 const SMOKE_RISE = SMOKE_TIME * 0.6

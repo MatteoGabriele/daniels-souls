@@ -1,8 +1,9 @@
-import { floorY, type AgentSpawn, type Point } from './level'
-import { HORDE_MODELS, isOrchestrator, type AgentModel } from './agentModels'
+import { floorY, standY, type AgentSpawn, type Point } from './level'
+import { HORDE_MODELS, type AgentModel } from './agentModels'
 import { enemyHealth } from './difficulty'
+import type { Push } from './forcePush'
 import type { Body } from './physics'
-import { MAX_HOTFIXES, TILE } from './constants'
+import { TILE } from './constants'
 
 export interface Attack {
   combo: number
@@ -12,6 +13,7 @@ export interface Attack {
   queued: boolean
   lunged: boolean
   impact: boolean
+  threwJunk?: boolean
 }
 
 export interface Player extends Body {
@@ -27,6 +29,7 @@ export interface Player extends Body {
   coyoteTime: number
   jumpBuffer: number
   hotfixes: number
+  duckReady: boolean
   healTime: number
   brandish: number
   walkTime: number
@@ -36,11 +39,12 @@ export interface Player extends Body {
   attack: Attack | null
   dead: boolean
   wasOnGround: boolean
+  soulGlow: number
 }
 
 export type EnemyState =
-  | 'dormant' | 'rise' | 'walk' | 'chase' | 'windup' | 'charge' | 'tossWindup' | 'recover' | 'hurt' | 'blind'
-  | 'drop' | 'slamWindup' | 'hop' | 'chargeWindup' | 'stunned'
+  | 'dormant' | 'rise' | 'walk' | 'chase' | 'search' | 'return' | 'windup' | 'charge' | 'tossWindup' | 'recover' | 'hurt' | 'blind'
+  | 'drop' | 'speak' | 'slamWindup' | 'hop' | 'chargeWindup' | 'stunned'
 
 export interface Enemy extends Body {
   kind: 'agent' | 'boss'
@@ -59,7 +63,11 @@ export interface Enemy extends Body {
   stompGuard: number
   hopCooldown: number
   stuckTime: number
+  unseenTime: number
+  lastSeenX: number
+  post: Point
   blind: number
+  push: Push | null
   dead: boolean
 }
 
@@ -120,25 +128,40 @@ export interface FloatingText extends Point {
   time: number
 }
 
-export function createPlayer(spot: Point, health: number): Player {
+export function createPlayer(spot: Point, health: number, hotfixes: number, duckReady: boolean): Player {
   return {
     x: spot.x, y: spot.y, width: 8, height: 18, vx: 0, vy: 0, onGround: false, hitWall: 0,
     facing: 1, health, invulnerable: 1, stunned: 0, knockedBack: false, dashTime: 0, dashCooldown: 0, airDashReady: true,
-    airJumps: 0, coyoteTime: 0, jumpBuffer: 0, hotfixes: MAX_HOTFIXES, healTime: 0, brandish: 0, walkTime: 0, trail: [],
-    safeSpot: { ...spot }, lockedDirection: 0, attack: null, dead: false, wasOnGround: true,
+    airJumps: 0, coyoteTime: 0, jumpBuffer: 0, hotfixes, duckReady, healTime: 0, brandish: 0, walkTime: 0, trail: [],
+    safeSpot: { ...spot }, lockedDirection: 0, attack: null, dead: false, wasOnGround: true, soulGlow: 0,
   }
 }
 
-const ORCHESTRATOR = { width: 10, height: 21, health: 5 }
+export const looseSoul = ({ x, y }: Point): Essence => ({ x, y, vy: 0, onGround: true, age: 1, cacheKey: null, gone: false, fetched: false })
 
-export function createAgent({ col, model }: AgentSpawn, cycle: number): Enemy {
-  const big = isOrchestrator(model)
-  const health = enemyHealth(big ? ORCHESTRATOR.health : 3, cycle)
+interface Build {
+  width: number
+  height: number
+  health: number
+}
+
+const SUIT: Build = { width: 8, height: 18, health: 3 }
+
+const BUILDS: Partial<Record<AgentModel, Build>> = {
+  orchestrator: { width: 10, height: 21, health: 5 },
+  raw: { width: 10, height: 18, health: 4 },
+  scraper: { width: 12, height: 10, health: 2 },
+}
+
+export function createAgent({ col, row, model }: AgentSpawn, cycle: number): Enemy {
+  const build = BUILDS[model] ?? SUIT
+  const health = enemyHealth(build.health, cycle)
+  const post = { x: col * TILE + 8, y: standY(col, row) }
   return {
-    model, x: col * TILE + 8, y: floorY(col), width: big ? ORCHESTRATOR.width : 8, height: big ? ORCHESTRATOR.height : 18,
+    model, x: post.x, y: post.y, width: build.width, height: build.height,
     vx: 0, vy: 0, onGround: true, hitWall: 0,
     kind: 'agent', facing: Math.random() < 0.5 ? -1 : 1, spin: 0, health, maxHealth: health, state: 'dormant',
-    timer: 0, cooldown: 0, flash: 0, animTime: Math.random() * 3, struckPlayer: false, hunting: false, stompGuard: 0, hopCooldown: 0, stuckTime: 0, blind: 0, dead: false,
+    timer: 0, cooldown: 0, flash: 0, animTime: Math.random() * 3, struckPlayer: false, hunting: false, stompGuard: 0, hopCooldown: 0, stuckTime: 0, unseenTime: 0, lastSeenX: post.x, post, blind: 0, push: null, dead: false,
   }
 }
 
@@ -158,6 +181,6 @@ export function createBoss(x: number, cycle: number): Enemy {
   return {
     x, y: -10, width: 30, height: 38, vx: 0, vy: 0, onGround: false, hitWall: 0,
     kind: 'boss', model: 'refactorer', facing: -1, spin: 0, health, maxHealth: health, state: 'drop',
-    timer: 0, cooldown: 1.4, flash: 0, animTime: 0, struckPlayer: false, hunting: true, stompGuard: 0, hopCooldown: 0, stuckTime: 0, blind: 0, dead: false,
+    timer: 0, cooldown: 1.4, flash: 0, animTime: 0, struckPlayer: false, hunting: true, stompGuard: 0, hopCooldown: 0, stuckTime: 0, unseenTime: 0, lastSeenX: x, post: { x, y: 0 }, blind: 0, push: null, dead: false,
   }
 }

@@ -21,7 +21,7 @@ defineProps<{ bubble: Bubble; speaker?: string; loud?: boolean }>()
   z-index: 1;
   transform: translate(-50%, calc(-100% - var(--px) * 4));
   width: max-content;
-  max-width: 34cqw;
+  max-width: 46cqw;
   padding: 0.15em 0.55em 0.25em;
   background: var(--paper);
   color: var(--ink);

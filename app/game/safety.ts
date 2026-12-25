@@ -1,4 +1,5 @@
 import { sounds } from './audio/sounds'
+import { losePlayer } from './secondChance'
 import { burst, type World } from './world'
 
 export function fallBackToSafety(world: World): void {
@@ -14,6 +15,6 @@ export function fallBackToSafety(world: World): void {
   player.dashTime = 0
   world.shake = 4
   sounds.hurt()
-  if (player.health <= 0) player.dead = true
-  else burst(world, player.x, player.y - 9, '#d8d0e8', 14, 50)
+  if (player.health <= 0) losePlayer(world)
+  if (!player.dead) burst(world, player.x, player.y - 9, '#d8d0e8', 14, 50)
 }

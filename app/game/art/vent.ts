@@ -1,16 +1,17 @@
 import { catSpot, vent } from '../level'
-import { drawText, fillRect } from '../pixel'
+import { fillRect } from '../pixel'
 import { VENT_HITS, VENT_SIZE, type VentState } from '../vent'
 import { drawSleepingCat } from './cat'
 
 type Ctx = CanvasRenderingContext2D
 
 const JOLT_TIME = 0.2
-const SNORE_PERIOD = 4.2
-const SNORE_GAP = 0.55
+const SNORE_PERIOD = 8
+const SNORE_GAP = 1.6
 const SNORE_LIFE = 1.8
 const SNORE_COLOR = '#a8b8d8'
-const SNORES = ['z', 'Z', 'z'] as const
+const SNORE_COUNT = 3
+const SNORE_ALPHA = 0.45
 const { width, height } = VENT_SIZE
 
 export function drawVent(ctx: Ctx, state: VentState, open: boolean, catAwake: boolean, clock: number): void {
@@ -38,15 +39,14 @@ function drawGrille(ctx: Ctx, state: VentState, top: number, clock: number): voi
 
 function drawSnores(ctx: Ctx, top: number, clock: number): void {
   const cycle = clock % SNORE_PERIOD
-  SNORES.forEach((letter, i) => {
+  for (let i = 0; i < SNORE_COUNT; i++) {
     const age = (cycle - i * SNORE_GAP) / SNORE_LIFE
-    if (age < 0 || age > 1) return
+    if (age < 0 || age > 1) continue
     const x = vent.x - 2 - age * 10 - i * 2 + Math.sin(age * 6 + i) * 1.5
     const y = top + 4 - age * 12
-    ctx.globalAlpha = Math.min(1, (1 - age) * 2) * 0.8
-    if (letter === 'Z') drawText(ctx, 'Z', x, y - 2, SNORE_COLOR)
-    else drawSmallZ(ctx, x, y)
-  })
+    ctx.globalAlpha = Math.min(1, (1 - age) * 2) * SNORE_ALPHA
+    drawSmallZ(ctx, x, y)
+  }
   ctx.globalAlpha = 1
 }
 

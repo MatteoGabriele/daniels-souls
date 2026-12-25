@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { drawTitleScene } from '~/game/art/titleScene'
 
-defineProps<{ best: number | null }>()
-defineEmits<{ start: []; speedrun: [] }>()
+defineProps<{ best: number | null; canContinue: boolean; nextCycle: number | null }>()
+defineEmits<{ start: []; resume: []; next: []; speedrun: []; controls: [] }>()
+
+const menu = ref<{ handleKey: (event: KeyboardEvent) => boolean } | null>(null)
+
+defineExpose({ handleKey: (event: KeyboardEvent) => menu.value?.handleKey(event) ?? false })
 
 const scene = ref<HTMLCanvasElement | null>(null)
 
@@ -12,19 +16,27 @@ onMounted(() => {
 </script>
 
 <template>
-  <ScreenOverlay class="title" @click="$emit('start')">
+  <ScreenOverlay class="title">
     <canvas ref="scene" class="scene" aria-hidden="true" />
     <GameLogo />
     <p class="subtitle">Adventures in the Open Source</p>
-    <PressPrompt class="prompt" />
-    <SpeedrunButton :best="best" @start="$emit('speedrun')" />
+    <TitleMenu
+      ref="menu"
+      class="menu"
+      :best="best"
+      :can-continue="canContinue"
+      :next-cycle="nextCycle"
+      @start="$emit('start')"
+      @resume="$emit('resume')"
+      @next="$emit('next')"
+      @speedrun="$emit('speedrun')"
+      @controls="$emit('controls')"
+    />
     <a
       class="credit"
       href="https://github.com/MatteoGabriele"
       target="_blank"
       rel="noopener"
-      @click.stop
-      @pointerdown.stop
     >made with <svg class="heart" viewBox="0 0 7 6" aria-label="love" role="img"><path d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z" /></svg> by <span class="name">MatteoGabriele</span></a>
   </ScreenOverlay>
 </template>
@@ -32,7 +44,6 @@ onMounted(() => {
 <style scoped>
 .title {
   gap: 3cqw;
-  cursor: pointer;
   background: #000;
 }
 
@@ -64,8 +75,8 @@ onMounted(() => {
   color: #c9b48f;
 }
 
-.title .prompt {
-  margin-top: 4cqw;
+.title .menu {
+  margin-top: 2cqw;
 }
 
 .credit {

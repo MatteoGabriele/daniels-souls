@@ -5,15 +5,20 @@ import { createBoss } from './entities'
 import { BOSS_NAME } from './hud'
 import { startHorde } from './horde'
 import { autoLightTerminal, isLit } from './terminal'
-import { arena, BOSS_X, catSpot, hatchLadder, mainPlug, matteoDesk, shaftLadder, signNear, socket, terminals, trapdoor, type Point } from './level'
+import { arena, BOSS_X, catSpot, cordSpot, hatchLadder, mainPlug, pineappleSpot, rackHatch, shaftLadder, socket, terminals, trapdoor, type Point } from './level'
 import { isAwake } from './agent'
+import { readableTip } from './groundMessages'
 import { isNearClosedTrapdoor } from './trapdoor'
 import { isNearOpenHatch, isNearShaftLadder } from './climb'
+import { isNearCord } from './cordPull'
+import { isNearPineapple } from './party'
+import { isNearRackHatch } from './passages'
+import { nearbyDoorway } from './doorways'
 import { isNearSleepingCat } from './cat'
-import { isNearDeskFind } from './matteoDesk'
+import { isStaged } from './staged'
 import type { World } from './world'
 
-export type Place = 'terminal' | 'plug' | 'trapdoor' | 'hatch' | 'ladder' | 'cat' | 'matteo' | null
+export type Place = 'terminal' | 'plug' | 'trapdoor' | 'hatch' | 'ladder' | 'cat' | 'cord' | 'pineapple' | 'rack' | 'door' | null
 
 const REMATCH_PAUSE = 1
 
@@ -29,7 +34,10 @@ export function nearbyPlace(world: World): Place {
   if (isNearOpenHatch(world)) return 'hatch'
   if (isNearShaftLadder(world)) return 'ladder'
   if (isNearSleepingCat(world)) return 'cat'
-  if (isNearDeskFind(world)) return 'matteo'
+  if (isNearCord(world)) return 'cord'
+  if (isNearPineapple(world)) return 'pineapple'
+  if (isNearRackHatch(world)) return 'rack'
+  if (nearbyDoorway(world)) return 'door'
   return null
 }
 
@@ -40,17 +48,23 @@ export function updateInteractions(world: World): void {
 }
 
 const ABOVE_HEAD = 28
+const ABOVE_LEAVES = 38
+const DOOR_LABEL = 38
+const ABOVE_STATION = 54
 
 export function actionAnchor(world: World): Point | null {
-  if (world.unplug !== null || world.climb !== null) return null
+  if (world.unplug !== null || world.climb !== null || world.crossing !== null || isStaged(world)) return null
   const place = nearbyPlace(world)
-  if (place === 'terminal') return above(terminals[nearbyTerminal(world)], ABOVE_HEAD)
+  if (place === 'terminal') return above(terminals[nearbyTerminal(world)], ABOVE_STATION)
   if (place === 'plug') return above(socket, 8)
   if (place === 'trapdoor') return above(trapdoor, ABOVE_HEAD)
   if (place === 'hatch') return above(hatchLadder, ABOVE_HEAD)
   if (place === 'ladder') return above(shaftLadder, ABOVE_HEAD)
   if (place === 'cat') return above(catSpot, 12)
-  if (place === 'matteo') return above(matteoDesk, ABOVE_HEAD)
+  if (place === 'cord') return above({ x: cordSpot.x + 4, y: cordSpot.floor }, ABOVE_HEAD)
+  if (place === 'pineapple') return above(pineappleSpot, ABOVE_LEAVES)
+  if (place === 'rack') return above(rackHatch, ABOVE_HEAD)
+  if (place === 'door') return above(nearbyDoorway(world), DOOR_LABEL)
   return null
 }
 
@@ -60,7 +74,7 @@ function above(point: Point | undefined, height: number): Point | null {
 
 function enterArena(world: World): void {
   const x = world.player.x
-  if (world.gatesClosed || x < (arena.left + 4) * TILE || x > arena.right * TILE) return
+  if (world.gatesClosed || x < (arena.left + 2) * TILE || x > arena.right * TILE) return
   if (!world.save.bossDefeated) summonBoss(world)
   else if (world.save.hasSword && !world.save.hordeCleared) {
     startHorde(world, REMATCH_PAUSE)
@@ -73,7 +87,6 @@ function summonBoss(world: World): void {
   world.enemies.push(createBoss(BOSS_X, world.save.cycle))
   world.hud.bossName = BOSS_NAME
   world.hud.bossVisible = true
-  world.timers.bossBubble = 4.3
   sounds.shutter()
   sounds.bossArrives()
   setMusicSection('boss')
@@ -84,8 +97,5 @@ const TIP_SAFE_RANGE = 120
 function tipText(world: World): string {
   const player = world.player
   const danger = world.enemies.some((enemy) => !enemy.dead && isAwake(enemy) && Math.abs(enemy.x - player.x) < TIP_SAFE_RANGE)
-  if (danger) return ''
-  const sign = signNear(player)
-  if (!sign) return ''
-  return sign.text
+  return danger ? '' : readableTip(world)
 }

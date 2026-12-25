@@ -54,14 +54,3 @@ export function drawBunting(ctx: Ctx, from: number, to: number, y: number): void
     fillRect(ctx, color, x, y + sag + 3, 1, 1)
   }
 }
-
-export function drawScooterRack(ctx: Ctx, x: number, floor: number): void {
-  fillRect(ctx, '#3a3e4a', x - 2, floor - 3, 2, 3)
-  for (const dx of [0, 9]) {
-    fillRect(ctx, '#1a1418', x + dx, floor - 3, 3, 3)
-    fillRect(ctx, '#1a1418', x + dx + 7, floor - 3, 3, 3)
-    fillRect(ctx, '#00dc82', x + dx + 1, floor - 4, 8, 1)
-    fillRect(ctx, '#8a8e9a', x + dx + 8, floor - 16, 1, 12)
-    fillRect(ctx, '#8a8e9a', x + dx + 6, floor - 16, 4, 1)
-  }
-}

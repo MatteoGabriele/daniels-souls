@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const props = defineProps<{ count: number; ready: boolean; urgent: boolean }>()
 
-const label = computed(() => (props.count > 0 ? `${props.count} heals left. Press Q to heal.` : 'No heals left. Rest at a terminal.'))
+const label = computed(() => (props.count > 0 ? `${props.count} heals left. Press Q to heal.` : 'No heals left. Rest at a SAVE station.'))
 </script>
 
 <template>

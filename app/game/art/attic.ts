@@ -1,0 +1,89 @@
+import { ROWS, TILE, VIEW_WIDTH } from '../constants'
+import { ATTIC, atticDoor, atticHole } from '../level'
+import { addGlow, drawText, fillEllipse, fillRect, noise } from '../pixel'
+import { drawStairTower, type Masonry } from './stairTower'
+import { drawWeb } from './webs'
+
+type Ctx = CanvasRenderingContext2D
+
+const FLOOR = (ROWS - 2) * TILE
+const TOP = 2 * TILE
+const LEFT = (ATTIC.left + 1) * TILE
+const RIGHT = ATTIC.right * TILE
+const BEAM_PITCH = 56
+const TOWER_STONE: Masonry = { fill: '#66626a', light: '#827e84', dark: '#3e3a44', joint: '#545058' }
+const CRACKS = [LEFT + 70, LEFT + 188, LEFT + 300]
+export const ATTIC_LIGHTS = CRACKS
+
+export function drawAttic(ctx: Ctx): void {
+  fillRect(ctx, '#3a3438', LEFT, TOP, RIGHT - LEFT, FLOOR - TOP)
+  for (let y = TOP; y < FLOOR; y += 12) fillRect(ctx, '#2e292d', LEFT, y, RIGHT - LEFT, 1)
+  drawInsulation(ctx)
+  drawBeams(ctx)
+  drawPoster(ctx, LEFT + 196, 118)
+  drawBoxes(ctx, LEFT + 96, 3)
+  drawBoxes(ctx, LEFT + 232, 5)
+  drawHole(ctx)
+  drawStairTower(ctx, { left: atticDoor.x - 24, right: RIGHT, top: TOP, bottom: atticDoor.y }, TOWER_STONE)
+  drawWeb(ctx, { x: LEFT, y: TOP, side: 1, down: 1, size: 24 })
+  drawWeb(ctx, { x: LEFT + 132, y: TOP + 6, side: 1, down: 1, size: 16 })
+}
+
+function drawInsulation(ctx: Ctx): void {
+  for (let i = 0; i < 60; i++) {
+    const x = LEFT + noise(i) * (RIGHT - LEFT - 14)
+    fillEllipse(ctx, x + 7, TOP + 2 + noise(i + 60) * 5, 7, 3, i % 3 ? '#8a5a66' : '#a87080')
+  }
+}
+
+function drawBeams(ctx: Ctx): void {
+  for (let x = LEFT + 20; x < RIGHT; x += BEAM_PITCH) {
+    fillRect(ctx, '#5a4636', x, TOP, 6, FLOOR - TOP)
+    fillRect(ctx, '#7a6048', x, TOP, 1, FLOOR - TOP)
+    for (let step = 0; step < 22; step++) fillRect(ctx, '#4a3a2c', x + 6 + step, TOP + 28 - step, 3, 2)
+  }
+  fillRect(ctx, '#6a5240', LEFT, TOP + 8, RIGHT - LEFT, 5)
+  fillRect(ctx, '#8a6c50', LEFT, TOP + 8, RIGHT - LEFT, 1)
+}
+
+function drawPoster(ctx: Ctx, x: number, y: number): void {
+  fillRect(ctx, '#c8b890', x, y, 30, 34)
+  fillRect(ctx, '#8a2a2e', x + 1, y + 1, 28, 9)
+  drawText(ctx, 'HEAVY', x + 5, y + 3, '#f2ead8')
+  for (const side of [9, 21]) {
+    fillEllipse(ctx, x + side, y + 20, 5, 5, '#a8242e')
+    fillRect(ctx, '#f2ead8', x + side - 3, y + 26, 7, 3)
+  }
+}
+
+function drawBoxes(ctx: Ctx, x: number, count: number): void {
+  for (let i = 0; i < count; i++) {
+    const width = 26 - i * 2
+    const y = FLOOR - 13 * (i + 1)
+    fillRect(ctx, '#8a6a44', x + i * 2 - (i % 2) * 3, y, width, 13)
+    fillRect(ctx, '#a8845a', x + i * 2 - (i % 2) * 3, y, width, 1)
+    drawText(ctx, 'DEPS', x + i * 2 - (i % 2) * 3 + 3, y + 5, '#3a2a1a')
+  }
+}
+
+function drawHole(ctx: Ctx): void {
+  fillRect(ctx, '#7a6048', atticHole.x - 11, FLOOR - 3, 22, 3)
+  fillRect(ctx, '#020304', atticHole.x - 9, FLOOR - 2, 18, 2)
+  for (const side of [-4, 3]) fillRect(ctx, '#b89a6a', atticHole.x + side, FLOOR - 16, 1, 16)
+  for (let y = FLOOR - 14; y < FLOOR; y += 5) fillRect(ctx, '#8a6a44', atticHole.x - 4, y, 8, 1)
+}
+
+export function drawAtticLife(ctx: Ctx, clock: number, viewX: number): void {
+  if (viewX + VIEW_WIDTH < LEFT || viewX > RIGHT) return
+  for (const [i, x] of CRACKS.entries()) {
+    for (let step = 0; step < 70; step++) {
+      ctx.globalAlpha = 0.13 * (1 - step / 70)
+      fillRect(ctx, '#ffb088', x + step * 0.5, TOP + step, 5 + step * 0.15, 1)
+    }
+    ctx.globalAlpha = 1
+    fillRect(ctx, '#ffb088', x, TOP, 5, 1)
+    addGlow(ctx, 'rgba(255,140,100,.3)', x + 2, TOP, 14, 0.8)
+    const drift = (clock * 0.12 + i * 0.3) % 1
+    fillRect(ctx, 'rgba(255,210,180,.6)', x + 8 + drift * 30, TOP + 10 + drift * 50, 1, 1)
+  }
+}

@@ -1,6 +1,8 @@
+import { queueHymn } from './audio/music'
 import { sounds } from './audio/sounds'
 import { BOOT_TIME } from './agent'
-import { createAgent } from './entities'
+import { updateEnemy } from './enemies'
+import { createAgent, type Enemy } from './entities'
 import { floorY, type Point } from './level'
 import { startMonologue, type Line } from './monologue'
 import { TILE } from './constants'
@@ -9,16 +11,17 @@ import { hasArrived, STAND_STILL, walkTowards } from './approach'
 import type { SaveState } from './state'
 import type { World } from './world'
 
-export const DISGUISE_COL = 28
+export const DISGUISE_COL = 40
 export const SCAN_TIME = 2.4
 export const DETECT_TIME = 1.6
 
-export type DisguisePhase = 'wait' | 'approach' | 'talk' | 'scan' | 'reveal'
+export type DisguisePhase = 'wait' | 'approach' | 'talk' | 'scan' | 'ambush'
 
 export interface Disguise extends Point {
   facing: number
   phase: DisguisePhase
   time: number
+  agent: Enemy | null
 }
 
 const TALK_RANGE = 30
@@ -31,24 +34,26 @@ const student = (text: string): Line => ({ speaker: 'Student', text })
 const daniel = (text: string): Line => ({ speaker: 'Daniel', text })
 
 const SMALL_TALK: Line[] = [
-  student('Wait... Daniel Roe? From Nuxt?'),
+  student('Daniel, from the Nuxt team?'),
   daniel("That's me. Still coding?"),
   student('Yes, did you see my PR?'),
   daniel('The 4,000-line one?'),
   student('Yeah, haha. Small refactor.'),
-  daniel('It deletes the tests.'),
+  daniel('It deletes all the tests.'),
   student('Great catch — Daniel. Thank you for the nudge.'),
   daniel('...Hold on.'),
 ]
 
 export function createDisguise(save: SaveState): Disguise | null {
   if (save.unmaskedAgent) return null
-  return { x: DISGUISE_COL * TILE + 8, y: floorY(DISGUISE_COL), facing: -1, phase: 'wait', time: 0 }
+  return { x: DISGUISE_COL * TILE + 8, y: floorY(DISGUISE_COL), facing: -1, phase: 'wait', time: 0, agent: null }
 }
 
 export const isScanning = (world: World) => world.disguise?.phase === 'scan'
 
-export const isHoldingDaniel = (world: World) => world.disguise?.phase === 'approach' || isScanning(world)
+export const isAmbushed = (world: World) => world.disguise?.phase === 'ambush'
+
+export const isHoldingDaniel = (world: World) => world.disguise?.phase === 'approach' || isScanning(world) || isAmbushed(world)
 
 const talkSpot = (disguise: Disguise) => disguise.x - TALK_SPOT
 
@@ -64,7 +69,12 @@ export function updateDisguise(world: World, dt: number): void {
   if (disguise.phase === 'wait') waitForDaniel(world, disguise)
   else if (disguise.phase === 'approach') approach(world, disguise)
   else if (disguise.phase === 'scan') scan(world, disguise, dt)
-  else if (disguise.phase === 'reveal' && disguise.time >= BOOT_TIME) world.disguise = null
+  else if (disguise.agent && disguise.phase === 'ambush') ambush(world, disguise.agent, dt)
+}
+
+function ambush(world: World, agent: Enemy, dt: number): void {
+  updateEnemy(world, agent, dt)
+  if (agent.struckPlayer) world.disguise = null
 }
 
 function waitForDaniel(world: World, disguise: Disguise): void {
@@ -102,7 +112,10 @@ function startScan(world: World): void {
 }
 
 function scan(world: World, disguise: Disguise, dt: number): void {
-  if (disguise.time - dt < DETECT_TIME && disguise.time >= DETECT_TIME) sounds.aiDetected()
+  if (disguise.time - dt < DETECT_TIME && disguise.time >= DETECT_TIME) {
+    sounds.aiDetected()
+    queueHymn()
+  }
   if (disguise.time < SCAN_TIME) return
   const agent = createAgent({ col: DISGUISE_COL, model: 'autocompleter' }, world.save.cycle)
   agent.x = disguise.x
@@ -110,9 +123,10 @@ function scan(world: World, disguise: Disguise, dt: number): void {
   agent.state = 'rise'
   agent.timer = BOOT_TIME
   world.enemies.push(agent)
+  disguise.agent = agent
   world.save.unmaskedAgent = true
   world.shake = Math.max(world.shake, 2)
-  disguise.phase = 'reveal'
+  disguise.phase = 'ambush'
   disguise.time = 0
   sounds.agentBoot()
 }

@@ -21,7 +21,7 @@ function bakeMotion(name: MotionName): HTMLCanvasElement[] {
   return Array.from({ length: frames }, (_, i) => bakePose(pose(frames > 1 && isOneShot(name) ? i / (frames - 1) : i / frames)))
 }
 
-const isOneShot = (name: MotionName) => name === 'leap' || name === 'stretch' || name === 'pounce'
+const isOneShot = (name: MotionName) => name === 'leap' || name === 'stretch' || name === 'pounce' || name === 'butt'
 
 function createSheet(): HTMLCanvasElement {
   const canvas = document.createElement('canvas')

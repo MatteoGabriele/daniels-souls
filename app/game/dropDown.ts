@@ -1,0 +1,14 @@
+import { sounds } from './audio/sounds'
+import { dropCat } from './catDrop'
+import { DROP_NUDGE, isOnThinPlatform } from './physics'
+import type { World } from './world'
+
+export function dropDown(world: World): boolean {
+  const player = world.player
+  if (!player.onGround || player.healTime > 0 || player.dashTime > 0 || player.stunned > 0) return false
+  if (!isOnThinPlatform(player, world.blocked)) return false
+  dropCat(world)
+  Object.assign(player, { y: player.y + DROP_NUDGE, vy: 0, onGround: false, coyoteTime: 0, jumpBuffer: 0 })
+  sounds.jump()
+  return true
+}

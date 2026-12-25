@@ -1,5 +1,6 @@
-import { TILE, VIEW_HEIGHT, VIEW_WIDTH, WORLD_HEIGHT, WORLD_WIDTH } from './constants'
-import { arena, UNDERGROUND_X } from './level'
+import { TILE, VIEW_HEIGHT, VIEW_WIDTH, WORLD_HEIGHT } from './constants'
+import { arena, zoneAt } from './level'
+import { isPartyScene } from './party'
 import type { World } from './world'
 
 export interface View {
@@ -10,16 +11,23 @@ export interface View {
 const ZONE_LEFT = VIEW_WIDTH * 0.32
 const ZONE_RIGHT = VIEW_WIDTH * 0.68
 const CATCH_UP = 0.25
+const SLOW_PAN = 0.05
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
 
 export function cameraRange(x: number): [number, number] {
-  return x < UNDERGROUND_X ? [0, UNDERGROUND_X - VIEW_WIDTH] : [UNDERGROUND_X, WORLD_WIDTH - VIEW_WIDTH]
+  const zone = zoneAt(x)
+  return [zone.left, zone.right - VIEW_WIDTH]
 }
 
 function cameraLimits(world: World): [number, number] {
   if (!world.gatesClosed) return cameraRange(world.player.x)
   return [arena.left * TILE, (arena.right + 1) * TILE - VIEW_WIDTH]
+}
+
+export function centerCamera(world: World): void {
+  const [min, max] = cameraRange(world.player.x)
+  world.cameraX = clamp(world.player.x - VIEW_WIDTH * 0.4, min, max)
 }
 
 export function followPlayer(world: World): void {
@@ -28,15 +36,17 @@ export function followPlayer(world: World): void {
   if (screenX < ZONE_LEFT) target = world.player.x - ZONE_LEFT
   if (screenX > ZONE_RIGHT) target = world.player.x - ZONE_RIGHT
   const [min, max] = cameraLimits(world)
-  world.cameraX += (clamp(target, min, max) - world.cameraX) * CATCH_UP
+  const showsVent = isPartyScene(world)
+  world.cameraX += (clamp(showsVent ? min : target, min, max) - world.cameraX) * (showsVent ? SLOW_PAN : CATCH_UP)
 }
 
 export function currentView(world: World, reduceMotion: boolean): View {
   const shake = reduceMotion ? 0 : world.shake
   const jitter = () => (shake ? (Math.random() * 2 - 1) * shake : 0)
   const [min, max] = cameraRange(world.player.x)
+  const x = world.cameraX
   return {
-    x: Math.round(clamp(world.cameraX + jitter(), min, max)),
+    x: Math.round(clamp(x + jitter(), Math.min(min, x), Math.max(max, x))),
     y: Math.round(clamp(world.player.y - 120, 0, WORLD_HEIGHT - VIEW_HEIGHT) + jitter() * 0.5),
   }
 }

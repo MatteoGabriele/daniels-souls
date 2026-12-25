@@ -1,6 +1,5 @@
 import { ROWS, TILE } from '../constants'
-import { matteoDesk } from '../level'
-import { addGlow, drawSprite, fillRect, mixColor, noise, recolor, type Palette, type SpriteRows } from '../pixel'
+import { addGlow, drawSprite, fillRect, noise, recolor, type Palette, type SpriteRows } from '../pixel'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -31,30 +30,21 @@ export const WORKSTATION: SpriteRows = [
   '.mmmmm.....bbbl........l.',
 ]
 const AGENT_ROWS: SpriteRows = WORKSTATION.map((row) => row.replace(/[dlKMSmc]/g, '.'))
-const FURNITURE_ROWS: SpriteRows = WORKSTATION.map((row) => row.replace(/[^dlKMSmc]/g, '.'))
-const MOUSTACHE_ROW = 4
-const MATTEO_ROWS: SpriteRows = AGENT_ROWS.map((row, i) => (i === MOUSTACHE_ROW ? '.....sqqqq...............' : row))
 export const WORKSTATION_PALETTE: Palette = {
   h: '#24202a', s: '#d8a888', G: '#0a0a0e', e: '#c8d4dc', j: '#2a2e38', w: '#e6edf5', a: '#3a3f4a',
   p: '#16181e', b: '#060608', c: '#4a5060', m: '#7a808e', d: '#e0e4ea', l: '#9a9eaa', K: '#3a3e48',
   M: '#14161c', S: '#1e2a40',
 }
 const OUTLINE = recolor(WORKSTATION_PALETTE, '#0a0c12')
-const OFFICE_SHADE = 0.45
-const shaded = (palette: Palette): Palette => Object.fromEntries(Object.entries(palette).map(([key, color]) => [key, mixColor(color, '#0a0c14', OFFICE_SHADE)]))
-const MATTEO_COLORS = shaded({ ...WORKSTATION_PALETTE, h: '#5a3a24', q: '#3a2216', t: '#ff9f40' })
-const MATTEO_FLASH = recolor(MATTEO_COLORS, '#d8ffe9')
 const TIES = ['#00dc82', '#ff3a9a', '#ff9f40', '#7ab0ff']
 const SCREEN_GLOW = ['#9ad0ff', '#7ab8e8', '#a8c4f0']
 const WIDTH = WORKSTATION[0]?.length ?? 0
 const HEIGHT = WORKSTATION.length
 const HANDS = { col: 12, row: 7 }
 export const SCREEN = { col: 21, top: 1, height: 5 }
-const DESK_XS = [804, 840, 876, 912, 1060, 1096, 1132, 1168, matteoDesk.x, 1336, 1372]
+const DESK_XS = [1748, 1784, 1820, 1856, 2004, 2040, 2076, 2112, 2244, 2280]
 
 export const DESKS: Desk[] = DESK_XS.map((x, i) => ({ x, facing: 1, tie: TIES[i % TIES.length] ?? '#00dc82', phase: (i * 7) % 11 }))
-
-export const isMatteoDesk = (desk: Desk) => desk.x === matteoDesk.x
 
 const leftOf = (desk: Desk) => desk.x - 6
 const top = FLOOR - HEIGHT
@@ -65,16 +55,6 @@ export function drawSeatedAgent(ctx: Ctx, desk: Desk): void {
   const palette: Palette = { ...WORKSTATION_PALETTE, t: desk.tie }
   for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1]] as const) drawSprite(ctx, AGENT_ROWS, OUTLINE, leftOf(desk) + dx, top + dy, flip)
   drawSprite(ctx, WORKSTATION, palette, leftOf(desk), top, flip)
-}
-
-export function drawEmptyDesk(ctx: Ctx, desk: Desk): void {
-  drawSprite(ctx, FURNITURE_ROWS, WORKSTATION_PALETTE, leftOf(desk), top)
-}
-
-export function drawSeatedMatteo(ctx: Ctx, shake: number, flash: boolean): void {
-  const left = matteoDesk.x - 6 + shake
-  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1]] as const) drawSprite(ctx, MATTEO_ROWS, OUTLINE, left + dx, top + dy)
-  drawSprite(ctx, MATTEO_ROWS, flash ? MATTEO_FLASH : MATTEO_COLORS, left, top)
 }
 
 export function drawTyping(ctx: Ctx, desk: Desk, clock: number): void {

@@ -1,6 +1,5 @@
 import { sounds } from './audio/sounds'
-import { cameraRange } from './camera'
-import { VIEW_WIDTH } from './constants'
+import { centerCamera } from './camera'
 import { hatchLadder, shaftLadder, type Point } from './level'
 import type { World } from './world'
 
@@ -47,11 +46,6 @@ export function startClimb(world: World, down: boolean, wait = 0): void {
   world.hud.prompt = ''
 }
 
-export function stepOntoHatch(world: World): void {
-  const player = world.player
-  if (world.save.trapdoorOpen && player.onGround && Math.abs(player.x - hatchLadder.x) < 4 && Math.abs(player.y - hatchLadder.y) < 2) startClimb(world, true)
-}
-
 export function updateClimb(world: World, dt: number): void {
   const climb = world.climb
   if (climb?.stage !== 'dark') world.fade = Math.max(0, world.fade - dt / LIGHT_TIME)
@@ -79,13 +73,19 @@ function leave(world: World, climb: Climb, dt: number): void {
 function darken(world: World, climb: Climb): void {
   world.fade = Math.min(1, climb.time / DARK_TIME)
   if (climb.time < DARK_TIME) return
+  if (!climb.down) pushLidOpen(world)
   const player = world.player
   player.x = climb.down ? shaftLadder.x : hatchLadder.x
   player.y = climb.down ? SHAFT_TOP : hatchLadder.y + HATCH_DEPTH
-  const [min, max] = cameraRange(player.x)
-  world.cameraX = Math.max(min, Math.min(max, player.x - VIEW_WIDTH * 0.4))
+  centerCamera(world)
   climb.stage = 'arrive'
   climb.time = 0
+}
+
+function pushLidOpen(world: World): void {
+  if (world.save.trapdoorOpen) return
+  world.save.trapdoorOpen = true
+  sounds.hatch()
 }
 
 function arrive(world: World, climb: Climb, dt: number): void {

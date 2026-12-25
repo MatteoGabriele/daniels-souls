@@ -13,6 +13,7 @@ const LOW_HEALTH = 2
     <small class="skip" :class="{ on: hud.skippable }">Press S to skip</small>
     <div class="hearts" :aria-label="`${hud.health} of ${hud.maxHealth} hearts`">
       <span v-for="i in hud.maxHealth" :key="i" :class="{ empty: i > hud.health, half: i - hud.health === 0.5 }">♥</span>
+      <BackupDuck v-if="hud.duckReady" />
     </div>
     <RunClock v-if="hud.speedrun && hud.mode !== 'end'" :hud="hud" />
     <small v-if="hud.cycle > 0" class="cycle">Game+ {{ hud.cycle }}</small>
@@ -20,7 +21,7 @@ const LOW_HEALTH = 2
     <HealSlot :count="hud.hotfixes" :ready="hud.canHeal" :urgent="hud.health <= LOW_HEALTH" />
     <SoulCounter :souls="hud.souls" :pulse="hud.soulPulse" />
     <div class="toast" :class="{ on: hud.toastVisible, raised: hud.bossVisible }">{{ hud.toast }}</div>
-    <div v-if="hud.prompt" class="prompt">{{ hud.prompt }}</div>
+    <div v-if="hud.prompt && !hud.dialogue.visible" class="prompt">{{ hud.prompt }}</div>
     <ActionKey :marker="hud.action" :on="hud.mode === 'play' && !hud.cinematic && !hud.dialogue.visible" />
     <div v-if="hud.bossVisible" class="boss">
       {{ hud.bossName }}
@@ -32,7 +33,7 @@ const LOW_HEALTH = 2
     </template>
     <SpeechBubble :bubble="hud.bubble" loud />
     <DialogueBox :dialogue="hud.dialogue" />
-    <MoveHint :on="hud.mode === 'play' && !hud.cinematic && !hud.walked && !hud.dialogue.visible" />
+    <SoulKeys :marker="hud.guide" :on="hud.mode === 'play' && !hud.cinematic && !hud.dialogue.visible" />
     <SpeechBubble :bubble="hud.bossBubble" :speaker="BOSS_NAME" />
   </div>
 </template>

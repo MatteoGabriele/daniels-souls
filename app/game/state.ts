@@ -1,3 +1,6 @@
+import type { BreakableId } from './breakables'
+import { MAX_HOTFIXES } from './constants'
+
 export type UpgradeId = 'fist' | 'heart' | 'time' | 'jump'
 
 export interface Upgrade {
@@ -24,7 +27,13 @@ export interface SwordDrop {
   age: number
 }
 
+export const RELIC_IDS = ['duck', 'glove', 'mug', 'backupDuck'] as const
+export type RelicId = (typeof RELIC_IDS)[number]
+
+export const LAYOUT = 3
+
 export interface SaveState {
+  layout: number
   cycle: number
   speedrun: boolean
   runTime: number
@@ -43,14 +52,19 @@ export interface SaveState {
   heroForm: boolean
   hordeCleared: boolean
   heardSoul: boolean
-  hasHealed: boolean
-  heardStash: boolean
   unmaskedAgent: boolean
   eruptedAt: number | null
   trapdoorOpen: boolean
   hasCat: boolean
   hasMatteo: boolean
   ventOpen: boolean
+  broken: BreakableId[]
+  clearedJunk: number[]
+  liftOpen: boolean
+  rackOpen: boolean
+  metPineapple: boolean
+  veilDown: boolean
+  relics: RelicId[]
 }
 
 export const UPGRADES: Upgrade[] = [
@@ -62,6 +76,7 @@ export const UPGRADES: Upgrade[] = [
 
 export function createSaveState(): SaveState {
   return {
+    layout: LAYOUT,
     cycle: 0,
     speedrun: false,
     runTime: 0,
@@ -80,22 +95,32 @@ export function createSaveState(): SaveState {
     heroForm: false,
     hordeCleared: false,
     heardSoul: false,
-    hasHealed: false,
-    heardStash: false,
     unmaskedAgent: false,
     eruptedAt: null,
     trapdoorOpen: false,
     hasCat: false,
     hasMatteo: false,
     ventOpen: false,
+    broken: [],
+    clearedJunk: [],
+    liftOpen: false,
+    rackOpen: false,
+    metPineapple: false,
+    veilDown: false,
+    relics: [],
   }
 }
 
+const hasRelic = (save: SaveState, id: RelicId) => save.relics.includes(id)
+
 export const punchDamage = (save: SaveState) => [1, 1.5, 2, 3][save.upgrades.fist] ?? 3
 export const damageTaken = (save: SaveState) => (save.heroForm ? 0.5 : 1)
-export const maxHealth = (save: SaveState) => 5 + save.upgrades.heart
+export const maxHealth = (save: SaveState) => 5 + save.upgrades.heart + Number(hasRelic(save, 'mug'))
+export const maxHotfixes = (save: SaveState) => MAX_HOTFIXES + Number(hasRelic(save, 'duck'))
+export const hasBackupDuck = (save: SaveState) => hasRelic(save, 'backupDuck')
+export const hasForcePush = (save: SaveState) => hasRelic(save, 'glove')
 export const encoreGoal = (save: SaveState) => 8 - save.upgrades.time
-export const hasDoubleJump = (save: SaveState) => save.upgrades.jump >= 1
+export const hasDoubleJump = (save: SaveState) => import.meta.dev || save.upgrades.jump >= 1
 
 export function upgradeCost(save: SaveState, upgrade: Upgrade): number | undefined {
   return upgrade.costs[save.upgrades[upgrade.id]]

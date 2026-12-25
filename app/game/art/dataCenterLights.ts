@@ -1,23 +1,14 @@
 import { addGlow, drawText, fillRect } from '../pixel'
 import type { Point } from '../level'
 import { UNPLUG } from '../unplug'
-import { DC_CENTER, DISPLAY, LEDS, LIGHT_STRIPS, RACKS, SOCKET } from './dataCenter'
+import { DC_CENTER, DISPLAY, LIGHT_STRIPS, SOCKET } from './dataCenter'
 
 type Ctx = CanvasRenderingContext2D
 
 const TRAY_Y = 34
-const RACK_STEP = 0.06
 const CABLE = '#1a1a1e'
 
-const rackOff = (unplug: number | null, index: number) =>
-  unplug !== null && unplug >= UNPLUG.cut + (RACKS.length - 1 - index) * RACK_STEP
-
 export function drawDataCenterLights(ctx: Ctx, clock: number, unplug: number | null, plug: Point): void {
-  for (const led of LEDS) {
-    if (rackOff(unplug, led.rack)) continue
-    if (Math.floor(clock * led.rate + led.phase) % 4 === 0) continue
-    fillRect(ctx, led.color, led.x, led.y, 1, 1)
-  }
   const lit = unplug === null || unplug < UNPLUG.cut
   if (lit) for (const x of LIGHT_STRIPS) addGlow(ctx, 'rgba(160,210,255,.35)', x + 8, 30, 14, 0.5)
   drawDisplay(ctx, clock, unplug)

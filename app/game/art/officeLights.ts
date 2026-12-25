@@ -20,7 +20,7 @@ const CONE = { top: 18, bottom: 64, height: FLOOR - CEILING_Y - 2 }
 const TUBE_ON = '#e8f0ff'
 
 const LIGHTS: OfficeLight[] = []
-for (let x = OFFICE_LEFT + 20, i = 0; x < OFFICE_RIGHT - 16; x += PITCH, i++) {
+for (let x = OFFICE_LEFT + 20, i = 0; x < OFFICE_RIGHT - 40; x += PITCH, i++) {
   LIGHTS.push({ x, state: PATTERN[i % PATTERN.length] ?? 'broken', seed: i * 17, dangling: i % 2 === 0 })
 }
 

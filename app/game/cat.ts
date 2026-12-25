@@ -4,17 +4,19 @@ import { updateFetch } from './catFetch'
 import { updateFollow } from './catFollow'
 import { updateIdle, wakeFromRest } from './catIdle'
 import { updateJump } from './catJump'
+import { updatePlay, type Play } from './catPlay'
 import { updateRide } from './catRide'
+import { boardVacuum, landsOnVacuum, updateSpin } from './catVacuum'
+import { isCrawling } from './crawl'
 import { TILE, WORLD_HEIGHT } from './constants'
 import type { Enemy } from './entities'
 import { catSpot, isLava, LAVA_Y, vent, type Point } from './level'
-import { isMeetingMatteo, isPointingAtDesk, pointAtDesk } from './matteoDesk'
-import { stepBody, type Body } from './physics'
+import { isSolid, stepBody, type Body } from './physics'
 import { isRising, riseTime, TOMB } from './rise'
 import { startMonologue, type Line } from './monologue'
 import { burst, type World } from './world'
 
-export type CatMode = 'follow' | 'idle' | 'leap' | 'pounce' | 'ride' | 'rest'
+export type CatMode = 'follow' | 'idle' | 'leap' | 'pounce' | 'ride' | 'rest' | 'play' | 'spin'
 export type CatActivity = 'sit' | 'groom' | 'loaf' | 'stroll' | 'stretch'
 
 export interface Cat extends Body {
@@ -43,6 +45,11 @@ export interface Cat extends Body {
   fetchTime: number
   fetchRest: number
   mount: Enemy | null
+  play: Play | null
+  playRest: number
+  toyTime: number
+  vacuumTime: number
+  vacuumRest: number
 }
 
 const LEASH = 240
@@ -66,7 +73,7 @@ const WAKE_LINES: Line[] = [
 export const createCat = (spot: Point): Cat => ({
   x: spot.x, y: spot.y, width: 8, height: 8, vx: 0, vy: 0, onGround: false, hitWall: 0,
   facing: 1, mode: 'follow', then: 'follow', activity: 'sit', activityTime: 0, idleTime: 0, reaction: 0, strollX: spot.x, heel: 16,
-  crouch: 0, landTime: 0, leapVx: 0, leapVy: 0, planWait: 0, perched: false, restX: 0, struck: false, cooldown: 0, stuckTime: 0, apartTime: 0, stride: 0, skidding: false, fetchTime: 0, fetchRest: 0, mount: null,
+  crouch: 0, landTime: 0, leapVx: 0, leapVy: 0, planWait: 0, perched: false, restX: 0, struck: false, cooldown: 0, stuckTime: 0, apartTime: 0, stride: 0, skidding: false, fetchTime: 0, fetchRest: 0, mount: null, play: null, playRest: 0, toyTime: 0, vacuumTime: 0, vacuumRest: 0,
 })
 
 export const isNearSleepingCat = (world: World) =>
@@ -92,11 +99,7 @@ export function restAtGrave(world: World): void {
 
 export function updateCat(world: World, dt: number): void {
   const cat = world.cat
-  if (!cat) return
-  if (isPointingAtDesk(world) || isMeetingMatteo(world)) {
-    pointAtDesk(world, cat, dt)
-    return
-  }
+  if (!cat || (isBigCat(world) && isCrawling(world.player))) return
   if (cat.mode === 'rest') {
     lounge(world, cat, dt)
     return
@@ -105,16 +108,27 @@ export function updateCat(world: World, dt: number): void {
     updateRide(world, cat)
     return
   }
+  if (cat.mode === 'spin') {
+    updateSpin(world, cat, dt)
+    return
+  }
   cat.cooldown -= dt
   cat.planWait -= dt
   cat.landTime -= dt
+  cat.playRest -= dt
+  cat.vacuumRest -= dt
   updateFetch(world, cat, dt)
   const startX = cat.x
   const startY = cat.y
   if (cat.mode === 'idle') updateIdle(world, cat, dt)
   else if (cat.mode === 'follow') updateFollow(world, cat, dt)
+  else if (cat.mode === 'play') updatePlay(world, cat, dt)
   else updateJump(world, cat, dt)
   stepBody(cat, dt, world.blocked)
+  if (landsOnVacuum(world, cat)) {
+    boardVacuum(world, cat)
+    return
+  }
   const moved = Math.abs(cat.x - startX) + Math.abs(cat.y - startY)
   cat.stride += Math.abs(cat.x - startX)
   trackProgress(world, cat, dt, moved)
@@ -137,6 +151,10 @@ function trackProgress(world: World, cat: Cat, dt: number, moved: number): void 
   const player = world.player
   const gap = Math.abs(player.x - cat.x)
   const still = moved < STILL_SPEED * dt && cat.onGround
+  if (cat.play) {
+    Object.assign(cat, { stuckTime: 0, apartTime: 0 })
+    return
+  }
   cat.stuckTime = gap > gaitOf(world).far && still ? cat.stuckTime + dt : 0
   cat.apartTime = gap > APART_WIDTH && Math.abs(player.y - cat.y) > APART_HEIGHT ? cat.apartTime + dt : 0
 }
@@ -145,6 +163,15 @@ function isLost(world: World, cat: Cat): boolean {
   if (cat.y > WORLD_HEIGHT || (isLava(Math.floor(cat.x / TILE)) && cat.y > LAVA_Y - 4)) return true
   if (Math.abs(world.player.x - cat.x) > LEASH) return true
   return cat.stuckTime > STUCK_LIMIT || cat.apartTime > APART_LIMIT
+}
+
+export function bringCat(world: World): void {
+  const cat = world.cat
+  if (!cat) return
+  const { x, y, facing } = world.player
+  const heelX = x - facing * cat.heel
+  const blocked = isSolid(Math.floor(heelX / TILE), Math.floor((y - 1) / TILE), world.blocked)
+  Object.assign(cat, createCat({ x: blocked ? x : heelX, y }), { facing })
 }
 
 function regroup(world: World, cat: Cat): void {

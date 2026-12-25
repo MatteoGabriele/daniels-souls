@@ -1,0 +1,119 @@
+import { ROWS, TILE, VIEW_WIDTH } from '../constants'
+import { ROOF, roofDoor } from '../level'
+import { addGlow, fillEllipse, fillRect } from '../pixel'
+
+type Ctx = CanvasRenderingContext2D
+
+const FLOOR = (ROWS - 2) * TILE
+const LEFT = (ROOF.left + 1) * TILE
+const RIGHT = ROOF.right * TILE
+const PARAPET = 14
+const HUT = { left: roofDoor.x - 30, width: 60, height: 50 }
+const HUT_LAMP = { x: roofDoor.x, y: FLOOR - 40 }
+const ANTENNA_X = LEFT + 196
+const FANS = [LEFT + 116, LEFT + 146, RIGHT - 104]
+const FLOODS = [LEFT + 12, RIGHT - 58]
+const BAG = { x: 451 * TILE + 1, top: FLOOR - 46, length: 22 }
+export const ROOF_LIGHTS = [...FLOODS, HUT_LAMP.x]
+
+export function drawRooftop(ctx: Ctx): void {
+  fillRect(ctx, '#6a6e7a', LEFT, FLOOR - PARAPET, RIGHT - LEFT, PARAPET)
+  fillRect(ctx, '#9a9eaa', LEFT, FLOOR - PARAPET - 2, RIGHT - LEFT, 3)
+  for (let x = LEFT + 24; x < RIGHT; x += 40) fillRect(ctx, '#555965', x, FLOOR - PARAPET + 1, 1, PARAPET - 1)
+  for (const x of FANS) drawCooler(ctx, x)
+  for (const x of FLOODS) drawFloodlight(ctx, x)
+  drawWaterTank(ctx, RIGHT - 34)
+  drawAntenna(ctx, ANTENNA_X)
+  drawHut(ctx)
+  drawBagFrame(ctx)
+}
+
+function drawHut(ctx: Ctx): void {
+  const { left, width, height } = HUT
+  const top = FLOOR - height
+  fillRect(ctx, '#7e7a80', left, top, width, height)
+  fillRect(ctx, '#9a969a', left, top, 2, height)
+  fillRect(ctx, '#5c5862', left + width - 6, top, 6, height)
+  for (let y = top + 10; y < FLOOR; y += 10) fillRect(ctx, '#6c6870', left + 2, y, width - 8, 1)
+  fillRect(ctx, '#4e4a54', left, FLOOR - 4, width, 4)
+  fillRect(ctx, '#3a3640', left - 4, top - 5, width + 8, 6)
+  fillRect(ctx, '#a8a4a8', left - 4, top - 5, width + 8, 1)
+  fillRect(ctx, '#2a2730', left, top + 1, width, 2)
+  drawHutVent(ctx, left + 9, top)
+  drawDrainpipe(ctx, left + width - 10, top)
+  fillRect(ctx, '#2a2730', HUT_LAMP.x - 4, HUT_LAMP.y - 2, 9, 3)
+  fillRect(ctx, '#ffd9a0', HUT_LAMP.x - 3, HUT_LAMP.y + 1, 7, 2)
+}
+
+function drawHutVent(ctx: Ctx, x: number, top: number): void {
+  fillRect(ctx, '#4a4e5a', x, top - 13, 5, 8)
+  fillRect(ctx, '#6a707e', x, top - 13, 1, 8)
+  fillRect(ctx, '#5a606c', x - 2, top - 15, 9, 3)
+}
+
+function drawDrainpipe(ctx: Ctx, x: number, top: number): void {
+  fillRect(ctx, '#4a4652', x, top + 3, 2, HUT.height - 7)
+  for (const y of [top + 12, top + 32]) fillRect(ctx, '#38343e', x - 1, y, 4, 2)
+}
+
+function drawCooler(ctx: Ctx, x: number): void {
+  fillRect(ctx, '#4a4e5a', x - 13, FLOOR - 27, 26, 27)
+  fillRect(ctx, '#a8acb8', x - 12, FLOOR - 26, 24, 25)
+  fillRect(ctx, '#c8ccd6', x - 12, FLOOR - 26, 24, 1)
+  fillEllipse(ctx, x, FLOOR - 14, 9, 9, '#2a2e38')
+}
+
+function drawFloodlight(ctx: Ctx, x: number): void {
+  fillRect(ctx, '#3a3e4a', x, FLOOR - 74, 2, 74)
+  fillRect(ctx, '#5a606c', x, FLOOR - 74, 1, 74)
+  fillRect(ctx, '#22262e', x - 7, FLOOR - 80, 16, 7)
+  for (const dx of [-5, 1, 6]) fillRect(ctx, '#fff4d8', x + dx - 1, FLOOR - 78, 3, 3)
+}
+
+function drawWaterTank(ctx: Ctx, x: number): void {
+  for (const dx of [-14, 12]) fillRect(ctx, '#3a2e28', x + dx, FLOOR - 40, 3, 40)
+  fillRect(ctx, '#6a4e3a', x - 17, FLOOR - 74, 34, 36)
+  for (let dx = -17; dx < 17; dx += 6) fillRect(ctx, '#553c2c', x + dx, FLOOR - 74, 1, 36)
+  for (const y of [FLOOR - 68, FLOOR - 46]) fillRect(ctx, '#2e2620', x - 18, y, 36, 2)
+  for (let row = 0; row < 9; row++) fillRect(ctx, '#4a3a30', x - 18 + row * 2, FLOOR - 75 - row, 36 - row * 4, 1)
+}
+
+function drawAntenna(ctx: Ctx, x: number): void {
+  fillRect(ctx, '#4a4e5a', x, FLOOR - 96, 2, 82)
+  for (const [y, half] of [[92, 9], [84, 13], [76, 9]] as const) fillRect(ctx, '#6a707e', x - half, FLOOR - y, half * 2 + 2, 1)
+}
+
+function drawBagFrame(ctx: Ctx): void {
+  fillRect(ctx, '#3a3e4a', BAG.x + 14, FLOOR - 52, 3, 52)
+  fillRect(ctx, '#3a3e4a', BAG.x - 2, FLOOR - 52, 18, 3)
+  fillRect(ctx, '#22262e', BAG.x + 8, FLOOR - 2, 15, 2)
+}
+
+export function drawRooftopLife(ctx: Ctx, clock: number, viewX: number): void {
+  if (viewX + VIEW_WIDTH < LEFT) return
+  for (const [i, x] of FANS.entries()) drawBlades(ctx, x, clock * 7 + i)
+  addGlow(ctx, 'rgba(255,190,110,.5)', HUT_LAMP.x, HUT_LAMP.y + 3, 20, 0.9)
+  for (const x of FLOODS) addGlow(ctx, 'rgba(255,240,200,.45)', x + 1, FLOOR - 76, 26, 0.9)
+  if (Math.floor(clock * 0.8) % 2) {
+    fillRect(ctx, '#ff3a3a', ANTENNA_X, FLOOR - 98, 2, 2)
+    addGlow(ctx, 'rgba(255,40,40,.6)', ANTENNA_X + 1, FLOOR - 97, 10)
+  }
+  drawBag(ctx, clock)
+}
+
+function drawBlades(ctx: Ctx, x: number, angle: number): void {
+  for (let blade = 0; blade < 4; blade++) {
+    const turn = angle + (blade * Math.PI) / 2
+    for (let r = 2; r < 8; r++) fillRect(ctx, '#7a808e', x + Math.cos(turn) * r, FLOOR - 14 + Math.sin(turn) * r, 2, 2)
+  }
+  fillRect(ctx, '#c8ccd6', x - 1, FLOOR - 15, 3, 3)
+}
+
+function drawBag(ctx: Ctx, clock: number): void {
+  const swing = Math.sin(clock) * 0.6
+  for (let row = 0; row < BAG.length + 6; row++) {
+    const x = BAG.x + swing * (row / BAG.length)
+    if (row < 6) fillRect(ctx, '#8a909e', x, BAG.top - 3 + row, 1, 1)
+    else fillRect(ctx, row === 14 || row === 15 ? '#f2ead8' : '#7a2a24', x - 4, BAG.top - 3 + row, 9, 1)
+  }
+}

@@ -1,9 +1,12 @@
 import { ROWS, TILE } from '../constants'
+import { mainDoors } from '../level'
 import { addGlow, drawText, fillRect, noise } from '../pixel'
+import { drawLobbyWall } from './campus/entrance'
 import { CEILING_Y } from './headquarters'
 import { drawLightFixtures, drawOfficeLights } from './officeLights'
 import { OFFICE_LEFT as LEFT, OFFICE_RIGHT as RIGHT } from './officeRoom'
-import { DESKS, drawEmptyDesk, drawSeatedAgent, drawTyping, isMatteoDesk } from './seatedAgent'
+import { drawDoorWall } from './slidingDoor'
+import { DESKS, drawSeatedAgent, drawTyping } from './seatedAgent'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -11,20 +14,21 @@ const FLOOR = (ROWS - 2) * TILE
 const PILLAR_PITCH = 192
 const NEON = { x: LEFT + 60, y: CEILING_Y + 8, text: 'NONSTOP' }
 const TICKER = { x: LEFT + 420, y: CEILING_Y + 8 }
-const EXIT = { x: LEFT + 6, y: CEILING_Y + 12 }
-const CABINET = { left: 76 * TILE, right: 78 * TILE, top: 8 * TILE }
-const SHELF = { left: 78 * TILE, right: 81 * TILE, y: 6 * TILE }
+const EXIT = { x: LEFT + 3, y: 116 }
+const CABINET = { left: 135 * TILE, right: 137 * TILE, top: 8 * TILE }
+const SHELF = { left: 137 * TILE, right: 140 * TILE, y: 6 * TILE }
 
 export function drawOffice(ctx: Ctx): void {
   for (let x = LEFT + 70; x < RIGHT - 10; x += PILLAR_PITCH) drawPillar(ctx, x)
+  drawLobbyWall(ctx, LEFT + 52)
+  drawDoorWall(ctx, mainDoors.officeEnd.x, CEILING_Y)
   drawLightFixtures(ctx)
   fillRect(ctx, '#0a0d16', NEON.x - 4, NEON.y, 64, 12)
   fillRect(ctx, '#0a0d16', TICKER.x, TICKER.y, 52, 11)
   fillRect(ctx, '#0a0d16', EXIT.x - 2, EXIT.y - 2, 19, 9)
-  drawPlant(ctx, LEFT + 6, FLOOR)
-  drawPlant(ctx, 61 * TILE + 4, FLOOR)
-  drawWaterCooler(ctx, 74 * TILE + 4, FLOOR)
-  DESKS.forEach((desk) => (isMatteoDesk(desk) ? drawEmptyDesk : drawSeatedAgent)(ctx, desk))
+  drawPlant(ctx, 120 * TILE + 4, FLOOR)
+  drawWaterCooler(ctx, 133 * TILE + 4, FLOOR)
+  DESKS.forEach((desk) => drawSeatedAgent(ctx, desk))
 }
 
 function drawPillar(ctx: Ctx, x: number): void {
@@ -51,8 +55,8 @@ function drawWaterCooler(ctx: Ctx, x: number, floor: number): void {
 export function drawOfficeFurniture(ctx: Ctx): void {
   drawCabinets(ctx)
   drawShelf(ctx)
-  drawPullRequestStack(ctx, 46 * TILE + 3, 8 * TILE, 5)
-  drawPullRequestStack(ctx, 48 * TILE + 6, 8 * TILE, 9)
+  drawPullRequestStack(ctx, 105 * TILE + 3, 8 * TILE, 5)
+  drawPullRequestStack(ctx, 107 * TILE + 6, 8 * TILE, 9)
 }
 
 function drawCabinets(ctx: Ctx): void {
@@ -85,11 +89,9 @@ function drawPullRequestStack(ctx: Ctx, x: number, floor: number, sheets: number
   fillRect(ctx, '#ff5370', x + 6, floor - sheets, 2, 1)
 }
 
-export function drawOfficeLife(ctx: Ctx, clock: number, matteoAtDesk: boolean): void {
+export function drawOfficeLife(ctx: Ctx, clock: number): void {
   drawOfficeLights(ctx, clock)
-  for (const desk of DESKS) {
-    if (matteoAtDesk || !isMatteoDesk(desk)) drawTyping(ctx, desk, clock)
-  }
+  DESKS.forEach((desk) => drawTyping(ctx, desk, clock))
   drawNeon(ctx, clock)
   drawText(ctx, `PRS ${9000 + Math.floor(clock * 3)}`, TICKER.x + 4, TICKER.y + 3, '#3ae89a')
   drawText(ctx, 'EXIT', EXIT.x, EXIT.y, '#ff3a3a')

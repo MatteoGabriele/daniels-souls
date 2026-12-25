@@ -1,5 +1,5 @@
 import { armFrame, type ArmPose, type StrikePhase } from './danielArms'
-import { drawSprite, fillRect, recolor, type Palette, type SpriteRows } from './pixel'
+import { drawSprite, fillRect, mixColor, recolor, type Palette, type SpriteRows } from './pixel'
 
 export type { ArmPose, StrikePhase } from './danielArms'
 
@@ -21,8 +21,10 @@ const DANIEL_TOP: SpriteRows = [
   '..kkkkkkk...',
 ]
 
+export const DANIEL_HEAD: SpriteRows = DANIEL_TOP.slice(0, 10)
+
 const HERO_TOP: SpriteRows = [
-  ...DANIEL_TOP.slice(0, 10),
+  ...DANIEL_HEAD,
   '.GGkssskkGG.',
   '.DGDKKKKDGD.',
   '.kkkDkkDkkk.',
@@ -52,6 +54,13 @@ const NUXT_COLORS: Palette = { ...STRIPES_COLORS, K: '#00dc82' }
 const HERO_COLORS: Palette = { ...NUXT_COLORS, Y: '#ffd86a', H: '#b87a34', h: '#6e4420', k: '#0a5a3c', j: '#3c5a90', o: '#f2b632' }
 
 export const LOOK_COLORS: Record<Look, Palette> = { stripes: STRIPES_COLORS, nuxt: NUXT_COLORS, hero: HERO_COLORS }
+const SOUL_SHADES = 6
+const SOUL_BLUE = '#6ac0ff'
+const tinted = (palette: Palette, amount: number): Palette =>
+  Object.fromEntries(Object.entries(palette).map(([key, color]) => [key, mixColor(color, SOUL_BLUE, amount)]))
+const SOUL_COLORS = Array.from({ length: SOUL_SHADES + 1 }, (_, i) => tinted(STRIPES_COLORS, (i / SOUL_SHADES) * 0.9))
+export const soulPalette = (strength: number) => SOUL_COLORS[Math.ceil(strength * SOUL_SHADES)] ?? null
+
 export const FLASH_COLORS = recolor(NUXT_COLORS, '#ffffff')
 
 export interface DanielPose {

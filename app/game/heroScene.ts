@@ -2,13 +2,12 @@ import { duckMusic } from './audio/music'
 import { sounds } from './audio/sounds'
 import { createCat, type Cat } from './cat'
 import { pawDust } from './catFx'
-import { walkCatTo } from './catMotion'
-import { MAX_HOTFIXES, TILE } from './constants'
+import { TILE } from './constants'
 import { startHorde } from './horde'
 import { arena, type Point } from './level'
 import { castNitro, updateBlast } from './nitro'
 import { stepBody } from './physics'
-import { maxHealth } from './state'
+import { maxHealth, maxHotfixes } from './state'
 import { burst, type World } from './world'
 
 export const HERO = { lift: 0.3, raised: 0.9, charge: 1.3, hero: 2.9, aim: 3.5, beam: 3.8, battleCat: 4.8, salute: 5.3, saluted: 5.6, end: 6.8 }
@@ -78,7 +77,17 @@ export function updateHeroScene(world: World, dt: number): void {
 function walkCat(world: World, cat: Cat, scene: HeroScene, dt: number): void {
   const goal = catMark(world, scene.floor).x
   Object.assign(cat, { mode: scene.time < HERO.beam ? 'idle' : 'follow', activity: 'sit', crouch: 0, landTime: 0 })
-  walkCatTo(cat, goal, -world.player.facing, CAT_SPEED, dt)
+  const gap = goal - cat.x
+  const step = CAT_SPEED * dt
+  if (Math.abs(gap) <= step) {
+    Object.assign(cat, { x: goal, vx: 0, facing: -world.player.facing })
+    return
+  }
+  const direction = Math.sign(gap)
+  cat.facing = direction
+  cat.vx = direction * CAT_SPEED
+  cat.x += direction * step
+  cat.stride += step
 }
 
 function thunder(world: World): void {
@@ -89,7 +98,7 @@ function thunder(world: World): void {
 function becomeHero(world: World): void {
   castNitro(world)
   world.player.health = maxHealth(world.save)
-  world.player.hotfixes = MAX_HOTFIXES
+  world.player.hotfixes = maxHotfixes(world.save)
   sounds.thunder()
   world.shake = 8
   burst(world, world.player.x, world.player.y - 12, MINT, 24, 130)

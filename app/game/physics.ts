@@ -19,6 +19,8 @@ export interface Box {
   bottom: number
 }
 
+export const DROP_NUDGE = 1
+
 export type Blocked = (col: number, row: number) => boolean
 
 export function isSolid(col: number, row: number, blocked: Blocked): boolean {
@@ -27,13 +29,20 @@ export function isSolid(col: number, row: number, blocked: Blocked): boolean {
   return tileAt(col, row) === '#' || blocked(col, row)
 }
 
-function isOneWay(col: number, row: number): boolean {
+export function isOneWay(col: number, row: number): boolean {
   const tile = tileAt(col, row)
-  return tile === '=' || tile === '-'
+  return tile === '=' || tile === '-' || tile === '~'
 }
 
 export function isFloor(col: number, row: number, blocked: Blocked): boolean {
   return isSolid(col, row, blocked) || isOneWay(col, row)
+}
+
+export function isOnThinPlatform(body: Body, blocked: Blocked): boolean {
+  const row = Math.floor((body.y + 1) / TILE)
+  const half = body.width / 2 - 1
+  const cols = [body.x - half, body.x + half].map((x) => Math.floor(x / TILE))
+  return cols.some((col) => isOneWay(col, row)) && !cols.some((col) => isSolid(col, row, blocked))
 }
 
 export function stepBody(body: Body, dt: number, blocked: Blocked, gravity = true): void {

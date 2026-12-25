@@ -1,7 +1,10 @@
+import { playFootstep } from './audio/ambience/footsteps'
 import { sounds } from './audio/sounds'
+import { fitBody, isCrawling, updateCrawl } from './crawl'
 import { crossed, HEAL_AT, HEAL_TIME, healElapsed, playDrinkSounds } from './drink'
 import { JUMP_SPEED, TILE } from './constants'
 import { horizontalInput, type HeldActions } from './input'
+import { areaAt } from './level'
 import { isFloor, stepBody } from './physics'
 import { hasDoubleJump, maxHealth } from './state'
 import type { Player } from './entities'
@@ -11,18 +14,22 @@ const RUN_SPEED = 92
 const DASH_SPEED = 240
 const GROUND_ACCELERATION = 1100
 const AIR_ACCELERATION = 700
+const FOOTSTEPS_PER_SECOND = 3
 const DRINK_WALK_SPEED = RUN_SPEED * 0.3
 
 export function updatePlayer(world: World, held: HeldActions, dt: number): void {
   const player = world.player
+  const walkTime = player.walkTime
   tickTimers(world, dt)
+  fitBody(player)
   if (player.onGround) {
     player.coyoteTime = 0.1
     player.airJumps = 0
     player.airDashReady = true
   }
 
-  if (player.healTime > 0) updateHeal(world, held, dt)
+  if (isCrawling(player)) updateCrawl(world, horizontalInput(held), dt)
+  else if (player.healTime > 0) updateHeal(world, held, dt)
   else if (player.dashTime > 0) updateDash(world, dt)
   else if (player.stunned <= 0) updateControl(world, held, dt)
 
@@ -30,7 +37,13 @@ export function updatePlayer(world: World, held: HeldActions, dt: number): void 
   if (player.onGround && !player.wasOnGround) sounds.land()
   if (player.onGround) player.knockedBack = false
   player.wasOnGround = player.onGround
+  if (stepped(player, walkTime)) playFootstep(areaAt(player.x))
   rememberSafeSpot(world)
+}
+
+function stepped(player: Player, before: number): boolean {
+  if (!player.onGround || isCrawling(player) || Math.abs(player.vx) < 10) return false
+  return Math.floor(player.walkTime * FOOTSTEPS_PER_SECOND) !== Math.floor(before * FOOTSTEPS_PER_SECOND)
 }
 
 function tickTimers(world: World, dt: number): void {
@@ -126,7 +139,7 @@ export function startHeal(world: World): boolean {
   if (player.health >= maxHealth(world.save)) return false
   player.healTime = HEAL_TIME
   player.hotfixes--
-  world.save.hasHealed = true
+  world.tips.heal = true
   return true
 }
 

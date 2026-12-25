@@ -31,6 +31,8 @@ function drawOpenHatch(ctx: Ctx): void {
   fillRect(ctx, '#020203', LEFT, FLOOR, TILE, 2 * TILE)
   for (const dx of [5, 13]) fillRect(ctx, '#2a2e38', LEFT + dx, FLOOR, 1, 2 * TILE)
   for (let y = FLOOR + 4; y < FLOOR + 2 * TILE; y += 5) fillRect(ctx, '#2a2e38', LEFT + 5, y, 9, 1)
+  fillRect(ctx, STEEL.light, LEFT, FLOOR, TILE, 1)
+  fillRect(ctx, STEEL.body, LEFT, FLOOR + 1, TILE, 1)
   drawCable(ctx, HATCH_EDGE, { x: HATCH_EDGE.x, y: FLOOR + 2 * TILE })
   const x = LEFT + TILE
   fillRect(ctx, STEEL.dark, x, FLOOR - TILE - 1, 4, TILE + 1)

@@ -1,12 +1,26 @@
 import { ROWS, TILE } from '../constants'
-import { BACK_DOOR_X, CAVE_MOUTH_COL, floorY, HQ_DOOR_COL, LAVA_Y, SERVER_HALL_COL, startSpot, UNDERGROUND_X } from '../level'
+import { BACK_DOOR_X, CAVE_MOUTH_COL, floorY, HQ_DOOR_COL, hqEntrance, LAVA_Y, SERVER_HALL_COL, startSpot, terminals, UNDERGROUND_X } from '../level'
 import { DC_CENTER, DISPLAY, SOCKET } from './dataCenter'
+import { BOLLARDS } from './approach'
+import { BAY } from './dataCenterFront'
+import { CANOPY_LAMP } from './campus/entrance'
+import { CARPORT, FORGE_BOARD, KIOSK } from './campus/layout'
+import { LOBBY_LAMP } from './details/office'
 import { HEARTH } from './forgeShop'
 import { CEILING_Y } from './headquarters'
 import { LAVA_SPANS } from './lava'
 import { CAMPUS_LAMPS, lampHeadY } from './lamps'
 import { STEADY_LIGHTS } from './officeLights'
-import { FORGE_TORCHES, MOULDS } from './underforge'
+import { ATTIC_LIGHTS } from './attic'
+import { ROOF_LIGHTS } from './rooftop'
+import { ARCHIVE_LAMPS } from './archive'
+import { CATWALK_LAMPS } from './catwalk'
+import { QUENCH_TANKS } from './quenchHall'
+import { BENCH_LAMP, WALL_LAMP } from './serviceLayout'
+import { SERVICE_BULBS } from './serviceRoom'
+import { DEN_GLOWS } from './denLights'
+import { DOORWAYS } from '../doorways'
+import { FORGE_TORCHES } from './underforge'
 import { GATE_X } from './yard'
 
 interface Light {
@@ -29,27 +43,48 @@ const SUNSET_LIGHT = 0.32
 const ZONES: Zone[] = [
   { from: 0, to: (HQ_DOOR_COL + 1) * TILE, scale: 0.6, edge: 0 },
   { from: (HQ_DOOR_COL + 1) * TILE, to: SERVER_HALL_COL * TILE, scale: 0.5, edge: 0 },
-  { from: SERVER_HALL_COL * TILE, to: UNDERGROUND_X, scale: 1.7, edge: 5 * TILE },
+  { from: SERVER_HALL_COL * TILE, to: UNDERGROUND_X, scale: 0.5, edge: 0 },
   { from: UNDERGROUND_X, to: CAVE_MOUTH_COL * TILE + TILE, scale: 0.7, edge: 2 * TILE },
 ]
 const MAX_LIGHT = 0.95
 const SUNSET_TINT: [number, number, number] = [12, 4, 26]
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
+const SERVER_POOLS = [1704, 1824, 1952, 2042]
+
 const LIGHTS: Light[] = [
   { x: BACK_DOOR_X, y: 124, radius: 70, strength: 0.4, tint: [50, 26, 0] },
   { x: GATE_X, y: 130, radius: 60, strength: 0.4, tint: [46, 24, 0] },
   { x: startSpot.x, y: startSpot.y - 10, radius: 40, strength: 0.12, tint: [10, 14, 40] },
   ...CAMPUS_LAMPS.map((x): Light => ({ x: x + 1, y: lampHeadY(floorY(Math.floor(x / TILE))) + 12, radius: 56, strength: 0.5, tint: [80, 44, 8] })),
-  { x: 16 * TILE + 80, y: 44, radius: 90, strength: 0.14, tint: [50, 22, 6] },
+  { x: FORGE_BOARD.x + 60, y: 44, radius: 90, strength: 0.14, tint: [50, 22, 6] },
+  { x: hqEntrance.x, y: hqEntrance.y - 16, radius: 36, strength: 0.4, tint: [44, 28, 10] },
+  { x: 288, y: 96, radius: 34, strength: 0.5, tint: [20, 18, 10] },
+  { ...CANOPY_LAMP, radius: 58, strength: 0.6, tint: [60, 40, 14] },
+  { x: LOBBY_LAMP.x, y: LOBBY_LAMP.y + 26, radius: 60, strength: 0.42, tint: [44, 26, 8] },
+  { x: (KIOSK.left + KIOSK.right) / 2, y: KIOSK.roof + 22, radius: 34, strength: 0.4, tint: [50, 30, 8] },
+  { x: (CARPORT.left + CARPORT.right) / 2, y: FLOOR - 14, radius: 40, strength: 0.6, tint: [20, 16, 8] },
+  { x: 278, y: FLOOR - 8, radius: 26, strength: 0.45, tint: [20, 14, 6] },
+  ...terminals.map(({ x, y }): Light => ({ x, y: y - 26, radius: 44, strength: 0.55, tint: [24, 18, 10] })),
   ...STEADY_LIGHTS.map((x): Light => ({ x: x + 9, y: CEILING_Y + 40, radius: 72, strength: 0.36, tint: [5, 8, 18] })),
   ...STEADY_LIGHTS.map((x): Light => ({ x: x + 9, y: FLOOR - 4, radius: 40, strength: 0.3, tint: [5, 8, 18] })),
-  { x: SERVER_HALL_COL * TILE + 60, y: 100, radius: 90, strength: 0.18, tint: [0, 24, 44] },
-  { x: SERVER_HALL_COL * TILE + 260, y: 110, radius: 110, strength: 0.14, tint: [0, 30, 24] },
+  ...SERVER_POOLS.map((x): Light => ({ x, y: FLOOR, radius: 62, strength: 0.42, tint: [4, 14, 20] })),
   { x: (HEARTH.left + HEARTH.right) / 2, y: HEARTH.top - 6, radius: 64, strength: 0.34, tint: [60, 24, 0] },
   ...FORGE_TORCHES.map((torch): Light => ({ x: torch.x, y: torch.y - 6, radius: 44, strength: 0.26, tint: [56, 22, 0] })),
-  ...MOULDS.map((x): Light => ({ x, y: 100, radius: 30, strength: 0.18, tint: [60, 20, 0] })),
+  ...CATWALK_LAMPS.map(({ x, y }): Light => ({ x, y, radius: 34, strength: 0.42, tint: [26, 16, 4] })),
+  ...ARCHIVE_LAMPS.map((x, i): Light => ({ x, y: 90, radius: 84, strength: 0.18 + i * 0.04, tint: [44, 26, 6] })),
+  ...QUENCH_TANKS.map((x): Light => ({ x, y: 120, radius: 70, strength: 0.26, tint: [0, 34, 38] })),
+  ...SERVICE_BULBS.map((x): Light => ({ x, y: 84, radius: 84, strength: 0.36, tint: [40, 26, 8] })),
+  { x: BENCH_LAMP.x + 3, y: BENCH_LAMP.y + 6, radius: 44, strength: 0.4, tint: [30, 20, 6] },
+  { x: WALL_LAMP.x, y: WALL_LAMP.y + 30, radius: 80, strength: 0.42, tint: [34, 20, 6] },
+  ...DEN_GLOWS.map(({ x, y, radius, tint }): Light => ({ x, y, radius, strength: 0.5, tint })),
+  ...ATTIC_LIGHTS.map((x): Light => ({ x: x + 14, y: 70, radius: 74, strength: 0.3, tint: [40, 16, 10] })),
+  ...ROOF_LIGHTS.map((x): Light => ({ x, y: 120, radius: 110, strength: 0.34, tint: [22, 18, 10] })),
+  ...DOORWAYS.filter(({ kind }) => kind !== 'rope').map(({ x, y }): Light => ({ x, y: y - 14, radius: 34, strength: 0.28, tint: [10, 20, 22] })),
   ...LAVA_SPANS.map((span): Light => ({ x: (span.left + span.right) / 2, y: LAVA_Y, radius: 30 + span.right - span.left, strength: 0.32, tint: [64, 20, 0] })),
+  ...BOLLARDS.map((x): Light => ({ x, y: FLOOR - 8, radius: 30, strength: 0.45, tint: [40, 26, 8] })),
+  { x: CAVE_MOUTH_COL * TILE - 20, y: 116, radius: 74, strength: 0.34, tint: [18, 16, 34] },
+  { x: (BAY.left + BAY.right) / 2, y: BAY.top + 20, radius: 60, strength: 0.3, tint: [14, 20, 28] },
   { x: DC_CENTER, y: DISPLAY.y + 12, radius: 100, strength: 0.16, tint: [0, 24, 44] },
   { x: DC_CENTER, y: 120, radius: 240, strength: 0.12, tint: [0, 14, 36] },
   { x: SOCKET.x, y: SOCKET.y, radius: 60, strength: 0.2, tint: [40, 8, 6] },
@@ -76,7 +111,7 @@ export function applyLighting(ctx: CanvasRenderingContext2D, width: number, heig
 function ambientScale(x: number): number {
   let scale = 1
   for (const zone of ZONES) {
-    const depth = Math.min(x - zone.from, zone.to - x)
+    const depth = Math.min(x - zone.from, zone.to - 1 - x)
     const inside = zone.edge ? Math.min(1, Math.max(0, depth / zone.edge)) : Number(depth >= 0)
     scale += (zone.scale - 1) * inside
   }

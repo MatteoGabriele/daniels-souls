@@ -3,6 +3,7 @@ import type { Particle } from './entities'
 import { isFloor, isSolid } from './physics'
 import { tearUpRubble } from './impact'
 import { flyToPlayer } from './catFetch'
+import { updateRescue } from './secondChance'
 import type { World } from './world'
 
 export const SMOKE_TIME = 0.35
@@ -13,6 +14,7 @@ export function updateEffects(world: World, dt: number): void {
   updateEssences(world, dt)
   updateParticles(world, dt)
   updateWaves(world, dt)
+  updateRescue(world, dt)
   world.dents = world.dents.filter((dent) => (dent.time += dt) < dent.life)
   world.floaters = world.floaters.filter((floater) => (floater.time += dt) < 0.9)
   world.shake = Math.max(0, world.shake - dt * 30)

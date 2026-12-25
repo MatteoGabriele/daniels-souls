@@ -22,9 +22,8 @@ function nextCycle(save: SaveState): SaveState {
     hasMatteo: save.hasMatteo,
     ventOpen: save.hasCat,
     heardSoul: true,
-    hasHealed: save.hasHealed,
-    heardStash: save.heardStash,
     unmaskedAgent: true,
+    relics: [...save.relics],
   }
 }
 

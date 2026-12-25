@@ -8,8 +8,20 @@ import { drawNitroFx } from './fx/nitro'
 import { drawSlabs } from './art/slabs'
 import { drawTrapdoor } from './art/trapdoor'
 import { drawCablePulses } from './art/cableRoute'
+import { bakeCampusDepth, drawCampusDepth, type CampusDepth } from './art/campus/depth'
+import { drawEntryDoor } from './art/campus/entrance'
+import { drawCampusLife } from './art/campus/life'
+import { drawCrows } from './art/crow'
+import { drawDetailLife } from './art/details/index'
 import { drawServerLights } from './art/serverHall'
-import { drawForgeDepths } from './art/underforge'
+import { drawTorches } from './art/underforge'
+import { bakeFoundry, drawFoundry, type FoundryDepth } from './art/foundry/depth'
+import { drawArchiveLife } from './art/archive'
+import { drawBreakables } from './art/breakables'
+import { drawCatwalkLamps } from './art/catwalk'
+import { drawQuenchTanks } from './art/quenchHall'
+import { drawMeltdown } from './art/rawModel'
+import { drawRelics } from './art/relics'
 import { drawClimbingDaniel } from './art/climb'
 import { drawSinkingDaniel } from './art/sinking'
 import { drawLava } from './art/lava'
@@ -23,39 +35,67 @@ import { drawDroppedSword } from './art/sword'
 import { drawGrave, drawRisingDaniel } from './art/grave'
 import { drawEntrance } from './art/entrance'
 import { drawRecovery } from './art/recovery'
+import { drawRescue } from './art/rescue'
 import { drawTerminalState } from './art/terminal'
 import { drawTerminalPunch } from './art/terminalPunch'
 import { drawDataCenterLights } from './art/dataCenterLights'
 import { drawOfficeLife } from './art/office'
 import { bakeOfficeDepth, drawOfficeDepth, type OfficeDepth } from './art/officeDepth'
+import { bakeServerDepth, drawServerDepth, type ServerDepth } from './art/serverRoom/depth'
 import { drawForgeSign } from './art/forgeSign'
-import { drawTipMark } from './art/tipMark'
+import { drawGroundMessages } from './art/groundMessages'
+import { drawSoulGlow, drawSoulGuide } from './art/soulGuide'
 import { drawStudent } from './art/student'
-import { drawMeow } from './art/meow'
+import { drawBushes } from './art/campus/bushes'
+import { drawHandover, drawMatteo } from './art/matteo'
+import { drawTrash } from './art/trash/trash'
+import { drawPassersby } from './art/passersby'
+import { isHoldingScanner } from './matteo'
 import { drawVent } from './art/vent'
 import { drawCat } from './art/cat'
+import { drawSpinningCat } from './art/catSpin'
 import { drawWarcat } from './art/warcat/draw'
 import { bakeWarcat, type WarcatFrames } from './art/warcat/frames'
 import { drawHeroScene } from './art/heroScene'
-import { AI_VERDICT, drawScanBeam, drawScanner, HUMAN_VERDICT } from './art/scanner'
+import { drawScanBeam } from './art/scanBeam'
+import { drawScanner } from './art/scanner'
 import { BOOT_TIME } from './agent'
-import { DETECT_TIME, isScanning } from './disguise'
+import { DETECT_TIME, isAmbushed, isScanning } from './disguise'
 import { isLightingTerminal, isLit } from './terminal'
 import { bakeWorld } from './art/world'
-import { drawMatteo } from './art/matteo'
-import { drawAgentScanLight } from './art/agentScanLight'
-import { drawSeatedMatteo } from './art/seatedAgent'
-import { HUMAN_DETECT_TIME, isScanningDesk } from './matteoDesk'
+import { bakeDataHall, drawDataHall, type DataHall } from './art/dataHall/depth'
+import { drawGates } from './art/gates'
+import { bakeFog, drawFog, type FogArt } from './art/fog'
+import { drawSlidingDoors, drawStepInShade } from './art/slidingDoor'
 import type { View } from './camera'
 import { isBigCat } from './catGait'
-import { ROWS, TILE, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
-import { arena, areaAt, matteoDesk, terminals, signNear, signs } from './level'
-import { drawInfoStandGlow } from './art/props'
+import { TILE, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
+import { areaAt, RETURN_DUCT, terminals } from './level'
 import { drawText, fillRect } from './pixel'
 import { isRising } from './rise'
 import { darkness, PLUGGED, unplugPose, type UnplugPose } from './unplug'
 import { drawUnplugDaniel, drawUnplugSword } from './art/unplugScene'
+import { drawCrawlingDaniel } from './art/crawl'
+import { drawDuctFront, drawDuctLife } from './art/duct'
+import { drawGrilles } from './art/grille'
+import { drawJunk } from './art/junk'
+import { drawAtticLife } from './art/attic'
+import { drawRooftopLife } from './art/rooftop'
+import { drawServiceLife } from './art/serviceRoom'
+import { bakeServiceStore, drawServiceStore, type StoreRow } from './art/serviceStore'
+import { isCrawling } from './crawl'
+import { drawLift, drawTapeTear } from './art/lift'
+import { drawReturnDuctFront } from './art/returnDuct'
+import { drawCordPull } from './art/cordPull'
+import { drawFrontRacks } from './art/frontRacks'
+import { drawLaunchParty } from './art/launchParty'
+import { isStandingAtCord } from './cordPull'
+import { isClimbingOut, isInsideRack, panelTime } from './rackExit'
+import { tearTime } from './tape'
+import { isSpinning } from './vacuum'
 import type { World } from './world'
+
+const COAST_START = COAST_WIDTH - 188
 
 type Ctx = CanvasRenderingContext2D
 
@@ -67,22 +107,37 @@ export interface Scenery {
   volcano: HTMLCanvasElement
   coast: HTMLCanvasElement
   world: HTMLCanvasElement
+  fog: FogArt
+  campus: CampusDepth
   office: OfficeDepth
+  servers: ServerDepth
+  foundry: FoundryDepth[]
+  dataHall: DataHall
+  serviceStore: StoreRow[]
   warcat: WarcatFrames
 }
 
 export function bakeScenery(): Scenery {
-  return { sky: bakeSky(), volcano: bakeVolcano(), coast: bakeCoast(), world: bakeWorld(), office: bakeOfficeDepth(), warcat: bakeWarcat() }
+  return { sky: bakeSky(), volcano: bakeVolcano(), coast: bakeCoast(), world: bakeWorld(), fog: bakeFog(), campus: bakeCampusDepth(), office: bakeOfficeDepth(), servers: bakeServerDepth(), foundry: bakeFoundry(), dataHall: bakeDataHall(), serviceStore: bakeServiceStore(), warcat: bakeWarcat() }
 }
 
 export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View): void {
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   drawBackdrop(ctx, scenery, view, world)
   ctx.translate(-view.x, -view.y)
+  drawCampusDepth(ctx, scenery.campus, view.x, world.clock)
   drawOfficeDepth(ctx, scenery.office, view.x, world.clock)
+  drawServerDepth(ctx, scenery.servers, view.x, world.clock)
+  drawFoundry(ctx, scenery.foundry, view.x, world.clock)
+  drawDataHall(ctx, scenery.dataHall, world, view.x)
+  drawServiceStore(ctx, scenery.serviceStore, view.x)
   ctx.drawImage(scenery.world, view.x, view.y, VIEW_WIDTH, VIEW_HEIGHT, view.x, view.y, VIEW_WIDTH, VIEW_HEIGHT)
   const unplug = world.unplug === null ? null : unplugPose(world.unplug, world.save.hasSword)
-  drawSignsAndLights(ctx, world, unplug)
+  drawPropsAndLights(ctx, world, unplug, view)
+  drawSlidingDoors(ctx, world, view.x, VIEW_WIDTH)
+  drawEntryDoor(ctx, world.entryDoor)
+  drawCrows(ctx, world.crows, world.clock)
+  drawFog(ctx, scenery.fog, world, view.x, 'back')
   drawGates(ctx, world)
   drawTrapdoor(ctx, world.save.trapdoorOpen)
   drawCablePulses(ctx, world.clock, view.x)
@@ -94,16 +149,24 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
     if (particle.floor !== null) fillRect(ctx, particle.color, particle.x, particle.y - particle.size + 1, particle.size, particle.size)
   }
   for (const essence of world.essences) drawEssence(ctx, essence)
+  drawRelics(ctx, world)
   drawVent(ctx, world.vent, world.save.ventOpen, world.save.hasCat, world.clock)
+  drawPassersby(ctx, world, view.x)
+  drawMatteo(ctx, world)
+  drawBushes(ctx, world, view.x)
+  drawTrash(ctx, world, view.x)
+  const area = areaAt(world.player.x)
+  if (area === 'archive') drawLaunchParty(ctx, world)
+  if (area === 'servers') drawFrontRacks(ctx, world.clock, panelTime(world))
   const visibleEnemies = world.enemies.filter((enemy) => enemy.x > view.x - OFFSCREEN_MARGIN && enemy.x < view.x + VIEW_WIDTH + OFFSCREEN_MARGIN)
   for (const enemy of visibleEnemies) drawEnemy(ctx, enemy, world.clock)
   drawDisguise(ctx, world)
   const drop = world.save.swordDrop
   if (drop) drawDroppedSword(ctx, drop, world.clock)
   drawGrave(ctx, world.rise)
-  if (world.matteo) drawMatteo(ctx, world.matteo, world.clock)
   if (!world.heroScene) drawCompanion(ctx, scenery, world)
   const look = lookOf(world.save)
+  const tear = tearTime(world)
   if (unplug) drawUnplugSword(ctx, unplug)
   if (world.heroScene) drawHeroScene(ctx, world.heroScene, world.player, world.cat, scenery.warcat, world.clock, view)
   else if (unplug && !unplug.armed) drawUnplugDaniel(ctx, unplug, look)
@@ -111,17 +174,21 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   else if (world.rise && isRising(world)) drawRisingDaniel(ctx, world.rise, look)
   else if (world.sink) drawSinkingDaniel(ctx, world.sink, look, world.clock)
   else if (world.climb?.onLadder) drawClimbingDaniel(ctx, world.player, LOOK_COLORS[look])
+  else if (world.cordPull !== null && isStandingAtCord(world)) drawCordPull(ctx, world.player, world.cordPull, look)
+  else if (isCrawling(world.player) || isClimbingOut(world)) drawCrawlingDaniel(ctx, world.player, look)
+  else if (tear !== null) drawTapeTear(ctx, world.player, look, tear)
   else if (world.terminalFx && isLightingTerminal(world) && !world.save.hasSword) drawTerminalPunch(ctx, world.player, world.terminalFx)
-  else drawPlayer(ctx, world.player, world.clock, look, isScanning(world) || isScanningDesk(world), world.blast?.time ?? null)
+  else if (!isInsideRack(world)) drawPlayer(ctx, world.player, world.clock, look, isScanning(world) || isHoldingScanner(world), world.blast?.time ?? null)
+  drawStepInShade(ctx, world)
+  if (world.guide) drawSoulGuide(ctx, world.guide, world.clock)
+  drawSoulGlow(ctx, world.player, world.clock)
+  if (isHoldingScanner(world)) drawScanner(ctx, world.player, world.clock)
+  drawHandover(ctx, world)
   if (world.disguise && isScanning(world)) {
     drawScanner(ctx, world.player, world.clock)
-    drawScanBeam(ctx, world.player, { x: world.disguise.x, y: world.disguise.y, time: world.disguise.time, detectTime: DETECT_TIME, verdict: AI_VERDICT })
+    drawScanBeam(ctx, world.player, world.disguise)
   }
-  if (isScanningDesk(world)) {
-    drawScanner(ctx, world.player, world.clock)
-    drawScanBeam(ctx, world.player, { ...matteoDesk, time: world.deskFind.time, detectTime: HUMAN_DETECT_TIME, verdict: HUMAN_VERDICT })
-  }
-  if (world.matteo && !world.hud.cinematic) drawAgentScanLight(ctx, world.matteo)
+  for (const meltdown of world.meltdowns) drawMeltdown(ctx, meltdown)
   for (const shot of world.shots) drawShot(ctx, shot)
   for (const wave of world.waves) drawShockwave(ctx, wave, world.clock)
   for (const enemy of visibleEnemies) drawWarningGlow(ctx, enemy)
@@ -129,7 +196,10 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   for (const particle of world.particles) {
     if (particle.floor === null) fillRect(ctx, particle.color, particle.x, particle.y, 1, 1)
   }
+  drawFog(ctx, scenery.fog, world, view.x, 'front')
+  if (isCrawling(world.player)) drawTubeFront(ctx, world, view)
   if (world.recovery) drawRecovery(ctx, world.recovery, world.player)
+  if (world.rescue !== null) drawRescue(ctx, world.rescue, world.player)
   for (const floater of world.floaters) drawText(ctx, floater.text, floater.x - 3, floater.y - floater.time * 14, '#ffe27a')
   if (world.blast) drawNitroFocus(ctx, world.blast, view)
   ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -138,11 +208,16 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   drawPowerCut(ctx, darkness(world))
 }
 
+function drawTubeFront(ctx: Ctx, world: World, view: View): void {
+  if (world.player.x < RETURN_DUCT.right * TILE) drawReturnDuctFront(ctx, world, view)
+  else drawDuctFront(ctx, world, view)
+}
+
 function drawCompanion(ctx: Ctx, scenery: Scenery, world: World): void {
-  if (!world.cat) return
+  if (!world.cat || world.rackExit !== null || (isBigCat(world) && isCrawling(world.player))) return
   if (isBigCat(world)) drawWarcat(ctx, scenery.warcat, world.cat, world.clock)
+  else if (isSpinning(world)) drawSpinningCat(ctx, world.cat, world.vacuum.turn, world.clock)
   else drawCat(ctx, world.cat, world.clock)
-  drawMeow(ctx, world.cat, isBigCat(world), world.clock - world.deskFind.calledAt)
 }
 
 export function renderFx(layer: FxLayer, world: World, view: View): void {
@@ -155,7 +230,7 @@ export function renderFx(layer: FxLayer, world: World, view: View): void {
 function drawDisguise(ctx: Ctx, world: World): void {
   const disguise = world.disguise
   if (!disguise) return
-  const revealing = disguise.phase === 'reveal'
+  const revealing = isAmbushed(world)
   const detected = disguise.phase === 'scan' && disguise.time >= DETECT_TIME
   drawStudent(ctx, {
     x: disguise.x,
@@ -165,13 +240,6 @@ function drawDisguise(ctx: Ctx, world: World): void {
     glitch: revealing || detected ? 1 : isScanning(world) ? 0.35 : 0,
     rise: revealing ? Math.min(1, disguise.time / BOOT_TIME) : 0,
   })
-}
-
-function drawDeskMatteo(ctx: Ctx, world: World): void {
-  const { phase, time } = world.deskFind
-  const waking = phase === 'reveal'
-  const tick = Math.floor(time * 16)
-  drawSeatedMatteo(ctx, waking ? (tick % 3) - 1 : 0, waking && tick % 4 === 0)
 }
 
 function drawPowerCut(ctx: Ctx, amount: number): void {
@@ -195,7 +263,7 @@ function drawBlack(ctx: Ctx, amount: number): void {
 function drawBackdrop(ctx: Ctx, scenery: Scenery, view: View, world: World): void {
   ctx.drawImage(scenery.sky, 0, view.y, VIEW_WIDTH, VIEW_HEIGHT, 0, 0, VIEW_WIDTH, VIEW_HEIGHT)
   drawVolcano(ctx, scenery.volcano, view.x, view.y, world.clock, eruptionAge(world))
-  const offset = Math.round(view.x * 0.25) % COAST_WIDTH
+  const offset = Math.round(view.x * 0.25 + COAST_START) % COAST_WIDTH
   const firstWidth = Math.min(COAST_WIDTH - offset, VIEW_WIDTH)
   ctx.drawImage(scenery.coast, offset, view.y, firstWidth, VIEW_HEIGHT, 0, 0, firstWidth, VIEW_HEIGHT)
   if (firstWidth < VIEW_WIDTH) {
@@ -203,31 +271,29 @@ function drawBackdrop(ctx: Ctx, scenery: Scenery, view: View, world: World): voi
   }
 }
 
-function drawSignsAndLights(ctx: Ctx, world: World, unplug: UnplugPose | null): void {
+function drawPropsAndLights(ctx: Ctx, world: World, unplug: UnplugPose | null, view: View): void {
   const clock = world.clock
   drawForgeSign(ctx, clock)
-  drawOfficeLife(ctx, clock, !world.save.hasMatteo)
-  if (!world.save.hasMatteo) drawDeskMatteo(ctx, world)
+  drawCampusLife(ctx, clock, view.x)
+  drawDetailLife(ctx, world, view.x)
+  drawOfficeLife(ctx, clock)
   drawServerLights(ctx, clock)
-  drawForgeDepths(ctx, clock)
+  drawTorches(ctx, clock)
+  drawArchiveLife(ctx, clock, view.x)
+  drawQuenchTanks(ctx, clock, view.x)
+  drawCatwalkLamps(ctx, view.x)
+  drawBreakables(ctx, world)
+  drawLift(ctx, world)
+  drawGrilles(ctx, world)
+  drawServiceLife(ctx, clock)
+  drawAtticLife(ctx, clock, view.x)
+  drawRooftopLife(ctx, clock, view.x)
+  if (isCrawling(world.player)) drawDuctLife(ctx, world.player, world.ductLife, clock)
+  for (const junk of world.junk) drawJunk(ctx, junk, clock)
   drawForgeLife(ctx, clock)
   drawDataCenterLights(ctx, clock, world.unplug, unplug?.plug ?? PLUGGED)
-  const reading = signNear(world.player)
-  signs.forEach((sign, i) => {
-    if (areaAt(sign.x) === 'office') drawInfoStandGlow(ctx, sign.x, sign.y)
-    drawTipMark(ctx, sign, i, clock, sign === reading)
-  })
+  drawGroundMessages(ctx, world.messageGlows, clock)
   terminals.forEach((box, i) => {
     drawTerminalState(ctx, box, isLit(world.save, i), clock, world.terminalFx?.index === i ? world.terminalFx : null)
   })
 }
-
-function drawGates(ctx: Ctx, world: World): void {
-  if (!world.gatesClosed) return
-  for (const col of [arena.left, arena.right]) {
-    fillRect(ctx, '#5a5c64', col * TILE, 0, TILE, (ROWS - 2) * TILE)
-    for (let y = 0; y < (ROWS - 2) * TILE; y += 6) fillRect(ctx, '#3a3c44', col * TILE, y, TILE, 2)
-    fillRect(ctx, '#e0303c', col * TILE + 6, 8, 4, 4)
-  }
-}
-

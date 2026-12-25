@@ -9,12 +9,11 @@ const MOUTH = CAVE_MOUTH_COL * TILE
 const WOOD = { body: '#4a3424', dark: '#2e2016', light: '#6a4a30' }
 const ROCK = { body: '#2a2026', light: '#4a3a40', dark: '#18121a' }
 
-
 export function drawPeaks(ctx: Ctx): void {
   drawBoulder(ctx, MOUTH + 22, floorY(CAVE_MOUTH_COL + 1), 10)
-  drawBoulder(ctx, 3000, floorY(187), 7)
-  drawDeadTree(ctx, 2940, floorY(183))
-  drawDeadTree(ctx, 3216, floorY(201))
+  drawBoulder(ctx, 3192, floorY(199), 7)
+  drawDeadTree(ctx, 3132, floorY(195))
+  drawDeadTree(ctx, 3292, floorY(205))
   for (const { x, y } of POLES) drawPole(ctx, x, y)
 }
 
