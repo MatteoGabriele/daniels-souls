@@ -338,6 +338,14 @@ export const sounds = {
     tone(0.25, 220, 330, t, 0.22, 0.018, undefined, { slide: 0.2 })
     kick(t + 0.26, undefined, 0.2)
   }),
+  glassDoor: () => playNow((t) => {
+    noise(t, 0.22, 0.03, true)
+    tone('triangle', 260, 340, t, 0.2, 0.02, undefined, { slide: 0.18 })
+  }),
+  crow: () => playNow((t) => {
+    for (const at of [0, 0.16]) tone(0.25, 620, 430, t + at, 0.11, 0.025, undefined, { slide: 0.1, vibrato: 40, vibratoRate: 32 })
+    for (let i = 0; i < 4; i++) noise(t + 0.1 + i * 0.09, 0.04, 0.03, true)
+  }),
   ironDoor: () => playNow((t) => {
     tone(0.25, 130, 200, t, 0.3, 0.025, undefined, { slide: 0.28, vibrato: 12, vibratoRate: 20 })
     kick(t + 0.25, undefined, 0.45)

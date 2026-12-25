@@ -7,7 +7,7 @@ export const HALL = { left: SERVER_HALL_COL * TILE, right: UNDERGROUND_X - TILE,
 export const HORIZON = 108
 export const FOCAL = 160
 export const DEPTH = { front: 1.3, end: 4, wall: 4.6 }
-export const ROW = { first: 949, pitch: 64, width: 22, top: 84 }
+export const ROW = { first: 1141, pitch: 64, width: 22, top: 84 }
 export const AISLE_WIDTH = ROW.pitch - ROW.width
 
 export interface Eye {

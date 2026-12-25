@@ -8,6 +8,11 @@ import { drawNitroFx } from './fx/nitro'
 import { drawSlabs } from './art/slabs'
 import { drawTrapdoor } from './art/trapdoor'
 import { drawCablePulses } from './art/cableRoute'
+import { bakeCampusDepth, drawCampusDepth, type CampusDepth } from './art/campus/depth'
+import { drawEntryDoor } from './art/campus/entrance'
+import { drawCampusLife } from './art/campus/life'
+import { drawCrows } from './art/crow'
+import { drawDetailLife } from './art/details/index'
 import { drawServerLights } from './art/serverHall'
 import { drawTorches } from './art/underforge'
 import { bakeFoundry, drawFoundry, type FoundryDepth } from './art/foundry/depth'
@@ -38,7 +43,8 @@ import { drawOfficeLife } from './art/office'
 import { bakeOfficeDepth, drawOfficeDepth, type OfficeDepth } from './art/officeDepth'
 import { bakeServerDepth, drawServerDepth, type ServerDepth } from './art/serverRoom/depth'
 import { drawForgeSign } from './art/forgeSign'
-import { drawTipMark } from './art/tipMark'
+import { drawGroundMessages } from './art/groundMessages'
+import { drawSoulGlow, drawSoulGuide } from './art/soulGuide'
 import { drawStudent } from './art/student'
 import { drawVent } from './art/vent'
 import { drawCat } from './art/cat'
@@ -50,13 +56,14 @@ import { BOOT_TIME } from './agent'
 import { DETECT_TIME, isAmbushed, isScanning } from './disguise'
 import { isLightingTerminal, isLit } from './terminal'
 import { bakeWorld } from './art/world'
+import { bakeDataHall, drawDataHall, type DataHall } from './art/dataHall/depth'
+import { drawGates } from './art/gates'
 import { bakeFog, drawFog, type FogArt } from './art/fog'
 import { drawSlidingDoors, drawStepInShade } from './art/slidingDoor'
 import type { View } from './camera'
 import { isBigCat } from './catGait'
-import { ROWS, TILE, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
-import { arena, areaAt, terminals, signNear, signs } from './level'
-import { drawInfoStandGlow } from './art/props'
+import { VIEW_HEIGHT, VIEW_WIDTH } from './constants'
+import { terminals } from './level'
 import { drawText, fillRect } from './pixel'
 import { isRising } from './rise'
 import { darkness, PLUGGED, unplugPose, type UnplugPose } from './unplug'
@@ -84,29 +91,35 @@ export interface Scenery {
   coast: HTMLCanvasElement
   world: HTMLCanvasElement
   fog: FogArt
+  campus: CampusDepth
   office: OfficeDepth
   servers: ServerDepth
   foundry: FoundryDepth[]
+  dataHall: DataHall
   warcat: WarcatFrames
 }
 
 export function bakeScenery(): Scenery {
-  return { sky: bakeSky(), volcano: bakeVolcano(), coast: bakeCoast(), world: bakeWorld(), fog: bakeFog(), office: bakeOfficeDepth(), servers: bakeServerDepth(), foundry: bakeFoundry(), warcat: bakeWarcat() }
+  return { sky: bakeSky(), volcano: bakeVolcano(), coast: bakeCoast(), world: bakeWorld(), fog: bakeFog(), campus: bakeCampusDepth(), office: bakeOfficeDepth(), servers: bakeServerDepth(), foundry: bakeFoundry(), dataHall: bakeDataHall(), warcat: bakeWarcat() }
 }
 
 export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View): void {
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   drawBackdrop(ctx, scenery, view, world)
   ctx.translate(-view.x, -view.y)
+  drawCampusDepth(ctx, scenery.campus, view.x, world.clock)
   drawOfficeDepth(ctx, scenery.office, view.x, world.clock)
   drawServerDepth(ctx, scenery.servers, view.x, world.clock)
   drawFoundry(ctx, scenery.foundry, view.x, world.clock)
+  drawDataHall(ctx, scenery.dataHall, world, view.x)
   ctx.drawImage(scenery.world, view.x, view.y, VIEW_WIDTH, VIEW_HEIGHT, view.x, view.y, VIEW_WIDTH, VIEW_HEIGHT)
   const unplug = world.unplug === null ? null : unplugPose(world.unplug, world.save.hasSword)
-  drawSignsAndLights(ctx, world, unplug, view)
+  drawPropsAndLights(ctx, world, unplug, view)
   drawSlidingDoors(ctx, world, view.x, VIEW_WIDTH)
+  drawEntryDoor(ctx, world.entryDoor)
+  drawCrows(ctx, world.crows, world.clock)
   drawFog(ctx, scenery.fog, world, view.x, 'back')
-  drawGate(ctx, world)
+  drawGates(ctx, world)
   drawTrapdoor(ctx, world.save.trapdoorOpen)
   drawCablePulses(ctx, world.clock, view.x)
   drawLava(ctx, world.clock)
@@ -140,6 +153,8 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   else if (world.terminalFx && isLightingTerminal(world) && !world.save.hasSword) drawTerminalPunch(ctx, world.player, world.terminalFx)
   else drawPlayer(ctx, world.player, world.clock, look, isScanning(world), world.blast?.time ?? null)
   drawStepInShade(ctx, world)
+  if (world.guide) drawSoulGuide(ctx, world.guide, world.clock)
+  drawSoulGlow(ctx, world.player, world.clock)
   if (world.disguise && isScanning(world)) {
     drawScanner(ctx, world.player, world.clock)
     drawScanBeam(ctx, world.player, world.disguise)
@@ -221,9 +236,11 @@ function drawBackdrop(ctx: Ctx, scenery: Scenery, view: View, world: World): voi
   }
 }
 
-function drawSignsAndLights(ctx: Ctx, world: World, unplug: UnplugPose | null, view: View): void {
+function drawPropsAndLights(ctx: Ctx, world: World, unplug: UnplugPose | null, view: View): void {
   const clock = world.clock
   drawForgeSign(ctx, clock)
+  drawCampusLife(ctx, clock, view.x)
+  drawDetailLife(ctx, world, view.x)
   drawOfficeLife(ctx, clock)
   drawServerLights(ctx, clock)
   drawTorches(ctx, clock)
@@ -240,21 +257,8 @@ function drawSignsAndLights(ctx: Ctx, world: World, unplug: UnplugPose | null, v
   for (const junk of world.junk) drawJunk(ctx, junk)
   drawForgeLife(ctx, clock)
   drawDataCenterLights(ctx, clock, world.unplug, unplug?.plug ?? PLUGGED)
-  const reading = signNear(world.player)
-  signs.forEach((sign, i) => {
-    if (areaAt(sign.x) === 'office') drawInfoStandGlow(ctx, sign.x, sign.y)
-    drawTipMark(ctx, sign, i, clock, sign === reading)
-  })
+  drawGroundMessages(ctx, world.messageGlows, clock)
   terminals.forEach((box, i) => {
     drawTerminalState(ctx, box, isLit(world.save, i), clock, world.terminalFx?.index === i ? world.terminalFx : null)
   })
-}
-
-function drawGate(ctx: Ctx, world: World): void {
-  if (!world.gatesClosed) return
-  const left = arena.right * TILE
-  const height = (ROWS - 2) * TILE
-  fillRect(ctx, '#5a5c64', left, 0, TILE, height)
-  for (let y = 0; y < height; y += 6) fillRect(ctx, '#3a3c44', left, y, TILE, 2)
-  fillRect(ctx, '#e0303c', left + 6, 8, 4, 4)
 }

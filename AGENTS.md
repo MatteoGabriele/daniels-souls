@@ -42,7 +42,7 @@ The world is invented, but every place must make sense. This applies to each cha
 - Give each structure a support, a wall behind it and enough room for its use.
 - Give each door, stair, lift and tunnel a destination, and draw it in the direction of that destination.
 - Give each thing that moves an origin and a destination. It never appears or vanishes in the open.
-- Make each space a closed room with its own camera zone. A door and a short black screen connect two spaces. `app/game/art/sections.ts` draws the edges.
+- Make each space a closed room with its own camera zone. A door and a short black screen connect two spaces. There are two exceptions: Daniel walks through the HQ entrance, and through the smoke into the data center. `app/game/art/sections.ts` draws the edges.
 - Make a door about 1.3 times Daniel's height, in a wall that is wide enough for it.
 - Look at the change in the browser from more than one camera position. Make sure that no edge or gap breaks the effect.
 

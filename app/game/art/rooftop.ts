@@ -13,7 +13,7 @@ const HUT_LAMP = { x: roofDoor.x, y: FLOOR - 40 }
 const ANTENNA_X = LEFT + 196
 const FANS = [LEFT + 116, LEFT + 146, RIGHT - 104]
 const FLOODS = [LEFT + 12, RIGHT - 58]
-const BAG = { x: 427 * TILE + 1, top: FLOOR - 46, length: 22 }
+const BAG = { x: 451 * TILE + 1, top: FLOOR - 46, length: 22 }
 export const ROOF_LIGHTS = [...FLOODS, HUT_LAMP.x]
 
 export function drawRooftop(ctx: Ctx): void {

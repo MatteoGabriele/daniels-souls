@@ -1,6 +1,6 @@
 import { TILE } from './constants'
 import { cameraRange } from './camera'
-import { createPlayer, type Dent, type Enemy, type Essence, type FloatingText, type NitroBlast, type Particle, type Player, type Shockwave, type Shot, type Smoke } from './entities'
+import { createPlayer, looseSoul, type Dent, type Enemy, type Essence, type FloatingText, type NitroBlast, type Particle, type Player, type Shockwave, type Shot, type Smoke } from './entities'
 import type { Horde } from './horde'
 import type { HudState } from './hud'
 import type { TerminalFx } from './terminal'
@@ -17,7 +17,11 @@ import { createJunk, type Junk } from './junk'
 import type { Crossing } from './doorways'
 import type { DoorSwing } from './doorSwing'
 import type { Follower } from './followers'
-import { bossFog } from './fog'
+import { createCrows, type Crow } from './crows'
+import { createEntryDoor, type EntryDoor } from './entryDoor'
+import { createMessageGlows } from './groundMessages'
+import { createSoulGuide, type SoulGuide } from './soulGuide'
+import { fogLevel } from './fog'
 import type { Meltdown } from './meltdown'
 import { createVentState, type VentState } from './vent'
 import { createCat, type Cat } from './cat'
@@ -33,6 +37,7 @@ export interface World {
   save: SaveState
   hud: HudState
   tips: Tips
+  guided: boolean
   player: Player
   enemies: Enemy[]
   smokes: Smoke[]
@@ -59,6 +64,10 @@ export interface World {
   crossing: Crossing | null
   doorSwing: DoorSwing | null
   followers: Follower[]
+  entryDoor: EntryDoor
+  crows: Crow[]
+  messageGlows: number[]
+  guide: SoulGuide | null
   fog: number
   meltdowns: Meltdown[]
   cat: Cat | null
@@ -77,10 +86,10 @@ export interface World {
   timers: { toast: number; bubble: number; bossBubble: number }
 }
 
-export function createWorld(save: SaveState, hud: HudState, tips: Tips): World {
+export function createWorld(save: SaveState, hud: HudState, tips: Tips, guided = false): World {
   const world: World = {
-    save, hud, tips, player: createPlayer({ x: 0, y: 0 }, maxHealth(save), maxHotfixes(save), hasBackupDuck(save)), enemies: [], smokes: [], essences: [],
-    particles: [], waves: [], dents: [], floaters: [], shots: [], blast: null, horde: null, rise: null, sink: null, climb: null, recovery: null, rescue: null, terminalFx: null, monologue: null, disguise: null, vent: createVentState(), ductLife: createDuctLife(), cracks: createCracks(), junk: [], crossing: null, doorSwing: null, followers: [], fog: 0, meltdowns: [], cat: null, unplug: null, heroScene: null, aftermath: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
+    save, hud, tips, guided, player: createPlayer({ x: 0, y: 0 }, maxHealth(save), maxHotfixes(save), hasBackupDuck(save)), enemies: [], smokes: [], essences: [],
+    particles: [], waves: [], dents: [], floaters: [], shots: [], blast: null, horde: null, rise: null, sink: null, climb: null, recovery: null, rescue: null, terminalFx: null, monologue: null, disguise: null, vent: createVentState(), ductLife: createDuctLife(), cracks: createCracks(), junk: [], crossing: null, doorSwing: null, followers: [], entryDoor: createEntryDoor(), crows: createCrows(), messageGlows: createMessageGlows(), guide: null, fog: 0, meltdowns: [], cat: null, unplug: null, heroScene: null, aftermath: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
     clock: 0, timers: { toast: 0, bubble: 0, bossBubble: 0 },
   }
   world.blocked = (col, row) => isBarrier(world, col, row)
@@ -93,7 +102,8 @@ export function resetLevel(world: World): void {
   world.disguise = createDisguise(world.save)
   world.enemies = rollAgents(world.disguise !== null, world.save.cycle)
   world.essences = createCacheEssences(world.save)
-  if (!world.save.heardSoul) world.essences.push({ ...firstSoul, vy: 0, onGround: true, age: 1, cacheKey: null, gone: false, fetched: false })
+  world.guide = world.guided && !world.save.heardSoul ? createSoulGuide() : null
+  if (!world.guided && !world.save.heardSoul) world.essences.push(looseSoul(firstSoul))
   world.smokes = []
   world.particles = []
   world.waves = []
@@ -114,7 +124,9 @@ export function resetLevel(world: World): void {
   world.crossing = null
   world.doorSwing = null
   world.followers = []
-  world.fog = bossFog(world)
+  world.entryDoor = createEntryDoor()
+  world.crows = createCrows()
+  world.fog = fogLevel(world)
   world.meltdowns = []
   world.cat = world.save.hasCat ? createCat(world.player) : null
   world.fade = 0

@@ -14,6 +14,8 @@ const ROLL_SPEED = 175
 const ROLL_SPIN = ROLL_SPEED / 22
 const IDLE_SPIN = 0.8
 const HOP_SPIN = 6
+const SPEECH_TIME = 3.4
+const FIRST_PAUSE = 0.7
 
 export function updateBoss(world: World, enemy: Enemy, dt: number): void {
   const player = world.player
@@ -23,8 +25,16 @@ export function updateBoss(world: World, enemy: Enemy, dt: number): void {
   switch (enemy.state) {
     case 'drop':
       if (enemy.onGround) {
+        land(world, enemy)
+        speak(world, enemy)
+      }
+      break
+    case 'speak':
+      enemy.facing = Math.sign(dx) || 1
+      enemy.vx = 0
+      if (enemy.timer <= 0) {
         enemy.state = 'walk'
-        quake(world, enemy)
+        enemy.cooldown = FIRST_PAUSE
       }
       break
     case 'walk':
@@ -87,7 +97,7 @@ export function updateBoss(world: World, enemy: Enemy, dt: number): void {
 function spinRate(enemy: Enemy): number {
   if (enemy.state === 'charge') return enemy.facing * ROLL_SPIN
   if (enemy.state === 'hop') return enemy.facing * HOP_SPIN
-  if (enemy.state === 'walk' || enemy.state === 'drop') return enemy.facing * IDLE_SPIN
+  if (enemy.state === 'walk' || enemy.state === 'drop' || enemy.state === 'speak') return enemy.facing * IDLE_SPIN
   return 0
 }
 
@@ -99,9 +109,18 @@ function chooseAttack(enemy: Enemy, distance: number): void {
   else setState(enemy, 'chargeWindup', 0.6, sounds.bossRoar)
 }
 
-function quake(world: World, enemy: Enemy): void {
+function speak(world: World, enemy: Enemy): void {
+  world.timers.bossBubble = SPEECH_TIME
+  setState(enemy, 'speak', world.save.speedrun ? 0 : SPEECH_TIME)
+}
+
+function land(world: World, enemy: Enemy): void {
   groundImpact(world, enemy.x, enemy.y, BOSS_QUAKE)
   world.freeze = Math.max(world.freeze, 0.06)
+}
+
+function quake(world: World, enemy: Enemy): void {
+  land(world, enemy)
   const wave = (offset: number, direction: number) => ({ x: enemy.x + offset, y: enemy.y, direction, scale: 1.6, time: 0, life: 3, friendly: false, struck: new Set<Enemy>() })
   world.waves.push(wave(-10, -1), wave(10, 1))
 }

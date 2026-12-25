@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { drawTitleScene } from '~/game/art/titleScene'
 
-defineProps<{ best: number | null; canContinue: boolean }>()
-defineEmits<{ start: []; resume: []; speedrun: []; controls: [] }>()
+defineProps<{ best: number | null; canContinue: boolean; nextCycle: number | null }>()
+defineEmits<{ start: []; resume: []; next: []; speedrun: []; controls: [] }>()
 
 const menu = ref<{ handleKey: (event: KeyboardEvent) => boolean } | null>(null)
 
@@ -25,8 +25,10 @@ onMounted(() => {
       class="menu"
       :best="best"
       :can-continue="canContinue"
+      :next-cycle="nextCycle"
       @start="$emit('start')"
       @resume="$emit('resume')"
+      @next="$emit('next')"
       @speedrun="$emit('speedrun')"
       @controls="$emit('controls')"
     />

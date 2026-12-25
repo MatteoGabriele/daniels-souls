@@ -28,8 +28,8 @@ const DEBRIS_COUNT = 22
 
 export const BREAKABLES: Record<BreakableId, Breakable> = {
   pizza: { id: 'pizza', x: 91, y: floorY(5), width: 16, height: 20, debris: ['#c9a06a', '#e0bc84', '#c0263a'], crash: sounds.boxesFall },
-  tank: { id: 'tank', x: 318 * TILE + 8, y: 5 * TILE, width: 18, height: 34, debris: GLASS, crash: sounds.glassBreak },
-  duckTank: { id: 'duckTank', x: 287 * TILE, y: 5 * TILE, width: 18, height: 34, debris: GLASS, crash: sounds.glassBreak },
+  tank: { id: 'tank', x: 342 * TILE + 8, y: 5 * TILE, width: 18, height: 34, debris: GLASS, crash: sounds.glassBreak },
+  duckTank: { id: 'duckTank', x: 311 * TILE, y: 5 * TILE, width: 18, height: 34, debris: GLASS, crash: sounds.glassBreak },
   grille: { id: 'grille', x: grilleSpot.x, y: grilleSpot.y, width: 8, height: VENT_SIZE.height, debris: ['#8a909e', '#5a606c', '#c8ccd4'], crash: sounds.ventBreak },
   ceilingPanel: { id: 'ceilingPanel', x: ropeSpot.x, y: 50, width: 18, height: 6, debris: ['#3a3e48', '#a8a498', '#20242e'], crash: sounds.ventBreak },
 }

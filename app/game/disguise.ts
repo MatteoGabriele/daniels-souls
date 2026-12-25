@@ -1,3 +1,4 @@
+import { queueHymn } from './audio/music'
 import { sounds } from './audio/sounds'
 import { BOOT_TIME } from './agent'
 import { updateEnemy } from './enemies'
@@ -9,7 +10,7 @@ import type { Action, HeldActions } from './input'
 import type { SaveState } from './state'
 import type { World } from './world'
 
-export const DISGUISE_COL = 28
+export const DISGUISE_COL = 40
 export const SCAN_TIME = 2.4
 export const DETECT_TIME = 1.6
 
@@ -41,7 +42,7 @@ const SMALL_TALK: Line[] = [
   student('Yes, did you see my PR?'),
   daniel('The 4,000-line one?'),
   student('Yeah, haha. Small refactor.'),
-  daniel('It deletes the tests.'),
+  daniel('It deletes all the tests.'),
   student('Great catch — Daniel. Thank you for the nudge.'),
   daniel('...Hold on.'),
 ]
@@ -118,7 +119,10 @@ function startScan(world: World): void {
 }
 
 function scan(world: World, disguise: Disguise, dt: number): void {
-  if (disguise.time - dt < DETECT_TIME && disguise.time >= DETECT_TIME) sounds.aiDetected()
+  if (disguise.time - dt < DETECT_TIME && disguise.time >= DETECT_TIME) {
+    sounds.aiDetected()
+    queueHymn()
+  }
   if (disguise.time < SCAN_TIME) return
   const agent = createAgent({ col: DISGUISE_COL, model: 'autocompleter' }, world.save.cycle)
   agent.x = disguise.x

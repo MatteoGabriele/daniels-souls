@@ -17,10 +17,9 @@ export interface Monologue {
 const daniel = (text: string): Line => ({ speaker: 'Daniel', text })
 
 export const FIRST_SOUL_LINES: Line[] = [
-  daniel('A Soul! It belongs to an open source dev.'),
-  daniel('A maintainer, burned out by bot PRs.'),
-  daniel('The agents took them all.'),
-  daniel("I'll save as many as I can."),
+  daniel('Oh, a Soul. It belongs to an open source dev.'),
+  daniel('A bit lost, by the look of it.'),
+  daniel("Come along. I'll get you home."),
 ]
 
 const START_TIME = 0.35

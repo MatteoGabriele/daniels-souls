@@ -18,6 +18,10 @@ export interface Marker {
   visible: boolean
 }
 
+export interface KeyMarker extends Marker {
+  keys: string[]
+}
+
 export interface Dialogue {
   speaker: string
   text: string
@@ -54,10 +58,10 @@ export interface HudState {
   toast: string
   toastVisible: boolean
   cinematic: boolean
-  walked: boolean
   skippable: boolean
   prompt: string
   action: Marker
+  guide: KeyMarker
   bossVisible: boolean
   bossName: string
   bossHealth: number
@@ -92,15 +96,15 @@ export function createHudState(): HudState {
     toast: '',
     toastVisible: false,
     cinematic: false,
-    walked: false,
     skippable: false,
     prompt: '',
     action: { x: 0, y: 0, visible: false },
+    guide: { x: 0, y: 0, visible: false, keys: [] },
     bossVisible: false,
     bossName: '',
     bossHealth: 1,
     bubble: hiddenBubble(),
-    bossBubble: hiddenBubble("You're absolutely right."),
+    bossBubble: hiddenBubble('I am absolutely right — Daniel'),
     dialogue: { speaker: '', text: '', shown: 0, visible: false, learned: false },
     deathLine: '',
     endStats: '',

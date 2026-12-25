@@ -28,8 +28,6 @@ Built with [Nuxt](https://nuxt.com)
 
 This game makes heavy use of AI to generate its code. AI is an amazing tool, and it can do much more than spam maintainers.
 
-**Garbage in, fun out!**
-
 <div align="center">
 <sub>made with ♥ by <a href="https://github.com/MatteoGabriele">MatteoGabriele</a></sub>
 </div>

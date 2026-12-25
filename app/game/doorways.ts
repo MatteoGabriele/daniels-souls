@@ -10,7 +10,7 @@ import { OPEN_TIME } from './doorSwing'
 import { TEAR, updateTear } from './tape'
 import type { World } from './world'
 
-export type DoorKind = 'lift' | 'iron' | 'rope' | 'glass' | 'steel'
+export type DoorKind = 'lift' | 'iron' | 'rope' | 'steel'
 
 export type Stairs = 'up' | 'down'
 
@@ -39,26 +39,22 @@ const doorAt = (col: number) => ({ x: col * TILE + 8, y: floorY(col) })
 
 export const DOORWAYS: Doorway[] = [
   { ...liftSpot, kind: 'lift', leadsTo: 1, lock: 'tape' },
-  { ...doorAt(258), kind: 'lift', leadsTo: 0 },
-  { ...doorAt(141), kind: 'iron', leadsTo: 3, stairs: 'down' },
+  { ...doorAt(282), kind: 'lift', leadsTo: 0 },
+  { ...doorAt(153), kind: 'iron', leadsTo: 3, stairs: 'down' },
   { ...doorAt(QUENCH_DOOR_COLS.left), kind: 'iron', leadsTo: 2, stairs: 'up' },
-  { ...doorAt(164), kind: 'iron', leadsTo: 5, stairs: 'down' },
+  { ...doorAt(176), kind: 'iron', leadsTo: 5, stairs: 'down' },
   { ...doorAt(QUENCH_DOOR_COLS.right), kind: 'iron', leadsTo: 4, stairs: 'up' },
-  { ...doorAt(286), kind: 'lift', leadsTo: 7 },
+  { ...doorAt(310), kind: 'lift', leadsTo: 7 },
   { ...quenchLift, kind: 'lift', leadsTo: 6, lock: 'inside' },
   { ...ropeSpot, kind: 'rope', leadsTo: 9, lock: 'panel' },
   { ...atticHole, kind: 'rope', leadsTo: 8 },
   { ...atticDoor, kind: 'iron', leadsTo: 11, stairs: 'up' },
   { ...roofDoor, kind: 'iron', leadsTo: 10, stairs: 'down' },
-  { ...mainDoors.campus, kind: 'glass', leadsTo: 13 },
-  { ...mainDoors.officeStart, kind: 'glass', leadsTo: 12 },
-  { ...mainDoors.officeEnd, kind: 'steel', leadsTo: 15 },
-  { ...mainDoors.servers, kind: 'steel', leadsTo: 14 },
-  { ...mainDoors.peaks, kind: 'steel', leadsTo: 17 },
-  { ...mainDoors.dataCenter, kind: 'steel', leadsTo: 16 },
+  { ...mainDoors.officeEnd, kind: 'steel', leadsTo: 13 },
+  { ...mainDoors.servers, kind: 'steel', leadsTo: 12 },
 ]
 
-export const isSliding = (door: Doorway) => door.kind === 'glass' || door.kind === 'steel'
+export const isSliding = (door: Doorway) => door.kind === 'steel'
 
 function isShut(world: World, door: Doorway): boolean {
   if (door.lock === 'tape') return isLiftBlocked(world)

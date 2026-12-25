@@ -1,0 +1,28 @@
+import { fillRect } from '../../pixel'
+
+export interface Drip {
+  x: number
+  from: number
+  to: number
+  period: number
+  color: string
+}
+
+const GRAVITY = 260
+const RIPPLE_TIME = 0.6
+
+export function drawDrip(ctx: CanvasRenderingContext2D, { x, from, to, period, color }: Drip, clock: number): void {
+  const time = clock % period
+  const fallTime = Math.sqrt((2 * (to - from)) / GRAVITY)
+  if (time < fallTime) {
+    fillRect(ctx, color, x, from + (GRAVITY * time * time) / 2, 1, 2)
+    return
+  }
+  const ripple = (time - fallTime) / RIPPLE_TIME
+  if (ripple >= 1) return
+  const reach = 1 + ripple * 6
+  ctx.globalAlpha = 1 - ripple
+  for (const side of [-1, 1]) fillRect(ctx, color, x + side * reach, to, 2, 1)
+  if (ripple < 0.3) fillRect(ctx, color, x, to - 2, 1, 1)
+  ctx.globalAlpha = 1
+}

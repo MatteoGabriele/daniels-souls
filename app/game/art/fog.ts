@@ -1,5 +1,6 @@
 import { ROWS, TILE, VIEW_WIDTH } from '../constants'
-import { arena, DATA_CENTER_WALL_COL } from '../level'
+import { BAY_TOP_ROW, DATA_CENTER_WALL_COL } from '../level'
+import { BAY } from './dataCenterFront'
 import { noise } from '../pixel'
 import type { World } from '../world'
 import { createCanvas } from './backdrop'
@@ -10,7 +11,6 @@ interface FogLayer {
   texture: HTMLCanvasElement
   mask: HTMLCanvasElement
   speed: number
-  sway: number
 }
 
 export interface FogArt {
@@ -23,10 +23,9 @@ export interface FogArt {
 interface FogShape {
   seed: number
   speed: number
-  sway: number
   strength: number
   half: number
-  shift: number
+  spill: number
   thin: number
 }
 
@@ -36,12 +35,13 @@ const WIDTH = 340
 const HEIGHT = FLOOR + 5 - TOP
 const TILE_SIZE = 384
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
-export const FOG_CENTER = arena.left * TILE + 6
-const LEFT = FOG_CENTER - WIDTH / 2
 const ROOM_LEFT = (DATA_CENTER_WALL_COL + 1) * TILE
+export const FOG_CENTER = ROOM_LEFT + 42
+const LEFT = FOG_CENTER - WIDTH / 2
+const BAY_TOP = BAY_TOP_ROW * TILE
 const COLOR = { low: [96, 108, 134], high: [206, 216, 232] } as const
-const BACK: FogShape = { seed: 3, speed: 5, sway: 4, strength: 0.8, half: 74, shift: 0, thin: 0.3 }
-const FRONT: FogShape = { seed: 71, speed: -8, sway: 6, strength: 1, half: 44, shift: 2, thin: 0.72 }
+const BACK: FogShape = { seed: 3, speed: 5, strength: 0.8, half: 74, spill: 36, thin: 0.3 }
+const FRONT: FogShape = { seed: 71, speed: -8, strength: 1, half: 48, spill: 20, thin: 0.72 }
 
 const smooth = (t: number) => t * t * (3 - 2 * t)
 const clamp = (value: number) => Math.max(0, Math.min(1, value))
@@ -75,24 +75,36 @@ function bakeTexture({ seed, thin }: FogShape): HTMLCanvasElement {
   return canvas
 }
 
-function bakeMask({ half, shift, strength, seed }: FogShape): HTMLCanvasElement {
+function roomDensity(x: number, y: number, { half, seed }: FogShape): number {
+  const depth = (y - TOP) / HEIGHT
+  const reach = half + 50 * depth ** 4 + 8 * Math.sin(y * 0.07 + seed)
+  const distance = Math.abs(x - FOG_CENTER) / reach
+  const edge = smooth(clamp((1.4 - distance) / 1.15))
+  return edge * (1 - 0.6 * smooth(clamp((distance - 0.5) / 0.9)) * (1 - depth))
+}
+
+function bayDensity(x: number, y: number, { spill, seed }: FogShape): number {
+  const outside = Math.max(0, BAY.left - x) / spill
+  const top = BAY_TOP + (FLOOR - BAY_TOP) * smooth(clamp(outside * 1.3)) + 2 * Math.sin(x * 0.15 + seed)
+  return smooth(clamp((y - top) / 8)) * (1 - smooth(clamp(outside)))
+}
+
+function bakeMask(shape: FogShape): HTMLCanvasElement {
   const [canvas, ctx] = createCanvas(WIDTH, HEIGHT)
   const image = ctx.createImageData(WIDTH, HEIGHT)
-  for (let y = 0; y < HEIGHT; y++) {
-    const depth = y / HEIGHT
-    const reach = half + 50 * depth ** 4 + 8 * Math.sin(y * 0.07 + seed)
-    for (let x = 0; x < WIDTH; x++) {
-      const distance = Math.abs(x - WIDTH / 2 - shift) / reach
-      const edge = smooth(clamp((1.4 - distance) / 1.15))
-      const low = 1 - 0.6 * smooth(clamp((distance - 0.5) / 0.9)) * (1 - depth)
-      image.data[(y * WIDTH + x) * 4 + 3] = 255 * edge * low * strength
+  for (let row = 0; row < HEIGHT; row++) {
+    for (let col = 0; col < WIDTH; col++) {
+      const x = LEFT + col
+      const y = TOP + row
+      const density = x < ROOM_LEFT ? bayDensity(x, y, shape) : roomDensity(x, y, shape)
+      image.data[(row * WIDTH + col) * 4 + 3] = 255 * density * shape.strength
     }
   }
   ctx.putImageData(image, 0, 0)
   return canvas
 }
 
-const bakeLayer = (shape: FogShape): FogLayer => ({ texture: bakeTexture(shape), mask: bakeMask(shape), speed: shape.speed, sway: shape.sway })
+const bakeLayer = (shape: FogShape): FogLayer => ({ texture: bakeTexture(shape), mask: bakeMask(shape), speed: shape.speed })
 
 export function bakeFog(): FogArt {
   const [scratch, ctx] = createCanvas(WIDTH, HEIGHT)
@@ -100,10 +112,9 @@ export function bakeFog(): FogArt {
 }
 
 export function drawFog(ctx: Ctx, art: FogArt, world: World, viewX: number, place: 'back' | 'front'): void {
-  if (world.fog <= 0 || viewX > LEFT + WIDTH || viewX + VIEW_WIDTH <= ROOM_LEFT) return
+  if (world.fog <= 0 || viewX > LEFT + WIDTH || viewX + VIEW_WIDTH < LEFT) return
   const layer = art[place]
   const drift = Math.round((((world.clock * layer.speed) % TILE_SIZE) + TILE_SIZE) % TILE_SIZE)
-  const sway = Math.round(Math.sin(world.clock * 0.5 + layer.speed) * layer.sway)
   art.ctx.globalCompositeOperation = 'copy'
   art.ctx.drawImage(layer.texture, -drift, 0)
   art.ctx.globalCompositeOperation = 'source-over'
@@ -111,7 +122,6 @@ export function drawFog(ctx: Ctx, art: FogArt, world: World, viewX: number, plac
   art.ctx.globalCompositeOperation = 'destination-in'
   art.ctx.drawImage(layer.mask, 0, 0)
   ctx.globalAlpha = world.fog
-  const hidden = Math.max(0, ROOM_LEFT - LEFT - sway)
-  ctx.drawImage(art.scratch, hidden, 0, WIDTH - hidden, HEIGHT, LEFT + sway + hidden, TOP, WIDTH - hidden, HEIGHT)
+  ctx.drawImage(art.scratch, LEFT, TOP)
   ctx.globalAlpha = 1
 }

@@ -3,8 +3,12 @@ import { VIEW_HEIGHT, VIEW_WIDTH } from './constants'
 import { hordeLeft } from './horde'
 import type { Bubble, Marker } from './hud'
 import { actionAnchor } from './interactions'
+import type { Point } from './level'
+import { guideKeys } from './soulGuide'
 import { encoreGoal, hasBackupDuck, maxHealth, UPGRADES, upgradeCost } from './state'
 import type { World } from './world'
+
+const ABOVE_SOUL = 10
 
 export function tickHudTimers(world: World, dt: number): void {
   const { hud, timers } = world
@@ -12,13 +16,12 @@ export function tickHudTimers(world: World, dt: number): void {
   if (timers.bubble > 0 && (timers.bubble -= dt) <= 0) hud.bubble.visible = false
   if (timers.bossBubble > 0) {
     timers.bossBubble -= dt
-    hud.bossBubble.visible = timers.bossBubble > 0 && timers.bossBubble < 3.6
+    hud.bossBubble.visible = timers.bossBubble > 0
   }
 }
 
 export function syncHud(world: World, view: View): void {
   const { hud, save, player } = world
-  hud.walked = world.tips.walk
   hud.dialogue.learned = world.tips.dialogue
   hud.cycle = save.cycle
   hud.speedrun = save.speedrun
@@ -33,7 +36,8 @@ export function syncHud(world: World, view: View): void {
   hud.duckReady = player.duckReady
   hud.canHeal = player.hotfixes > 0 && player.health > 0 && player.health < hud.maxHealth && player.healTime <= 0
   placeBubble(hud.bubble, player.x - view.x, player.y - 26 - view.y)
-  placeAction(hud.action, world, view)
+  placeMarker(hud.action, actionAnchor(world), view)
+  placeGuide(world, view)
   if (world.horde) hud.bossHealth = hordeLeft(world)
   const boss = world.enemies.find((enemy) => enemy.kind === 'boss')
   if (!boss) return
@@ -47,8 +51,13 @@ function placeBubble(bubble: Bubble, x: number, y: number): void {
   bubble.y = (y / VIEW_HEIGHT) * 100
 }
 
-function placeAction(marker: Marker, world: World, view: View): void {
-  const anchor = actionAnchor(world)
+function placeGuide({ hud, guide }: World, view: View): void {
+  const keys = guide ? guideKeys(guide) : []
+  placeMarker(hud.guide, guide && keys.length ? { x: guide.x, y: guide.y - ABOVE_SOUL } : null, view)
+  if (keys.length) hud.guide.keys = keys
+}
+
+function placeMarker(marker: Marker, anchor: Point | null, view: View): void {
   marker.visible = anchor !== null
   if (!anchor) return
   marker.x = ((anchor.x - view.x) / VIEW_WIDTH) * 100

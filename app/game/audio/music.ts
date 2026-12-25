@@ -1,3 +1,4 @@
+import { updateAmbience } from './ambience/ambience'
 import { BOSS_BARS, BOSS_STEP, playBossSong } from './bossSong'
 import { HYMN_BARS, HYMN_STEP, playHymnLeadIn, playHymnSong } from './hymnSong'
 import { INTRO_BARS, playOrganBar } from './organSong'
@@ -48,6 +49,7 @@ export function stopMusic(): void {
   window.clearInterval(music.timer)
   music.timer = 0
   cutMusic(false)
+  updateAmbience(false)
 }
 
 export function setMusicSection(section: MusicSection): void {
@@ -75,11 +77,16 @@ export function queueMusicSection(section: MusicSection): void {
   music.nextSection = section
 }
 
+export function queueHymn(): void {
+  if (music.section !== 'main') queueMusicSection('main')
+}
+
 export function setMusicPaused(paused: boolean): void {
   music.paused = paused
 }
 
 export function setMusicEnabled(enabled: boolean): void {
+  if (music.enabled && !enabled) cutMusic(true)
   music.enabled = enabled
 }
 
@@ -129,6 +136,7 @@ export function musicBeat(): number | null {
 function scheduleAhead(): void {
   const bus = getBus()
   if (!bus || !music.bus) return
+  updateAmbience(!music.enabled && !music.paused && !isMuted())
   const now = bus.context.currentTime
   if (!music.enabled || music.paused || isMuted()) {
     music.nextTime = now + 0.06

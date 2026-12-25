@@ -1,5 +1,5 @@
 import { ROWS, TILE, VIEW_WIDTH } from '../../constants'
-import { CAVE_MOUTH_COL, QUENCH, SHAFT_COL } from '../../level'
+import { CAVE_END_COL, QUENCH, SHAFT_COL } from '../../level'
 
 export type StageKind = 'melt' | 'smash' | 'tanks' | 'assembly' | 'march'
 
@@ -24,7 +24,6 @@ export interface Region {
   right: number
   top: number
   bottom: number
-  tunnel?: { from: number; top: number }
   molten: boolean
   portal: number
   terraces: Terrace[]
@@ -38,16 +37,14 @@ export interface Window {
 
 const FLOOR = (ROWS - 2) * TILE
 const CULL = 30
-const MOUTH_EDGE = 14
 
 export const CAVE: Region = {
   left: (SHAFT_COL + 2) * TILE,
-  right: CAVE_MOUTH_COL * TILE - MOUTH_EDGE,
+  right: CAVE_END_COL * TILE,
   top: 0,
   bottom: FLOOR,
-  tunnel: { from: 165 * TILE, top: 5 * TILE },
   molten: true,
-  portal: 2732,
+  portal: 2734,
   terraces: [
     { size: 'near', floor: 144, scale: 0.8, factor: 0.8, fog: 0.5 },
     { size: 'mid', floor: 120, scale: 0.62, factor: 0.62, fog: 0.56 },
@@ -55,11 +52,11 @@ export const CAVE: Region = {
     { size: 'tiny', floor: 87, scale: 0.3, factor: 0.32, fog: 0.74 },
   ],
   stages: [
-    { kind: 'melt', from: 1700, to: 2110 },
-    { kind: 'smash', from: 2110, to: 2300 },
-    { kind: 'tanks', from: 2300, to: 2480 },
-    { kind: 'assembly', from: 2480, to: 2590 },
-    { kind: 'march', from: 2590, to: 3200 },
+    { kind: 'melt', from: 1892, to: 2262 },
+    { kind: 'smash', from: 2262, to: 2412 },
+    { kind: 'tanks', from: 2412, to: 2532 },
+    { kind: 'assembly', from: 2532, to: 2622 },
+    { kind: 'march', from: 2622, to: 3392 },
   ],
 }
 
@@ -69,7 +66,7 @@ export const QUENCH_HALL: Region = {
   top: 2 * TILE,
   bottom: FLOOR,
   molten: false,
-  portal: 5284,
+  portal: QUENCH.left * TILE + 628,
   terraces: [
     { size: 'near', floor: 144, scale: 0.8, factor: 0.76, fog: 0.58 },
     { size: 'mid', floor: 118, scale: 0.62, factor: 0.55, fog: 0.66 },

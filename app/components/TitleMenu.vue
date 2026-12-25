@@ -2,20 +2,25 @@
 import { sounds } from '~/game/audio/sounds'
 import { initAudio } from '~/game/audio/synth'
 
-type Choice = 'start' | 'resume' | 'speedrun' | 'controls'
+type Choice = 'start' | 'resume' | 'next' | 'speedrun' | 'controls'
 
-const props = defineProps<{ best: number | null; canContinue: boolean }>()
-const emit = defineEmits<{ start: []; resume: []; speedrun: []; controls: [] }>()
+const props = defineProps<{ best: number | null; canContinue: boolean; nextCycle: number | null }>()
+const emit = defineEmits<{ start: []; resume: []; next: []; speedrun: []; controls: [] }>()
 
 const picked = ref<Choice | null>(null)
 const confirming = ref(false)
 const selected = computed<Choice>(() => picked.value ?? (props.canContinue ? 'resume' : 'start'))
-const items = computed(() => [
-  { id: 'start' as const, label: confirming.value ? 'Erase your save?' : 'New game', disabled: false },
-  { id: 'resume' as const, label: 'Continue', disabled: !props.canContinue },
-  { id: 'speedrun' as const, label: 'Speedrun', disabled: false },
-  { id: 'controls' as const, label: 'Controls', disabled: false },
-])
+const hasPlayed = computed(() => props.canContinue || props.nextCycle !== null || props.best !== null)
+const items = computed(() => {
+  const choices: { id: Choice; label: string; shown: boolean }[] = [
+    { id: 'start', label: 'New game', shown: true },
+    { id: 'resume', label: 'Continue', shown: props.canContinue },
+    { id: 'next', label: `Game+ ${props.nextCycle}`, shown: props.nextCycle !== null },
+    { id: 'speedrun', label: 'Speedrun', shown: hasPlayed.value },
+    { id: 'controls', label: 'Controls', shown: true },
+  ]
+  return choices.filter((item) => item.shown)
+})
 
 function select(id: Choice): void {
   if (id === selected.value) return
@@ -25,7 +30,7 @@ function select(id: Choice): void {
 }
 
 function move(step: number): void {
-  const choices = items.value.filter((item) => !item.disabled)
+  const choices = items.value
   const index = choices.findIndex((item) => item.id === selected.value)
   const next = choices[(index + step + choices.length) % choices.length]
   if (next) select(next.id)
@@ -37,6 +42,7 @@ function run(id: Choice): void {
   else if (id === 'speedrun') emit('speedrun')
   else if (id === 'controls') emit('controls')
   else if (props.canContinue && !confirming.value) confirming.value = true
+  else if (id === 'next') emit('next')
   else emit('start')
 }
 
@@ -66,13 +72,12 @@ defineExpose({ handleKey })
       :key="item.id"
       type="button"
       :class="{ selected: item.id === selected }"
-      :disabled="item.disabled"
       @mousedown.prevent
-      @pointerenter="!item.disabled && select(item.id)"
+      @pointerenter="select(item.id)"
       @focus="select(item.id)"
       @click="run(item.id)"
     >
-      {{ item.label }}
+      {{ confirming && item.id === selected ? 'Erase your save?' : item.label }}
       <small v-if="item.id === 'speedrun' && best !== null">Best {{ formatRunTime(best) }}</small>
     </button>
   </nav>
@@ -108,11 +113,6 @@ defineExpose({ handleKey })
   position: absolute;
   left: 0;
   animation: blink 1s steps(2, jump-none) infinite;
-}
-
-.overlay .choices button:disabled {
-  opacity: 0.35;
-  cursor: default;
 }
 
 small {

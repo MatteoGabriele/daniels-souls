@@ -3,12 +3,13 @@ import { drawBoss, drawBossGlow } from './boss'
 import { drawHeldSword, swordLean } from './sword'
 import { drawText, fillEllipse, fillRect, recolor, type Palette } from '../pixel'
 import type { SaveState, Stash } from '../state'
-import { drawDaniel, FLASH_COLORS, LOOK_COLORS, type ArmPose, type LegPose, type Look, type StrikePhase } from '../sprites'
+import { drawDaniel, FLASH_COLORS, LOOK_COLORS, soulPalette, type ArmPose, type LegPose, type Look, type StrikePhase } from '../sprites'
 import { attackProgress, PUNCH } from '../attacks'
 import { drawRawModel } from './rawModel'
 import { drawScraper, scraperEyeGlow } from './scraper'
 import { isOrchestrator, isRaw, isScraper, standsAtPost } from '../agentModels'
 import { BOOT_TIME } from '../agent'
+import { SOUL_GLOW_TIME } from '../soulGuide'
 import { SMOKE_TIME } from '../effects'
 import { agentEyeGlow, drawAgent, type AgentPose } from './agent'
 import { drawOrchestrator, orchestratorEyeGlow } from './orchestrator'
@@ -50,7 +51,7 @@ export function drawPlayer(ctx: Ctx, player: Player, clock: number, look: Look, 
   const raising = nitroTime !== null && nitroTime < RAISE_TIME && !player.attack && !walking
   const bob = raising && player.onGround ? -nitroLift(nitroTime) : walking && step ? -1 : 0
   const [arm, strike] = aiming ? (['jab', 'hit'] as const) : raising ? (['raise', 'hit'] as const) : armPose(player)
-  const palette = player.stunned > 0 ? FLASH_COLORS : nitroPalette(nitroTime) ?? LOOK_COLORS[look]
+  const palette = player.stunned > 0 ? FLASH_COLORS : nitroPalette(nitroTime) ?? glowPalette(player) ?? LOOK_COLORS[look]
   const healing = player.healTime > 0
   const lean = armed && !healing ? swordLean(player) * player.facing : 0
   drawDaniel(ctx, {
@@ -63,6 +64,10 @@ export function drawPlayer(ctx: Ctx, player: Player, clock: number, look: Look, 
 
 function nitroLift(time: number): number {
   return Math.round(2 * Math.sin(Math.min(1, time / RAISE_TIME) * Math.PI))
+}
+
+function glowPalette({ soulGlow }: Player): Palette | null {
+  return soulGlow > 0 ? soulPalette(soulGlow / SOUL_GLOW_TIME) : null
 }
 
 function nitroPalette(time: number | null): Palette | null {

@@ -22,6 +22,7 @@ const controls = ref<{ handleKey: (event: KeyboardEvent) => void } | null>(null)
 const { best, recordTime } = useBestTime()
 const newBest = ref(false)
 const canContinue = ref(false)
+const nextCycle = ref<number | null>(null)
 const canPause = computed(() => hud.mode === 'play' || hud.mode === 'pause')
 let resumeAfterControls = false
 const DEV_SKIP_KEYS: Record<string, number> = { Digit1: -1, Digit2: 1 }
@@ -30,6 +31,7 @@ const DEV_GIFT_KEYS: Record<string, DevGift> = { Digit3: 'cat', Digit4: 'sword' 
 onMounted(() => {
   if (canvas.value && fxCanvas.value) game.value = createGame(canvas.value, fxCanvas.value, hud)
   canContinue.value = game.value?.canContinue() ?? false
+  nextCycle.value = game.value?.nextCycle() ?? null
   window.addEventListener('keydown', onPageKeyDown)
   focusScreen()
 })
@@ -244,8 +246,10 @@ function onPointerDown(event: PointerEvent): void {
         ref="title"
         :best="best"
         :can-continue="canContinue"
+        :next-cycle="nextCycle"
         @start="showStory"
         @resume="resume"
+        @next="startRun('next')"
         @speedrun="startRun('speedrun')"
         @controls="openControls"
       />

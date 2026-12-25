@@ -1,6 +1,7 @@
 import { ROWS, TILE } from '../constants'
-import { ARCHIVE, ATTIC, CAVE_MOUTH_COL, DATA_CENTER_WALL_COL, floorY, HALL_WALL_COL, HQ_DOOR_COL, QUENCH, SERVER_WALL_COL, SERVICE } from '../level'
+import { ARCHIVE, ATTIC, BAY_TOP_ROW, CAVE_MOUTH_COL, DATA_CENTER_WALL_COL, floorY, HALL_WALL_COL, QUENCH, SERVER_WALL_COL, SERVICE } from '../level'
 import { fillRect } from '../pixel'
+import { drawCutWall } from './campus/entrance'
 import { CEILING_Y } from './headquarters'
 import { mouthEdge } from './underforge'
 
@@ -17,16 +18,17 @@ const CABLE_GAP = { top: 86, bottom: 93 }
 
 export function drawSections(ctx: Ctx): void {
   for (const room of [ARCHIVE, QUENCH, SERVICE, ATTIC]) drawRoomCut(ctx, (room.left + 1) * TILE, room.right * TILE)
-  for (const col of [HQ_DOOR_COL, SERVER_WALL_COL]) drawRoomWall(ctx, col, CEILING_Y)
-  drawRoomWall(ctx, DATA_CENTER_WALL_COL, DATA_CENTER_TOP)
+  drawCutWall(ctx)
+  drawRoomWall(ctx, SERVER_WALL_COL, CEILING_Y, FLOOR)
+  drawRoomWall(ctx, DATA_CENTER_WALL_COL, DATA_CENTER_TOP, BAY_TOP_ROW * TILE)
   drawWallCut(ctx, HALL_WALL_COL * TILE, CEILING_Y, 1)
   drawMouthCut(ctx)
 }
 
-function drawRoomWall(ctx: Ctx, col: number, top: number): void {
+function drawRoomWall(ctx: Ctx, col: number, top: number, bottom: number): void {
   const left = col * TILE
-  fillRect(ctx, CUT.ink, left, top, TILE, FLOOR - top)
-  for (const x of [left, left + TILE - 1]) fillRect(ctx, CUT.rim, x, top, 1, FLOOR - top)
+  fillRect(ctx, CUT.ink, left, top, TILE, bottom - top)
+  for (const x of [left, left + TILE - 1]) fillRect(ctx, CUT.rim, x, top, 1, bottom - top)
 }
 
 function drawWallCut(ctx: Ctx, x: number, top: number, side: 1 | -1): void {

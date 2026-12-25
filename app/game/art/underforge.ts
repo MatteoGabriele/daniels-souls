@@ -1,5 +1,6 @@
 import { ROWS, TILE, WORLD_HEIGHT } from '../constants'
 import { CAVE_MOUTH_COL, SHAFT_COL, UNDERGROUND_X } from '../level'
+import { drawTunnel, TUNNEL_FRAMES } from './tunnel'
 import { addGlow, fillRect, seededRandom } from '../pixel'
 
 type Ctx = CanvasRenderingContext2D
@@ -25,15 +26,13 @@ const HALL_ROOF = 2 * TILE
 const TUNNEL_ROOF = 5 * TILE
 const MOUTH_WALL = 14
 const FLARE = 16
-export const FORGE_TORCHES: Point[] = [{ x: 2104, y: 100 }, { x: 2696, y: 112 }, { x: 2776, y: 112 }]
+export const FORGE_TORCHES: Point[] = [{ x: 2296, y: 100 }, ...TUNNEL_FRAMES.map((x) => ({ x, y: 112 }))]
 
 const PILLARS: Pillar[] = [
   { x: SHAFT.right, half: 9, top: LOW_ROOF },
-  { x: 2104, half: 9, top: LOW_ROOF },
-  { x: 141 * TILE + 12, half: 28, top: HALL_ROOF },
-  { x: 164 * TILE + 8, half: 24, top: HALL_ROOF },
-  { x: 2696, half: 9, top: TUNNEL_ROOF },
-  { x: 2776, half: 9, top: TUNNEL_ROOF },
+  { x: 2296, half: 9, top: LOW_ROOF },
+  { x: 153 * TILE + 12, half: 28, top: HALL_ROOF },
+  { x: 176 * TILE + 8, half: 24, top: HALL_ROOF },
 ]
 
 export function drawUnderforge(ctx: Ctx): void {
@@ -41,6 +40,7 @@ export function drawUnderforge(ctx: Ctx): void {
   drawShaft(ctx)
   for (const [i, pillar] of PILLARS.entries()) drawPillar(ctx, pillar, 61 + i)
   drawMouth(ctx)
+  drawTunnel(ctx)
   drawChains(ctx)
   for (const torch of FORGE_TORCHES) drawTorchBracket(ctx, torch)
 }
@@ -80,7 +80,7 @@ function drawShaft(ctx: Ctx): void {
 }
 
 function drawChains(ctx: Ctx): void {
-  for (const [x, length, top] of [[2178, 10, LOW_ROOF], [2320, 24, HALL_ROOF], [2424, 30, HALL_ROOF], [2536, 18, HALL_ROOF], [2742, 12, TUNNEL_ROOF]] as const) {
+  for (const [x, length, top] of [[2370, 10, LOW_ROOF], [2512, 24, HALL_ROOF], [2616, 30, HALL_ROOF], [2728, 18, HALL_ROOF], [2934, 12, TUNNEL_ROOF]] as const) {
     for (let y = 0; y < length; y += 3) fillRect(ctx, y % 6 ? '#4a4044' : '#2e2629', x, top + y, 1, 2)
     fillRect(ctx, '#5a5054', x - 1, top + length, 3, 2)
   }

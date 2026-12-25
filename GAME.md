@@ -31,12 +31,12 @@ These rules apply to every change.
 
 - **One chapter.** The game is one level, "The Forge". There is no Chapter Two, but the ending is open.
 - **Tribute, not mockery.** The game is a tribute to all open source developers. Daniel is the hero. The jokes are about open source life and AI slop, never about him.
-- **No real company or tool.** The Forge stands for every code forge. The game never names GitHub or another forge, and never names a real AI detector.
+- **No real company or tool.** The Forge stands for every code forge. The game never names GitHub or another forge, and never names a real AI detector. The one exception is "NPM" on the ticker in the server hall.
 - **Dark but hopeful.** The look is dark like a soulslike and the tone is funny. It is never grim or sad.
 - **The player discovers the game.** Keep messages to a minimum. Only the messages in this file exist.
 - **Easy to read.** Characters, Souls and lights stand out against a dark level. A danger is clear from its shape alone.
-- **Fair.** Walking off a ledge never starts a chain of falls, signs stand in safe places, and healing works near enemies.
-- **Original.** All art, music, sound and text is original. All sound comes from the synth in code. There are no recorded sounds and no wind ambience.
+- **Fair.** Walking off a ledge never starts a chain of falls, tips lie in safe places, and healing works near enemies.
+- **Original.** All art, music, sound and text is original. All sound comes from the synth in code. There are no recorded sounds.
 - **Desktop only.** The game has no touch controls.
 
 ## Story and tone
@@ -56,10 +56,12 @@ Daniel's Souls: Adventures in the Open Source is a soulslike parody in a short s
 
 ### Title screen
 
-- It shows the logo, the subtitle "Adventures in the Open Source" and a menu: "New game", "Continue", "Speedrun" and "Controls".
+- It shows the logo, the subtitle "Adventures in the Open Source" and a menu: "New game", "Continue", "Game+ N", "Speedrun" and "Controls". A choice that is not available yet does not show. On a first visit, only "New game" and "Controls" show.
 - The up and down arrows, W and S or the mouse move the gold cursor. Enter, Space or a click chooses.
-- "Continue" is grey and disabled when there is no saved game. When there is one, the cursor starts on it.
-- "New game" with a saved game first changes to "Erase your save?". A second Enter or click starts the new game.
+- "Continue" only shows when there is a saved game. The cursor then starts on it.
+- "Game+ N" only shows after the player finishes the game once. It starts the next [Game+](#game).
+- "Speedrun" only shows after the player played once: there is a saved game, a finished game or a best time.
+- "New game" and "Game+ N" with a saved game first change to "Erase your save?". A second Enter or click starts the game.
 - "Speedrun" shows the best time centered below it in small text, if there is one.
 - "Controls" opens the [controls page](#controls). When it closes, the cursor is still on "Controls".
 - The background is its own calm, dimmed painting, not the live level. A dying red sun sits in the middle of a dark sea, between two pairs of snowy mountains. The sea has no glints. There are no buildings and nothing else. The middle is near-black, so the title stands out.
@@ -81,7 +83,9 @@ Daniel's Souls: Adventures in the Open Source is a soulslike parody in a short s
 
 - The browser keeps one game in its local storage. The game saves by itself, about once a second, from the first change on. There is no save button and no message.
 - "Continue" puts Daniel at his last lit terminal with full hearts and heals, without the entrance or the tomb. The agents are back, as after a rest. He keeps his Souls, his upgrades, his relics and all that he opened, broke or found.
+- A saved game from the time before the long plaza still works: its dropped sword and its lost Souls move along with the level.
 - A speedrun is never saved and never changes the saved game.
+- The game also keeps the finished game with the highest Game+ number, apart from the saved game. "Game+ N" on the title screen starts from it, also after a new game. A speedrun only counts here when there is no other finished game.
 - The game also remembers the tips that the player knows (see [Messages](#messages)). A new game does not clear them.
 - When the storage does not work, the game plays as normal and saves nothing. No error shows. A damaged value in the save falls back to its start value.
 
@@ -96,7 +100,7 @@ A short letterboxed cutscene. The HUD is hidden on the title screen, the story s
 
 - S skips the narration and goes straight to step 3. "Press S to skip" shows in the bottom bar until the door opens. No other key skips it.
 - The entrance has no grave, no tombstone and no ghost.
-- **The move hint.** After the entrance, a pulsing hint at the bottom shows "A D or ← → to move" and "Space to jump", with gold key caps. It goes away when Daniel first walks, and never shows again, also in a later visit.
+- **The guide.** In a first play, the first Soul teaches Daniel to walk and jump (see [The back yard](#the-back-yard)). There is no other hint on the screen.
 
 ### Respawn
 
@@ -191,7 +195,7 @@ The buttons are "Game+ N", "Speedrun" and "New game". The gold one is Game+. Aft
 
 ### Hearts and hotfixes
 
-- Daniel starts with five hearts and three heals. Relics add one of each, and one relic gives a second chance. The heals are the hotfixes. On screen they are always called "heals".
+- Daniel starts with five hearts and four heals. The fourth makes up for the heal that the first agent costs him. Relics add one of each, and one relic gives a second chance. The heals are the hotfixes. On screen they are always called "heals".
 - A heal is a green potion flask, the same in the HUD and the rest window. In his hand it is a small green bottle with a cork. It gives back two hearts.
 - A heal takes 0.9 seconds and must be safe to use near enemies:
   - Daniel can walk slowly while he drinks, at 30% of his run speed.
@@ -235,11 +239,17 @@ Nitro is the super move. Each Soul fills its meter. A death empties it.
 
 ### Terminals
 
-Terminals are the checkpoints. There are four: on the campus, at the end of the office, at the foot of the shaft, and on the mountain path before the data center.
+Terminals are the save stations, and they are the checkpoints. There are four: on the campus, at the end of the office, at the foot of the shaft, and on the mountain path before the data center.
 
-- They are never taller than Daniel. Outdoors a terminal is a laptop on a wooden picnic table, with a small stool. Indoors it is a monitor and a keyboard on a desk, a tower PC and an office chair.
-- **Saving needs no button.** A terminal starts dark. When Daniel walks up to it, he steps in and bangs it with his fist. Sparks fly, the lights flicker, and it boots with a flash, a green light streak and a spray of code glyphs ("</>", "{}", "+"). This takes about one second and saves the spot. No message or banner shows, and Daniel says nothing.
-- A lit terminal glows green, with lines of code and a blinking cursor. A code glyph floats up now and then.
+- **One sign.** Each one has the same small lit sign on top: a floppy disk and the word "SAVE". It tells the player what the machine is for, also from a distance. It pulses amber before Daniel uses it and green after. A pool of light falls on each machine.
+- **One machine for each place.** The machine under the sign belongs to its place, and each one has a small screen:
+  - The campus has an info totem with a map of the grounds.
+  - The office has a red vending machine with cans.
+  - The forge has an iron control console with a dial, a lever and copper pipes.
+  - The mountain path has a weather station with a solar panel and a wind vane.
+- A machine is at most about one and a half times Daniel's height, without its sign and its mast.
+- **Saving needs no button.** The screen of a terminal starts dark. When Daniel walks up to it, he steps in and bangs it with his fist. Sparks fly, the lights flicker, and it boots with a flash, a green light streak and a spray of code glyphs ("</>", "{}", "+"). This takes about one second and saves the spot. No message or banner shows, and Daniel says nothing.
+- The screen of a lit terminal glows green, with lines of code and a blinking cursor. A code glyph floats up now and then.
 - **The rest window.** E at a lit terminal opens it. It explains a rest in plain words, one line for each fact: hearts come back, heals refill, Souls buy upgrades, and every agent Daniel shut down comes back. It shows a heart and the green flask next to their words. With the Backup Duck, the line about heals also shows the duck and says that the second chance refills. Its choices are "rest" and "exit". "exit" or Esc resets nothing.
 - **The Reforge.** After a rest, the upgrade menu opens: Daniel feeds his Souls to the Forge.
   - It is a terminal window with green text on black and the command "$ reforge". It has the same fixed size as the rest window, so nothing moves or resizes.
@@ -257,15 +267,21 @@ Terminals are the checkpoints. There are four: on the campus, at the end of the 
 
 The level runs from left to right: the back yard, the campus, the agent office, the server hall, the underground forge, the mountain path, the data center arena and the main power room.
 
-- **One room, one screen.** The campus, the office, the server hall, the underground with the mountain path, and the data center are separate closed spaces. The camera never shows two of them together. The low vent, the service room, the archive, the quench hall, the attic and the rooftop are side rooms. A ladder, a door, a lift, a vent or a rope ladder and a short black screen connect them.
+- **One room, one screen.** The campus with the office, the server hall, the underground with the mountain path, and the data center are separate closed spaces. The camera never shows two of them together. Only the campus and the office share one space, because Daniel walks through the HQ entrance. He also walks into the data center, but there the smoke hides the change and the camera moves over to the room. The low vent, the service room, the archive, the quench hall, the attic and the rooftop are side rooms. A ladder, a door, a lift, a vent or a rope ladder and a short black screen connect them.
 - **Real structures.** Everything that stands in the world must be possible to build.
   - A door is always in a wall, a tower, a hut or solid rock that has room for what is behind it. It never stands free in front of an open view.
   - Stairs and shafts go the way the door leads: up to a higher room, down to a lower one. A lift that goes up has a shaft that reaches the ceiling.
-  - **The main doors.** Sliding double doors lead from the campus to the office, from the office to the server hall, and from the mountain path to the data center. They work in both directions, with E.
-    - A door is 24×26 pixels, about 1.3 times Daniel's height. It has a frame, a small lamp and a wall on both sides that is wide enough for its panels. The HQ entrance is glass, the others are steel.
+  - **The main doors.** Sliding double doors lead from the office to the server hall. They work in both directions, with E.
+    - A door is 24×26 pixels, about 1.3 times Daniel's height. It has a frame, a small lamp and a wall on both sides that is wide enough for its panels. They are steel.
     - The panels slide open and the lamp turns green. Daniel walks to the middle and steps into the dark, the screen goes black for a moment, and he stands in front of the door on the other side while it shuts.
     - Up to three agents who chase Daniel near the door come through it one by one, about a second and a half after him. A Scraper stays behind.
-    - Each space ends in a solid wall. On the campus it is a side wing of the HQ, and on the mountain path it is the cliff that holds the data center.
+    - Each space ends in a solid wall. On the mountain path it is the cliff that holds the data center.
+  - **The HQ entrance.** Daniel walks from the campus into the office. There is no key to press and no black screen, and the camera follows him.
+    - The front wall of the HQ is cut open: a black wall with a thin light rim, and a doorway with a steel frame under it. Left of the cut is outside, right of it is inside.
+    - Outside there is a canopy with an "ENTRANCE" sign and warm lamps, a planter, a badge reader and a doormat. The canopy is also a platform.
+    - Inside there is a small lobby: a wall of dark wood, a warm lamp, a red mat, a plant and an "EXIT" sign at the door. "OUR TEAM" hangs over three portraits of the same agent.
+    - The glass door swings open by itself for Daniel and for agents, away from the person who comes. Its lamp turns green. It shuts behind them. It never blocks anybody.
+    - Agents can chase Daniel through it in both directions.
   - **The edges.** The light and the colors never fade from one space into the next.
     - The office, the server hall and the data center end in a black wall with a thin light rim.
     - A side room has a black cut edge with a thin light rim along its walls and ceiling.
@@ -275,13 +291,28 @@ The level runs from left to right: the back yard, the campus, the agent office, 
 - **The cable.** A thick black cable leads the player from the server racks to the trapdoor, down the shaft, along the cave wall, over wooden poles on the mountain path and into the data center. Small green pulses run along it toward the data center.
 - **Light.** Outside is much darker than the HQ. The underground forge is the darkest: only the lava, the hearth, the torches, the lamps on the catwalks and the production line light it. Light never burns the walls to white, and glows stay soft.
 
-### Signs
+### Small details
 
-- There are three signs, for the basic moves only: walk and jump, punch, and dash.
-- Each sign is at least 6 tiles from any agent on the same floor. An agent wakes at about 5 tiles.
-- Outdoors a sign is a wooden post. In the office it is a black metal info stand with a small, lit blue screen.
-- At the foot of each sign, a message glows on the ground like the player messages in Demon's Souls: orange scrawl with a slow pulse and a few embers. It gets brighter while Daniel stands on it. A narrow box shows one short line that says what to do.
-- A tip hides while an awake enemy is near Daniel.
+Each place has a few small things that make it feel used. They are scenery: quiet, dim and never in the way. None of them points to a secret.
+
+- **The back yard:** a power meter, a drainpipe, mushrooms at the graves and moths around the bulb.
+- **The campus:** moths at the street lamps, steam from the coffee and a charger that counts up.
+- **The office:** a security camera that follows Daniel, a wall clock, a warm mug on the front desk, sticky notes, a fire extinguisher, bins with paper that missed, and a robot vacuum that leaves its dock and comes back.
+- **The server hall:** a slim LED ticker over the door with a fixed red 0 and the running text "DAYS WITHOUT NPM SUPPLY CHAIN ATTACK", a leaking pipe with a puddle, a coil of blue cable and a toolbox.
+- **The underground forge:** pressure gauges with nervous needles, a coal cart on a short rail and sleeping bats in the last tunnel.
+- **The quench hall:** drips from the pipe that make rings in puddles, and a gauge.
+- **The mountain path:** cairns, dry grass in the wind, a heat sign before the lava and a crow on a cable pole that flies off when Daniel comes near.
+- **The main power room:** three meters that drop to zero when Daniel pulls the plug, breakers, a "9000 V" warning and a mop bucket.
+- **The service room:** a calendar, a work coat on a hook and a radio with a moving level meter.
+- **The archive:** hanging aisle signs, "LEGACY" and "TMP", stacks of floppy disks and a spider on a thread.
+
+### Ground messages
+
+- Two tips teach the moves for a fight: punch, after the first save terminal, and dash, in the office. The first Soul teaches walk and jump. There are no signposts or boards.
+- Each tip is a small message on the ground: one line of glowing blue scrawl, 16 pixels wide, with a soft glow, a slow pulse and tiny wisps of blue smoke that rise from it. The scrawl itself is not readable. It gets brighter just before Daniel reaches it, and a narrow box shows one short line that says what to do. No key is necessary. The line stays for a moment after he walks past.
+- Each message is at least 6 tiles from any agent on the same floor. An agent wakes at about 5 tiles.
+- The messages are always there, in each game.
+- A tip hides while an awake enemy is near Daniel, and in a dialogue.
 
 ### The sky and the mountains
 
@@ -293,18 +324,31 @@ The level runs from left to right: the back yard, the campus, the agent office, 
 - The dark yard behind the HQ: the back wall of an annex with the back door, a bare bulb and a lit window. It has crates of empty energy drink cans, a tower of pizza boxes that hides a relic, a blue recycling bin, hack week bunting, two cypresses and an iron fence.
 - An old cemetery corner with crooked headstones and a cross is the graveyard of abandoned side projects.
 - A concrete wall with a lit arched gate leads onto the campus.
-- **The first Soul** hovers a few steps past the first sign, before any agent. It starts Daniel's dialogue. It is not a hidden cache, and it never comes back.
+- A crow sits on the cross. It caws and flies off into the sky when Daniel comes near. It comes back after a death or a rest.
+- **The first Soul** is a guide in a first play. It has no face and it never talks. A blue key cap floats over it.
+  1. It hovers a few steps in front of Daniel, with "D" and "→". When he comes near, it floats ahead and waits again.
+  2. It rises over his head, with "Space". He jumps up to it.
+  3. It flies into his chest by itself. He glows blue, two rings spread, embers rise, and he has his first Soul. Then his dialogue starts.
+  - The guide never blocks the way. When Daniel walks past it, it follows him and flies into him.
+  - It only shows when the browser has no saved and no finished game at the start. In a new game over a save, the first Soul hovers in the yard without key caps, and Daniel walks into it. Game+ and a speedrun do not have it.
+  - It is not a hidden cache, and it never comes back.
 
 ### The campus
 
-- A modern office block with light concrete walls, a flat roof with planters and long bands of dark glass. Some windows glow with screens. The floor is grey pavers. Three tall street lamps throw warm pools of light.
+- The grounds of a Silicon Valley tech company at dusk: open sky first, then the HQ. The floor is grey pavers. Four tall street lamps throw warm pools of light.
+- **The far campus.** It scrolls slower than the front. A long, low, curved glass building with two rows of warm windows stands between redwoods. A road runs in front of it. Now and then, staff ride past on yellow e-scooters, in both directions, between the annex and the HQ. The campus has no cars.
+- **The HQ.** Three floors of glass between white concrete slabs, with fins of warm wood. The windows are real openings: behind them are rooms with desks, screens and dark figures who walk past, and they scroll a little slower than the front.
+  - The ground floor is a tall, warm lobby with wood, hanging lamps, a sofa, a tree, a front desk and stairs.
+  - The top floor is set back, with a terrace, a railing and a parasol. Solar panels, a cooling unit and a mast with a red lamp stand on the roof.
+- **The plaza.** A long walk from the save terminal to the HQ, so the player has time to learn the punch before the first agent. Five palms with a string of warm bulbs between them and the HQ, and a green "MERGE LANE" street sign.
 - **The Forge sign.** "THE FORGE" glows in molten orange on a near-black board. Its "G" cools to dark red now and then, and small embers drift up.
-- Props: a rack of e-scooters, a "HACK WEEK" banner on two poles, bean bags, a whiteboard with a system diagram, and a ping-pong table. The ground in front of the entrance is flat.
-- Jumps: a stack of two slab platforms with a hidden cache on top.
+- **The sculpture.** A steel Git branch on a stone plinth: grey commits in a line, and two green ones on a branch that merges back.
+- Props: a parked yellow e-scooter near the gate, two benches, one with a forgotten lunch, two planters, a "HACK WEEK" banner on two poles, bean bags, a whiteboard with a system diagram, a ping-pong table and two recycling bins. The ground in front of the entrance is flat.
+- Jumps: the roof of a small "COFFEE" kiosk, then the solar roof of a "SCOOTERS" dock with two yellow e-scooters and a charger. The hidden cache is on top of the roof.
 
 ### The agent office
 
-- **The cutaway.** A glass sliding door under the high canopy leads into the HQ (see [Level](#level)). Inside, the front wall is gone, so the player sees the room.
+- **The cutaway.** Daniel walks in through the HQ entrance (see [Level](#level)). Inside, the front wall is gone, so the player sees the room.
 - **The room.** A long, deep open-plan office, near black, sinister and calm. The far wall has tall night windows with a dark skyline, a few red aircraft lights, half-down blinds and one cracked pane. The far wall and each row of desks scroll slower the farther back they are. Concrete pillars stand in front.
 - **The front row.** Agents in suits sit at white desks on Daniel's floor, side-on in profile, and code like crazy. Hands type fast, keys spark, each screen glows in one cold blue and green glyphs pop up. They are scenery and never fight.
 - **The back rows.** Four more rows go back to the far wall. Each row is smaller, darker and hazier than the one in front. They are busy but calm, never a disco: every screen has the same dim blue and every agent the same dark tie. Now and then a pull request pops up, a screen turns red or an agent carries a stack of pull requests along an aisle. The back rows have no key sparks.
@@ -382,7 +426,7 @@ A secret way goes from the office to the roof of the HQ. **It is closed.** It ha
   2. **Moulds.** Workers smash glowing moulds in the shape of agents with sledgehammers. Sparks fly.
   3. **Water.** Unfinished agents float in tall glass tanks, with bubbles. Workers check them.
   4. **Assembly.** Robot arms weld them and give them a suit, a tie and green eyes.
-  5. **The march.** Finished agents step out of a metal booth in lines, all in step. Each terrace ends at a rock wall with a lit tunnel, and they walk into its dark. They never appear or vanish in the open.
+  5. **The march.** Finished agents step out of a metal booth in lines, all in step. Each terrace ends at a rock wall with a lit tunnel, and they walk into its dark. All of this ends before the thick rock at the end of the great hall. No agent marches near the way out. They never appear or vanish in the open.
 - **The gate.** Far in the back, a causeway climbs to a black gate with one cold light. A line of tiny agents walks in and never comes out. Nobody says where it leads.
 - The colour goes with the line: red and orange at the lava, teal at the tanks, cold blue at the march.
 - The workers and agents in the back are scenery. They never fight, and they are dimmer than anything that does.
@@ -395,7 +439,7 @@ A secret way goes from the office to the roof of the HQ. **It is closed.** It ha
 - **The lava lake.** The floor of the hall: a short stretch, a small island with one hidden Soul, and a long stretch. Three slabs of cooled rock drift left and right and bob.
   - At its best moment, a plain jump crosses each gap.
   - A slab dips under Daniel, then slowly sinks while its cracks glow hotter. After about three seconds he falls in. When he leaves it or hops, it floats back up.
-- **The way out.** A low tunnel with wall torches leads to stone steps and the cave mouth.
+- **The way out.** After the thick rock, a low, closed tunnel with timber frames and three torches leads to stone steps and the cave mouth. The factory does not show through its walls. The rock goes from warm brown to cold violet toward the open sky.
 
 ### The quench hall
 
@@ -414,9 +458,19 @@ A secret way goes from the office to the roof of the HQ. **It is closed.** It ha
 
 ### The data center
 
-- **The front.** A tall concrete face in the cliff, with air slats, a "DATA CENTER" sign and a steel door. A terminal stands in front of it.
-- **The fog.** Past the door, a bank of real fog fills the hall from the floor to the ceiling, in front of the arena. It pours from a cooling pipe under the ceiling, drifts slowly in two layers and creeps along the floor. In the middle it almost hides Daniel. It hides what waits behind it, but nothing stops him from walking in. It thins out and is gone when the horde falls.
-- **The arena.** A cutaway building with a "DATA CENTER" fascia, dark wall panels, cool white light strips, a yellow cable tray and a raised floor of grey tiles. Black racks stand along the back wall in groups of three, with green, blue and amber LEDs. A big screen says "AGENTS ONLINE" over a count that never stops.
+- **The front.** A tall concrete face in the cliff, with air slats, a "DATA CENTER" sign and a wide open bay under it. There is no door.
+- **The approach.** A quiet stretch of open ground, almost a screen wide, lies between the last terminal and the smoke. It has a cable spool, a wire fence and three low lamps, and no enemies.
+- **The smoke.** Thick smoke fills the bay and the start of the room, and a little of it spills out along the ground. It pours from a cooling pipe under the ceiling and drifts slowly in two layers. It almost hides Daniel and hides what waits behind it.
+  - Daniel walks through it. There is no key to press and no black screen.
+  - It clears in about two seconds when he is in the room. It is back when he dies.
+- **The arena.** A cutaway building with a "DATA CENTER" fascia, cool white light strips, a yellow cable tray and a raised floor of grey tiles. The back wall is glass between steel columns. A big screen says "AGENTS ONLINE" over a count that never stops.
+- **The machine hall.** A deep hall behind the glass, with real depth. It is darker than the arena, so that the fight stays easy to read.
+  - Two rows of black racks with green, blue and amber LEDs, a far wall of small lights and slow, huge fans.
+  - Glass pods hang from a rail and move from left to right. They come in empty, with falling green code. A scanner prints an agent into each one, and the full pods leave through the wall.
+  - A tall core of cyan light has rings that rise and a small spark now and then.
+  - Technicians walk past, push a cart and check the racks. They never look at the fight.
+  - In the fight, the core turns red and faster, and red alarm lights turn on the racks.
+  - When Daniel pulls the plug, the racks go dark from right to left, then the core and the pods stop.
 - **The main power room.** Past the arena: a "MAIN POWER" panel, a hazard strip, a "DO NOT UNPLUG" sign and the main socket above it. The socket glows a soft red.
 
 ## Enemies
@@ -478,7 +532,7 @@ The first Autocompleter looks like a college student: messy brown hair, a purple
 1. When Daniel reaches it or passes it, also with a jump or a dash, the game takes control. He always walks back to the same spot left of the student.
 2. They talk (see [Dialogue scripts](#dialogue-scripts)).
 3. Daniel holds out a small handheld scanner with his front arm. A green beam and a scan line sweep over the student, and a readout counts up from "SCAN 0%". The student glitches a little.
-4. At 1.6 seconds the readout blinks "AI 99%" in red, an alarm beeps, the beam turns red and the student glitches hard.
+4. At 1.6 seconds the readout blinks "AI 99%" in red, an alarm beeps, the beam turns red and the student glitches hard. The hymn starts on the next bar line (see [Songs](#songs)).
 5. At 2.4 seconds it materializes into the Autocompleter, already awake.
 6. It punches Daniel at once. The player cannot avoid this hit: it is a part of the scene and costs one heart. Daniel flies back, then the player gets the control back and the fight starts.
 7. When this agent is shut down, the heal prompt comes (see [The first heal](#the-first-heal)).
@@ -499,7 +553,8 @@ It happens once. After that, the first agent waits as a normal column of code.
 
 A huge coral starburst, more than twice Daniel's height: twelve tapered rays of uneven length around a solid centre, with a dark outline. It recalls an AI logo but is an original drawing. In its core glows a gold orb: the soul of open source.
 
-- It arrives when Daniel comes out of the fog. The fog behind him holds him in, a steel gate closes on the other side, and it says "You're absolutely right."
+- It arrives when Daniel is through the smoke. A steel gate closes on each side, and the smoke clears. It lands with a hard shake but without shockwaves.
+- It speaks first: "I am absolutely right — Daniel". It stays in its place until the line is over, about three and a half seconds, and then it fights. From the drop to the end of the line, Daniel stands still, the keys do nothing and nobody can hurt anybody. In a speedrun it does not wait and Daniel stays free.
 - It turns slowly and drifts toward Daniel. Before each attack it stops, its rays draw in and shudder, the tips and a slit in the core go red, and it beeps over a low groan.
 - **Leap slam.** It leaps at Daniel, spinning. Each landing is a catastrophe: a big crater, a lot of rubble, a hard shake, falling rocks and a deep rumble. Two big shockwaves run along the floor.
 - **Pull request volley.** It throws three pull requests in an arc, five below half health. A pull request is a small white page with green and red diff lines and a purple corner. It spins and tears into bits. A dash goes through it and the sword cuts it. Only the boss throws pull requests.
@@ -510,7 +565,7 @@ A huge coral starburst, more than twice Daniel's height: twelve tapered rays of 
 
 ### The Edge
 
-The soul of open source pours out of the dead boss and forges a great sword. The fog and the gate stay closed.
+The soul of open source pours out of the dead boss and forges a great sword. The gates stay closed.
 
 - It shoots up, spins, drifts toward the middle of the arena and plants itself blade-down. It has a glow, a light pillar, sparkles and a white arrow that bounces over it.
 - Daniel takes it when he walks into it. Nitro goes off around him, he raises the sword and his stripes turn Nuxt green.
@@ -536,14 +591,14 @@ If Patak is with Daniel when he takes The Edge, a scene of about seven seconds p
 
 ### Hacktoberfest of the Bots
 
-A swarm of agents comes out of the fog and in over the gate, already awake. It starts about one second after the sword.
+The smoke rolls back in, thinner, at the entrance. A swarm of agents comes out of it and in over the other gate, already awake. It starts about one second after the sword.
 
 - Three waves of 9, 12 and 16 agents, with at most 5, 6 and 7 on the floor at the same time. A new agent comes every half second or less, and the next wave less than a second after the last one falls.
 - It mixes Autocompleters, Refactor Agents and PR Spammers. They have four health, chase and lunge faster, and never give up.
 - An agent never comes in on a side when Daniel stands near it.
 - The boss bar shows the name and how many are left.
 - If Daniel dies, the horde starts again from wave 1 when he comes back into the arena.
-- When the last one falls, Daniel raises the sword, the gate opens and the fog clears.
+- When the last one falls, Daniel raises the sword, the gates open and the smoke clears for good.
 
 ## Routes, secrets and relics
 
@@ -592,7 +647,7 @@ The game prompts each new player to heal, but never stops the player.
 
 ## Game+
 
-After the ending, "Game+ 1" on the end screen starts the game again with harder enemies. Each ending opens the next number, without a limit.
+After the ending, "Game+ 1" on the end screen or the title screen starts the game again with harder enemies. Each ending opens the next number, without a limit.
 
 - **What Daniel keeps.** The Edge, E-Daniel, Patak or the battle cat, his upgrades, his relics and his Souls. The terminals, the hidden Souls, the trapdoor, the things he broke and the stats start again. The game saves (see [The saved game](#the-saved-game)).
 - **The entrance.** Patak waits in the yard. The narration says: "A new pull request opened. Then nine thousand more. Daniel picks up The Edge. Again."
@@ -672,8 +727,8 @@ These are the only messages in the play:
 
 | Message | When |
 | --- | --- |
-| The move hint | after the entrance, until Daniel first walks |
-| The three sign tips | near each sign, until Daniel lights his first terminal |
+| The blue key caps over the first Soul | in a first play, until it flies into Daniel |
+| The two ground messages | while Daniel is at one and for a moment after, in each game |
 | The "Press E" key cap | near each spot where E works |
 | "Press Enter to continue" | under the dialogue box, until the first Enter |
 | "Hurt? Press Q to heal." | after the first agent is shut down it stays until the first heal; before that, after each hit but the scripted one |
@@ -682,7 +737,7 @@ These are the only messages in the play:
 | "Your Souls wait where you fell." | once, after the first death that drops Souls |
 | "N Souls recovered." / "N Souls lost forever." | after a recovery or a second death |
 
-- **Known tips stay away.** The move hint, the sign tips, "Press Enter to continue", the heal tip and "Your Souls wait where you fell." teach once. The browser remembers them, so they do not come back in a new game or a later visit.
+- **Known tips stay away.** "Press Enter to continue", the heal tip and "Your Souls wait where you fell." teach once. The browser remembers them, so they do not come back in a new game or a later visit.
 - **Toasts** look like the notices in Dark Souls: a small band at the bottom center, only as wide as its text, with a dark fill and thin gold lines that fade out at the ends. It moves up above the boss bar. A long toast stays longer.
 - **The "Press E" key cap** is small and floats over the spot. It stays inside the clear part of the screen. It hides in dialogues, climbs and cinematics.
 - **Speech bubbles** are only for the boss line. They are 8-bit pixel art: a cream box with a 1-pixel ink border, notched corners, a stepped tail and a hard drop shadow. The boss line shows for about three and a half seconds.
@@ -699,10 +754,11 @@ These are the only messages in the play:
 
 **The first Soul** (Daniel):
 
-1. "A Soul! It belongs to an open source dev."
-2. "A maintainer, burned out by bot PRs."
-3. "The agents took them all."
-4. "I'll save as many as I can."
+1. "Oh, a Soul. It belongs to an open source dev."
+2. "A bit lost, by the look of it."
+3. "Come along. I'll get you home."
+
+These lines are light. They and the punch tip never mention agents, because the disguised student is a surprise.
 
 **The disguised agent:**
 
@@ -711,7 +767,7 @@ These are the only messages in the play:
 3. Student: "Yes, did you see my PR?"
 4. Daniel: "The 4,000-line one?"
 5. Student: "Yeah, haha. Small refactor."
-6. Daniel: "It deletes the tests."
+6. Daniel: "It deletes all the tests."
 7. Student: "Great catch — Daniel. Thank you for the nudge."
 8. Daniel: "...Hold on."
 
@@ -730,24 +786,51 @@ Daniel says nothing else. He has no catchphrases for pickups, terminals, Nitro, 
 - The music is pleasant, never shrill. No melody note is above A4, and the sparkle arpeggio never goes above E5. Keep the notes low: do not muffle them with a filter.
 - The music volume is 0.4, so it never overwhelms the game.
 - **Two songs never play at the same time.** A change of section fades the old notes out in a quarter of a second.
+- **Music or ambience, never both.** While the music is on, there is no ambience. When the player turns the music off, the ambience takes its place (see [Ambience](#ambience)).
 - The music ducks only when Daniel recovers his Souls and in the transformation scene. It never ducks for a terminal or Nitro.
 
 ### Songs
 
 | Song | Where | Tempo | Chords |
 | --- | --- | --- | --- |
-| Organ intro | story screen, back yard, Reforge, after the horde, the end | 102 BPM | Em C G D Am Em B E |
-| The hymn | from the first terminal on, and in the horde | 132 BPM | Em F Em D C F B B, Am Em Am Em C D F B7 |
+| Organ intro | story screen, back yard, the way to the disguised student, Reforge, after the horde, the end | 102 BPM | Em C G D Am Em B E |
+| The hymn | from the reveal of the disguised student on, and in the horde | 132 BPM | Em F Em D C F B B, Am Em Am Em C D F B7 |
 | Boss music | the boss fight | 148 BPM | Em F Em F C B Am B7 |
 
 - **The organ intro.** An original church organ chorale, dark but hopeful. The last bar turns to E major. It has a pedal bass, a soft arpeggio, a tenor melody through a hall echo, and a bell on bars 1 and 5.
 - **The hymn.** "Hacktoberfest of the Bots", an original choral battle hymn in the style of a Demon's Souls boss fight: dark, driving and easy to remember.
   - Low strings play sixteenths in a 3+3+2 grouping. Brass stabs in the first half become long chords in the second. A choir chants on every half bar over a low bowed bass.
   - One horn melody, the same on every loop. Timpani on beats 1 and 3, a roll into each half, and a bell and a crash on bars 1 and 9. It plays through a long hall echo.
-  - From the organ, it never cuts in. It starts on the next bar line, with a timpani roll and a cymbal swell under the last organ bar. This happens at the first terminal and after each rest.
+  - From the organ, it never cuts in. It starts on the next bar line, with a timpani roll and a cymbal swell under the last organ bar. This happens at the reveal of the disguised student and after each later rest. Before the reveal, a terminal or a rest keeps the organ. After the horde, a rest also keeps the organ.
+  - In Game+ and a speedrun there is no disguised student, so the first terminal starts it.
   - In the horde it starts again from the first bar.
 - **The boss music.** An original piece with galloping low strings, a timpani on every beat, brass stabs, a choir and a low, menacing horn with a cello an octave under it. It cuts in when the boss arrives. The hymn comes back when the boss falls or Daniel dies.
 - **Nitro layers.** The meter makes the music richer: a sparkle arpeggio at 25%, a soft choir at 50%, a low cello under the hymn at 75% and a soft timpani heartbeat at 100%. They go away when the meter empties.
+
+### Ambience
+
+"Only the machines": the sound of the game when the music button is off. It has the empty, lonely feel of a Demon's Souls level, in Silicon Valley: air, power and empty rooms, with no tune and no ghosts.
+
+- It plays everywhere that the music would play, also on the story screen and in the boss fight. A press on the music button changes from one to the other with a short fade.
+- It stops with the pause and with the sound button (M).
+- Each place has its own quiet bed of air or hum, a few far sounds at random moments and its own echo. A change of place fades from one to the next.
+- **The keyboards.** In the office, the number of keyboards always matches the number of agents at desks on the screen. Each one sounds from the side where its agent sits, and is softer the farther back the row is.
+- **Echo and footsteps.** Only with the ambience, all sound effects echo in the size of the room, and Daniel's steps are heard. They sound different on stone, carpet, metal and rock.
+
+| Place | Sounds |
+| --- | --- |
+| Back yard | night air, a power hum, a drip, a far train horn |
+| Campus | night air, lawn sprinklers, a crow, a train horn down the valley |
+| Office | air conditioning, a light that buzzes and stutters, the water cooler, and one keyboard for each agent at a desk on the screen |
+| Server hall | fans, a rack that spins up, old disks, a dying battery that chirps |
+| Low vent | thin air, a hammer very far away |
+| Service room | a power hum, a drip, a light that stutters |
+| Archive | a power hum, old disks, a light that stutters |
+| Underground forge | a low rumble, lava, a deep hammer, steam, drips |
+| Quench hall | drips, water, steam |
+| Mountain path | wind, a crow, lava, a hammer behind the rock |
+| Data center | large fans, disks, a dying battery that chirps |
+| Attic and rooftop | wind and a crow, and on the roof cooling fans and a train horn |
 
 ### Sound rules
 
@@ -762,7 +845,7 @@ Daniel says nothing else. He has no catchphrases for pickups, terminals, Nitro, 
 - **The recovery** is a low boom under an organ chord, a climbing arpeggio, and a bell when the Souls hit Daniel.
 - **Secrets.** A relic plays a soft organ chord and a low bell, and both ducks squeak first. The second chance plays the same sounds. Boxes tumble, thrown junk thuds, water splashes, tape rips, the vent booms softly under his hands and knees, glass shatters and an iron door creaks and clanks.
 - **The new enemies.** A Scraper hums when it wakes and buzzes down in a dive. A meltdown hisses up, then booms.
-- **The place.** A quiet anvil clink that gets louder near the smiths, a sizzle in the lava, a stone thud on a slab, a click on each ladder rung, a creak and a clank for the trapdoor, and a strain on each tug at the plug. The eruption boom stays low in the mix.
+- **The place.** A quiet anvil clink that gets louder near the smiths, a sizzle in the lava, a stone thud on a slab, a click on each ladder rung, a creak and a clank for the trapdoor, and a strain on each tug at the plug. The eruption boom stays low in the mix. The glass door at the HQ entrance sighs softly for Daniel, and a crow gives two rough caws and a flap.
 
 ## Camera and look
 

@@ -1,4 +1,4 @@
-import { queueMusicSection } from './audio/music'
+import { queueHymn } from './audio/music'
 import { sounds } from './audio/sounds'
 import { SWORD } from './attacks'
 import { terminals } from './level'
@@ -77,7 +77,7 @@ function hit(world: World, fx: TerminalFx): void {
   const box = terminals[fx.index]
   if (!box) return
   sounds.terminalHit()
-  if (world.save.litTerminals.length === 0) queueMusicSection('main')
+  if (world.save.litTerminals.length === 0 && world.save.unmaskedAgent) queueHymn()
   world.shake = 2
   for (let i = 0; i < 14; i++) {
     const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.4
@@ -93,6 +93,5 @@ function turnOn(world: World, fx: TerminalFx): void {
   const save = world.save
   save.litTerminals.push(fx.index)
   save.checkpoint = fx.index
-  world.tips.signs = true
   sounds.terminalOn()
 }

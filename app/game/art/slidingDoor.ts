@@ -6,21 +6,12 @@ import type { World } from '../world'
 
 type Ctx = CanvasRenderingContext2D
 
-interface Leaf {
-  body: string
-  pane: string
-  shine: string
-  edge: string
-}
-
 const FLOOR = (ROWS - 2) * TILE
 const DOOR = { half: 12, height: 26 }
 const WALL_HALF = 24
 const FRAME = { body: '#7a8090', light: '#a8b0c2', dark: '#2a2e38' }
-const LEAVES: Record<'glass' | 'steel', Leaf> = {
-  glass: { body: '#1c3448', pane: '#24506a', shine: '#5aa0bc', edge: '#7a8a9c' },
-  steel: { body: '#3a404e', pane: '#1c3a4c', shine: '#5a6274', edge: '#20242e' },
-}
+const LEAF = { body: '#3a404e', pane: '#1c3a4c', shine: '#5a6274', edge: '#20242e' }
+const PANE_HEIGHT = 7
 
 export function drawDoorWall(ctx: Ctx, x: number, top: number): void {
   const left = x - WALL_HALF
@@ -54,24 +45,22 @@ function drawLeaves(ctx: Ctx, door: Doorway, opening: number): void {
   const { x, y } = door
   const top = y - DOOR.height
   const width = Math.round(DOOR.half * (1 - opening))
-  const colors = LEAVES[door.kind === 'glass' ? 'glass' : 'steel']
   if (width > 0) {
-    drawLeaf(ctx, colors, x - DOOR.half, top, width, 1)
-    drawLeaf(ctx, colors, x + DOOR.half, top, width, -1)
+    drawLeaf(ctx, x - DOOR.half, top, width, 1)
+    drawLeaf(ctx, x + DOOR.half, top, width, -1)
   }
   const lamp = opening > 0 ? '#3aff8a' : '#ffd890'
   fillRect(ctx, lamp, x - 2, top - 2, 4, 1)
   addGlow(ctx, opening > 0 ? 'rgba(60,255,140,.35)' : 'rgba(255,216,144,.3)', x, top + 1, 14, 0.7)
 }
 
-function drawLeaf(ctx: Ctx, colors: Leaf, outer: number, top: number, width: number, side: 1 | -1): void {
+function drawLeaf(ctx: Ctx, outer: number, top: number, width: number, side: 1 | -1): void {
   const at = (from: number, size: number) => (side === 1 ? outer + from : outer - from - size)
-  fillRect(ctx, colors.body, at(0, width), top, width, DOOR.height)
-  fillRect(ctx, colors.edge, at(width - 1, 1), top, 1, DOOR.height)
+  fillRect(ctx, LEAF.body, at(0, width), top, width, DOOR.height)
+  fillRect(ctx, LEAF.edge, at(width - 1, 1), top, 1, DOOR.height)
   if (width < 8) return
-  const paneHeight = colors === LEAVES.glass ? DOOR.height - 7 : 7
-  fillRect(ctx, colors.pane, at(width - 9, 6), top + 4, 6, paneHeight)
-  fillRect(ctx, colors.shine, at(width - 9, 1), top + 4, 1, paneHeight - 1)
+  fillRect(ctx, LEAF.pane, at(width - 9, 6), top + 4, 6, PANE_HEIGHT)
+  fillRect(ctx, LEAF.shine, at(width - 9, 1), top + 4, 1, PANE_HEIGHT - 1)
   fillRect(ctx, FRAME.light, at(width - 3, 1), top + 13, 1, 4)
 }
 

@@ -1,10 +1,11 @@
 import { ROWS, TILE } from '../constants'
-import { CLIFF_COL } from '../level'
+import { BAY_TOP_ROW, CLIFF_COL, DATA_CENTER_WALL_COL } from '../level'
 import { drawText, fillRect } from '../pixel'
 
 type Ctx = CanvasRenderingContext2D
 
-export const DC_FRONT = { left: 3196, top: 30 }
+export const DC_FRONT = { left: CLIFF_COL * TILE - 52, top: 30 }
+export const BAY = { left: DC_FRONT.left + 6, right: (DATA_CENTER_WALL_COL + 1) * TILE, top: BAY_TOP_ROW * TILE }
 
 const FLOOR = (ROWS - 2) * TILE
 const RIGHT = CLIFF_COL * TILE
@@ -23,4 +24,15 @@ export function drawDataCenterFront(ctx: Ctx): void {
   fillRect(ctx, '#0d1117', left + 2, SIGN.y, width - 4, SIGN.height)
   drawText(ctx, 'DATA CENTER', left + 4, SIGN.y + 3, '#7ae8ff')
   fillRect(ctx, WALL.dark, left, FLOOR - 3, width, 3)
+  drawBay(ctx)
+}
+
+function drawBay(ctx: Ctx): void {
+  const { left, right, top } = BAY
+  const width = right - left
+  fillRect(ctx, '#0a0c12', left, top, width, FLOOR - top)
+  for (let x = left + 8; x < right; x += 8) fillRect(ctx, '#141822', x, top, 1, FLOOR - top)
+  fillRect(ctx, WALL.light, left - 2, top - 2, width + 2, 2)
+  fillRect(ctx, WALL.light, left - 2, top, 2, FLOOR - top)
+  for (let x = left; x < right; x += 8) fillRect(ctx, '#b8961e', x, FLOOR - 2, 4, 2)
 }

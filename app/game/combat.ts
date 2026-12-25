@@ -11,6 +11,7 @@ import { arena } from './level'
 import { attackProgress, attackStyle } from './attacks'
 import { boxOf, overlaps, type Box } from './physics'
 import { isAwake } from './agent'
+import { isBossPresenting } from './bossIntro'
 import { strikeBreakables } from './breakables'
 import { strikeJunk } from './junk'
 import { startMeltdown } from './meltdown'
@@ -23,6 +24,7 @@ import { hitStrength } from './difficulty'
 import { launchSword } from './swordDrop'
 import { cleaveImpact, slashMark } from './swordFx'
 import { FIRST_SOUL_LINES, startMonologue } from './monologue'
+import { SOUL_GLOW_TIME } from './soulGuide'
 import { startRecovery } from './recovery'
 import { losePlayer } from './secondChance'
 import { strikeVent } from './vent'
@@ -159,7 +161,7 @@ function dropSword(world: World, enemy: Enemy): void {
 
 export function hurtPlayer(world: World, fromX: number, amount = 1): void {
   const player = world.player
-  if (player.invulnerable > 0 || player.dashTime > 0 || player.dead) return
+  if (player.invulnerable > 0 || player.dashTime > 0 || player.dead || isBossPresenting(world)) return
   player.health -= amount * hitStrength(world.save.cycle) * damageTaken(world.save)
   player.invulnerable = 1
   player.stunned = 0.25
@@ -218,6 +220,7 @@ function pickUpEssence(world: World, essence: Essence): void {
   world.hud.soulPulse++
   if (!save.heardSoul) {
     save.heardSoul = true
+    world.player.soulGlow = SOUL_GLOW_TIME
     startMonologue(world, FIRST_SOUL_LINES)
   }
 }

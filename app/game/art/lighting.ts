@@ -1,6 +1,11 @@
 import { ROWS, TILE } from '../constants'
-import { BACK_DOOR_X, CAVE_MOUTH_COL, floorY, HQ_DOOR_COL, LAVA_Y, SERVER_HALL_COL, startSpot, UNDERGROUND_X } from '../level'
+import { BACK_DOOR_X, CAVE_MOUTH_COL, floorY, HQ_DOOR_COL, hqEntrance, LAVA_Y, SERVER_HALL_COL, startSpot, terminals, UNDERGROUND_X } from '../level'
 import { DC_CENTER, DISPLAY, SOCKET } from './dataCenter'
+import { BOLLARDS } from './approach'
+import { BAY } from './dataCenterFront'
+import { CANOPY_LAMP } from './campus/entrance'
+import { CARPORT, FORGE_BOARD, KIOSK } from './campus/layout'
+import { LOBBY_LAMP } from './details/office'
 import { HEARTH } from './forgeShop'
 import { CEILING_Y } from './headquarters'
 import { LAVA_SPANS } from './lava'
@@ -43,14 +48,22 @@ const MAX_LIGHT = 0.95
 const SUNSET_TINT: [number, number, number] = [12, 4, 26]
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
-const SERVER_POOLS = [1512, 1632, 1760, 1850]
+const SERVER_POOLS = [1704, 1824, 1952, 2042]
 
 const LIGHTS: Light[] = [
   { x: BACK_DOOR_X, y: 124, radius: 70, strength: 0.4, tint: [50, 26, 0] },
   { x: GATE_X, y: 130, radius: 60, strength: 0.4, tint: [46, 24, 0] },
   { x: startSpot.x, y: startSpot.y - 10, radius: 40, strength: 0.12, tint: [10, 14, 40] },
   ...CAMPUS_LAMPS.map((x): Light => ({ x: x + 1, y: lampHeadY(floorY(Math.floor(x / TILE))) + 12, radius: 56, strength: 0.5, tint: [80, 44, 8] })),
-  { x: 16 * TILE + 80, y: 44, radius: 90, strength: 0.14, tint: [50, 22, 6] },
+  { x: FORGE_BOARD.x + 60, y: 44, radius: 90, strength: 0.14, tint: [50, 22, 6] },
+  { x: hqEntrance.x, y: hqEntrance.y - 16, radius: 36, strength: 0.4, tint: [44, 28, 10] },
+  { x: 288, y: 96, radius: 34, strength: 0.5, tint: [20, 18, 10] },
+  { ...CANOPY_LAMP, radius: 58, strength: 0.6, tint: [60, 40, 14] },
+  { x: LOBBY_LAMP.x, y: LOBBY_LAMP.y + 26, radius: 60, strength: 0.42, tint: [44, 26, 8] },
+  { x: (KIOSK.left + KIOSK.right) / 2, y: KIOSK.roof + 22, radius: 34, strength: 0.4, tint: [50, 30, 8] },
+  { x: (CARPORT.left + CARPORT.right) / 2, y: FLOOR - 14, radius: 40, strength: 0.6, tint: [20, 16, 8] },
+  { x: 278, y: FLOOR - 8, radius: 26, strength: 0.45, tint: [20, 14, 6] },
+  ...terminals.map(({ x, y }): Light => ({ x, y: y - 26, radius: 44, strength: 0.55, tint: [24, 18, 10] })),
   ...STEADY_LIGHTS.map((x): Light => ({ x: x + 9, y: CEILING_Y + 40, radius: 72, strength: 0.36, tint: [5, 8, 18] })),
   ...STEADY_LIGHTS.map((x): Light => ({ x: x + 9, y: FLOOR - 4, radius: 40, strength: 0.3, tint: [5, 8, 18] })),
   ...SERVER_POOLS.map((x): Light => ({ x, y: FLOOR, radius: 62, strength: 0.42, tint: [4, 14, 20] })),
@@ -64,6 +77,9 @@ const LIGHTS: Light[] = [
   ...ROOF_LIGHTS.map((x): Light => ({ x, y: 120, radius: 110, strength: 0.34, tint: [22, 18, 10] })),
   ...DOORWAYS.filter(({ kind }) => kind !== 'rope').map(({ x, y }): Light => ({ x, y: y - 14, radius: 34, strength: 0.28, tint: [10, 20, 22] })),
   ...LAVA_SPANS.map((span): Light => ({ x: (span.left + span.right) / 2, y: LAVA_Y, radius: 30 + span.right - span.left, strength: 0.32, tint: [64, 20, 0] })),
+  ...BOLLARDS.map((x): Light => ({ x, y: FLOOR - 8, radius: 30, strength: 0.45, tint: [40, 26, 8] })),
+  { x: CAVE_MOUTH_COL * TILE - 20, y: 116, radius: 74, strength: 0.34, tint: [18, 16, 34] },
+  { x: (BAY.left + BAY.right) / 2, y: BAY.top + 20, radius: 60, strength: 0.3, tint: [14, 20, 28] },
   { x: DC_CENTER, y: DISPLAY.y + 12, radius: 100, strength: 0.16, tint: [0, 24, 44] },
   { x: DC_CENTER, y: 120, radius: 240, strength: 0.12, tint: [0, 14, 36] },
   { x: SOCKET.x, y: SOCKET.y, radius: 60, strength: 0.2, tint: [40, 8, 6] },

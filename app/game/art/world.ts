@@ -1,8 +1,10 @@
 import { COLS, ROWS, TILE, WORLD_HEIGHT, WORLD_WIDTH } from '../constants'
-import { areaAt, floorY, isLava, terminals, signs, tileAt, type Area } from '../level'
+import { areaAt, floorY, isLava, terminals, tileAt, type Area } from '../level'
 import { fillRect, seededRandom } from '../pixel'
 import { createCanvas } from './backdrop'
-import { drawBeanBag, drawHackBanner, drawPingPongTable, drawScooterRack, drawWhiteboard } from './hackProps'
+import { drawDoorFloor, drawPorch } from './campus/entrance'
+import { drawPlaza } from './campus/plaza'
+import { drawWallDetails, drawFloorDetails } from './details/index'
 import { drawForgeShop } from './forgeShop'
 import { applyLighting } from './lighting'
 import { drawHeadquarters } from './headquarters'
@@ -19,12 +21,13 @@ import { drawRooftop } from './rooftop'
 import { drawServiceRoom } from './serviceRoom'
 import { drawPeaks } from './peaks'
 import { drawDataCenter } from './dataCenter'
+import { drawApproach } from './approach'
 import { drawDataCenterFront } from './dataCenterFront'
 import { drawCableRoute } from './cableRoute'
 import { drawYard } from './yard'
 import { drawSections } from './sections'
-import { drawWorkstation, SCREEN_OFF } from './workstation'
-import { drawSignpost } from './props'
+import { drawStation } from './stations/index'
+import { SCREEN_OFF } from './stations/station'
 import { CAMPUS_LAMPS, drawLamp } from './lamps'
 
 type Ctx = CanvasRenderingContext2D
@@ -60,6 +63,7 @@ export function bakeWorld(): HTMLCanvasElement {
   drawServerHall(ctx)
   drawUnderforge(ctx)
   drawPeaks(ctx)
+  drawApproach(ctx)
   drawDataCenterFront(ctx)
   drawDataCenter(ctx)
   drawArchive(ctx)
@@ -69,6 +73,7 @@ export function bakeWorld(): HTMLCanvasElement {
   drawRooftop(ctx)
   drawDoorFrames(ctx)
   drawCableRoute(ctx)
+  drawWallDetails(ctx)
   for (let row = 0; row < ROWS; row++) {
     for (let col = 0; col < COLS; col++) drawTile(ctx, col, row, random)
   }
@@ -96,7 +101,7 @@ function drawTile(ctx: Ctx, col: number, row: number, random: () => number): voi
     if (exposed) drawSurface(ctx, area, col, x, y, random)
     if (hanging && area === 'forge') drawStalactites(ctx, x, y + TILE, random)
     if (area === 'forge' || area === 'peaks') drawGrit(ctx, stone, x, y, random)
-  } else if (tile === '=' && area !== 'servers') {
+  } else if (tile === '=' && area !== 'servers' && area !== 'campus') {
     drawPlatform(ctx, area, col, row)
   } else if (tile === '~') {
     drawCatwalk(ctx, col, row)
@@ -186,17 +191,10 @@ function drawPlatform(ctx: Ctx, area: Area, col: number, row: number): void {
     fillRect(ctx, '#8a6a4a', x, y, TILE, 3)
     fillRect(ctx, '#a8845a', x, y, TILE, 1)
     fillRect(ctx, '#4a3a2a', x + 7, y + 3, 2, 4)
-  } else if (area === 'peaks') {
+  } else {
     fillRect(ctx, '#4a3e44', x, y, TILE, 5)
     fillRect(ctx, '#6a5a5e', x, y, TILE, 1)
     if (tileAt(col - 1, row) === '=' && tileAt(col + 1, row) === '=') drawRockStack(ctx, x + TILE / 2, y + 5, groundBelow(col, row))
-  } else {
-    fillRect(ctx, '#e8e0d0', x, y, TILE, 3)
-    fillRect(ctx, '#ffffff', x, y, TILE, 1)
-    fillRect(ctx, '#9a9080', x, y + 3, TILE, 2)
-    const height = groundBelow(col, row) - y - 3
-    if (tileAt(col - 1, row) !== '=') fillRect(ctx, '#9a9080', x + 2, y + 3, 2, height)
-    if (tileAt(col + 1, row) !== '=') fillRect(ctx, '#9a9080', x + TILE - 4, y + 3, 2, height)
   }
 }
 
@@ -212,15 +210,12 @@ function drawRockStack(ctx: Ctx, center: number, top: number, bottom: number): v
 
 function drawProps(ctx: Ctx): void {
   for (const x of CAMPUS_LAMPS) drawLamp(ctx, x, floorY(Math.floor(x / TILE)))
-  drawScooterRack(ctx, 17 * TILE, floorY(17))
-  drawHackBanner(ctx, 25 * TILE, floorY(25))
-  drawWhiteboard(ctx, 31 * TILE, floorY(31))
-  drawBeanBag(ctx, 23 * TILE, floorY(23), '#c0263a')
-  drawBeanBag(ctx, 29 * TILE + 8, floorY(29), '#4a6ea8')
-  drawPingPongTable(ctx, 36 * TILE + 8, floorY(36))
+  drawPlaza(ctx)
+  drawPorch(ctx)
+  drawDoorFloor(ctx)
+  drawFloorDetails(ctx)
   drawOfficeFurniture(ctx)
   drawServerFurniture(ctx)
   drawForgeShop(ctx)
-  for (const sign of signs) drawSignpost(ctx, sign.x, sign.y, areaAt(sign.x) === 'office')
-  for (const box of terminals) drawWorkstation(ctx, box.x, box.y, SCREEN_OFF)
+  for (const box of terminals) drawStation(ctx, box, SCREEN_OFF)
 }

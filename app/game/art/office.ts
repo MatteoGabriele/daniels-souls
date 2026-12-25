@@ -1,6 +1,7 @@
 import { ROWS, TILE } from '../constants'
 import { mainDoors } from '../level'
 import { addGlow, drawText, fillRect, noise } from '../pixel'
+import { drawLobbyWall } from './campus/entrance'
 import { CEILING_Y } from './headquarters'
 import { drawLightFixtures, drawOfficeLights } from './officeLights'
 import { OFFICE_LEFT as LEFT, OFFICE_RIGHT as RIGHT } from './officeRoom'
@@ -13,20 +14,21 @@ const FLOOR = (ROWS - 2) * TILE
 const PILLAR_PITCH = 192
 const NEON = { x: LEFT + 60, y: CEILING_Y + 8, text: 'NONSTOP' }
 const TICKER = { x: LEFT + 420, y: CEILING_Y + 8 }
-const EXIT = { x: mainDoors.officeStart.x - 7, y: 98 }
-const CABINET = { left: 76 * TILE, right: 78 * TILE, top: 8 * TILE }
-const SHELF = { left: 78 * TILE, right: 81 * TILE, y: 6 * TILE }
+const EXIT = { x: LEFT + 3, y: 116 }
+const CABINET = { left: 88 * TILE, right: 90 * TILE, top: 8 * TILE }
+const SHELF = { left: 90 * TILE, right: 93 * TILE, y: 6 * TILE }
 
 export function drawOffice(ctx: Ctx): void {
   for (let x = LEFT + 70; x < RIGHT - 10; x += PILLAR_PITCH) drawPillar(ctx, x)
-  for (const { x } of [mainDoors.officeStart, mainDoors.officeEnd]) drawDoorWall(ctx, x, CEILING_Y)
+  drawLobbyWall(ctx, LEFT + 52)
+  drawDoorWall(ctx, mainDoors.officeEnd.x, CEILING_Y)
   drawLightFixtures(ctx)
   fillRect(ctx, '#0a0d16', NEON.x - 4, NEON.y, 64, 12)
   fillRect(ctx, '#0a0d16', TICKER.x, TICKER.y, 52, 11)
   fillRect(ctx, '#0a0d16', EXIT.x - 2, EXIT.y - 2, 19, 9)
-  drawPlant(ctx, LEFT + 1, FLOOR)
-  drawPlant(ctx, 61 * TILE + 4, FLOOR)
-  drawWaterCooler(ctx, 74 * TILE + 4, FLOOR)
+  drawPlant(ctx, LEFT + 37, FLOOR)
+  drawPlant(ctx, 73 * TILE + 4, FLOOR)
+  drawWaterCooler(ctx, 86 * TILE + 4, FLOOR)
   DESKS.forEach((desk) => drawSeatedAgent(ctx, desk))
 }
 
@@ -54,8 +56,8 @@ function drawWaterCooler(ctx: Ctx, x: number, floor: number): void {
 export function drawOfficeFurniture(ctx: Ctx): void {
   drawCabinets(ctx)
   drawShelf(ctx)
-  drawPullRequestStack(ctx, 46 * TILE + 3, 8 * TILE, 5)
-  drawPullRequestStack(ctx, 48 * TILE + 6, 8 * TILE, 9)
+  drawPullRequestStack(ctx, 58 * TILE + 3, 8 * TILE, 5)
+  drawPullRequestStack(ctx, 60 * TILE + 6, 8 * TILE, 9)
 }
 
 function drawCabinets(ctx: Ctx): void {

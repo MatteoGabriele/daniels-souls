@@ -42,7 +42,7 @@ const WIDTH = WORKSTATION[0]?.length ?? 0
 const HEIGHT = WORKSTATION.length
 const HANDS = { col: 12, row: 7 }
 export const SCREEN = { col: 21, top: 1, height: 5 }
-const DESK_XS = [804, 840, 876, 912, 1060, 1096, 1132, 1168, 1300, 1336]
+const DESK_XS = [996, 1032, 1068, 1104, 1252, 1288, 1324, 1360, 1492, 1528]
 
 export const DESKS: Desk[] = DESK_XS.map((x, i) => ({ x, facing: 1, tie: TIES[i % TIES.length] ?? '#00dc82', phase: (i * 7) % 11 }))
 

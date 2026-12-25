@@ -39,11 +39,12 @@ export interface Player extends Body {
   attack: Attack | null
   dead: boolean
   wasOnGround: boolean
+  soulGlow: number
 }
 
 export type EnemyState =
   | 'dormant' | 'rise' | 'walk' | 'chase' | 'search' | 'return' | 'windup' | 'charge' | 'tossWindup' | 'recover' | 'hurt' | 'blind'
-  | 'drop' | 'slamWindup' | 'hop' | 'chargeWindup' | 'stunned'
+  | 'drop' | 'speak' | 'slamWindup' | 'hop' | 'chargeWindup' | 'stunned'
 
 export interface Enemy extends Body {
   kind: 'agent' | 'boss'
@@ -132,9 +133,11 @@ export function createPlayer(spot: Point, health: number, hotfixes: number, duck
     x: spot.x, y: spot.y, width: 8, height: 18, vx: 0, vy: 0, onGround: false, hitWall: 0,
     facing: 1, health, invulnerable: 1, stunned: 0, knockedBack: false, dashTime: 0, dashCooldown: 0, airDashReady: true,
     airJumps: 0, coyoteTime: 0, jumpBuffer: 0, hotfixes, duckReady, healTime: 0, brandish: 0, walkTime: 0, trail: [],
-    safeSpot: { ...spot }, lockedDirection: 0, attack: null, dead: false, wasOnGround: true,
+    safeSpot: { ...spot }, lockedDirection: 0, attack: null, dead: false, wasOnGround: true, soulGlow: 0,
   }
 }
+
+export const looseSoul = ({ x, y }: Point): Essence => ({ x, y, vy: 0, onGround: true, age: 1, cacheKey: null, gone: false, fetched: false })
 
 interface Build {
   width: number

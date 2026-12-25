@@ -1,3 +1,4 @@
+import { isIntroState } from './bossIntro'
 import { sounds } from './audio/sounds'
 import { hurtPlayer } from './combat'
 import { TILE, WORLD_HEIGHT } from './constants'
@@ -36,7 +37,7 @@ const windupTime = (enemy: Enemy, pace: number) => (isOrchestrator(enemy.model) 
 const lungeSpeed = (enemy: Enemy) => (isOrchestrator(enemy.model) ? SLAM_STEP : isRaw(enemy.model) ? RAW.lunge : enemy.hunting ? 200 : 180)
 const chaseSpeed = (enemy: Enemy, pace: number) => (isRaw(enemy.model) ? RAW.speed : enemy.hunting ? 62 : 52) * pace
 
-export const isAwake = (enemy: Enemy) => enemy.state !== 'dormant' && enemy.state !== 'rise'
+export const isAwake = (enemy: Enemy) => enemy.state !== 'dormant' && enemy.state !== 'rise' && !isIntroState(enemy.state)
 
 function punchBox(enemy: Enemy): Box {
   const body = boxOf(enemy)

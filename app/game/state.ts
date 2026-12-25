@@ -30,7 +30,10 @@ export interface SwordDrop {
 export const RELIC_IDS = ['duck', 'glove', 'mug', 'backupDuck'] as const
 export type RelicId = (typeof RELIC_IDS)[number]
 
+export const LAYOUT = 3
+
 export interface SaveState {
+  layout: number
   cycle: number
   speedrun: boolean
   runTime: number
@@ -70,6 +73,7 @@ export const UPGRADES: Upgrade[] = [
 
 export function createSaveState(): SaveState {
   return {
+    layout: LAYOUT,
     cycle: 0,
     speedrun: false,
     runTime: 0,

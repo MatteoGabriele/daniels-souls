@@ -41,8 +41,9 @@ export function currentView(world: World, reduceMotion: boolean): View {
   const shake = reduceMotion ? 0 : world.shake
   const jitter = () => (shake ? (Math.random() * 2 - 1) * shake : 0)
   const [min, max] = cameraRange(world.player.x)
+  const x = world.cameraX
   return {
-    x: Math.round(clamp(world.cameraX + jitter(), min, max)),
+    x: Math.round(clamp(x + jitter(), Math.min(min, x), Math.max(max, x))),
     y: Math.round(clamp(world.player.y - 120, 0, WORLD_HEIGHT - VIEW_HEIGHT) + jitter() * 0.5),
   }
 }

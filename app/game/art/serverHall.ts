@@ -25,19 +25,19 @@ const FLOOR = (ROWS - 2) * TILE
 const LEFT = SERVER_HALL_COL * TILE
 const RIGHT = UNDERGROUND_X - TILE
 const RACK = { width: 16, top: CEILING_Y + 26 }
-const RACKS_LEFT = 1812
+const RACKS_LEFT = 2004
 const RACKS_RIGHT = RIGHT - 28
 const DUCT_RACKS_TOP = COOLING_DUCT.bottom + 1
 const LED_COLORS = ['#7ab4c0', '#5a94a4', '#5a94a4', '#a8702c']
 const HOLE = { left: trapdoor.x - 8, width: TILE }
-const SERVER_BLOCK = { left: 102 * TILE, right: 104 * TILE, top: 9 * TILE }
+const SERVER_BLOCK = { left: 114 * TILE, right: 116 * TILE, top: 9 * TILE }
 const TRAY_Y = TRAY_ROW * TILE
 const JUNCTION = { left: JUNCTION_COL * TILE, top: 8 * TILE }
-const WATER_PIPES = [{ y: 50, turn: 1796, body: '#2a343c', shine: '#46545e' }, { y: 56, turn: 1788, body: '#342c2c', shine: '#544644' }]
+const WATER_PIPES = [{ y: 50, turn: 1988, body: '#2a343c', shine: '#46545e' }, { y: 56, turn: 1980, body: '#342c2c', shine: '#544644' }]
 
 const RACKS: Rack[] = []
 for (let x = RACKS_LEFT; x + RACK.width <= RACKS_RIGHT; x += RACK.width + 2) RACKS.push({ x, top: RACK.top })
-for (const x of [1848, RIGHT - RACK.width - 2]) RACKS.push({ x, top: DUCT_RACKS_TOP })
+for (const x of [2040, RIGHT - RACK.width - 2]) RACKS.push({ x, top: DUCT_RACKS_TOP })
 
 const isCovered = ({ x, y }: Blink) => y >= JUNCTION.top && x >= JUNCTION.left && x < JUNCTION.left + TILE
 
