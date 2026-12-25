@@ -27,12 +27,33 @@ const COLORS: Palette = {
   d: '#e6edf5', p: '#3a5a8a', P: '#2a4268', w: '#e6edf5',
 }
 
+const STEPS: Record<Step, SpriteRows> = {
+  stand: LEGS,
+  stepA: ['..ppp.pp..', '..pp...pp.', '..PP...PP.', '.www...www'],
+  stepB: ['...pppp...', '...pppp...', '...PPPP...', '...wwww...'],
+}
+const ARMS: Record<Arms, [Reach, Reach]> = {
+  still: [{ angle: 1.5, length: 6 }, { angle: 1.4, length: 6 }],
+  swing: [{ angle: 1.9, length: 6 }, { angle: 1.1, length: 6 }],
+  phone: [{ angle: 1.5, length: 6 }, { angle: 0.3, length: 5 }],
+}
+
 const OUTLINE = recolor(COLORS, '#140c10')
 const HEIGHT = BODY.length + LEGS.length
-const SLEEVE = '#7a4ab0'
-const BACK_SLEEVE = '#5a3488'
-const SKIN = '#e0b090'
 const GLITCH = ['#3aff7a', '#ff3ad0']
+
+type Step = 'stand' | 'stepA' | 'stepB'
+type Arms = 'still' | 'swing' | 'phone'
+
+export type Outfit = Palette
+
+export interface Figure {
+  x: number
+  y: number
+  facing: number
+  step: Step
+  arms: Arms
+}
 
 export interface StudentLook {
   x: number
@@ -43,7 +64,7 @@ export interface StudentLook {
   rise: number
 }
 
-export function drawStudent(ctx: Ctx, look: StudentLook): void {
+export function drawStudent(ctx: Ctx, look: StudentLook, outfit: Outfit = COLORS): void {
   if (look.rise >= 1) return
   const edge = Math.round(look.y - (HEIGHT + 2) * look.rise)
   ctx.save()
@@ -53,32 +74,36 @@ export function drawStudent(ctx: Ctx, look: StudentLook): void {
   if (look.rise <= 0) fillEllipse(ctx, look.x, look.y, 5, 1, 'rgba(0,0,0,.35)')
   const tick = Math.floor(look.time * 14)
   const jitter = look.glitch > 0 && tick % 3 === 0 ? (tick % 2 ? 1 : -1) : 0
-  drawBody(ctx, { ...look, x: look.x + jitter })
+  drawFigure(ctx, { x: look.x + jitter, y: look.y, facing: look.facing, step: 'stand', arms: 'still' }, outfit)
   if (look.glitch > 0) drawGlitchRows(ctx, look, tick)
   ctx.restore()
 }
 
-function drawBody(ctx: Ctx, look: StudentLook): void {
+export function drawFigure(ctx: Ctx, look: Figure, outfit: Outfit): void {
+  const legs = STEPS[look.step]
+  const [backArm, frontArm] = ARMS[look.arms]
+  const skin = outfit.s ?? '#e0b090'
   const flip = look.facing < 0
   const left = Math.round(look.x - 5)
   const top = Math.round(look.y - HEIGHT)
   for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) {
     drawSprite(ctx, BODY, OUTLINE, left + dx, top + dy, flip)
-    drawSprite(ctx, LEGS, OUTLINE, left + dx, top + BODY.length + dy, flip)
+    drawSprite(ctx, legs, OUTLINE, left + dx, top + BODY.length + dy, flip)
   }
   const backShoulder: Point = { x: look.x - look.facing * 2, y: top + 7 }
   const frontShoulder: Point = { x: look.x + look.facing * 2, y: top + 7 }
-  drawArm(ctx, backShoulder, look.facing, { angle: 1.5, length: 6 }, BACK_SLEEVE)
-  drawSprite(ctx, BODY, COLORS, left, top, flip)
-  drawSprite(ctx, LEGS, COLORS, left, top + BODY.length, flip)
-  drawArm(ctx, frontShoulder, look.facing, { angle: 1.4, length: 6 }, SLEEVE)
+  drawArm(ctx, backShoulder, look.facing, backArm, outfit.J ?? '#5a3488', skin)
+  drawSprite(ctx, BODY, outfit, left, top, flip)
+  drawSprite(ctx, legs, outfit, left, top + BODY.length, flip)
+  if (outfit.l) fillRect(ctx, outfit.l, look.facing > 0 ? look.x - 4 : look.x + 2, look.y - 15, 2, 6)
+  drawArm(ctx, frontShoulder, look.facing, frontArm, outfit.j ?? '#7a4ab0', skin)
 }
 
-function drawArm(ctx: Ctx, shoulder: Point, facing: number, reach: Reach, sleeve: string): void {
+function drawArm(ctx: Ctx, shoulder: Point, facing: number, reach: Reach, sleeve: string, skin: string): void {
   const hand = reachOut(shoulder, facing, reach)
   line(ctx, shoulder, hand, sleeve)
   fillRect(ctx, '#140c10', hand.x - 1.5, hand.y - 1.5, 3, 3)
-  fillRect(ctx, SKIN, hand.x - 1, hand.y - 1, 2, 2)
+  fillRect(ctx, skin, hand.x - 1, hand.y - 1, 2, 2)
 }
 
 function drawGlitchRows(ctx: Ctx, look: StudentLook, tick: number): void {

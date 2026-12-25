@@ -2,6 +2,13 @@ import { drawText, fillEllipse, fillRect } from '../pixel'
 
 type Ctx = CanvasRenderingContext2D
 
+interface Banner {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
 const STICKY_NOTES = ['#ffd84a', '#ff7ab0', '#7ae8ff', '#7ae87a']
 const BUNTING = ['#ff5370', '#ffd84a', '#00dc82', '#7ab0ff', '#b48cff', '#ff9f40']
 
@@ -35,12 +42,16 @@ export function drawPingPongTable(ctx: Ctx, x: number, floor: number): void {
   fillRect(ctx, '#ff9f40', x + 6, floor - 14, 1, 1)
 }
 
-export function drawHackBanner(ctx: Ctx, x: number, floor: number): void {
-  for (const dx of [0, 44]) fillRect(ctx, '#3a3e4a', x + dx, floor - 52, 2, 52)
-  fillRect(ctx, '#0d1117', x + 2, floor - 50, 42, 11)
-  fillRect(ctx, '#ff9f40', x + 2, floor - 50, 42, 1)
-  fillRect(ctx, '#ff9f40', x + 2, floor - 40, 42, 1)
-  drawText(ctx, 'HACK WEEK', x + 5, floor - 47, '#ffd84a')
+export function drawHackBanner(ctx: Ctx, { x, y, width, height }: Banner, floor: number): void {
+  for (const left of [x - 2, x + width]) {
+    fillRect(ctx, '#3a3e4a', left, y - 2, 2, floor - y + 2)
+    fillRect(ctx, '#ffe8c0', left, y - 4, 2, 2)
+  }
+  fillRect(ctx, '#0d1117', x, y, width, height)
+  fillRect(ctx, '#ff9f40', x, y, width, 1)
+  fillRect(ctx, '#ff9f40', x, y + height - 1, width, 1)
+  drawText(ctx, 'HACKATHON', x + width / 2 - 35, y + 3, '#ffd84a', 2)
+  drawText(ctx, 'THIS WEEK', x + width / 2 - 17, y + 16, '#ffffff')
 }
 
 export function drawBunting(ctx: Ctx, from: number, to: number, y: number): void {

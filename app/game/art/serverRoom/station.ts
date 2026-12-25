@@ -12,7 +12,7 @@ interface Screen {
 }
 
 const DEPTH = 1.12
-const CENTER = 1764
+const CENTER = 2516
 const SCREEN = { width: 17, height: 12 }
 const WALL = { width: 78, height: 44, top: 70 }
 const CONSOLE = { width: 64, height: 11 }

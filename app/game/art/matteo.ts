@@ -1,97 +1,80 @@
-import type { Matteo } from '../matteo'
-import { drawSprite, fillEllipse, fillRect, recolor, type Palette, type SpriteRows } from '../pixel'
+import { GIVE_TIME, HANDOVER_TIME, matteoSpot } from '../matteo'
+import { drawSprite, fillRect, recolor, type Palette, type SpriteRows } from '../pixel'
+import type { World } from '../world'
+import { line, reachOut, type Point } from './agent'
+import { drawDevice, scannerTip } from './scanner'
 
 type Ctx = CanvasRenderingContext2D
 
-const TOP: SpriteRows = [
-  '....CCCC....',
-  '..CCCCCCC...',
-  '..cCCCCVVVV.',
-  '..HHHssgs...',
-  '..HsHsssNN..',
-  '..HHsmmmNNm.',
-  '...ssmmmmm..',
-  '....sssss...',
-  '..kKKwKK....',
-  '.kKKKwKKK...',
-  '.kKKKwKKK...',
-  '.kKKKKKKK...',
-  '..kkkkkkk...',
+const BODY: SpriteRows = [
+  '...RRRRR...',
+  '..RRRRWWR..',
+  '..RRRRWWRR.',
+  '..hhrrrrrrr',
+  '..hhsgggggg',
+  '..hggwegweg',
+  '..hssggNNgg',
+  '..hssmmNNmm',
+  '...sssssss.',
+  '..RRoRRoR..',
+  '.RRRoRRoR..',
+  '.RRRyooyo..',
+  '.RRoooooo..',
+  '.RRoooooo..',
+  '.WWoooooo..',
+  '...oooooo..',
+  '...oo.oo...',
+  '...oo.oo...',
+  '...bbb.bbb.',
 ]
-
-const LEGS = {
-  stand: ['..jjjjjj....', '..jjj.jj....', '..jj..jj....', '..ooo.ooo...'],
-  stepA: ['..jjjjjj....', '.jjj..jjj...', '.jj....jj...', '.oo....ooo..'],
-  stepB: ['..jjjjjj....', '...jjjj.....', '...jjjj.....', '...oooo.....'],
-  air: ['..jjjjjjj...', '.jjj..jjjj..', '.oo....ooo..', '............'],
-} satisfies Record<string, SpriteRows>
-
-const TUCK: SpriteRows = [
-  '...CCCC...',
-  '.CCCCCCVV.',
-  '.HHssgsVV.',
-  'kHsssNNmm.',
-  'kKKsmmmmjj',
-  'kKKKKKKjjj',
-  'kKKKKjjjjj',
-  '.kKKKjjjo.',
-  '.kkkkjjoo.',
-  '...kkooo..',
-]
-
 const COLORS: Palette = {
-  C: '#cd1b00', c: '#A71E0B', V: '#A62E2F', H: '#5a3a24', s: '#ecb896', g: '#1a1420', N: '#f4a88c', m: '#3a2216',
-  K: '#913B20', k: '#5c2716', w: '#d8ffe9', j: '#2d4365', o: '#8a5430',
+  R: '#d8362a', r: '#96201a', W: '#fff6ea', h: '#4a2e1e', s: '#e8b896', g: '#1a1420', w: '#dff2ff', e: '#1a1420', N: '#f08a70',
+  m: '#4e2c1a', o: '#3f5a9a', y: '#ffd24a', b: '#6a3a22',
 }
 const OUTLINE = recolor(COLORS, '#140c10')
-const TABLET = { frame: '#1a1e28', screen: '#7dffc0' }
-const TOP_HEIGHT = TOP.length
-const HEIGHT = TOP_HEIGHT + LEGS.stand.length
-const WIDTH = 12
-const STEP_RATE = 9
-const SPIN_RATE = 14
+const WIDTH = 11
+export const MATTEO_HEIGHT = BODY.length
+const FACING = -1
+const REST = { angle: 1.2, length: 4 }
+const REACH = { angle: -0.4, length: 7 }
 
-export const tabletOf = (matteo: Matteo) => ({ x: matteo.x + matteo.facing * 5, y: matteo.y - 8 })
+const mix = (from: number, to: number, amount: number) => from + (to - from) * amount
 
-export function drawMatteo(ctx: Ctx, matteo: Matteo, clock: number): void {
-  if (matteo.mode === 'dodge' && !matteo.onGround) {
-    drawSomersault(ctx, matteo)
-    return
-  }
-  const walking = matteo.onGround && Math.abs(matteo.vx) > 8
-  const step = Math.floor(matteo.walkTime * STEP_RATE) % 2
-  const legs = !matteo.onGround ? LEGS.air : walking ? (step ? LEGS.stepA : LEGS.stepB) : LEGS.stand
-  const flip = matteo.facing < 0
-  const left = Math.round(matteo.x) - WIDTH / 2
-  const top = Math.round(matteo.y) - HEIGHT - (walking && step ? 1 : 0)
-  if (matteo.onGround) fillEllipse(ctx, matteo.x, matteo.y, 5, 1, 'rgba(0,0,0,.35)')
-  const legTop = Math.round(matteo.y) - LEGS.stand.length
-  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1]] as const) {
-    drawSprite(ctx, TOP, OUTLINE, left + dx, top + dy, flip)
-    drawSprite(ctx, legs, OUTLINE, left + dx, legTop, flip)
-  }
-  drawSprite(ctx, legs, COLORS, left, legTop, flip)
-  drawSprite(ctx, TOP, COLORS, left, top, flip)
-  drawTablet(ctx, left, top, flip, clock)
+export function drawMatteo(ctx: Ctx, world: World, spot = matteoSpot(world)): void {
+  if (!spot) return
+  const left = Math.round(spot.x - WIDTH / 2)
+  const top = Math.round(spot.y) - MATTEO_HEIGHT
+  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) drawSprite(ctx, BODY, OUTLINE, left + dx, top + dy, true)
+  drawSprite(ctx, BODY, COLORS, left, top, true)
+  if (world.matteo.phase !== 'give') drawArm(ctx, spot, 0)
 }
 
-function drawTablet(ctx: Ctx, left: number, top: number, flip: boolean, clock: number): void {
-  const put = (color: string, col: number, row: number, width: number, height: number) =>
-    fillRect(ctx, color, flip ? left + WIDTH - col - width : left + col, top + row, width, height)
-  put(TABLET.frame, 9, 7, 3, 5)
-  put(TABLET.screen, 9, 8, 2, 3)
-  put('#ffffff', 9, 8 + (Math.floor(clock * 6) % 3), 2, 1)
-  put(COLORS.K ?? '#5a5470', 6, 10, 2, 1)
-  put(COLORS.s ?? '#ecb896', 8, 10, 1, 2)
+export function drawHandover(ctx: Ctx, world: World): void {
+  const spot = matteoSpot(world)
+  const { phase, time } = world.matteo
+  if (!spot || phase !== 'give') return
+  const given = time >= HANDOVER_TIME
+  const hand = drawArm(ctx, spot, given ? Math.max(0, 2 - time / HANDOVER_TIME) : time / HANDOVER_TIME)
+  if (given) drawShine(ctx, scannerTip(world.player), (time - HANDOVER_TIME) / (GIVE_TIME - HANDOVER_TIME))
+  else drawDevice(ctx, { x: Math.round(hand.x) - 3, y: Math.round(hand.y) - 1 }, 1, world.clock)
 }
 
-function drawSomersault(ctx: Ctx, matteo: Matteo): void {
-  const size = TUCK.length
-  ctx.save()
-  ctx.translate(Math.round(matteo.x), Math.round(matteo.y) - size / 2 - 2)
-  if (matteo.facing < 0) ctx.scale(-1, 1)
-  ctx.rotate((Math.floor(matteo.airTime * SPIN_RATE) % 4) * (Math.PI / 2))
-  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) drawSprite(ctx, TUCK, OUTLINE, dx - size / 2, dy - size / 2)
-  drawSprite(ctx, TUCK, COLORS, -size / 2, -size / 2)
-  ctx.restore()
+function drawArm(ctx: Ctx, spot: Point, stretch: number): Point {
+  const shoulder: Point = { x: Math.round(spot.x) - 2, y: Math.round(spot.y) - 8 }
+  const hand = reachOut(shoulder, FACING, { angle: mix(REST.angle, REACH.angle, stretch), length: mix(REST.length, REACH.length, stretch) })
+  line(ctx, shoulder, hand, '#d8362a')
+  line(ctx, { x: shoulder.x, y: shoulder.y + 1 }, { x: hand.x, y: hand.y + 1 }, '#96201a')
+  fillRect(ctx, '#140c10', hand.x - 2, hand.y - 2, 4, 4)
+  fillRect(ctx, '#fff6ea', hand.x - 1, hand.y - 1, 2, 2)
+  return hand
+}
+
+function drawShine(ctx: Ctx, { x, y }: Point, age: number): void {
+  ctx.globalAlpha = Math.max(0, 1 - age)
+  for (let i = 0; i < 8; i++) {
+    const angle = (i / 8) * Math.PI * 2
+    const reach = 5 + age * 9
+    fillRect(ctx, i % 2 ? '#ffe27a' : '#d8ffe9', x + 1 + Math.cos(angle) * reach, y + 1 + Math.sin(angle) * reach, 1, 1)
+  }
+  ctx.globalAlpha = 1
 }

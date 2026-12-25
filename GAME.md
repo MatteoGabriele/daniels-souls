@@ -449,7 +449,6 @@ The low vent, the service room, the broken lift, the archive and a second vent m
   - It is quiet and empty: no agents and no Souls. The lift arrives at the right end, and catwalks lead up and down to the left. The only prize is the glass tank with the boxing glove, on the last catwalk.
   - **Node modules.** The belt comes out of the lift shaft and runs to the left under the ceiling. Its packages fall into a bulging crate, "NODE MODULES", with a violet black hole in it. The crate cracks the floor and never fills up.
   - **The balanced tower.** A tall, crooked tower of packages stands on one tiny red block. Next to the block is written "< 1 DEV".
-  - **The dependency poster.** It hangs on the bare wall of the "LEGACY" aisle, above the catwalk and next to the node modules crate. It shows xkcd 2347, "Dependency": a tall, shaky tower of blocks that stands on one thin block. It is a normal portrait poster, black on white like the comic, with small lines in place of the text. It is an own pixel drawing after the comic by Randall Munroe (CC BY-NC 2.5), and the README has the credit. This is the owner's exception to the rule that all art is original.
   - **The shelves.** One place is empty, with only the label "LEFT PAD". "IS EVEN" stands on "IS ODD". One package is locked with a chain and a padlock.
   - **The rest.** One old computer stays at 99%. The aisle signs are "LEGACY", "DEV DEPS", "TMP" and "PEER DEPS".
   - All of this is scenery. It stays behind Daniel, never blocks him and never needs a message.

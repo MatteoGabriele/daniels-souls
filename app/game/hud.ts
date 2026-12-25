@@ -1,5 +1,4 @@
 import { MAX_HOTFIXES } from './constants'
-import { createScout, type Scout } from './scout'
 import type { UpgradeId } from './state'
 
 export const BOSS_NAME = 'The Hallucinated Sun'
@@ -69,7 +68,6 @@ export interface HudState {
   bubble: Bubble
   bossBubble: Bubble
   dialogue: Dialogue
-  scout: Scout
   deathLine: string
   endStats: string
   upgrades: UpgradeOption[]
@@ -108,7 +106,6 @@ export function createHudState(): HudState {
     bubble: hiddenBubble(),
     bossBubble: hiddenBubble('I am absolutely right — Daniel'),
     dialogue: { speaker: '', text: '', shown: 0, visible: false, learned: false },
-    scout: createScout(),
     deathLine: '',
     endStats: '',
     upgrades: [],

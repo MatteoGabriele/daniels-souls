@@ -71,13 +71,16 @@ export const sounds = {
     tone(0.25, note(60), note(84), t, 1.5, 0.02, undefined, { slide: 1.5, vibrato: 10, vibratoRate: 18 })
     beeps(t, [84, 84, 86, 86, 88, 88, 91], 0.2, 0.02)
   }),
+  rustle: () => playNow((t) => {
+    for (let i = 0; i < 4; i++) noise(t + i * 0.09, 0.05, 0.03 + (i % 2) * 0.02)
+  }),
+  getItem: () => playNow((t) => {
+    beeps(t, [67, 71, 74, 79], 0.09, 0.04)
+    organ(t + 0.36, [67, 71, 74], 0.6, undefined, 0.04)
+  }),
   aiDetected: () => playNow((t) => {
     beeps(t, [88, 79, 88, 79], 0.12, 0.04)
     noise(t + 0.48, 0.18, 0.1)
-  }),
-  humanDetected: () => playNow((t) => {
-    beeps(t, [64, 68, 71], 0.12, 0.04)
-    organ(t + 0.36, [64, 68, 71], 0.7, undefined, 0.04)
   }),
   typeKey: () => playNow((t) => tone(0.125, note(79 + Math.floor(Math.random() * 3)), note(79), t, 0.02, 0.025)),
   prThrow: () => playNow((t) => {
@@ -310,9 +313,9 @@ export const sounds = {
     noise(t, 0.12, 0.12, true)
     for (let i = 1; i < 5; i++) noise(t + 0.1 + i * 0.07, 0.02, 0.05, false)
   }),
-  pss: () => playNow((t) => {
-    tone('triangle', 260, 190, t, 0.03, 0.018)
-    gust(t + 0.02, 0.2, 5200, 6400, 0.09, undefined, 1.4, 0.2)
+  costumeRustle: () => playNow((t) => {
+    for (let i = 0; i < 3; i++) gust(t + i * 0.07, 0.07, 3600 - i * 500, 2000, 0.07 - i * 0.015, undefined, 1.1, 0.25)
+    tone('triangle', 120, 90, t + 0.03, 0.05, 0.02)
   }),
   cordPull: () => playNow((t) => {
     noise(t, 0.05, 0.05)
@@ -375,6 +378,16 @@ export const sounds = {
   ratSqueak: () => playNow((t) => {
     tone(0.25, 1500, 1050, t, 0.07, 0.016, undefined, { slide: 0.07, vibrato: 60, vibratoRate: 40 })
     for (let i = 1; i < 6; i++) noise(t + 0.06 + i * 0.07, 0.015, 0.025, false)
+  }),
+  binLidUp: () => playNow((t) => {
+    noise(t, 0.12, 0.05, false)
+    for (const detune of [0.98, 1.03]) tone(0.125, 480 * detune, 640 * detune, t, 0.14, 0.014, undefined, { slide: 0.12 })
+  }),
+  binLidShut: () => playNow((t) => {
+    noise(t, 0.05, 0.12, false)
+    kick(t, undefined, 0.2)
+    for (const pitch of [410, 655, 1010]) tone(0.125, pitch, pitch * 0.97, t, 0.3, 0.014)
+    noise(t + 0.09, 0.03, 0.05, false)
   }),
   tapeRip: () => playNow((t) => {
     for (let i = 0; i < 6; i++) noise(t + i * 0.025, 0.03, 0.05 + i * 0.01)

@@ -83,12 +83,8 @@ function enterSection(section: MusicSection): void {
   music.loop = 0
 }
 
-export function queueMusicSection(section: MusicSection): void {
-  music.nextSection = section
-}
-
 export function queueHymn(): void {
-  if (music.section !== 'main') queueMusicSection('main')
+  if (music.section !== 'main') music.nextSection = 'main'
 }
 
 export function setMusicPaused(paused: boolean): void {

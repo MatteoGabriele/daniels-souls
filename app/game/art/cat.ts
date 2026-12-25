@@ -10,7 +10,7 @@ type Ctx = CanvasRenderingContext2D
 const WHITE = '#f2f0ea'
 const SHUT = '#6a6a74'
 const COLORS: Palette = {
-  W: WHITE, w: '#c4c0b8', K: '#2c2c38', e: '#e0c060', n: '#ff9aa8', k: SHUT,
+  W: WHITE, w: '#c4c0b8', K: '#2c2c38', d: '#50505f', e: '#e0c060', n: '#ff9aa8', k: SHUT,
 }
 const FLASH_COLORS = recolor(COLORS, '#ffffff')
 const SHUT_COLORS: Palette = { ...COLORS, e: SHUT }
@@ -33,13 +33,15 @@ const SLEEPING: SpriteRows = [
 
 export function drawCat(ctx: Ctx, cat: Cat, clock: number, flash = false): void {
   const pose: Pose = POSES[poseOf(cat, clock)]
-  const palette = flash ? FLASH_COLORS : eyesShut(cat, clock) ? SHUT_COLORS : COLORS
+  const palette = flash ? FLASH_COLORS : catColors(cat, clock)
   const flip = cat.facing < 0
   const left = Math.round(cat.x) - (flip ? 6 : 8)
   const top = Math.round(cat.y) - pose.body.length - (pose.lift ?? 0)
   if (cat.onGround && !cat.perched) fillEllipse(ctx, cat.x, cat.y, 5, 0, SHADOW)
   for (const layer of layersOf(pose)) drawLayer(ctx, layer, palette, left, top, flip)
 }
+
+export const catColors = (cat: Cat, clock: number): Palette => (eyesShut(cat, clock) ? SHUT_COLORS : COLORS)
 
 const layersOf = (pose: Pose) => [pose.tail, pose.legs, pose.body]
 

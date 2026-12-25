@@ -44,7 +44,7 @@ export const CAVE: Region = {
   top: 0,
   bottom: FLOOR,
   molten: true,
-  portal: 2734,
+  portal: 3486,
   terraces: [
     { size: 'near', floor: 144, scale: 0.8, factor: 0.8, fog: 0.5 },
     { size: 'mid', floor: 120, scale: 0.62, factor: 0.62, fog: 0.56 },
@@ -52,11 +52,11 @@ export const CAVE: Region = {
     { size: 'tiny', floor: 87, scale: 0.3, factor: 0.32, fog: 0.74 },
   ],
   stages: [
-    { kind: 'melt', from: 1892, to: 2262 },
-    { kind: 'smash', from: 2262, to: 2412 },
-    { kind: 'tanks', from: 2412, to: 2532 },
-    { kind: 'assembly', from: 2532, to: 2622 },
-    { kind: 'march', from: 2622, to: 3392 },
+    { kind: 'melt', from: 2644, to: 3014 },
+    { kind: 'smash', from: 3014, to: 3164 },
+    { kind: 'tanks', from: 3164, to: 3284 },
+    { kind: 'assembly', from: 3284, to: 3374 },
+    { kind: 'march', from: 3374, to: 4144 },
   ],
 }
 

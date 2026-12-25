@@ -12,11 +12,12 @@ export interface PineapplePose extends Point {
   gaze: -1 | 1
 }
 
-const HEIGHT = 20
-const NECK = 10
+const HEIGHT = 27
+const NECK = 12
 const AROUND = 48
-const FRUIT = [6, 7, 8, 8, 8, 8, 7, 5]
-const SKIN = ['#7c4414', '#b8701e', '#e09a2c', '#f8c446']
+const FRUIT = [5, 6, 7, 7, 7, 7, 7, 7, 7, 7, 6, 5]
+const SKIN = ['#7c4414', '#b8701e', '#e09a2c', '#f8c446', '#ffe07a']
+const SCALE_SIZE = 6
 const COLLAR = 2
 const LEAVES = Array.from({ length: 9 }, (_, i) => {
   const offCenter = (i - 4) / 4
@@ -30,7 +31,7 @@ export function drawPineapple(ctx: Ctx, pose: PineapplePose): void {
   const x = Math.round(pose.x) + (pose.wiggle ? Math.round(Math.sin(pose.clock * 26)) : 0)
   const top = pose.y - HEIGHT - step
   const neck = top + NECK
-  fillEllipse(ctx, x, pose.y, 8, 1, 'rgba(0,0,0,.5)')
+  fillEllipse(ctx, x, pose.y, 7, 1, 'rgba(0,0,0,.5)')
   drawLeaves(ctx, x, neck, angle, false)
   drawLegs(ctx, x, pose.y, angle, step)
   const showsArms = pose.wiggle || pose.turn > 0
@@ -44,7 +45,7 @@ export function drawPineapple(ctx: Ctx, pose: PineapplePose): void {
 }
 
 export function drawPineappleProp(ctx: Ctx, x: number, y: number): void {
-  const neck = y - 8
+  const neck = y - FRUIT.length
   drawFruit(ctx, x, neck, Math.PI)
   drawCollar(ctx, x, neck, Math.PI)
   drawLeaves(ctx, x, neck, Math.PI, true)
@@ -55,8 +56,8 @@ function drawFruit(ctx: Ctx, x: number, top: number, angle: number): void {
 }
 
 function drawCollar(ctx: Ctx, x: number, neck: number, angle: number): void {
-  for (let row = 1; row <= COLLAR; row++) drawRing(ctx, x, neck - row, 7 - row, -row, angle, true)
-  if (Math.cos(angle) < -0.3) drawRing(ctx, x, neck, 7, 0, angle, true)
+  for (let row = 1; row <= COLLAR; row++) drawRing(ctx, x, neck - row, 6 - row, -row, angle, true)
+  if (Math.cos(angle) < -0.3) drawRing(ctx, x, neck, 6, 0, angle, true)
 }
 
 function drawRing(ctx: Ctx, x: number, y: number, half: number, row: number, angle: number, backOnly: boolean): void {
@@ -65,10 +66,16 @@ function drawRing(ctx: Ctx, x: number, y: number, half: number, row: number, ang
     const turned = Math.asin(across) - angle
     if (backOnly && Math.cos(turned) > -0.1) continue
     const around = Math.round((turned / (Math.PI * 2)) * AROUND)
-    const lattice = (around + row + 200) % 4 === 0 || (around - row + 200) % 4 === 0
     const light = Math.abs(across) > 0.9 ? 1 : across > 0.55 ? 2 : 3
-    fillRect(ctx, SKIN[Math.max(0, light - (lattice ? (light === 3 ? 2 : 1) : 0))] ?? '#000', x + dx, y, 1, 1)
+    fillRect(ctx, SKIN[Math.max(0, light + scaleRelief(around, row))] ?? '#000', x + dx, y, 1, 1)
   }
+}
+
+function scaleRelief(around: number, row: number): number {
+  const down = (around + row + AROUND * 2) % SCALE_SIZE
+  const up = (around - row + AROUND * 2) % SCALE_SIZE
+  if (down === 0 || up === 0) return -2
+  return down === 3 && up === 3 ? 1 : 0
 }
 
 function drawLeaves(ctx: Ctx, x: number, neck: number, angle: number, near: boolean): void {
@@ -99,10 +106,12 @@ function drawArms(ctx: Ctx, x: number, top: number, angle: number, near: boolean
   for (const side of [-1, 1]) {
     if (-Math.sin(angle) * side > 0.4 !== near) continue
     const out = Math.cos(angle) * side
-    const shoulder = x + Math.round(out * 8.5)
+    const shoulder = x + Math.round(out * 7.5)
     const left = shoulder - (out > 0 ? 0 : 1)
-    fillRect(ctx, '#34407c', left, top, 2, 3)
-    fillRect(ctx, '#f0683a', left + (out > 0 ? 1 : 0), top + 1, 1, 1)
-    fillRect(ctx, '#e8b088', left, top + 3, 2, 3)
+    fillRect(ctx, '#34407c', left, top, 2, 4)
+    fillRect(ctx, '#4c5ca4', left + (out > 0 ? 1 : 0), top, 1, 1)
+    fillRect(ctx, '#f0683a', left + (out > 0 ? 1 : 0), top + 2, 1, 1)
+    fillRect(ctx, '#e8b088', left, top + 4, 2, 4)
+    fillRect(ctx, '#c08860', left + (out > 0 ? 0 : 1), top + 5, 1, 3)
   }
 }

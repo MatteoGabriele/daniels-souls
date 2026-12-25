@@ -1,4 +1,5 @@
 import { TILE, VIEW_HEIGHT, VIEW_WIDTH, WORLD_HEIGHT } from './constants'
+import { disguiseShot } from './disguise'
 import { arena, zoneAt } from './level'
 import { isPartyScene } from './party'
 import type { World } from './world'
@@ -36,8 +37,8 @@ export function followPlayer(world: World): void {
   if (screenX < ZONE_LEFT) target = world.player.x - ZONE_LEFT
   if (screenX > ZONE_RIGHT) target = world.player.x - ZONE_RIGHT
   const [min, max] = cameraLimits(world)
-  const showsVent = isPartyScene(world)
-  world.cameraX += (clamp(showsVent ? min : target, min, max) - world.cameraX) * (showsVent ? SLOW_PAN : CATCH_UP)
+  const shot = isPartyScene(world) ? min : disguiseShot(world)
+  world.cameraX += (clamp(shot ?? target, min, max) - world.cameraX) * (shot === null ? CATCH_UP : SLOW_PAN)
 }
 
 export function currentView(world: World, reduceMotion: boolean): View {

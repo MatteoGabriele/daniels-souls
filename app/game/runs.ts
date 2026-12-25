@@ -19,7 +19,6 @@ function nextCycle(save: SaveState): SaveState {
     hasSword: true,
     heroForm: save.heroForm,
     hasCat: save.hasCat,
-    hasMatteo: save.hasMatteo,
     ventOpen: save.hasCat,
     heardSoul: true,
     unmaskedAgent: true,

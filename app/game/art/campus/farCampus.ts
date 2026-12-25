@@ -1,3 +1,4 @@
+import { YARD_LEFT } from '../../level'
 import { fillRect, seededRandom } from '../../pixel'
 import { createCanvas } from '../backdrop'
 import { FLOOR } from './layout'
@@ -5,18 +6,21 @@ import { drawScooterRider } from './scooter'
 
 type Ctx = CanvasRenderingContext2D
 
-const WIDTH = 640
+const WIDTH = 960
 const FACTOR = 0.6
 const RING = { left: 238, right: 368, top: 118, floor: 145 }
 const ROAD_Y = 153
-const REDWOODS = [[232, 40], [243, 30], [364, 38], [376, 46], [388, 34], [402, 42], [214, 26], [196, 20], [60, 26], [112, 22], [128, 18]] as const
-const RIDE = { from: -20, to: 660 }
+const REDWOODS = [
+  [232, 40], [243, 30], [364, 38], [376, 46], [388, 34], [402, 42], [214, 26], [196, 20], [60, 26], [112, 22], [128, 18],
+  [462, 28], [474, 38], [486, 24], [590, 34], [602, 44], [616, 30], [690, 22], [760, 36], [772, 28], [850, 42], [862, 32], [920, 24],
+] as const
+const RIDE = { from: -20, to: 980 }
 const RIDERS = [
-  { speed: 21, period: 43, delay: 17, coat: '#6aa0c8', facing: -1, floor: ROAD_Y + 2 },
-  { speed: 26, period: 31, delay: 0, coat: '#c8687e', facing: 1, floor: ROAD_Y + 4 },
+  { speed: 21, period: 53, delay: 17, coat: '#6aa0c8', facing: -1, floor: ROAD_Y + 2 },
+  { speed: 26, period: 45, delay: 0, coat: '#c8687e', facing: 1, floor: ROAD_Y + 4 },
 ]
 
-export const farShift = (viewX: number) => Math.round(viewX * (1 - FACTOR))
+export const farShift = (viewX: number) => Math.round(YARD_LEFT + (viewX - YARD_LEFT) * (1 - FACTOR))
 
 export function bakeFarCampus(): HTMLCanvasElement {
   const [canvas, ctx] = createCanvas(WIDTH, FLOOR)

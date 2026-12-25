@@ -30,7 +30,7 @@ export interface SwordDrop {
 export const RELIC_IDS = ['duck', 'glove', 'mug', 'backupDuck'] as const
 export type RelicId = (typeof RELIC_IDS)[number]
 
-export const LAYOUT = 3
+export const LAYOUT = 7
 
 export interface SaveState {
   layout: number
@@ -52,11 +52,13 @@ export interface SaveState {
   heroForm: boolean
   hordeCleared: boolean
   heardSoul: boolean
+  hasScanner: boolean
+  heardWarning: boolean
+  fogCleared: boolean
   unmaskedAgent: boolean
   eruptedAt: number | null
   trapdoorOpen: boolean
   hasCat: boolean
-  hasMatteo: boolean
   ventOpen: boolean
   broken: BreakableId[]
   clearedJunk: number[]
@@ -95,11 +97,13 @@ export function createSaveState(): SaveState {
     heroForm: false,
     hordeCleared: false,
     heardSoul: false,
+    hasScanner: false,
+    heardWarning: false,
+    fogCleared: false,
     unmaskedAgent: false,
     eruptedAt: null,
     trapdoorOpen: false,
     hasCat: false,
-    hasMatteo: false,
     ventOpen: false,
     broken: [],
     clearedJunk: [],

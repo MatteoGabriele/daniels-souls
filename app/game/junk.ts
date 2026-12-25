@@ -42,10 +42,10 @@ const THROW = { speed: 250, rise: 110, damage: 2, knockback: 160 }
 const GRAVITY = 420
 
 const SPOTS: JunkSpot[] = [
-  { id: 0, kind: 'printer', x: 1012, rise: 0 },
-  { id: 1, kind: 'bottle', x: 1026, rise: 0 },
-  { id: 2, kind: 'monitor', x: 1748, rise: 0 },
-  { id: 3, kind: 'monitor', x: 1749, rise: 9 },
+  { id: 0, kind: 'printer', x: 1764, rise: 0 },
+  { id: 1, kind: 'bottle', x: 1778, rise: 0 },
+  { id: 2, kind: 'monitor', x: 2500, rise: 0 },
+  { id: 3, kind: 'monitor', x: 2501, rise: 9 },
   { id: 6, kind: 'printer', x: liftSpot.x - 9, rise: 0, blocksLift: true },
   { id: 7, kind: 'monitor', x: liftSpot.x - 7, rise: 9, blocksLift: true },
   { id: 8, kind: 'bottle', x: liftSpot.x + 8, rise: 0, blocksLift: true },

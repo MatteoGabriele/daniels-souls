@@ -6,7 +6,7 @@ import { APPROVAL, ARRIVAL, CORD_REMINDER, DEAD_END, DISBELIEF, MEETING, PINEAPP
 import type { SaveState } from './state'
 import type { World } from './world'
 
-type Stage = 'quiet' | 'searching' | 'calling' | 'turning' | 'met'
+type Stage = 'quiet' | 'searching' | 'rustling' | 'turning' | 'met'
 
 export interface Party {
   stage: Stage
@@ -16,19 +16,19 @@ export interface Party {
 const ENTRANCE_X = denVent.x + 268
 const DEAD_END_X = denVent.x + 82
 const TALK_RANGE = 30
-const CALLS = [0.5, 1.15, 1.5]
-const WHISPER_TIME = 0.8
+const RUSTLES = [0.5, 1.15, 1.5]
+const RUSTLE_TIME = 0.8
 const NOTICE_AT = 1.4
-const CALL_TIME = 2.7
+const RUSTLING_TIME = 2.7
 const TURN_TIME = 1.5
 const TURN_PAUSE = 0.8
 const APPROVAL_AT = 2.4
 
 export const createParty = (save: SaveState): Party => ({ stage: save.metPineapple ? 'met' : 'quiet', time: 0 })
 
-const isBeingCalled = ({ party }: World) => party.stage === 'calling' || party.stage === 'turning'
+const isRevealing = ({ party }: World) => party.stage === 'rustling' || party.stage === 'turning'
 
-export const isPartyScene = (world: World) => isBeingCalled(world) || isPullingCord(world)
+export const isPartyScene = (world: World) => isRevealing(world) || isPullingCord(world)
 
 export function isPineappleTalking({ monologue }: World): boolean {
   const line = monologue?.lines[monologue.page]
@@ -42,10 +42,8 @@ export function pineappleTurn({ party }: World): number {
   return t * t * (3 - 2 * t)
 }
 
-export function whispers({ party }: World): number[] {
-  if (party.stage !== 'calling') return []
-  return CALLS.map((at) => (party.time - at) / WHISPER_TIME).filter((age) => age >= 0 && age < 1)
-}
+export const isRustling = ({ party }: World) =>
+  party.stage === 'rustling' && RUSTLES.some((at) => party.time >= at && party.time < at + RUSTLE_TIME)
 
 export const isNearPineapple = ({ party, player }: World) =>
   party.stage === 'met' && player.onGround && Math.abs(player.x - pineappleSpot.x) < TALK_RANGE && Math.abs(player.y - pineappleSpot.y) < 4
@@ -61,8 +59,8 @@ export function updateParty(world: World, dt: number): void {
   const before = party.time
   party.time += dt
   if (party.stage === 'quiet' && player.onGround && player.x < ENTRANCE_X) talk(world, ARRIVAL, 'searching')
-  else if (party.stage === 'searching' && player.onGround && player.x < DEAD_END_X) talk(world, DEAD_END, 'calling')
-  else if (party.stage === 'calling') updateCall(world, before)
+  else if (party.stage === 'searching' && player.onGround && player.x < DEAD_END_X) talk(world, DEAD_END, 'rustling')
+  else if (party.stage === 'rustling') updateRustling(world, before)
   else if (party.stage === 'turning' && party.time > TURN_TIME + TURN_PAUSE) meet(world)
 }
 
@@ -70,11 +68,11 @@ export function updateApproval(world: World, before: number): void {
   if (before < APPROVAL_AT && before > 0 && world.veilTime >= APPROVAL_AT && areaAt(world.player.x) === 'archive' && world.player.onGround) talk(world, APPROVAL)
 }
 
-function updateCall(world: World, before: number): void {
+function updateRustling(world: World, before: number): void {
   const { party, player } = world
-  if (CALLS.some((at) => before < at && party.time >= at)) sounds.pss()
+  if (RUSTLES.some((at) => before < at && party.time >= at)) sounds.costumeRustle()
   if (party.time > NOTICE_AT) player.facing = Math.sign(pineappleSpot.x - player.x) || player.facing
-  if (party.time > CALL_TIME) talk(world, DISBELIEF, 'turning')
+  if (party.time > RUSTLING_TIME) talk(world, DISBELIEF, 'turning')
 }
 
 function meet(world: World): void {

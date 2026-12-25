@@ -1,9 +1,8 @@
 import { sounds } from './audio/sounds'
 import { createCat } from './cat'
-import { createMatteo } from './matteo'
 import { burst, showToast, type World } from './world'
 
-export type DevGift = 'cat' | 'sword' | 'matteo'
+export type DevGift = 'cat' | 'sword'
 
 const FUR = '#f2f0ea'
 const STEEL = '#cfd6e6'
@@ -11,17 +10,8 @@ const GREEN = '#00dc82'
 
 export function grantGift(world: World, gift: DevGift): void {
   if (gift === 'sword') grantSword(world)
-  else if (gift === 'matteo') grantMatteo(world)
   else if (!world.cat) grantCat(world)
   else grantBattleCat(world)
-}
-
-function grantMatteo(world: World): void {
-  if (world.save.hasMatteo) return
-  const { x, y, facing } = world.player
-  world.save.hasMatteo = true
-  world.matteo = { ...createMatteo({ x, y }), mode: 'hop', vy: -150, facing }
-  showToast(world, 'Dev: Matteo', 1.2)
 }
 
 function grantCat(world: World): void {

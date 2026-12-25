@@ -43,8 +43,8 @@ const INSPECTORS: Inspector[] = [
   { aisle: 12, side: 1, near: 1.4, far: 2.1, check: 11, phase: 20 },
 ]
 const CROSSERS: Crosser[] = [
-  { depth: 4.3, from: 1392, to: 2392, speed: 16, phase: 24, cart: false },
-  { depth: 1.18, from: 1552, to: 2212, speed: 15, phase: 14, cart: true },
+  { depth: 4.3, from: 2144, to: 3144, speed: 16, phase: 24, cart: false },
+  { depth: 1.18, from: 2304, to: 2964, speed: 15, phase: 14, cart: true },
 ]
 
 function inspect({ aisle, side, near, far, check, phase }: Inspector, clock: number): Figure {

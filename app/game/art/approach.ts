@@ -7,7 +7,7 @@ type Ctx = CanvasRenderingContext2D
 const FLOOR = (ROWS - 2) * TILE
 const FENCE = { left: DC_FRONT.left - 92, right: DC_FRONT.left - 2, height: 24, post: 18 }
 const STEEL = { body: '#5a606c', light: '#8a92a4', mesh: '#3a404c' }
-export const BOLLARDS = [DC_FRONT.left - 118, DC_FRONT.left - 64, DC_FRONT.left - 10]
+export const BOLLARDS = [DC_FRONT.left - 142, DC_FRONT.left - 100, DC_FRONT.left - 58]
 const SPOOL = { x: DC_FRONT.left - 168, radius: 9 }
 
 export function drawApproach(ctx: Ctx): void {

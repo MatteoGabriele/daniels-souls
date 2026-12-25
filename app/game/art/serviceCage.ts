@@ -1,4 +1,4 @@
-import { drawText, fillEllipse, fillRect } from '../pixel'
+import { drawText, fillRect } from '../pixel'
 import { CAGE } from './serviceLayout'
 
 type Ctx = CanvasRenderingContext2D
@@ -30,9 +30,9 @@ export function drawCage(ctx: Ctx): void {
 }
 
 function drawPadlock(ctx: Ctx, x: number, y: number): void {
-  for (let i = -6; i <= 6; i++) fillRect(ctx, i % 2 ? '#b0b6c0' : '#5a606c', x + i, y + Math.round((36 - i * i) / 14), 1, 2)
-  fillEllipse(ctx, x, y + 4, 2, 2, '#c8ccd4')
-  fillRect(ctx, '#d89a34', x - 3, y + 5, 7, 6)
-  fillRect(ctx, '#ffd070', x - 3, y + 5, 7, 1)
-  fillRect(ctx, '#3a2a14', x, y + 7, 1, 2)
+  for (let i = -3; i <= 3; i++) fillRect(ctx, i % 2 ? '#b0b6c0' : '#5a606c', x + i, y + 2 - Math.floor(Math.abs(i) / 2), 1, 1)
+  fillRect(ctx, '#c8ccd4', x - 1, y + 3, 3, 2)
+  fillRect(ctx, '#d89a34', x - 2, y + 5, 5, 4)
+  fillRect(ctx, '#ffd070', x - 2, y + 5, 5, 1)
+  fillRect(ctx, '#3a2a14', x, y + 7, 1, 1)
 }

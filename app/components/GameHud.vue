@@ -27,10 +27,6 @@ const LOW_HEALTH = 2
       {{ hud.bossName }}
       <i :style="{ '--health': `${hud.bossHealth * 100}%` }" />
     </div>
-    <template v-if="hud.scout.visible">
-      <ScoutArrow :count="hud.scout.left" side="left" />
-      <ScoutArrow :count="hud.scout.right" side="right" />
-    </template>
     <SpeechBubble :bubble="hud.bubble" loud />
     <DialogueBox :dialogue="hud.dialogue" />
     <SoulKeys :marker="hud.guide" :on="hud.mode === 'play' && !hud.cinematic && !hud.dialogue.visible" />
@@ -107,7 +103,7 @@ const LOW_HEALTH = 2
   transition: opacity 0.6s;
 }
 
-.cinematic :is(.hearts, .nitro, .heal, .souls, .cycle, .toast, .prompt, .scout),
+.cinematic :is(.hearts, .nitro, .heal, .souls, .cycle, .toast, .prompt),
 .title :is(.hearts, .nitro, .heal, .souls) {
   opacity: 0;
 }

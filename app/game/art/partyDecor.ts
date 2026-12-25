@@ -95,7 +95,7 @@ export function drawFloorParty(ctx: Ctx): void {
     fillRect(ctx, '#4a3424', X + dx - 4, Y - 2, 9, 2)
     drawPineappleProp(ctx, X + dx, Y - 2)
   }
-  for (let row = 0; row < 6; row++) fillRect(ctx, row % 2 ? '#f0e0b0' : '#4ab0a0', X + 236 - Math.floor(row / 2), Y - 30 + row, 1 + Math.floor(row / 2) * 2, 1)
+  for (let row = 0; row < 6; row++) fillRect(ctx, row % 2 ? '#f0e0b0' : '#4ab0a0', X + 236 - Math.floor(row / 2), Y - 33 + row, 1 + Math.floor(row / 2) * 2, 1)
   drawTable(ctx)
   drawDeflatedRing(ctx)
   for (let i = 0; i < 330; i++) {

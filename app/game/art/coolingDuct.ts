@@ -8,14 +8,14 @@ type Ctx = CanvasRenderingContext2D
 
 const METAL = { body: '#8694a4', shine: '#dce8f4', shade: '#465060', seam: '#2a3038', hole: '#030406' }
 const WIDTH = 12
-const DROP_X = 2040
-const MOUTH_X = 2059
+const DROP_X = 2792
+const MOUTH_X = 2811
 const TOP = grilleSpot.y - VENT_SIZE.height - 1
 const FLOOR_Y = grilleSpot.y
 const BOTTOM = FLOOR_Y + 4
 const SEAMS = [CEILING_Y + 10, TOP - 3]
 const TORN_BACK = [6, 5, 5, 3, 4, 2, 2, 1, 1, 0, 1, 0, 1, 1, 2, 2, 4, 3]
-const HANGER_X = 2065
+const HANGER_X = 2817
 
 export function drawCoolingDuct(ctx: Ctx): void {
   drawDrop(ctx)
