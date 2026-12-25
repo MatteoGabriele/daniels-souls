@@ -5,7 +5,7 @@ type Ctx = CanvasRenderingContext2D
 
 const LEFT = ROOM.left
 const AUDIT = { x: LEFT + 56, y: 96, first: 847, period: 4, limit: 150 }
-const TIN = { x: BENCH.x + 27, y: BENCH.top }
+const TIN = { x: BENCH.x + 30, y: BENCH.top }
 const POSTER = { x: LEFT + 311, y: 85 }
 const MOTH = { period: 9, flight: 3, rise: 62 }
 
@@ -25,10 +25,12 @@ function drawAuditPanel(ctx: Ctx): void {
 
 function drawTin(ctx: Ctx): void {
   const { x, y } = TIN
-  fillRect(ctx, '#7a8a9a', x, y - 12, 19, 12)
-  fillEllipse(ctx, x + 9, y - 12, 8, 1, '#1a1e24')
-  fillRect(ctx, '#e0d8c0', x, y - 9, 19, 7)
-  drawText(ctx, 'FUND', x + 2, y - 8, '#2a5a3a')
+  fillRect(ctx, '#5a6a7a', x, y - 7, 8, 7)
+  fillRect(ctx, '#8a9aaa', x + 1, y - 7, 2, 7)
+  fillRect(ctx, '#a8b4c0', x, y - 7, 8, 1)
+  fillRect(ctx, '#14161c', x + 2, y - 7, 4, 1)
+  fillRect(ctx, '#d8d0b8', BENCH.x + 25, y + 4, 17, 7)
+  drawText(ctx, 'FUND', BENCH.x + 26, y + 5, '#2a5a3a')
 }
 
 function drawPoster(ctx: Ctx): void {
@@ -48,8 +50,8 @@ export function drawServicePropsLife(ctx: Ctx, clock: number): void {
 function drawMoth(ctx: Ctx, time: number): void {
   if (time > MOTH.flight) return
   const progress = time / MOTH.flight
-  const x = TIN.x + 9 + Math.sin(time * 5) * 5 * progress
-  const y = TIN.y - 13 - progress * MOTH.rise
+  const x = TIN.x + 4 + Math.sin(time * 5) * 5 * progress
+  const y = TIN.y - 8 - progress * MOTH.rise
   const open = Math.floor(time * 14) % 2
   ctx.globalAlpha = Math.min(1, (1 - progress) * 4)
   fillRect(ctx, '#c8b898', x, y, 1, 2)

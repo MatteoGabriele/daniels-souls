@@ -4,7 +4,7 @@ import { DC_CENTER, DISPLAY, SOCKET } from './dataCenter'
 import { BOLLARDS } from './approach'
 import { BAY } from './dataCenterFront'
 import { CANOPY_LAMP } from './campus/entrance'
-import { CARPORT, FORGE_BOARD, KIOSK } from './campus/layout'
+import { CARPORT, FORGE_BOARD, HACK_BANNER, KIOSK, SCOOTER_X, STREET_SIGN_X } from './campus/layout'
 import { LOBBY_LAMP } from './details/office'
 import { HEARTH } from './forgeShop'
 import { CEILING_Y } from './headquarters'
@@ -50,7 +50,7 @@ const MAX_LIGHT = 0.95
 const SUNSET_TINT: [number, number, number] = [12, 4, 26]
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
-const SERVER_POOLS = [1704, 1824, 1952, 2042]
+const SERVER_POOLS = [2456, 2576, 2704, 2794]
 
 const LIGHTS: Light[] = [
   { x: BACK_DOOR_X, y: 124, radius: 70, strength: 0.4, tint: [50, 26, 0] },
@@ -58,13 +58,14 @@ const LIGHTS: Light[] = [
   { x: startSpot.x, y: startSpot.y - 10, radius: 40, strength: 0.12, tint: [10, 14, 40] },
   ...CAMPUS_LAMPS.map((x): Light => ({ x: x + 1, y: lampHeadY(floorY(Math.floor(x / TILE))) + 12, radius: 56, strength: 0.5, tint: [80, 44, 8] })),
   { x: FORGE_BOARD.x + 60, y: 44, radius: 90, strength: 0.14, tint: [50, 22, 6] },
+  { x: HACK_BANNER.x + HACK_BANNER.width / 2, y: HACK_BANNER.y + 14, radius: 56, strength: 0.6, tint: [40, 26, 6] },
   { x: hqEntrance.x, y: hqEntrance.y - 16, radius: 36, strength: 0.4, tint: [44, 28, 10] },
-  { x: 288, y: 96, radius: 34, strength: 0.5, tint: [20, 18, 10] },
+  { x: STREET_SIGN_X, y: 96, radius: 34, strength: 0.5, tint: [20, 18, 10] },
   { ...CANOPY_LAMP, radius: 58, strength: 0.6, tint: [60, 40, 14] },
   { x: LOBBY_LAMP.x, y: LOBBY_LAMP.y + 26, radius: 60, strength: 0.42, tint: [44, 26, 8] },
   { x: (KIOSK.left + KIOSK.right) / 2, y: KIOSK.roof + 22, radius: 34, strength: 0.4, tint: [50, 30, 8] },
   { x: (CARPORT.left + CARPORT.right) / 2, y: FLOOR - 14, radius: 40, strength: 0.6, tint: [20, 16, 8] },
-  { x: 278, y: FLOOR - 8, radius: 26, strength: 0.45, tint: [20, 14, 6] },
+  { x: SCOOTER_X + 8, y: FLOOR - 8, radius: 26, strength: 0.45, tint: [20, 14, 6] },
   ...terminals.map(({ x, y }): Light => ({ x, y: y - 26, radius: 44, strength: 0.55, tint: [24, 18, 10] })),
   ...STEADY_LIGHTS.map((x): Light => ({ x: x + 9, y: CEILING_Y + 40, radius: 72, strength: 0.36, tint: [5, 8, 18] })),
   ...STEADY_LIGHTS.map((x): Light => ({ x: x + 9, y: FLOOR - 4, radius: 40, strength: 0.3, tint: [5, 8, 18] })),

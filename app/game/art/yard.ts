@@ -1,5 +1,5 @@
 import { ROWS, TILE } from '../constants'
-import { BACK_DOOR_X, YARD_END } from '../level'
+import { BACK_DOOR_X, YARD_END, YARD_LEFT } from '../level'
 import { fillEllipse, fillRect } from '../pixel'
 import { drawBunting } from './hackProps'
 
@@ -10,29 +10,33 @@ const WALL = { body: '#6a6258', shade: '#544c44', edge: '#3a342e' }
 const STONE = { body: '#5a5a64', shade: '#44444c', edge: '#1c1a20' }
 const BULB = '#ffd890'
 const CANS = ['#00dc82', '#ff5370', '#7ab0ff', '#ffd84a']
+const DOOR_X = BACK_DOOR_X - YARD_LEFT
 export const GATE_X = YARD_END - 18
 
 export function drawYard(ctx: Ctx): void {
+  ctx.save()
+  ctx.translate(YARD_LEFT, 0)
   drawAnnex(ctx)
   drawCypress(ctx, 122, FLOOR)
   drawCypress(ctx, 214, FLOOR)
   for (const [x, lean] of [[150, -1], [178, 1], [198, 0]] as const) drawOldGrave(ctx, x, FLOOR, lean)
   drawCross(ctx, 166, FLOOR)
   drawFence(ctx, 136, 226)
+  ctx.restore()
   drawGardenWall(ctx)
-  drawBunting(ctx, 20, GATE_X + 4, 62)
+  drawBunting(ctx, YARD_LEFT + 20, GATE_X + 4, 62)
 }
 
 function drawAnnex(ctx: Ctx): void {
   fillRect(ctx, WALL.body, 0, 60, 96, FLOOR - 60)
   fillRect(ctx, WALL.edge, 0, 56, 100, 4)
   for (let y = 66; y < FLOOR; y += 9) fillRect(ctx, WALL.shade, (y * 7) % 60, y, 22, 1)
-  fillRect(ctx, '#2a1a12', BACK_DOOR_X - 9, FLOOR - 30, 18, 30)
-  fillRect(ctx, '#ffb860', BACK_DOOR_X - 7, FLOOR - 28, 14, 28)
-  fillRect(ctx, '#ffe2a0', BACK_DOOR_X - 5, FLOOR - 26, 4, 26)
-  fillRect(ctx, '#3a2a20', BACK_DOOR_X + 2, FLOOR - 28, 5, 28)
-  fillRect(ctx, WALL.edge, BACK_DOOR_X - 1, FLOOR - 42, 2, 6)
-  fillRect(ctx, BULB, BACK_DOOR_X - 1, FLOOR - 36, 2, 2)
+  fillRect(ctx, '#2a1a12', DOOR_X - 9, FLOOR - 30, 18, 30)
+  fillRect(ctx, '#ffb860', DOOR_X - 7, FLOOR - 28, 14, 28)
+  fillRect(ctx, '#ffe2a0', DOOR_X - 5, FLOOR - 26, 4, 26)
+  fillRect(ctx, '#3a2a20', DOOR_X + 2, FLOOR - 28, 5, 28)
+  fillRect(ctx, WALL.edge, DOOR_X - 1, FLOOR - 42, 2, 6)
+  fillRect(ctx, BULB, DOOR_X - 1, FLOOR - 36, 2, 2)
   fillRect(ctx, '#2a2020', 70, 82, 14, 10)
   fillRect(ctx, '#ffb860', 72, 84, 10, 6)
   drawCanCrates(ctx, 58, FLOOR)

@@ -5,8 +5,8 @@ import { drawScooter } from './scooter'
 type Ctx = CanvasRenderingContext2D
 
 const STEEL = { body: '#8a92a2', light: '#c0c8d4', dark: '#4a5060' }
-const DOCK = { left: 724, width: 37, top: FLOOR - 27 }
-const PARKED_SCOOTERS = [725, 743]
+const DOCK = { left: 1476, width: 37, top: FLOOR - 27 }
+const PARKED_SCOOTERS = [1477, 1495]
 export const CHARGER = { x: CARPORT.right - 6, y: FLOOR - 17 }
 
 export function drawCarport(ctx: Ctx): void {

@@ -36,10 +36,10 @@ export function drawFloorDetails(ctx: Ctx): void {
 }
 
 export function drawDetailLife(ctx: Ctx, world: World, viewX: number): void {
-  const { clock, player, unplug } = world
+  const { clock, unplug } = world
   const life: Partial<Record<Area, () => void>> = {
     yard: () => drawYardLife(ctx, clock),
-    office: () => drawOfficeDetailLife(ctx, clock, player.x),
+    office: () => drawOfficeDetailLife(ctx, world),
     servers: () => drawServerLife(ctx, clock),
     forge: () => drawForgeDetailLife(ctx, clock),
     peaks: () => drawPeaksLife(ctx, clock),

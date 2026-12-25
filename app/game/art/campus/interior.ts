@@ -20,7 +20,7 @@ const MARGIN = 30
 const LEFT = WING.left - MARGIN
 const WIDTH = CUT_X - LEFT + MARGIN
 const DRIFT = 0.09
-const CENTER_VIEW = 592
+const CENTER_VIEW = 1344
 const STOREYS: Record<'top' | 'middle' | 'lobby', Storey> = {
   top: { ...TOP_FLOOR, left: WING.topLeft + 2 },
   middle: { ...MIDDLE_FLOOR, left: WING.left + 1 },
@@ -78,11 +78,11 @@ function drawLobby(ctx: Ctx): void {
   for (let x = LEFT; x < LEFT + WIDTH; x += 5) fillRect(ctx, '#251a12', x, top, 1, bottom - top - 6)
   fillRect(ctx, '#6a5038', LEFT, bottom - 6, WIDTH, 1)
   fillRect(ctx, '#38281c', LEFT, bottom - 5, WIDTH, 5)
-  drawStaircase(ctx, 782)
-  for (const x of [644, 668, 712, 744]) drawPendant(ctx, x, top + 12 + (x % 3) * 3)
-  drawSofa(ctx, 638, bottom - 3)
-  drawIndoorTree(ctx, 706, bottom - 3)
-  drawReception(ctx, 728, bottom - 3)
+  drawStaircase(ctx, 1534)
+  for (const x of [1396, 1420, 1464, 1496]) drawPendant(ctx, x, top + 12 + (x % 3) * 3)
+  drawSofa(ctx, 1390, bottom - 3)
+  drawIndoorTree(ctx, 1458, bottom - 3)
+  drawReception(ctx, 1480, bottom - 3)
 }
 
 function drawStaircase(ctx: Ctx, x: number): void {

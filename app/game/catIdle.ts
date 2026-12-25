@@ -5,6 +5,7 @@ import { findSoul } from './catFetch'
 import { findPrey } from './catHunt'
 import { findToy } from './catToys'
 import { startJump } from './catJump'
+import { wantsVacuum } from './catVacuum'
 import { findLeap } from './catLeap'
 import { TILE } from './constants'
 import { isWayClear, steer } from './catMotion'
@@ -34,7 +35,7 @@ export function updateIdle(world: World, cat: Cat, dt: number): void {
   cat.idleTime += dt
   cat.activityTime -= dt
   if (cat.activity !== 'stroll' && cat.onGround) cat.vx = 0
-  if (findPrey(world, cat) || findSoul(world, cat) || findToy(world, cat)) {
+  if (wantsVacuum(world, cat) || findPrey(world, cat) || findSoul(world, cat) || findToy(world, cat)) {
     cat.mode = 'follow'
     return
   }

@@ -1,5 +1,5 @@
 import { sounds } from './audio/sounds'
-import { floorY, type Point } from './level'
+import { floorY, YARD, YARD_LEFT, type Point } from './level'
 import type { World } from './world'
 
 export interface Crow extends Point {
@@ -8,8 +8,8 @@ export interface Crow extends Point {
 }
 
 const PERCHES: Point[] = [
-  { x: 166, y: floorY(10) - 18 },
-  { x: 3277, y: floorY(204) - 69 },
+  { x: YARD_LEFT + 166, y: floorY(YARD.left + 10) - 18 },
+  { x: 4029, y: floorY(251) - 69 },
 ]
 const SCARE = { range: 34, height: 90 }
 const SPEED = { x: 74, y: 52 }

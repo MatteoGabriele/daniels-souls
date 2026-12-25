@@ -6,11 +6,12 @@ import { createAgent, type Enemy } from './entities'
 import { floorY, type Point } from './level'
 import { startMonologue, type Line } from './monologue'
 import { TILE } from './constants'
-import type { Action, HeldActions } from './input'
+import { hasArrived, STAND_STILL, walkTowards } from './approach'
+import type { HeldActions } from './input'
 import type { SaveState } from './state'
 import type { World } from './world'
 
-export const DISGUISE_COL = 40
+export const DISGUISE_COL = 84
 export const SCAN_TIME = 2.4
 export const DETECT_TIME = 1.6
 
@@ -27,11 +28,8 @@ const TALK_RANGE = 30
 const PASS_RANGE = 90
 const NOTICE_RANGE = 110
 const TALK_SPOT = 20
-const SPOT_TOLERANCE = 2
 const APPROACH_TIMEOUT = 3
-const STAND_STILL: HeldActions = new Set<Action>()
-const WALK_LEFT: HeldActions = new Set<Action>(['left'])
-const WALK_RIGHT: HeldActions = new Set<Action>(['right'])
+const SHOT_LEAD = 133
 
 const student = (text: string): Line => ({ speaker: 'Student', text })
 const daniel = (text: string): Line => ({ speaker: 'Daniel', text })
@@ -58,15 +56,15 @@ export const isAmbushed = (world: World) => world.disguise?.phase === 'ambush'
 
 export const isHoldingDaniel = (world: World) => world.disguise?.phase === 'approach' || isScanning(world) || isAmbushed(world)
 
+export function disguiseShot({ disguise }: World): number | null {
+  return disguise && disguise.phase !== 'wait' ? disguise.x - SHOT_LEAD : null
+}
+
 const talkSpot = (disguise: Disguise) => disguise.x - TALK_SPOT
 
 export function approachInput(world: World): HeldActions {
   const disguise = world.disguise
-  const player = world.player
-  if (disguise?.phase !== 'approach' || !player.onGround) return STAND_STILL
-  const dx = talkSpot(disguise) - player.x
-  if (Math.abs(dx) <= SPOT_TOLERANCE) return STAND_STILL
-  return dx < 0 ? WALK_LEFT : WALK_RIGHT
+  return disguise?.phase === 'approach' ? walkTowards(world.player, talkSpot(disguise)) : STAND_STILL
 }
 
 export function updateDisguise(world: World, dt: number): void {
@@ -100,7 +98,7 @@ function waitForDaniel(world: World, disguise: Disguise): void {
 function approach(world: World, disguise: Disguise): void {
   const player = world.player
   disguise.facing = Math.sign(player.x - disguise.x) || disguise.facing
-  const arrived = player.onGround && Math.abs(talkSpot(disguise) - player.x) <= SPOT_TOLERANCE
+  const arrived = hasArrived(player, talkSpot(disguise))
   if (!arrived && disguise.time < APPROACH_TIMEOUT) return
   player.x = talkSpot(disguise)
   player.vx = 0
@@ -121,6 +119,7 @@ function startScan(world: World): void {
 function scan(world: World, disguise: Disguise, dt: number): void {
   if (disguise.time - dt < DETECT_TIME && disguise.time >= DETECT_TIME) {
     sounds.aiDetected()
+    world.shake = Math.max(world.shake, 1.5)
     queueHymn()
   }
   if (disguise.time < SCAN_TIME) return

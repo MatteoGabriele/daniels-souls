@@ -1,13 +1,12 @@
 import { areaAt, type Area, type Point } from '../../level'
 import { forgeConsole } from './forgeConsole'
-import { infoTotem } from './infoTotem'
 import { drawScreen, type ScreenColors, type ScreenRect, type Station } from './station'
 import { vendingMachine } from './vendingMachine'
 import { weatherStation } from './weatherStation'
 
-const STATIONS: Partial<Record<Area, Station>> = { office: vendingMachine, forge: forgeConsole, peaks: weatherStation }
+const STATIONS: Partial<Record<Area, Station>> = { forge: forgeConsole, peaks: weatherStation }
 
-const stationAt = (x: number): Station => STATIONS[areaAt(x)] ?? infoTotem
+const stationAt = (x: number): Station => STATIONS[areaAt(x)] ?? vendingMachine
 
 export function screenOf(box: Point): ScreenRect {
   const { screen } = stationAt(box.x)

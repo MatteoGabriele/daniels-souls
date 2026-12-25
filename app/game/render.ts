@@ -46,12 +46,19 @@ import { drawForgeSign } from './art/forgeSign'
 import { drawGroundMessages } from './art/groundMessages'
 import { drawSoulGlow, drawSoulGuide } from './art/soulGuide'
 import { drawStudent } from './art/student'
+import { drawBushes } from './art/campus/bushes'
+import { drawHandover, drawMatteo } from './art/matteo'
+import { drawTrash } from './art/trash/trash'
+import { drawPassersby } from './art/passersby'
+import { isHoldingScanner } from './matteo'
 import { drawVent } from './art/vent'
 import { drawCat } from './art/cat'
+import { drawSpinningCat } from './art/catSpin'
 import { drawWarcat } from './art/warcat/draw'
 import { bakeWarcat, type WarcatFrames } from './art/warcat/frames'
 import { drawHeroScene } from './art/heroScene'
-import { drawScanBeam, drawScanner } from './art/scanner'
+import { drawScanBeam } from './art/scanBeam'
+import { drawScanner } from './art/scanner'
 import { BOOT_TIME } from './agent'
 import { DETECT_TIME, isAmbushed, isScanning } from './disguise'
 import { isLightingTerminal, isLit } from './terminal'
@@ -85,7 +92,10 @@ import { drawLaunchParty } from './art/launchParty'
 import { isStandingAtCord } from './cordPull'
 import { isClimbingOut, isInsideRack, panelTime } from './rackExit'
 import { tearTime } from './tape'
+import { isSpinning } from './vacuum'
 import type { World } from './world'
+
+const COAST_START = COAST_WIDTH - 188
 
 type Ctx = CanvasRenderingContext2D
 
@@ -141,6 +151,10 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   for (const essence of world.essences) drawEssence(ctx, essence)
   drawRelics(ctx, world)
   drawVent(ctx, world.vent, world.save.ventOpen, world.save.hasCat, world.clock)
+  drawPassersby(ctx, world, view.x)
+  drawMatteo(ctx, world)
+  drawBushes(ctx, world, view.x)
+  drawTrash(ctx, world, view.x)
   const area = areaAt(world.player.x)
   if (area === 'archive') drawLaunchParty(ctx, world)
   if (area === 'servers') drawFrontRacks(ctx, world.clock, panelTime(world))
@@ -164,10 +178,12 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   else if (isCrawling(world.player) || isClimbingOut(world)) drawCrawlingDaniel(ctx, world.player, look)
   else if (tear !== null) drawTapeTear(ctx, world.player, look, tear)
   else if (world.terminalFx && isLightingTerminal(world) && !world.save.hasSword) drawTerminalPunch(ctx, world.player, world.terminalFx)
-  else if (!isInsideRack(world)) drawPlayer(ctx, world.player, world.clock, look, isScanning(world), world.blast?.time ?? null)
+  else if (!isInsideRack(world)) drawPlayer(ctx, world.player, world.clock, look, isScanning(world) || isHoldingScanner(world), world.blast?.time ?? null)
   drawStepInShade(ctx, world)
   if (world.guide) drawSoulGuide(ctx, world.guide, world.clock)
   drawSoulGlow(ctx, world.player, world.clock)
+  if (isHoldingScanner(world)) drawScanner(ctx, world.player, world.clock)
+  drawHandover(ctx, world)
   if (world.disguise && isScanning(world)) {
     drawScanner(ctx, world.player, world.clock)
     drawScanBeam(ctx, world.player, world.disguise)
@@ -200,6 +216,7 @@ function drawTubeFront(ctx: Ctx, world: World, view: View): void {
 function drawCompanion(ctx: Ctx, scenery: Scenery, world: World): void {
   if (!world.cat || world.rackExit !== null || (isBigCat(world) && isCrawling(world.player))) return
   if (isBigCat(world)) drawWarcat(ctx, scenery.warcat, world.cat, world.clock)
+  else if (isSpinning(world)) drawSpinningCat(ctx, world.cat, world.vacuum.turn, world.clock)
   else drawCat(ctx, world.cat, world.clock)
 }
 
@@ -246,7 +263,7 @@ function drawBlack(ctx: Ctx, amount: number): void {
 function drawBackdrop(ctx: Ctx, scenery: Scenery, view: View, world: World): void {
   ctx.drawImage(scenery.sky, 0, view.y, VIEW_WIDTH, VIEW_HEIGHT, 0, 0, VIEW_WIDTH, VIEW_HEIGHT)
   drawVolcano(ctx, scenery.volcano, view.x, view.y, world.clock, eruptionAge(world))
-  const offset = Math.round(view.x * 0.25) % COAST_WIDTH
+  const offset = Math.round(view.x * 0.25 + COAST_START) % COAST_WIDTH
   const firstWidth = Math.min(COAST_WIDTH - offset, VIEW_WIDTH)
   ctx.drawImage(scenery.coast, offset, view.y, firstWidth, VIEW_HEIGHT, 0, 0, firstWidth, VIEW_HEIGHT)
   if (firstWidth < VIEW_WIDTH) {

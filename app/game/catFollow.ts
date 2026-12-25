@@ -2,10 +2,10 @@ import type { Cat } from './cat'
 import { findSoul } from './catFetch'
 import { canPounce, findPrey } from './catHunt'
 import { startIdle } from './catIdle'
-import { startJump, startPounce } from './catJump'
-import { findLeap } from './catLeap'
+import { startPounce, tryLeap } from './catJump'
 import { playSpot, startPlay } from './catPlay'
 import { findToy, type Toy } from './catToys'
+import { approachVacuum, wantsVacuum } from './catVacuum'
 import { gaitOf, isBigCat } from './catGait'
 import { brake, isWayClear, steer, turnTo } from './catMotion'
 import { TILE } from './constants'
@@ -16,8 +16,6 @@ import type { World } from './world'
 const ARRIVE = 6
 const SAME_LEVEL = 6
 const STEP = TILE + 1
-const PLAN_WAIT = 0.15
-const LEAP_REACH = 6
 const BESIDE = 2
 const APPROACH_LIMIT = 3
 const GIVE_UP_REST = 6
@@ -25,6 +23,10 @@ const GIVE_UP_REST = 6
 export function updateFollow(world: World, cat: Cat, dt: number): void {
   cat.skidding = false
   if (!cat.onGround) return
+  if (wantsVacuum(world, cat)) {
+    approachVacuum(world, cat, dt)
+    return
+  }
   const gait = gaitOf(world)
   const prey = findPrey(world, cat)
   if (prey && canPounce(cat, prey, gait)) {
@@ -102,13 +104,4 @@ const isNearPlayer = (world: World, cat: Cat) =>
 function settle(cat: Cat, dt: number): void {
   brake(cat, dt)
   if (Math.abs(cat.vx) < 5) startIdle(cat)
-}
-
-function tryLeap(world: World, cat: Cat, goal: Point): boolean {
-  if (cat.planWait > 0) return false
-  cat.planWait = PLAN_WAIT
-  const leap = findLeap(cat, goal, LEAP_REACH, world.blocked)
-  if (!leap) return false
-  startJump(world, cat, leap.vx, leap.vy, 'follow')
-  return true
 }

@@ -69,7 +69,7 @@ Daniel's Souls: Adventures in the Open Source is a soulslike parody in a short s
 
 ### Story screen
 
-- "New game" opens it, and the organ starts.
+- "New game" opens it, and the organ starts. It plays on without a break or a restart when the game begins.
 - It is near-black, with the title "The Forge" over a narrow centered column. It has three blocks of two sentences, one sentence on each line, and a gold last line:
   - "AI agents spawned in The Forge by the thousand." / "The pull requests never stopped."
   - "Daniel reviewed them all night." / "At PR nine thousand, he had enough."
@@ -83,7 +83,7 @@ Daniel's Souls: Adventures in the Open Source is a soulslike parody in a short s
 
 - The browser keeps one game in its local storage. The game saves by itself, about once a second, from the first change on. There is no save button and no message.
 - "Continue" puts Daniel at his last lit terminal with full hearts and heals, without the entrance or the tomb. The agents are back, as after a rest. He keeps his Souls, his upgrades, his relics and all that he opened, broke or found.
-- A saved game from the time before the long plaza still works: its dropped sword and its lost Souls move along with the level.
+- A saved game from the time before the campus got longer still works: its dropped sword and its lost Souls move along with the level. A save at the old campus terminal continues in the back yard.
 - A speedrun is never saved and never changes the saved game.
 - The game also keeps the finished game with the highest Game+ number, apart from the saved game. "Game+ N" on the title screen starts from it, also after a new game. A speedrun only counts here when there is no other finished game.
 - The game also remembers the tips that the player knows (see [Messages](#messages)). A new game does not clear them.
@@ -239,11 +239,10 @@ Nitro is the super move. Each Soul fills its meter. A death empties it.
 
 ### Terminals
 
-Terminals are the save stations, and they are the checkpoints. There are four: on the campus, at the end of the office, at the foot of the shaft, and on the mountain path before the data center.
+Terminals are the save stations, and they are the checkpoints. There are three: in the HQ just inside the entrance, at the foot of the shaft, and on the mountain path before the data center.
 
 - **One sign.** Each one has the same small lit sign on top: a floppy disk and the word "SAVE". It tells the player what the machine is for, also from a distance. It pulses amber before Daniel uses it and green after. A pool of light falls on each machine.
 - **One machine for each place.** The machine under the sign belongs to its place, and each one has a small screen:
-  - The campus has an info totem with a map of the grounds.
   - The office has a red vending machine with cans.
   - The forge has an iron control console with a dial, a lever and copper pipes.
   - The mountain path has a weather station with a solar panel and a wind vane.
@@ -267,7 +266,7 @@ Terminals are the save stations, and they are the checkpoints. There are four: o
 
 The level runs from left to right: the back yard, the campus, the agent office, the server hall, the underground forge, the mountain path, the data center arena and the main power room.
 
-- **One room, one screen.** The campus with the office, the server hall, the underground with the mountain path, and the data center are separate closed spaces. The camera never shows two of them together. Only the campus and the office share one space, because Daniel walks through the HQ entrance. He also walks into the data center, but there the smoke hides the change and the camera moves over to the room. The low vent, the service room, the archive, the quench hall, the attic and the rooftop are side rooms. A ladder, a door, a lift, a vent or a rope ladder and a short black screen connect them.
+- **One room, one screen.** The campus with the office, the server hall, the underground with the mountain path, and the data center are separate closed spaces. The camera never shows two of them together. Only the campus and the office share one space, because Daniel walks through the HQ entrance. He also walks into the data center through the open bay: the camera moves over to the room, and the first time the smoke hides the change. The low vent, the service room, the archive, the quench hall, the attic and the rooftop are side rooms. A ladder, a door, a lift, a vent or a rope ladder and a short black screen connect them.
 - **Real structures.** Everything that stands in the world must be possible to build.
   - A door is always in a wall, a tower, a hut or solid rock that has room for what is behind it. It never stands free in front of an open view.
   - Stairs and shafts go the way the door leads: up to a higher room, down to a lower one. A lift that goes up has a shaft that reaches the ceiling.
@@ -296,19 +295,19 @@ The level runs from left to right: the back yard, the campus, the agent office, 
 Each place has a few small things that make it feel used. They are scenery: quiet, dim and never in the way. None of them points to a secret.
 
 - **The back yard:** a power meter, a drainpipe, mushrooms at the graves and moths around the bulb.
-- **The campus:** moths at the street lamps, steam from the coffee and a charger that counts up.
-- **The office:** a security camera that follows Daniel, a wall clock, a warm mug on the front desk, sticky notes, a fire extinguisher, bins with paper that missed, and a robot vacuum that leaves its dock and comes back.
+- **The campus:** students on their way (see [The students](#the-students)), moths at the street lamps, steam from the coffee and a charger that counts up.
+- **The office:** a security camera that follows Daniel, a wall clock, a warm mug on the front desk, sticky notes, a fire extinguisher, bins with paper that missed, and a robot vacuum that leaves its dock and comes back. Patak rides it (see [Movement](#movement)).
 - **The server hall:** a slim LED ticker over the door with a fixed red 0 and the running text "DAYS WITHOUT NPM SUPPLY CHAIN ATTACK", a leaking pipe with a puddle, a coil of blue cable and a toolbox.
 - **The underground forge:** pressure gauges with nervous needles, a coal cart on a short rail and sleeping bats in the last tunnel.
 - **The quench hall:** drips from the pipe that make rings in puddles, and a gauge.
 - **The mountain path:** cairns, dry grass in the wind, a heat sign before the lava and a crow on a cable pole that flies off when Daniel comes near.
 - **The main power room:** three meters that drop to zero when Daniel pulls the plug, breakers, a "9000 V" warning and a mop bucket.
-- **The service room:** a calendar, a radio with a moving level meter, and one work coat on a rail with three hooks.
+- **The service room:** a radio with a moving level meter, and one work coat on a rail with three hooks.
 - **The archive:** hanging aisle signs, stacks of floppy disks and a spider on a thread.
 
 ### Ground messages
 
-- Two tips teach the moves for a fight: punch, after the first save terminal, and dash, in the office. The first Soul teaches walk and jump. There are no signposts or boards.
+- Two tips teach the moves for a fight: punch, on the plaza between Matteo and the first agent, and dash, in the office. The first Soul teaches walk and jump. There are no signposts or boards.
 - Each tip is a small message on the ground: one line of glowing blue scrawl, 16 pixels wide, with a soft glow, a slow pulse and tiny wisps of blue smoke that rise from it. The scrawl itself is not readable. It gets brighter just before Daniel reaches it, and a narrow box shows one short line that says what to do. No key is necessary. The line stays for a moment after he walks past.
 - Each message is at least 6 tiles from any agent on the same floor. An agent wakes at about 5 tiles.
 - The messages are always there, in each game.
@@ -335,16 +334,50 @@ Each place has a few small things that make it feel used. They are scenery: quie
 
 ### The campus
 
-- The grounds of a Silicon Valley tech company at dusk: open sky first, then the HQ. The floor is grey pavers. Four tall street lamps throw warm pools of light.
+- The grounds of a Silicon Valley tech company at dusk: open sky first, then the HQ. The floor is grey pavers. Six tall street lamps throw warm pools of light.
 - **The far campus.** It scrolls slower than the front. A long, low, curved glass building with two rows of warm windows stands between redwoods. A road runs in front of it. Now and then, staff ride past on yellow e-scooters, in both directions, between the annex and the HQ. The campus has no cars.
 - **The HQ.** Three floors of glass between white concrete slabs, with fins of warm wood. The windows are real openings: behind them are rooms with desks, screens and dark figures who walk past, and they scroll a little slower than the front.
   - The ground floor is a tall, warm lobby with wood, hanging lamps, a sofa, a tree, a front desk and stairs.
   - The top floor is set back, with a terrace, a railing and a parasol. Solar panels, a cooling unit and a mast with a red lamp stand on the roof.
-- **The plaza.** A long walk from the save terminal to the HQ, so the player has time to learn the punch before the first agent. Five palms with a string of warm bulbs between them and the HQ, and a green "MERGE LANE" street sign.
+- **The plaza.** A walk in three parts: from the gate to Matteo, from Matteo to the first agent, and a short last part to the HQ door. The parts are about 24, 22 and 15 tiles long, counted from the first Soul. The first agent waits at the hack corner, right in front of the HQ. There is no save on the campus: the first one is inside the HQ. The punch tip lies 10 tiles after Matteo and 12 before the first agent, so the player reads it before the first fight. Eight palms with a string of warm bulbs between them and the HQ, and a green "MERGE LANE" street sign. Between the gate and the first agent stands a big clump of bushes, where [Matteo](#matteo-in-the-bushes) hides.
 - **The Forge sign.** "THE FORGE" glows in molten orange on a near-black board. Its "G" cools to dark red now and then, and small embers drift up.
 - **The sculpture.** A steel Git branch on a stone plinth: grey commits in a line, and two green ones on a branch that merges back.
-- Props: a parked yellow e-scooter near the gate, two benches, one with a forgotten lunch, two planters, a "HACK WEEK" banner on two poles, bean bags, a whiteboard with a system diagram, a ping-pong table and two recycling bins. The ground in front of the entrance is flat.
+- Props: a parked yellow e-scooter near the gate, four benches, one with a forgotten lunch, three planters, a big lit banner on two poles that says "HACKATHON THIS WEEK", bean bags, a whiteboard with a system diagram, a ping-pong table and two recycling bins. The ground in front of the entrance is flat.
 - Jumps: the roof of a small "COFFEE" kiosk, then the solar roof of a "SCOOTERS" dock with two yellow e-scooters and a charger. The hidden cache is on top of the roof.
+
+### The students
+
+- Four students cross the campus in both directions, each with their own hair, skin and clothes. Now and then one stops to look at a phone.
+- They look like regular people. They never talk to Daniel and nothing can hit them. They only walk past.
+- They come and go through the gate in the garden wall and through the HQ entrance. The glass door opens for them.
+- **The empty stage.** While Daniel meets [Matteo](#matteo-in-the-bushes), the students near the HQ walk off through its door. One stops in the lobby with a phone and the others are gone. At most two stay behind, between the gate and the bushes. So nobody else is in view at the scan and in the first fight.
+- **They were agents all along.** After the scan, a student who sees Daniel stops, glitches and turns into an Autocompleter that attacks. This happens when Daniel goes back to the bushes or on into the lobby. A student sees him at about 5 tiles, and each one turns alone.
+- They are normal agents then, and leave Souls. After a death or a rest, no student walks on the campus again, and the agents that they became do not come back. Game+ and a speedrun start after the reveal, so they have no students.
+
+### Matteo in the bushes
+
+Matteo gives Daniel the scanner, before Daniel meets [the disguised agent](#the-disguised-agent).
+
+- **The look.** A regular guy in a cheap plumber costume, with the height and build of Daniel. He has a red cap with a blank white badge, brown hair, a red shirt, blue overalls with gold buttons and white gloves. He wears joke glasses from a party shop, with a pink plastic nose and a brown mustache attached. The costume is original, so the cap has no letter.
+
+1. The bush rustles now and then when Daniel is near. Nothing else gives it away.
+2. When Daniel reaches it or passes it, also with a jump or a dash, the game takes control. He walks to a spot left of the bush.
+3. Matteo sneaks to the edge of the bush. He never leaves it: he leans out, with his feet behind the leaves.
+4. They talk (see [Dialogue scripts](#dialogue-scripts)). He reaches out of the leaves and puts the scanner in Daniel's hand, with a short jingle.
+5. Matteo sneaks back behind the leaves. From then on, only two blinking eyes show between the leaves.
+
+It happens once, and the game saves it. Game+ and a speedrun have no student to scan, so Matteo stays in the bush: only his eyes show.
+
+### Matteo in the trash can
+
+Matteo warns Daniel about the boss, at the entrance of [the data center](#the-data-center).
+
+1. A few trash cans stand outside, just before the open bay. Matteo hides in the middle one of the row, at the edge of the smoke. Its lid is shut and nothing gives him away.
+2. When Daniel reaches that can, also with a jump or a dash, the game takes control. He walks to a spot left of it.
+3. The lid goes up a little and stops. Then Matteo rises out of the can to his chest, with the lid on his head, and says his two lines (see [Dialogue scripts](#dialogue-scripts)).
+4. He sinks back into the can and the lid shuts with a clang. No eyes show this time.
+
+It happens once, and the game saves it. Game+ and a speedrun do not have it, and it does not come after the boss is dead.
 
 ### The agent office
 
@@ -379,7 +412,8 @@ Each place has a few small things that make it feel used. They are scenery: quie
 
 - **The low vent.** A second vent sits in the end wall, right below Patak's vent and the cable tray. It has the same size, but a bolted plate with three thin slits covers almost all of it. The plate is dull metal, darker than Patak's grille. No text points to it: the room itself does.
   - **The cooling duct.** An air duct drops from the ceiling behind the cable tray, turns and runs into the vent. The top of its last section is torn away. The torn metal floor is still there, held by a rod from the tray, and it is the step under the vent. It has the same metal and the same dim light as the rest of the duct: no yellow edge and no lamp, because they look out of place.
-  - **The ribbon.** A small, dull ribbon flutters at the slits, because air still moves behind the plate. It goes when the plate breaks.
+  - **The paper strips.** Three thin strips of old paper are tied to the plate, like the ones people put on an air vent to see the air. They blow into the hall, because air still moves behind the plate. When the plate breaks, two strips stay caught on the rim.
+  - **The open vent.** It shows a metal rim with empty screw holes, duct walls that go back into the dark and a small cobweb in one corner. The bent plate lies on the step. The other end, in the service room, has the same rim and walls, but no strips.
   - The top is four tiles up, so a jump from the floor needs the double jump. There is just enough space to stand.
   - Three punches break the plate, and it stays open. Then Daniel walks into it. There is no key to press. The last punch never pushes him in.
 
@@ -402,11 +436,11 @@ The low vent, the service room, the broken lift, the archive and a second vent m
   - Spiders hang on threads and pull up when he comes near. The other cobwebs are always behind him, so that they never hide him. Nothing in the vent can hurt him.
   - The curtains and the rat come back after a death or a rest.
   - Patak follows him. The battle cat is too big: he waits and comes back when Daniel leaves the vent.
-- **The service room.** A forgotten maintenance room: brick and old green paint, pipes, a fuse box, a workbench with a lamp, a shelf of spare parts, a mop, a wet floor sign, a drip with a puddle and three bare bulbs, one of them loose. Nobody is there. The way from the vent to the end of the archive is quiet, without agents.
+- **The service room.** A forgotten maintenance room: brick and old green paint, pipes, a fuse box, a workbench with a lamp, a shelf of spare parts, a mop, a wet floor sign, a drip with a puddle and three green enamel lamps with soft cones of light, one of them loose. It is old but tidy: each prop has a true size next to Daniel, and nothing lies around on the floor without a reason. Nobody is there. The way from the vent to the end of the archive is quiet, without agents.
   - **The depth.** The floor runs back to the wall, and the side walls and the lift shaft show their sides. A locked wire cage in the back wall closes off an old store: rows of shelves with packages run away to one dim lamp, and they shift a little when the camera moves. Daniel cannot go in.
-  - **The packages.** Old "NPM" packages are stacked high on both sides of the lift, as if nobody collected them for years. One is open, and loose papers lie on the floor. They are scenery, and they never cover the doors or the junk in front of them.
+  - **The packages.** Old "NPM" packages are stacked high on both sides of the lift, as if nobody collected them for years. They stand in neat rows. One is open. They are scenery, and they never cover the doors or the junk in front of them.
   - **The belt.** A conveyor belt hangs under the pipes. Small packages come out of a hatch in the left wall and ride into the lift shaft. They come out again in the archive.
-  - **The jokes.** "MAINTAINERS ONLY" over the locked cage, but there is only one coat. An "AUDIT" panel has a red number that only goes up. A tin says "FUND", and now and then a moth flies out of it. A poster next to the lift says "DO NOT UPDATE".
+  - **The jokes.** "MAINTAINERS ONLY" over the locked cage, but there is only one coat. An "AUDIT" panel has a red number that only goes up. A label on the workbench says "FUND" under a small tin, and now and then a moth flies out of it. A poster next to the lift says "DO NOT UPDATE".
 - **The broken lift.** At the end of the service room. It has no sign. A small red lamp flickers over it, three strips of yellow and black caution tape cross the doors, and a small pile of three pieces of junk stands in front.
   - "Press E" shows only when all three pieces are gone.
   - E tears the tape. Daniel reaches up and rips the strips off one by one, and they swing down to the floor. The doors slide open and he rides to the archive. This takes about a second and a half, and nothing can hurt him.
@@ -426,8 +460,8 @@ The low vent, the service room, the broken lift, the archive and a second vent m
   - **The mice.** They run between holes in the wall, nibble and run back. One lives on the bar.
   - **The veil.** A cloth with a painted sunset hangs in front of the left end, as a photo wall. A neon sign is always on behind it. Its light shines through the cloth, blurred, and leaks out at the sides and on the floor. Nobody can read the sign or see the vent through it.
 - **The pineapple.** Three pineapples stand in the dark next to the bar, and a fourth one is a guest in a costume with his back turned. Only his sneakers show it. The game must never point at him before he speaks.
-  - He has the same height as Daniel. His whole head comes out of the fruit: a thin face, long dark curls, a moustache and a small goatee. The game never says who he is, and Daniel never asks. His name in the dialogue is "Pineapple".
-  - **The meeting.** Daniel says a line when he walks into the party, and one more at the dead end. Then a few small "PSS" come out of one of the pineapples, one by one. Each one is tiny, drifts up from it and fades, with a soft hiss. The pineapple wiggles and turns around. The turn is round, not flat. See [Dialogue scripts](#dialogue-scripts).
+  - He is slim and about a head taller than Daniel, so his face has room for detail. The other pineapples have the same tall, slim fruit. His whole head comes out of the fruit: a long, narrow face, long dark curls, a moustache, and a chin with a pointed goatee that comes out over the edge of the fruit. The game never says who he is, and Daniel never asks. His name in the dialogue is "Pineapple".
+  - **The meeting.** Daniel says a line when he walks into the party, and one more at the dead end. Then one of the pineapples wiggles, and its costume makes a soft, dry rustle. No word shows on the screen: the movement and the sound are enough. Daniel asks if the pineapple moved, and it turns around. The turn is round, not flat. See [Dialogue scripts](#dialogue-scripts).
   - After the turn he always faces the player and never leaves his place. Only his eyes follow Daniel, and his mouth moves when he talks. E makes him repeat the hint.
   - **The cord.** A thin cord hangs at the left wall, between the wall and the cloth. When the player closes the last line of the talk, Daniel walks to the cord on his own. He reaches up and pulls it down. The cloth falls from its hooks and stays on the floor in a flat pile.
   - **The sign.** Pink neon says "BEST ROUTE". A last R has a loose contact, so now and then it says "BEST ROUTER". A straight green arrow points down at the vent.
@@ -486,10 +520,11 @@ A secret way goes from the office to the roof of the HQ. **It is closed.** It ha
 ### The data center
 
 - **The front.** A tall concrete face in the cliff, with air slats, a "DATA CENTER" sign and a wide open bay under it. There is no door.
-- **The approach.** A quiet stretch of open ground, almost a screen wide, lies between the last terminal and the smoke. It has a cable spool, a wire fence and three low lamps, and no enemies.
+- **The approach.** A quiet stretch of open ground, almost a screen wide, lies between the last terminal and the smoke. It has a cable spool, a wire fence, three low lamps and a bunch of trash cans, and no enemies. [Matteo](#matteo-in-the-trash-can) hides in the can at the edge of the smoke.
+- **The trash.** Three cans stand in a tidy row at the fence and one lies on its side. A can is a round, ribbed metal can with straight sides, seen a little from above: the open ones show the dark inside. It is about as wide as Daniel, and with its lid it reaches his face. The first can is full and a black bag sticks out of it. A pizza box and a slice lie in front of the tipped can. Two rats eat there and a third looks out of the can. When Daniel comes near, they squeak and run into it, and only two eyes show in its dark. They come out again when he is far away.
 - **The smoke.** Thick smoke fills the bay and the start of the room, and a little of it spills out along the ground. It pours from a cooling pipe under the ceiling and drifts slowly in two layers. It almost hides Daniel and hides what waits behind it.
   - Daniel walks through it. There is no key to press and no black screen.
-  - It clears in about two seconds when he is in the room. It is back when he dies.
+  - It clears in about two seconds when he is in the room. Then it is gone for the rest of the game: not in the horde, and not after a death or a rest. The game saves it. Only a new game, Game+ or a speedrun starts with the smoke again.
 - **The arena.** A cutaway building with a "DATA CENTER" fascia, cool white light strips, a yellow cable tray and a raised floor of grey tiles. The back wall is glass between steel columns. A big screen says "AGENTS ONLINE" over a count that never stops.
 - **The machine hall.** A deep hall behind the glass, with real depth. It is darker than the arena, so that the fight stays easy to read.
   - Two rows of black racks with green, blue and amber LEDs, a far wall of small lights and slow, huge fans.
@@ -556,11 +591,11 @@ PR Spammers, Orchestrators and Raw Models do not materialize. They already stand
 
 The first Autocompleter looks like a college student: messy brown hair, a purple hack week hoodie, a blue backpack, jeans and white sneakers. Its arms stay still at its sides, also while it talks.
 
-1. When Daniel reaches it or passes it, also with a jump or a dash, the game takes control. He always walks back to the same spot left of the student.
+1. When Daniel reaches it or passes it, also with a jump or a dash, the game takes control. He always walks back to the same spot left of the student. The student stands under the hackathon banner. The camera slides slowly to the right, so the HQ and its Forge sign are in view for the whole scene.
 2. They talk (see [Dialogue scripts](#dialogue-scripts)).
-3. Daniel holds out a small handheld scanner with his front arm. A green beam and a scan line sweep over the student, and a readout counts up from "SCAN 0%". The student glitches a little.
-4. At 1.6 seconds the readout blinks "AI 99%" in red, an alarm beeps, the beam turns red and the student glitches hard. The hymn starts on the next bar line (see [Songs](#songs)).
-5. At 2.4 seconds it materializes into the Autocompleter, already awake.
+3. Daniel holds out the scanner that Matteo gave him with his front arm. Four green corner brackets close in on the student and a fan of green light opens. A bright scan line goes from head to feet and back. Where it passes, an X-ray shows what is inside: circuits, a chip in the chest and a red eye. Lines of data type out next to the student, and a readout with a progress bar counts up from "SCAN 0%". The student glitches a little.
+4. At 1.6 seconds the readout blinks "AI 99%" in red, an alarm beeps, the brackets snap tight and the beam and the X-ray turn red. Two red rings spread, the screen shakes a little and the student glitches hard. The hymn starts on the next bar line (see [Songs](#songs)).
+5. At 2.4 seconds it materializes into the Autocompleter, already awake. Nobody else is near (see [The students](#the-students)).
 6. It punches Daniel at once. The player cannot avoid this hit: it is a part of the scene and costs one heart. Daniel flies back, then the player gets the control back and the fight starts.
 7. When this agent is shut down, the heal prompt comes (see [The first heal](#the-first-heal)).
 
@@ -580,7 +615,7 @@ It happens once. After that, the first agent waits as a normal column of code.
 
 A huge coral starburst, more than twice Daniel's height: twelve tapered rays of uneven length around a solid centre, with a dark outline. It recalls an AI logo but is an original drawing. In its core glows a gold orb: the soul of open source.
 
-- It arrives when Daniel is through the smoke. A steel gate closes on each side, and the smoke clears. It lands with a hard shake but without shockwaves.
+- It arrives when Daniel is through the smoke. A steel gate closes on each side, and the smoke clears for good. It lands with a hard shake but without shockwaves.
 - It speaks first: "I am absolutely right — Daniel". It stays in its place until the line is over, about three and a half seconds, and then it fights. From the drop to the end of the line, Daniel stands still, the keys do nothing and nobody can hurt anybody. In a speedrun it does not wait and Daniel stays free.
 - It turns slowly and drifts toward Daniel. Before each attack it stops, its rays draw in and shudder, the tips and a slit in the core go red, and it beeps over a low groan.
 - **Leap slam.** It leaps at Daniel, spinning. Each landing is a catastrophe: a big crater, a lot of rubble, a hard shake, falling rocks and a deep rumble. Two big shockwaves run along the floor.
@@ -618,14 +653,14 @@ If Patak is with Daniel when he takes The Edge, a scene of about seven seconds p
 
 ### Hacktoberfest of the Bots
 
-The smoke rolls back in, thinner, at the entrance. A swarm of agents comes out of it and in over the other gate, already awake. It starts about one second after the sword.
+A swarm of agents comes in over both gates, already awake. There is no smoke. It starts about one second after the sword.
 
 - Three waves of 9, 12 and 16 agents, with at most 5, 6 and 7 on the floor at the same time. A new agent comes every half second or less, and the next wave less than a second after the last one falls.
 - It mixes Autocompleters, Refactor Agents and PR Spammers. They have four health, chase and lunge faster, and never give up.
 - An agent never comes in on a side when Daniel stands near it.
 - The boss bar shows the name and how many are left.
 - If Daniel dies, the horde starts again from wave 1 when he comes back into the arena.
-- When the last one falls, Daniel raises the sword, the gates open and the smoke clears for good.
+- When the last one falls, Daniel raises the sword, and the gates open.
 
 ## Routes, secrets and relics
 
@@ -678,7 +713,7 @@ After the ending, "Game+ 1" on the end screen or the title screen starts the gam
 
 - **What Daniel keeps.** The Edge, E-Daniel, Patak or the battle cat, his upgrades, his relics and his Souls. The terminals, the hidden Souls, the trapdoor, the things he broke and the stats start again. The game saves (see [The saved game](#the-saved-game)).
 - **The entrance.** Patak waits in the yard. The narration says: "A new pull request opened. Then nine thousand more. Daniel picks up The Edge. Again."
-- **No old talk.** The first Soul and the disguised student do not come back. An Autocompleter waits in the place of the student.
+- **No old talk.** The first Soul, the scenes with Matteo and the disguised student do not come back. An Autocompleter waits in the place of the student.
 - **Terminals.** Daniel lights them with a slash of the sword.
 - **The boss.** It drops no sword, because Daniel has it. The horde comes about one and a half seconds after its death. If Patak is with Daniel and is not the battle cat yet, the transformation scene plays first.
 - **A few more enemies.** Each agent of the level, but not a Scraper, brings one more agent. The number is the same in every Game+. This also happens on the campus. An Orchestrator brings Autocompleters. An agent gets no company where four agents already stand close together, so the frame rate stays smooth. The difficulty comes from stronger agents, not from bigger crowds.
@@ -716,6 +751,11 @@ Patak looks like the owner's cat: mostly white, a black cap over both ears and e
 - He plans each jump. He crouches for a moment, leaps in a low, fast arc, tucks his legs and lands with a small squash and paw dust. He keeps some speed after it.
 - He jumps up to 4 tiles high, across gaps and lava, and uses a ledge on the way when one jump is not enough. He never jumps into lava.
 - **He chills.** When Daniel stops, he sits, grooms, looks away, strolls, lies like a loaf or hops onto a ledge nearby. When Daniel walks away, he waits a moment and follows.
+- **He rides the robot vacuum.** When Daniel is near the vacuum in the office, Patak runs to it, jumps on top and sits down. The vacuum stops its route and turns slowly on the spot, one turn in five seconds, with Patak on it. The player sees him from all sides.
+  - The turn has 16 views. His head and body keep the same size in each view, and his tail hangs over the edge when his back is to the player.
+  - Nothing distracts him: he ignores agents, dropped Souls and toys. Agents do not hurt him.
+  - He stays until Daniel is about seven tiles away. Then he hops off and follows, and the vacuum continues its route.
+  - No text explains it. The battle cat is too big for the vacuum.
 - **He never gets lost.** If he falls behind or cannot get through, he pops back next to Daniel with a puff of fur. Under a ledge he cannot reach, he waits below.
 - **At the tomb.** After a death he waits there like a loaf: half the time on top of the headstone, half the time next to it. He hops down when the stone shatters, and follows when Daniel walks away.
 
@@ -792,7 +832,26 @@ These are the only messages in the play:
 2. "A bit lost, by the look of it."
 3. "Come along. I'll get you home."
 
-These lines are light. They and the punch tip never mention agents, because the disguised student is a surprise.
+These lines are light. They never mention agents, because the disguised student is a surprise.
+
+**Matteo in the bushes:**
+
+1. Matteo: "Psst! Daniel!"
+2. Daniel: "Matteo? Why are you in a bush?"
+3. Matteo: "Remote work. Here, I made you something."
+4. Daniel gets the scanner.
+5. Daniel: "A scanner? What does it scan?"
+6. Matteo: "Whoever opens the pull request."
+7. Matteo: "Not everybody out here is who they say they are."
+8. Daniel: "And you?"
+9. Matteo: "I was never here."
+
+Matteo gives a hint, but he never says "agent" or "AI".
+
+**Matteo in the trash can:**
+
+1. Matteo: "Psst! Watch out in there."
+2. Matteo: "This one is not a regular clanker."
 
 **The disguised agent:**
 
@@ -809,8 +868,8 @@ These lines are light. They and the punch tip never mention agents, because the 
 
 1. Daniel, at the party: "What happened here?"
 2. Daniel, at the left end: "Dead end. Great."
-3. "PSS PSS"
-4. Daniel: "...Did that pineapple just talk?"
+3. The pineapple wiggles and rustles.
+4. Daniel: "...Did that pineapple just move?"
 5. The pineapple turns around.
 6. Pineapple: "Is npm install done yet?"
 7. Daniel: "It is at 99%."
@@ -914,6 +973,7 @@ Daniel says nothing else. He has no catchphrases for pickups, terminals, Nitro, 
 ### Camera
 
 - Daniel moves freely in the middle of the screen. The camera moves only when he comes near an edge, at 32% and 68% of the width.
+- In the scene with the disguised student, the camera slides to a fixed place that shows the HQ.
 - There is no look-ahead. A turn never swings the camera.
 - The camera locks to the arena while the fight lasts.
 

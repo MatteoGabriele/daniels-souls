@@ -11,9 +11,9 @@ const ROCK = { body: '#2a2026', light: '#4a3a40', dark: '#18121a' }
 
 export function drawPeaks(ctx: Ctx): void {
   drawBoulder(ctx, MOUTH + 22, floorY(CAVE_MOUTH_COL + 1), 10)
-  drawBoulder(ctx, 3192, floorY(199), 7)
-  drawDeadTree(ctx, 3132, floorY(195))
-  drawDeadTree(ctx, 3292, floorY(205))
+  drawBoulder(ctx, 3944, floorY(246), 7)
+  drawDeadTree(ctx, 3884, floorY(242))
+  drawDeadTree(ctx, 4044, floorY(252))
   for (const { x, y } of POLES) drawPole(ctx, x, y)
 }
 

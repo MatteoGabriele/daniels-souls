@@ -23,7 +23,7 @@ export function drawDataCenterDetails(ctx: Ctx): void {
 }
 
 export function drawDataCenterFloor(ctx: Ctx): void {
-  const mop = 4414
+  const mop = 5166
   fillRect(ctx, '#e8b81a', mop, FLOOR - 9, 12, 9)
   fillRect(ctx, '#ffe07a', mop - 1, FLOOR - 10, 14, 1)
   for (let i = 0; i < 24; i++) fillRect(ctx, '#c89a68', mop + 6 + i * 0.25, FLOOR - 8 - i, 1, 1)

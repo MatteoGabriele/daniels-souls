@@ -1,5 +1,5 @@
 import { setAmbiencePlace } from './audio/ambience/ambience'
-import { MUSIC_VOLUME, musicBeat, queueHymn, queueMusicSection, setMusicEnabled, setMusicPaused, setMusicSection, setMusicVolume, setSoundMix, setVoiceLevel, startMusic, stopMusic } from './audio/music'
+import { MUSIC_VOLUME, musicBeat, queueHymn, setMusicEnabled, setMusicPaused, setMusicSection, setMusicVolume, setSoundMix, setVoiceLevel, startMusic, stopMusic } from './audio/music'
 import { soundMixAt } from './audio/musicPlaces'
 import { sounds } from './audio/sounds'
 import { initAudio, setMuted } from './audio/synth'
@@ -17,10 +17,15 @@ import { checkHeadStomp } from './headStomp'
 import { isCrawling } from './crawl'
 import { dropDown } from './dropDown'
 import { isPullingCord, pullCord, updateCordPull } from './cordPull'
-import { askPineapple, isPartyScene, updateApproval, updateParty } from './party'
+import { askPineapple, updateApproval, updateParty } from './party'
 import { updatePartySounds } from './partySounds'
 import { updateRackExit } from './rackExit'
 import { isStaged } from './staged'
+import { STAND_STILL } from './approach'
+import { isMeetingMatteo, meetingInput, updateMatteo } from './matteo'
+import { updateTrashRats } from './trashRats'
+import { isHearingWarning, updateWarning, warningInput } from './matteoWarning'
+import { updatePassersby } from './passersby'
 import { updateVeil } from './veil'
 import { updateDuctLife } from './ductLife'
 import { updateLiftShut } from './liftShut'
@@ -69,6 +74,7 @@ import { restAtGrave, updateCat, wakeCat } from './cat'
 import { bakeScenery, renderFx, renderWorld } from './render'
 import { createFxLayer } from './fx/layer'
 import { createSaveState, encoreGoal, maxHealth, UPGRADES, upgradeCost, type SaveState, type UpgradeId } from './state'
+import { updateVacuum } from './vacuum'
 import { createWorld, resetLevel, showToast, type World } from './world'
 
 const DEATH_LINES = ['Works on my machine.', 'Agents: 1. Daniel: 0.', 'Merged without review.', 'Hydration mismatch.', 'Even the terminal winced.', 'Back to the Forge.']
@@ -77,7 +83,13 @@ const AUTOSAVE_TIME = 1
 
 const isFirstPlay = () => loadSave() === null && loadFinished() === null
 
-const sceneMusic = (save: SaveState) => (save.unmaskedAgent && save.litTerminals.length > 0 && !save.hordeCleared ? 'main' : 'organ')
+const sceneMusic = (save: SaveState) => (save.unmaskedAgent && (save.hasScanner || save.litTerminals.length > 0) && !save.hordeCleared ? 'main' : 'organ')
+
+function sceneInput(world: World): HeldActions {
+  if (world.monologue) return STAND_STILL
+  if (isHearingWarning(world)) return warningInput(world)
+  return isMeetingMatteo(world) ? meetingInput(world) : approachInput(world)
+}
 
 export interface Game {
   press: (action: Action) => void
@@ -112,7 +124,6 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   const scenery = bakeScenery()
   const held: HeldActions = new Set()
-  const still: HeldActions = new Set()
   const isDoubleTap = createDoubleTap()
   const tips = loadTips()
   const saveRecorder = createSaveRecorder()
@@ -139,6 +150,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     world.clock += dt
     tickRunClock(world, dt)
     tickHudTimers(world, dt)
+    updateVacuum(world, dt)
     if (hud.mode === 'dead') {
       updateEffects(world, dt)
       if ((deathTimer -= dt) <= 0) respawn()
@@ -201,19 +213,23 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     }
     updateParty(world, dt)
     updateDisguise(world, dt)
+    updateMatteo(world, dt)
+    updateWarning(world, dt)
+    updateTrashRats(world, dt)
+    updatePassersby(world, dt)
     updateHealHint(world)
     updateGroundMessages(world, dt)
     updateSoulGuide(world, dt)
-    if (world.monologue || isHoldingDaniel(world) || isPartyScene(world)) {
+    if (world.monologue || isHoldingDaniel(world) || isStaged(world)) {
       updateMonologue(world, dt)
       updateCat(world, dt)
-      updatePlayer(world, isHoldingDaniel(world) && !world.monologue ? approachInput(world) : still, dt)
+      updatePlayer(world, sceneInput(world), dt)
       updateEffects(world, dt)
       return
     }
     updateSlabs(world, dt)
     const previousY = world.player.y
-    const input = isBossPresenting(world) ? still : held
+    const input = isBossPresenting(world) ? STAND_STILL : held
     updatePlayer(world, input, dt)
     rideSlabs(world, previousY)
     checkHeadStomp(world, input, previousY)
@@ -441,7 +457,6 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     initAudio()
     startMusic()
     setMusicPaused(false)
-    if (firstTime) queueMusicSection('organ')
     hud.mode = 'play'
     lastTime = performance.now()
     if (firstTime) startRise(world, true)

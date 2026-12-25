@@ -3,7 +3,7 @@ import { drawBeanBag, drawHackBanner, drawPingPongTable, drawWhiteboard } from '
 import { drawThread } from '../webs'
 import { drawCarport } from './carport'
 import { drawCourtyard } from './courtyard'
-import { FAIRY_LIGHTS, FLOOR, PALMS } from './layout'
+import { FAIRY_LIGHTS, FLOOR, HACK_BANNER, PALMS, SCOOTER_X, STREET_SIGN_X } from './layout'
 import { drawKiosk } from './kiosk'
 import { drawScooter } from './scooter'
 
@@ -19,14 +19,14 @@ export function drawPlaza(ctx: Ctx): void {
     const from = FAIRY_LIGHTS[i]
     if (from) for (const [a, b] of sagged(from, to)) drawThread(ctx, a, b, '#5a5660')
   })
-  drawStreetSign(ctx, 288)
-  drawScooter(ctx, 270, FLOOR)
-  drawWhiteboard(ctx, 556, FLOOR)
-  drawBeanBag(ctx, 563, FLOOR, '#c0263a')
-  drawBeanBag(ctx, 583, FLOOR, '#4a6ea8')
-  drawHackBanner(ctx, 592, FLOOR)
-  drawPingPongTable(ctx, 600, FLOOR)
-  drawRecycling(ctx, 658)
+  drawStreetSign(ctx, STREET_SIGN_X)
+  drawScooter(ctx, SCOOTER_X, FLOOR)
+  drawWhiteboard(ctx, 1312, FLOOR)
+  drawBeanBag(ctx, 1319, FLOOR, '#c0263a')
+  drawBeanBag(ctx, 1338, FLOOR, '#4a6ea8')
+  drawHackBanner(ctx, HACK_BANNER, FLOOR)
+  drawPingPongTable(ctx, 1352, FLOOR)
+  drawRecycling(ctx, 1410)
   drawCourtyard(ctx)
   drawKiosk(ctx)
   drawCarport(ctx)

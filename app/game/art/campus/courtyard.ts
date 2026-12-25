@@ -12,13 +12,13 @@ const PLINTH = { width: 34, height: 9 }
 const TRUNK_NODES: Node[] = [[0, 14], [0, 30], [0, 46], [0, 60]]
 const BRANCH_NODES: Node[] = [[12, 28], [12, 42]]
 const PIPES: (readonly [Node, Node])[] = [[[0, 8], [0, 60]], [[0, 18], [12, 28]], [[12, 28], [12, 42]], [[12, 42], [0, 52]]]
-const BENCHES = [374, 518]
-const HEDGES = [{ x: 358, width: 13 }, { x: 400, width: 13 }]
+const BENCHES = [754, 872, 1126, 1270]
+const HEDGES = [{ x: 818, width: 13 }, { x: 1110, width: 13 }, { x: 1152, width: 13 }]
 
 export function drawCourtyard(ctx: Ctx): void {
   drawSculpture(ctx)
   for (const x of BENCHES) drawBench(ctx, x)
-  drawLunch(ctx, 518)
+  drawLunch(ctx, 1270)
   for (const { x, width } of HEDGES) drawHedge(ctx, x, width)
 }
 

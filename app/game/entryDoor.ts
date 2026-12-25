@@ -16,7 +16,8 @@ const isAtDoor = ({ x, y }: Point) => Math.abs(x - hqEntrance.x) < SENSOR.range 
 
 export function updateEntryDoor(world: World, dt: number): void {
   const door = world.entryDoor
-  const walker = [world.player, ...world.enemies.filter((enemy) => !enemy.dead)].find(isAtDoor)
+  const people = world.passersby.filter(({ away }) => away <= 0).map(({ x }) => ({ x, y: hqEntrance.y }))
+  const walker = [world.player, ...world.enemies.filter((enemy) => !enemy.dead), ...people].find(isAtDoor)
   if (walker && door.opening === 0) {
     door.side = walker.x < hqEntrance.x ? 1 : -1
     if (walker === world.player) sounds.glassDoor()

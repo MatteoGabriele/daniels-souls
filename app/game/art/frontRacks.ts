@@ -6,7 +6,7 @@ type Ctx = CanvasRenderingContext2D
 
 const FLOOR = 10 * TILE
 const TOP = 101
-const RACKS = [{ x: 2036, seed: 3 }, { x: 2059, seed: 11 }]
+const RACKS = [{ x: 2788, seed: 3 }, { x: 2811, seed: 11 }]
 const WIDTH = 20
 const SIDE = 3
 const LEDS = ['#7ae0f0', '#6affa0', '#ffb040', '#7ae0f0']

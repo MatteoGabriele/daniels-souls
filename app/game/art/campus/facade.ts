@@ -48,14 +48,14 @@ function drawTopFloor(ctx: Ctx): void {
   fillRect(ctx, METAL.light, left - 8, ROOF_Y - 4, CUT_X - left + 8, 1)
   fillRect(ctx, CONCRETE.body, left, TOP_FLOOR.top, 4, TOP_FLOOR.bottom - TOP_FLOOR.top)
   drawMullions(ctx, left + 4, TOP_FLOOR, 14)
-  drawFins(ctx, 804, CUT_X, TOP_FLOOR)
+  drawFins(ctx, 1556, CUT_X, TOP_FLOOR)
 }
 
 function drawMiddleFloor(ctx: Ctx): void {
   drawSlab(ctx, WING.left - 6, TOP_FLOOR.bottom, MIDDLE_FLOOR.top - TOP_FLOOR.bottom)
   fillRect(ctx, CONCRETE.body, WING.left, MIDDLE_FLOOR.top, 3, MIDDLE_FLOOR.bottom - MIDDLE_FLOOR.top)
   drawMullions(ctx, WING.left + 3, MIDDLE_FLOOR, 14)
-  drawFins(ctx, 629, 662, MIDDLE_FLOOR)
+  drawFins(ctx, 1381, 1414, MIDDLE_FLOOR)
 }
 
 function drawLobbyFront(ctx: Ctx): void {
@@ -85,13 +85,13 @@ function drawRoofGarden(ctx: Ctx): void {
 
 function drawRoofMachines(ctx: Ctx): void {
   const floor = ROOF_Y - 4
-  for (let x = 700; x < 772; x += 18) {
+  for (let x = 1452; x < 1524; x += 18) {
     for (let i = 0; i < 14; i++) fillRect(ctx, i % 5 ? '#2c4c8c' : '#8aa0c8', x + i, floor - 2 - Math.floor(i / 2), 1, 2)
     fillRect(ctx, METAL.light, x + 12, floor - 6, 1, 6)
   }
-  fillRect(ctx, CONCRETE.shade, 782, floor - 10, 20, 10)
-  fillRect(ctx, CONCRETE.body, 782, floor - 10, 20, 1)
-  for (const x of [787, 797]) fillEllipse(ctx, x, floor - 5, 3, 3, METAL.body)
+  fillRect(ctx, CONCRETE.shade, 1534, floor - 10, 20, 10)
+  fillRect(ctx, CONCRETE.body, 1534, floor - 10, 20, 1)
+  for (const x of [1539, 1549]) fillEllipse(ctx, x, floor - 5, 3, 3, METAL.body)
   fillRect(ctx, METAL.light, MAST.x, MAST.top, 1, floor - MAST.top)
   for (const [y, half] of [[17, 3], [21, 4]] as const) fillRect(ctx, METAL.light, MAST.x - half, y, half * 2 + 1, 1)
 }

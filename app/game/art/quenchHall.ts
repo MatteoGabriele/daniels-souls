@@ -14,7 +14,7 @@ const TANK_SCALE = 1.45
 const PIPE = { body: '#4a6a74', light: '#8ab0ba', dark: '#22343c' }
 const TOWER_STONE: Masonry = { fill: '#34464e', light: '#5a727c', dark: '#1c2a30', joint: '#26363e' }
 const TOWER_REACH = 26
-const COLS_OF_TANKS = [321, 334, 339, 344]
+const COLS_OF_TANKS = [368, 381, 386, 391]
 export const QUENCH_TANKS = COLS_OF_TANKS.map((col) => col * TILE + 8)
 const SLEEPING_LEGS: SpriteRows = ['...pp.pp..', '...pp.pp..', '...pp.pp..', '....p..p..']
 const SLEEPER_KEYS = { ...MODEL_LOOKS.autocompleter.calm, k: '#2a4a54', g: '#2a4a54' }

@@ -48,7 +48,7 @@ export function updateInteractions(world: World): void {
 }
 
 const ABOVE_HEAD = 28
-const ABOVE_LEAVES = 34
+const ABOVE_LEAVES = 38
 const DOOR_LABEL = 38
 const ABOVE_STATION = 54
 

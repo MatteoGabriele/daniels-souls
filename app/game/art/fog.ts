@@ -31,7 +31,7 @@ interface FogShape {
 
 const FLOOR = (ROWS - 2) * TILE
 const TOP = 34
-const WIDTH = 340
+const WIDTH = 380
 const HEIGHT = FLOOR + 5 - TOP
 const TILE_SIZE = 384
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
@@ -40,8 +40,8 @@ export const FOG_CENTER = ROOM_LEFT + 42
 const LEFT = FOG_CENTER - WIDTH / 2
 const BAY_TOP = BAY_TOP_ROW * TILE
 const COLOR = { low: [96, 108, 134], high: [206, 216, 232] } as const
-const BACK: FogShape = { seed: 3, speed: 5, strength: 0.8, half: 74, spill: 36, thin: 0.3 }
-const FRONT: FogShape = { seed: 71, speed: -8, strength: 1, half: 48, spill: 20, thin: 0.72 }
+const BACK: FogShape = { seed: 3, speed: 5, strength: 0.8, half: 74, spill: 68, thin: 0.3 }
+const FRONT: FogShape = { seed: 71, speed: -8, strength: 1, half: 48, spill: 64, thin: 0.72 }
 
 const smooth = (t: number) => t * t * (3 - 2 * t)
 const clamp = (value: number) => Math.max(0, Math.min(1, value))

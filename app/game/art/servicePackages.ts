@@ -1,7 +1,6 @@
 import { fillRect, seededRandom } from '../pixel'
 import { drawParcel } from './parcels'
 import { ROOM } from './serviceLayout'
-import { drawWeb } from './webs'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -12,20 +11,17 @@ const FRONT = ROOM.floor
 const LID = 3
 
 const PACKAGES: Package[] = [
-  [221, REAR, 20, 13], [242, REAR, 14, 12], [225, REAR - 13, 18, 11],
-  [304, REAR, 20, 13], [325, REAR, 19, 12], [305, REAR - 13, 18, 12], [324, REAR - 12, 20, 11], [309, REAR - 25, 17, 10], [328, REAR - 23, 13, 8],
-  [212, FRONT, 12, 8], [225, FRONT, 19, 11], [245, FRONT, 17, 12], [247, FRONT - 12, 12, 7],
-  [299, FRONT, 18, 11], [318, FRONT, 21, 14], [340, FRONT, 11, 9], [301, FRONT - 11, 11, 7], [320, FRONT - 14, 17, 10],
+  [219, REAR, 18, 12], [238, REAR, 18, 12], [228, REAR - 12, 18, 11],
+  [298, REAR, 18, 12], [317, REAR, 18, 12], [336, REAR, 12, 12],
+  [303, REAR - 12, 18, 11], [322, REAR - 12, 18, 11], [312, REAR - 23, 18, 11],
+  [329, FRONT, 18, 11],
 ]
-const PAPERS = [[110, 157], [152, 154], [196, 158], [206, 156], [263, 158], [294, 157]] as const
 const OPEN_BOX = { x: ROOM.left + 178, bottom: FRONT, width: 19, height: 9 }
 
 export function drawServicePackages(ctx: Ctx): void {
   const random = seededRandom(17)
-  for (const [dx, y] of PAPERS) fillRect(ctx, '#b0aa98', ROOM.left + dx, y, 4 + (dx % 3), 1)
   for (const [dx, bottom, width, height] of PACKAGES) drawDeepParcel(ctx, { x: ROOM.left + dx, bottom, width, height }, random)
   drawOpenBox(ctx)
-  drawWeb(ctx, { x: ROOM.right - 1, y: REAR - 34, side: -1, down: 1, size: 18 })
 }
 
 function drawDeepParcel(ctx: Ctx, box: { x: number; bottom: number; width: number; height: number }, random: () => number): void {

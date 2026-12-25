@@ -15,7 +15,6 @@ const DEPTH = FLOOR - BACK
 const BULB_Y = TOP + 24
 const FUSE_BOX = { x: LEFT + 31, y: 96 }
 const PILLARS = [LEFT + 80, LEFT + 218]
-const HOLES = [{ x: LEFT + 13, y: 98, width: 14 }, { x: LEFT + 112, y: 54, width: 17 }, { x: LEFT + 314, y: 53, width: 13 }]
 export const SERVICE_BULBS = [LEFT + 52, LEFT + 148, LEFT + 246]
 
 export function drawServiceRoom(ctx: Ctx): void {
@@ -39,23 +38,13 @@ export function drawServiceRoom(ctx: Ctx): void {
 function drawBackWall(ctx: Ctx): void {
   fillRect(ctx, '#4a4e54', LEFT, TOP, RIGHT - LEFT, BACK - TOP)
   for (let y = TOP; y < BACK; y += 10) {
-    fillRect(ctx, '#3e4248', LEFT, y, RIGHT - LEFT, 1)
-    for (let x = LEFT + ((y / 10) % 2) * 9; x < RIGHT; x += 18) fillRect(ctx, '#3e4248', x, y, 1, 10)
+    fillRect(ctx, '#444850', LEFT, y, RIGHT - LEFT, 1)
+    for (let x = LEFT + ((y / 10) % 2) * 9; x < RIGHT; x += 18) fillRect(ctx, '#444850', x, y, 1, 10)
   }
   fillRect(ctx, '#33503f', LEFT, BACK - 32, RIGHT - LEFT, 32)
-  fillRect(ctx, '#4a6e58', LEFT, BACK - 33, RIGHT - LEFT, 1)
-  for (let i = 0; i < 34; i++) fillRect(ctx, i % 2 ? '#5a5e64' : '#2a3a32', LEFT + noise(i) * (RIGHT - LEFT), BACK - noise(i + 50) * 46, 2 + noise(i + 90) * 5, 1)
-  for (const { x, y, width } of HOLES) drawBareBrick(ctx, x, y, width)
+  fillRect(ctx, '#55796a', LEFT, BACK - 34, RIGHT - LEFT, 1)
+  fillRect(ctx, '#263c30', LEFT, BACK - 33, RIGHT - LEFT, 1)
   fillRect(ctx, '#22262a', LEFT, BACK - 3, RIGHT - LEFT, 3)
-}
-
-function drawBareBrick(ctx: Ctx, x: number, y: number, width: number): void {
-  for (let row = 0; row < 4; row++) {
-    const inset = Math.round(noise(x + row) * 4)
-    fillRect(ctx, '#7a4a3c', x + inset, y + row * 3, width - inset, 2)
-    fillRect(ctx, '#38241f', x + inset, y + row * 3 + 2, width - inset, 1)
-    fillRect(ctx, '#38241f', x + 5 + (row % 2) * 3, y + row * 3, 1, 2)
-  }
 }
 
 function drawFloor(ctx: Ctx): void {
@@ -99,12 +88,12 @@ function drawPipes(ctx: Ctx): void {
     fillRect(ctx, 'rgba(0,0,0,.3)', LEFT, y + 4, RIGHT - LEFT, 2)
     fillRect(ctx, color, LEFT, y, RIGHT - LEFT, 4)
     fillRect(ctx, 'rgba(255,255,255,.3)', LEFT, y, RIGHT - LEFT, 1)
-    for (let x = LEFT + 26 + i * 14; x < RIGHT; x += 60) fillRect(ctx, '#33373e', x, y - 1, 4, 6)
+    for (let x = LEFT + 24; x < RIGHT; x += 60) fillRect(ctx, '#50555e', x, y - 1, 2, 6)
   }
   fillRect(ctx, '#8a5a3a', LEAK_X, TOP + 9, 4, BACK + 2 - TOP - 9)
   fillRect(ctx, '#b07a52', LEAK_X, TOP + 9, 1, BACK + 2 - TOP - 9)
-  fillEllipse(ctx, LEAK_X + 2, 92, 5, 5, '#a83a2e')
-  fillEllipse(ctx, LEAK_X + 2, 92, 2, 2, '#4a4e54')
+  fillEllipse(ctx, LEAK_X + 1, 92, 3, 3, '#a83a2e')
+  fillEllipse(ctx, LEAK_X + 1, 92, 1, 1, '#4a4e54')
 }
 
 function drawFuseBox(ctx: Ctx): void {
@@ -123,13 +112,29 @@ export function drawServiceLife(ctx: Ctx, clock: number): void {
   for (const [i, x] of SERVICE_BULBS.entries()) {
     const lit = i !== 1 || noise(Math.floor(clock * 5)) > 0.3
     fillRect(ctx, '#1a1c20', x, TOP, 1, BULB_Y - TOP)
-    fillRect(ctx, '#33373e', x - 2, BULB_Y, 5, 2)
-    fillRect(ctx, lit ? '#ffe6a8' : '#6a5a3a', x - 1, BULB_Y + 2, 3, 3)
-    if (lit) addGlow(ctx, 'rgba(255,200,110,.4)', x, BULB_Y + 4, 22, 0.8)
+    if (lit) drawLightCone(ctx, x)
+    drawPendant(ctx, x, lit)
   }
   addGlow(ctx, 'rgba(255,200,110,.4)', BENCH_LAMP.x + 3, BENCH_LAMP.y + 5, 14, 0.7)
   addGlow(ctx, 'rgba(255,190,100,.4)', WALL_LAMP.x, WALL_LAMP.y + 4, 18, 0.7)
   const fall = (clock * 0.7) % 1
   fillRect(ctx, '#9ad0e8', LEAK_X + 6, 98 + fall ** 2 * (FLOOR - 101), 1, 2)
   if (Math.floor(clock * 2) % 2) fillRect(ctx, '#ff5a4a', FUSE_BOX.x + 17, FUSE_BOX.y + 2, 1, 1)
+}
+
+function drawPendant(ctx: Ctx, x: number, lit: boolean): void {
+  fillRect(ctx, '#2c4a3c', x - 1, BULB_Y - 2, 3, 2)
+  fillRect(ctx, '#3a6250', x - 3, BULB_Y, 7, 1)
+  fillRect(ctx, '#3a6250', x - 5, BULB_Y + 1, 11, 2)
+  fillRect(ctx, '#5a8a72', x - 4, BULB_Y + 1, 3, 1)
+  fillRect(ctx, lit ? '#ffe6a8' : '#6a5a3a', x - 3, BULB_Y + 3, 7, 1)
+  if (lit) addGlow(ctx, 'rgba(255,200,110,.4)', x, BULB_Y + 5, 16, 0.7)
+}
+
+function drawLightCone(ctx: Ctx, x: number): void {
+  const top = BULB_Y + 4
+  for (let y = top; y < FLOOR; y++) {
+    const half = 4 + Math.round((y - top) * 0.36)
+    fillRect(ctx, 'rgba(255,208,130,.05)', x - half, y, half * 2 + 1, 1)
+  }
 }

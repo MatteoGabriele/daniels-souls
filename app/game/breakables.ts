@@ -1,7 +1,7 @@
 import { sounds } from './audio/sounds'
 import type { Attack } from './entities'
 import { TILE } from './constants'
-import { DEPOT, floorY, grilleSpot, ROOFTOP_OPEN, ropeSpot, type Point } from './level'
+import { DEPOT, floorY, grilleSpot, ROOFTOP_OPEN, ropeSpot, YARD, YARD_LEFT, type Point } from './level'
 import { overlaps, type Box } from './physics'
 import { VENT_SIZE } from './vent'
 import { burst, type World } from './world'
@@ -29,8 +29,8 @@ const GLASS = ['#bff4ff', '#5ad0d8', '#2a8a9a']
 const DEBRIS_COUNT = 22
 
 export const BREAKABLES: Record<BreakableId, Breakable> = {
-  pizza: { id: 'pizza', x: 91, y: floorY(5), width: 16, height: 20, ring: 170, debris: ['#c9a06a', '#e0bc84', '#c0263a'], knock: sounds.boxHit, crash: sounds.boxesFall },
-  tank: { id: 'tank', x: 342 * TILE + 8, y: 5 * TILE, width: 18, height: 34, ring: 880, debris: GLASS, knock: sounds.glassHit, crash: sounds.tankBreak },
+  pizza: { id: 'pizza', x: YARD_LEFT + 91, y: floorY(YARD.left + 5), width: 16, height: 20, ring: 170, debris: ['#c9a06a', '#e0bc84', '#c0263a'], knock: sounds.boxHit, crash: sounds.boxesFall },
+  tank: { id: 'tank', x: 389 * TILE + 8, y: 5 * TILE, width: 18, height: 34, ring: 880, debris: GLASS, knock: sounds.glassHit, crash: sounds.tankBreak },
   gloveTank: { id: 'gloveTank', x: (DEPOT.left + 4) * TILE, y: 5 * TILE, width: 18, height: 34, ring: 880, debris: GLASS, knock: sounds.glassHit, crash: sounds.tankBreak },
   grille: { id: 'grille', x: grilleSpot.x, y: grilleSpot.y, width: 8, height: VENT_SIZE.height, ring: 430, debris: ['#8a909e', '#5a606c', '#c8ccd4'], knock: sounds.ventHit, crash: sounds.ventBreak },
   ceilingPanel: { id: 'ceilingPanel', x: ropeSpot.x, y: 50, width: 18, height: 6, ring: 430, debris: ['#3a3e48', '#a8a498', '#20242e'], knock: sounds.ventHit, crash: sounds.ventBreak },
