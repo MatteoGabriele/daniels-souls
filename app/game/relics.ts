@@ -16,7 +16,7 @@ const GOLD = '#ffe27a'
 export const RELICS: Relic[] = [
   { id: 'duck', x: BREAKABLES.pizza.x, y: BREAKABLES.pizza.y, text: 'Rubber Duck. One more heal.', inside: 'pizza' },
   { id: 'mug', x: BREAKABLES.tank.x, y: BREAKABLES.tank.y, text: 'Coffee Mug. One more heart.', inside: 'tank' },
-  { id: 'backupDuck', x: BREAKABLES.duckTank.x, y: BREAKABLES.duckTank.y, text: 'Backup Duck. Saves you from death once per rest.', inside: 'duckTank' },
+  { id: 'glove', x: BREAKABLES.gloveTank.x, y: BREAKABLES.gloveTank.y, text: 'Git Hooks. Your third punch sends agents flying.', inside: 'gloveTank' },
 ]
 
 export function visibleRelics(world: World): Relic[] {
@@ -36,8 +36,7 @@ function takeRelic(world: World, relic: Relic): void {
   save.relics.push(relic.id)
   if (relic.id === 'duck') player.hotfixes++
   if (relic.id === 'mug') player.health = maxHealth(save)
-  if (relic.id === 'backupDuck') player.duckReady = true
-  if (relic.id === 'duck' || relic.id === 'backupDuck') sounds.duckSqueak()
+  if (relic.id === 'duck') sounds.duckSqueak()
   sounds.relic()
   burst(world, relic.x, relic.y - 8, GOLD, 24, 80)
   showToast(world, relic.text)

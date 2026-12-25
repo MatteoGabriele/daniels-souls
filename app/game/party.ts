@@ -1,0 +1,95 @@
+import { sounds } from './audio/sounds'
+import { isPullingCord, pullCord } from './cordPull'
+import { areaAt, denVent, pineappleSpot } from './level'
+import { startMonologue, type Line } from './monologue'
+import { APPROVAL, ARRIVAL, CORD_REMINDER, DEAD_END, DISBELIEF, MEETING, PINEAPPLE, ROUTE_REMINDER } from './pineappleLines'
+import type { SaveState } from './state'
+import type { World } from './world'
+
+type Stage = 'quiet' | 'searching' | 'calling' | 'turning' | 'met'
+
+export interface Party {
+  stage: Stage
+  time: number
+}
+
+const ENTRANCE_X = denVent.x + 268
+const DEAD_END_X = denVent.x + 82
+const TALK_RANGE = 30
+const CALLS = [0.5, 1.15, 1.5]
+const WHISPER_TIME = 0.8
+const NOTICE_AT = 1.4
+const CALL_TIME = 2.7
+const TURN_TIME = 1.5
+const TURN_PAUSE = 0.8
+const APPROVAL_AT = 2.4
+
+export const createParty = (save: SaveState): Party => ({ stage: save.metPineapple ? 'met' : 'quiet', time: 0 })
+
+const isBeingCalled = ({ party }: World) => party.stage === 'calling' || party.stage === 'turning'
+
+export const isPartyScene = (world: World) => isBeingCalled(world) || isPullingCord(world)
+
+export function isPineappleTalking({ monologue }: World): boolean {
+  const line = monologue?.lines[monologue.page]
+  return line?.speaker === PINEAPPLE && monologue !== null && monologue.shown < line.text.length
+}
+
+export function pineappleTurn({ party }: World): number {
+  if (party.stage === 'met') return 1
+  if (party.stage !== 'turning') return 0
+  const t = Math.min(1, party.time / TURN_TIME)
+  return t * t * (3 - 2 * t)
+}
+
+export function whispers({ party }: World): number[] {
+  if (party.stage !== 'calling') return []
+  return CALLS.map((at) => (party.time - at) / WHISPER_TIME).filter((age) => age >= 0 && age < 1)
+}
+
+export const isNearPineapple = ({ party, player }: World) =>
+  party.stage === 'met' && player.onGround && Math.abs(player.x - pineappleSpot.x) < TALK_RANGE && Math.abs(player.y - pineappleSpot.y) < 4
+
+export function askPineapple(world: World): void {
+  world.player.facing = Math.sign(pineappleSpot.x - world.player.x) || world.player.facing
+  talk(world, world.save.veilDown ? ROUTE_REMINDER : CORD_REMINDER)
+}
+
+export function updateParty(world: World, dt: number): void {
+  const { party, player } = world
+  if (world.monologue || world.save.speedrun || areaAt(player.x) !== 'archive') return
+  const before = party.time
+  party.time += dt
+  if (party.stage === 'quiet' && player.onGround && player.x < ENTRANCE_X) talk(world, ARRIVAL, 'searching')
+  else if (party.stage === 'searching' && player.onGround && player.x < DEAD_END_X) talk(world, DEAD_END, 'calling')
+  else if (party.stage === 'calling') updateCall(world, before)
+  else if (party.stage === 'turning' && party.time > TURN_TIME + TURN_PAUSE) meet(world)
+}
+
+export function updateApproval(world: World, before: number): void {
+  if (before < APPROVAL_AT && before > 0 && world.veilTime >= APPROVAL_AT && areaAt(world.player.x) === 'archive' && world.player.onGround) talk(world, APPROVAL)
+}
+
+function updateCall(world: World, before: number): void {
+  const { party, player } = world
+  if (CALLS.some((at) => before < at && party.time >= at)) sounds.pss()
+  if (party.time > NOTICE_AT) player.facing = Math.sign(pineappleSpot.x - player.x) || player.facing
+  if (party.time > CALL_TIME) talk(world, DISBELIEF, 'turning')
+}
+
+function meet(world: World): void {
+  enter(world.party, 'met')
+  startMonologue(world, MEETING, () => {
+    world.save.metPineapple = true
+    pullCord(world)
+  })
+}
+
+function enter(party: Party, stage: Stage): void {
+  Object.assign(party, { stage, time: 0 })
+}
+
+function talk(world: World, lines: Line[], next?: Stage): void {
+  Object.assign(world.player, { vx: 0, dashTime: 0, trail: [] })
+  startMonologue(world, lines, () => { if (next) enter(world.party, next) })
+}

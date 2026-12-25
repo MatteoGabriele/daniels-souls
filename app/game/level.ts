@@ -87,14 +87,18 @@ export const HALL_WALL_COL = 130
 export const TRAY_ROW = 4
 export const DUCT_FLOOR_ROW = 6
 export const JUNCTION_COL = 116
-export const ARCHIVE = { left: MAIN_COLS, right: 314 }
+export const RETURN_DUCT = { left: MAIN_COLS, exit: 296, right: 314, floorRow: 8 }
 export const QUENCH = { left: 315, right: 358 }
 export const QUENCH_DOOR_COLS = { left: 318, right: 355 }
 export const DUCT = { left: 359, exit: 373, right: 384, floorRow: 8 }
 export const DUCT_GRATE = { x: (DUCT.left + 1) * TILE + 70, width: 35 }
 export const SERVICE = { left: 385, right: 408 }
 export const ATTIC = { left: 409, right: 433 }
-export const ROOF = { left: 434, right: COLS - 1 }
+export const ROOF = { left: 434, right: 461 }
+const ARCHIVE_VIEW_COL = 462
+export const ARCHIVE = { left: 464, right: COLS - 1 }
+export const DEPOT = { left: 481, right: ARCHIVE.right }
+export const DUCTS = [DUCT, RETURN_DUCT]
 export const ROOFTOP_OPEN: boolean = false
 
 ground(0, 0, 12)
@@ -163,14 +167,17 @@ ground(427, 432, 5)
 ground(ROOF.left, ROOF.right, 2)
 for (const col of [ROOF.left, ROOF.right]) wall(col, 9, ROWS - 1)
 
-ceiling(DUCT.left, DUCT.right, ROWS)
-for (let col = DUCT.left + 1; col < DUCT.exit; col++) setTile(col, DUCT.floorRow - 1, '.')
+for (const duct of DUCTS) {
+  ceiling(duct.left, duct.right, ROWS)
+  for (let col = duct.left + 1; col < duct.exit; col++) setTile(col, duct.floorRow - 1, '.')
+}
 
-catwalk(286, 290, 7)
-catwalk(292, 297, 4)
-catwalk(299, 302, 7)
-ground(305, 306, 4)
-catwalk(308, 312, 5)
+ceiling(ARCHIVE_VIEW_COL, ARCHIVE.left, ROWS)
+catwalk(DEPOT.left + 2, DEPOT.left + 6, 5)
+ground(DEPOT.left + 8, DEPOT.left + 9, 4)
+catwalk(DEPOT.left + 12, DEPOT.left + 15, 7)
+catwalk(DEPOT.left + 17, DEPOT.left + 22, 4)
+catwalk(DEPOT.left + 24, DEPOT.left + 28, 7)
 
 ground(323, 325, 4)
 catwalk(327, 332, 7)
@@ -212,7 +219,6 @@ export const agentSpawns: AgentSpawn[] = [
   spawn('refactorer', 180), spawn('raw', 183),
   spawn('orchestrator', 192), spawn('refactorer', 195), spawn('scraper', 199, 6), spawn('refactorer', 200), spawn('refactorer', 204),
   spawn('raw', 329), spawn('scraper', 333, 5), spawn('raw', 337), spawn('raw', 345),
-  spawn('autocompleter', 395), spawn('spammer', 399),
   spawn('spammer', 422), spawn('scraper', 418, 4), spawn('refactorer', 428),
 ]
 
@@ -283,7 +289,17 @@ export const atticDoor: Point = atColumn(431)
 
 export const roofDoor: Point = atColumn(438)
 
-export const quenchLift: Point = atColumn(351)
+export const archiveLift: Point = atColumn(DEPOT.left + 32)
+
+export const denVent: Point = { x: (ARCHIVE.left + 1) * TILE, y: floorY(ARCHIVE.left + 1) }
+
+export const pineappleSpot: Point = { x: denVent.x + 120, y: denVent.y }
+
+export const boomboxSpot: Point = { x: denVent.x + 119, y: denVent.y - 38 }
+
+export const cordSpot = { x: denVent.x + 2, y: 145, floor: denVent.y }
+
+export const rackHatch = { x: 2069, y: floorY(HALL_WALL_COL - 1), width: 14, height: 16 }
 
 export const grilleSpot: Point = { x: HALL_WALL_COL * TILE, y: DUCT_FLOOR_ROW * TILE }
 
@@ -309,7 +325,8 @@ const CAMERA_ZONES: Span[] = [
   { left: SERVER_WALL_COL * TILE, right: UNDERGROUND_X },
   { left: UNDERGROUND_X, right: DATA_CENTER_WALL_COL * TILE },
   { left: DATA_CENTER_WALL_COL * TILE, right: MAIN_COLS * TILE },
-  ...[ARCHIVE, QUENCH, DUCT, SERVICE, ATTIC, ROOF].map((room) => ({ left: room.left * TILE, right: (room.right + 1) * TILE })),
+  ...[RETURN_DUCT, QUENCH, DUCT, SERVICE, ATTIC, ROOF].map((room) => ({ left: room.left * TILE, right: (room.right + 1) * TILE })),
+  { left: ARCHIVE_VIEW_COL * TILE, right: COLS * TILE },
 ]
 
 export function zoneAt(x: number): Span {
@@ -331,7 +348,7 @@ export const BACK_DOOR_X = 36
 export type Area = 'yard' | 'campus' | 'office' | 'servers' | 'forge' | 'peaks' | 'dataCenter' | 'archive' | 'quench' | 'duct' | 'service' | 'attic' | 'roof'
 
 const areaStarts: [Area, number][] = [
-  ['yard', 0], ['campus', 16], ['office', HQ_DOOR_COL + 1], ['servers', SERVER_HALL_COL], ['forge', SHAFT_COL - 1], ['peaks', CAVE_MOUTH_COL], ['dataCenter', DATA_CENTER_WALL_COL], ['archive', ARCHIVE.left], ['quench', QUENCH.left], ['duct', DUCT.left], ['service', SERVICE.left], ['attic', ATTIC.left], ['roof', ROOF.left],
+  ['yard', 0], ['campus', 16], ['office', HQ_DOOR_COL + 1], ['servers', SERVER_HALL_COL], ['forge', SHAFT_COL - 1], ['peaks', CAVE_MOUTH_COL], ['dataCenter', DATA_CENTER_WALL_COL], ['duct', RETURN_DUCT.left], ['quench', QUENCH.left], ['duct', DUCT.left], ['service', SERVICE.left], ['attic', ATTIC.left], ['roof', ROOF.left], ['archive', ARCHIVE_VIEW_COL],
 ]
 
 export function areaAt(x: number): Area {

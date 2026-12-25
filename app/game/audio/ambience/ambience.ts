@@ -1,6 +1,6 @@
 import type { Area } from '../../level'
 import { SCENES, type AmbientEvent } from './scenes'
-import { closeSpace, createSpace, placeSound, type Space } from './space'
+import { closeSpace, createSpace, placeSound, setSpaceLevel, type Space } from './space'
 
 const VOLUME = 0.75
 const LOOK_AHEAD = 0.12
@@ -31,12 +31,13 @@ export function isAmbiencePlaying(): boolean {
   return ambience.space !== null
 }
 
-export function updateAmbience(active: boolean): void {
-  if (!active) {
+export function updateAmbience(level: number): void {
+  if (level === 0) {
     stopRoom(OFF_FADE)
     return
   }
   if (ambience.playingArea !== ambience.area) startRoom(ambience.area)
+  if (ambience.space) setSpaceLevel(ambience.space, level)
   scheduleEvents()
   ambience.followView?.(ambience.viewX)
 }

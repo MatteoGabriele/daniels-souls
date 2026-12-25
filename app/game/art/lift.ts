@@ -1,6 +1,7 @@
 import type { Player } from '../entities'
-import { liftSpot, quenchLift, type Point } from '../level'
+import { archiveLift, liftSpot, type Point } from '../level'
 import { addGlow, fillEllipse, fillRect } from '../pixel'
+import { liftOpening } from '../liftShut'
 import { drawDaniel, LOOK_COLORS, type Look } from '../sprites'
 import { TEAR, tearTime } from '../tape'
 import type { World } from '../world'
@@ -24,15 +25,20 @@ const STRIPS: Strip[] = [
 ]
 
 export function drawLift(ctx: Ctx, world: World): void {
+  drawArchiveLift(ctx, liftOpening(world))
   const tear = tearTime(world) ?? 0
   const opening = world.save.liftOpen ? 1 : Math.max(0, (tear - TEAR.doors) / (TEAR.end - TEAR.doors))
   drawDoors(ctx, liftSpot, opening)
-  drawDoors(ctx, quenchLift, Number(world.save.quenchLiftOpen))
-  drawLamp(ctx, quenchLift, world.save.quenchLiftOpen)
   const flickers = Math.floor(world.clock * 2) % 5 === 0
   if (world.save.liftOpen || !flickers) drawLamp(ctx, liftSpot, world.save.liftOpen)
   if (world.save.liftOpen) drawTornTape(ctx)
   else STRIPS.forEach((strip, i) => drawStrip(ctx, strip, tear - (TEAR.rips[i] ?? 0)))
+}
+
+function drawArchiveLift(ctx: Ctx, opening: number): void {
+  drawDoors(ctx, archiveLift, opening)
+  if (opening === 0) fillRect(ctx, '#22252e', archiveLift.x - 1, archiveLift.y - LIFT.height, 2, LIFT.height)
+  drawLamp(ctx, archiveLift, opening > 0)
 }
 
 function drawLamp(ctx: Ctx, { x, y }: Point, open: boolean): void {

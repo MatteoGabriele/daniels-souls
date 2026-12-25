@@ -4,7 +4,8 @@ import { centerCamera } from './camera'
 import { bringCat } from './cat'
 import { gatherFollowers } from './followers'
 import { isLiftBlocked } from './junk'
-import { atticDoor, atticHole, floorY, liftSpot, mainDoors, QUENCH_DOOR_COLS, quenchLift, roofDoor, ROOFTOP_OPEN, ropeSpot, type Point } from './level'
+import { shutLift } from './liftShut'
+import { archiveLift, atticDoor, atticHole, floorY, liftSpot, mainDoors, QUENCH_DOOR_COLS, roofDoor, ROOFTOP_OPEN, ropeSpot, type Point } from './level'
 import { TILE } from './constants'
 import { OPEN_TIME } from './doorSwing'
 import { TEAR, updateTear } from './tape'
@@ -14,7 +15,7 @@ export type DoorKind = 'lift' | 'iron' | 'rope' | 'steel'
 
 export type Stairs = 'up' | 'down'
 
-type Lock = 'tape' | 'inside' | 'panel'
+type Lock = 'tape' | 'oneWay' | 'panel'
 
 export interface Doorway extends Point {
   kind: DoorKind
@@ -27,6 +28,7 @@ export interface Crossing {
   target: Point
   time: number
   door?: Doorway
+  onArrive?: (world: World) => void
 }
 
 const REACH = 12
@@ -39,19 +41,17 @@ const doorAt = (col: number) => ({ x: col * TILE + 8, y: floorY(col) })
 
 export const DOORWAYS: Doorway[] = [
   { ...liftSpot, kind: 'lift', leadsTo: 1, lock: 'tape' },
-  { ...doorAt(282), kind: 'lift', leadsTo: 0 },
+  { ...archiveLift, kind: 'lift', leadsTo: 0, lock: 'oneWay' },
   { ...doorAt(153), kind: 'iron', leadsTo: 3, stairs: 'down' },
   { ...doorAt(QUENCH_DOOR_COLS.left), kind: 'iron', leadsTo: 2, stairs: 'up' },
   { ...doorAt(176), kind: 'iron', leadsTo: 5, stairs: 'down' },
   { ...doorAt(QUENCH_DOOR_COLS.right), kind: 'iron', leadsTo: 4, stairs: 'up' },
-  { ...doorAt(310), kind: 'lift', leadsTo: 7 },
-  { ...quenchLift, kind: 'lift', leadsTo: 6, lock: 'inside' },
-  { ...ropeSpot, kind: 'rope', leadsTo: 9, lock: 'panel' },
-  { ...atticHole, kind: 'rope', leadsTo: 8 },
-  { ...atticDoor, kind: 'iron', leadsTo: 11, stairs: 'up' },
-  { ...roofDoor, kind: 'iron', leadsTo: 10, stairs: 'down' },
-  { ...mainDoors.officeEnd, kind: 'steel', leadsTo: 13 },
-  { ...mainDoors.servers, kind: 'steel', leadsTo: 12 },
+  { ...ropeSpot, kind: 'rope', leadsTo: 7, lock: 'panel' },
+  { ...atticHole, kind: 'rope', leadsTo: 6 },
+  { ...atticDoor, kind: 'iron', leadsTo: 9, stairs: 'up' },
+  { ...roofDoor, kind: 'iron', leadsTo: 8, stairs: 'down' },
+  { ...mainDoors.officeEnd, kind: 'steel', leadsTo: 11 },
+  { ...mainDoors.servers, kind: 'steel', leadsTo: 10 },
 ]
 
 export const isSliding = (door: Doorway) => door.kind === 'steel'
@@ -59,7 +59,7 @@ export const isSliding = (door: Doorway) => door.kind === 'steel'
 function isShut(world: World, door: Doorway): boolean {
   if (door.lock === 'tape') return isLiftBlocked(world)
   if (door.lock === 'panel') return !ROOFTOP_OPEN || !isBroken(world, 'ceilingPanel')
-  return door.lock === 'inside' && !world.save.quenchLiftOpen
+  return door.lock === 'oneWay'
 }
 
 export const isCrossing = (world: World) => world.crossing !== null
@@ -75,8 +75,7 @@ export function enterDoorway(world: World): void {
   const target = door && DOORWAYS[door.leadsTo]
   if (!target || world.player.healTime > 0) return
   const taped = door.lock === 'tape' && !world.save.liftOpen
-  if (target.lock === 'inside') world.save.quenchLiftOpen = true
-  world.crossing = { target, time: taped ? -TEAR.end : 0, door }
+  world.crossing = { target, time: taped ? -TEAR.end : 0, door, onArrive: target.lock === 'oneWay' ? shutLift : undefined }
   world.hud.prompt = ''
   Object.assign(world.player, { vx: 0, vy: 0, attack: null, dashTime: 0, trail: [] })
   if (door.kind === 'rope') sounds.rung()
@@ -105,6 +104,7 @@ export function updateCrossing(world: World, dt: number): void {
   world.crossing = null
   bringCat(world)
   centerCamera(world)
+  crossing.onArrive?.(world)
 }
 
 function walkIn(world: World, door: Doorway, dt: number): void {

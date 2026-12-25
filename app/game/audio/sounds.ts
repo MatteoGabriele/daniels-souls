@@ -1,3 +1,4 @@
+import { gust } from './ambience/gust'
 import { playBell } from './bell'
 import { playNitroJingle } from './nitroJingle'
 import { kick, midiToFrequency as note, noise, organ, playNow, tone } from './synth'
@@ -278,6 +279,24 @@ export const sounds = {
     tone('triangle', 60, 120, t, 0.25, 0.08, undefined, { slide: 0.2 })
     organ(t + 0.05, [52, 59, 64], 0.9, undefined, 0.035)
   }),
+  glassHit: () => playNow((t) => {
+    noise(t, 0.03, 0.16)
+    ;[1650, 2480].forEach((pitch, i) => tone('triangle', pitch, pitch * 0.96, t + i * 0.012, 0.28, 0.07, undefined, { hold: 0.05 }))
+    for (let i = 1; i < 4; i++) noise(t + 0.05 + i * 0.035, 0.012, 0.06)
+  }),
+  boxHit: () => playNow((t) => {
+    kick(t, undefined, 0.25)
+    noise(t, 0.06, 0.12, true)
+  }),
+  hatchFlap: (volume: number) => playNow((t) => {
+    noise(t, 0.05, 0.05 * volume, true)
+    tone('triangle', 210, 130, t, 0.09, 0.12 * volume)
+    noise(t + 0.13, 0.03, 0.03 * volume, true)
+  }),
+  vortexSwallow: (volume: number) => playNow((t) => {
+    gust(t, 1.1, 1500, 160, 0.2 * volume, undefined, 1.6, 0.25)
+    gust(t + 0.1, 1.4, 2600, 500, 0.08 * volume, undefined, 7, 0.3)
+  }),
   ventHit: () => playNow((t) => {
     tone(0.125, 900, 520, t, 0.08, 0.04, undefined, { slide: 0.08 })
     noise(t, 0.04, 0.08, true)
@@ -286,6 +305,24 @@ export const sounds = {
     tone(0.125, 1100, 300, t, 0.18, 0.05, undefined, { slide: 0.18 })
     noise(t, 0.12, 0.12, true)
     for (let i = 1; i < 5; i++) noise(t + 0.1 + i * 0.07, 0.02, 0.05, false)
+  }),
+  pss: () => playNow((t) => {
+    tone('triangle', 260, 190, t, 0.03, 0.018)
+    gust(t + 0.02, 0.2, 5200, 6400, 0.09, undefined, 1.4, 0.2)
+  }),
+  cordPull: () => playNow((t) => {
+    noise(t, 0.05, 0.05)
+    tone('triangle', 300, 170, t + 0.02, 0.1, 0.05)
+    noise(t + 0.13, 0.03, 0.08, true)
+  }),
+  clothFall: () => playNow((t) => {
+    gust(t, 0.75, 500, 1500, 0.15, undefined, 0.9, 0.7)
+    gust(t + 0.55, 0.5, 700, 180, 0.2, undefined, 0.8, 0.15)
+    kick(t + 0.62, undefined, 0.1)
+  }),
+  neonTick: (volume: number) => playNow((t) => {
+    noise(t, 0.015, 0.03 * volume)
+    tone(0.125, 220, 220, t + 0.01, 0.06, 0.012 * volume)
   }),
   catMeow: () => playNow((t) => {
     tone('triangle', note(74), note(83), t, 0.12, 0.04, undefined, { slide: 0.1 })
@@ -306,8 +343,13 @@ export const sounds = {
   glassBreak: () => playNow((t) => {
     noise(t, 0.08, 0.2)
     noise(t, 0.7, 0.07, true)
-    ;[2100, 2700, 1800, 2400].forEach((pitch, i) => tone(0.125, pitch, pitch * 0.8, t + i * 0.05, 0.08, 0.02))
+    ;[2100, 2700, 1800, 2400, 1950, 2250].forEach((pitch, i) => tone('triangle', pitch, pitch * 0.9, t + i * 0.06, 0.2, 0.07, undefined, { hold: 0.05 }))
+    for (let i = 0; i < 5; i++) noise(t + 0.25 + i * 0.09 + Math.random() * 0.04, 0.02, 0.08)
   }),
+  tankBreak: () => {
+    sounds.glassBreak()
+    sounds.waterBurst()
+  },
   junkThrow: () => playNow((t) => {
     kick(t, undefined, 0.35)
     noise(t, 0.07, 0.14, true)
@@ -376,6 +418,15 @@ export const sounds = {
     kick(t, undefined, 0.8)
     noise(t, 0.45, 0.24, true)
     tone('triangle', 110, 36, t, 0.45, 0.12, undefined, { slide: 0.4, hold: 0.3 })
+  }),
+  pawTap: (ring: number) => playNow((t) => {
+    tone('triangle', ring, ring * 0.72, t, 0.06, 0.05)
+    noise(t, 0.02, 0.025, true)
+  }),
+  headButt: (ring: number) => playNow((t) => {
+    kick(t, undefined, 0.4)
+    noise(t, 0.09, 0.1, true)
+    tone('triangle', ring * 0.8, ring * 0.45, t, 0.16, 0.07)
   }),
   catHop: () => playNow((t) => noise(t, 0.04, 0.05, true)),
   door: () => playNow((t) => organ(t, [64, 68, 71, 76], 1.4, undefined, 0.05)),

@@ -12,6 +12,7 @@ import type { World } from './world'
 export type JunkKind = 'monitor' | 'printer' | 'bottle'
 
 interface JunkSpot {
+  id: number
   kind: JunkKind
   x: number
   rise: number
@@ -27,6 +28,7 @@ export interface Junk extends Point {
   vx: number
   vy: number
   thrown: boolean
+  joltAt: number
   age: number
 }
 
@@ -40,22 +42,20 @@ const THROW = { speed: 250, rise: 110, damage: 2, knockback: 160 }
 const GRAVITY = 420
 
 const SPOTS: JunkSpot[] = [
-  { kind: 'printer', x: 1012, rise: 0 },
-  { kind: 'bottle', x: 1026, rise: 0 },
-  { kind: 'monitor', x: 1748, rise: 0 },
-  { kind: 'monitor', x: 1749, rise: 9 },
-  { kind: 'printer', x: 6252, rise: 0 },
-  { kind: 'bottle', x: 6266, rise: 0 },
-  { kind: 'printer', x: liftSpot.x - 9, rise: 0, blocksLift: true },
-  { kind: 'monitor', x: liftSpot.x - 7, rise: 9, blocksLift: true },
-  { kind: 'bottle', x: liftSpot.x + 8, rise: 0, blocksLift: true },
+  { id: 0, kind: 'printer', x: 1012, rise: 0 },
+  { id: 1, kind: 'bottle', x: 1026, rise: 0 },
+  { id: 2, kind: 'monitor', x: 1748, rise: 0 },
+  { id: 3, kind: 'monitor', x: 1749, rise: 9 },
+  { id: 6, kind: 'printer', x: liftSpot.x - 9, rise: 0, blocksLift: true },
+  { id: 7, kind: 'monitor', x: liftSpot.x - 7, rise: 9, blocksLift: true },
+  { id: 8, kind: 'bottle', x: liftSpot.x + 8, rise: 0, blocksLift: true },
 ]
 
 const floorUnder = (x: number) => floorY(Math.floor(x / TILE))
 
 export function createJunk(save: SaveState): Junk[] {
-  return SPOTS.map(({ kind, x, rise, blocksLift = false }, id) => ({
-    id, kind, x, y: floorUnder(x) - rise, ...SIZES[kind], blocksLift, vx: 0, vy: 0, thrown: false, age: 0,
+  return SPOTS.map(({ id, kind, x, rise, blocksLift = false }) => ({
+    id, kind, x, y: floorUnder(x) - rise, ...SIZES[kind], blocksLift, vx: 0, vy: 0, thrown: false, joltAt: -Infinity, age: 0,
   })).filter((junk) => !save.clearedJunk.includes(junk.id))
 }
 

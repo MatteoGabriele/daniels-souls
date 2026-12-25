@@ -1,8 +1,10 @@
 import { setAmbiencePlace } from './audio/ambience/ambience'
-import { MUSIC_VOLUME, musicBeat, queueHymn, queueMusicSection, setMusicEnabled, setMusicPaused, setMusicSection, setMusicVolume, setVoiceLevel, startMusic, stopMusic } from './audio/music'
+import { MUSIC_VOLUME, musicBeat, queueHymn, queueMusicSection, setMusicEnabled, setMusicPaused, setMusicSection, setMusicVolume, setSoundMix, setVoiceLevel, startMusic, stopMusic } from './audio/music'
+import { soundMixAt } from './audio/musicPlaces'
 import { sounds } from './audio/sounds'
 import { initAudio, setMuted } from './audio/synth'
 import { BEAT } from './audio/tempo'
+import { updateBeltSounds } from './beltSounds'
 import { currentView, followPlayer } from './camera'
 import { collectSouls, queuePunch, startPunch, updateAttack, updateShockwaveHits } from './combat'
 import { MAX_FRAME_TIME, MAX_STEP_TIME, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
@@ -14,9 +16,16 @@ import { checkHazards } from './hazards'
 import { checkHeadStomp } from './headStomp'
 import { isCrawling } from './crawl'
 import { dropDown } from './dropDown'
+import { isPullingCord, pullCord, updateCordPull } from './cordPull'
+import { askPineapple, isPartyScene, updateApproval, updateParty } from './party'
+import { updatePartySounds } from './partySounds'
+import { updateRackExit } from './rackExit'
+import { isStaged } from './staged'
+import { updateVeil } from './veil'
 import { updateDuctLife } from './ductLife'
+import { updateLiftShut } from './liftShut'
 import { updateJunk } from './junk'
-import { stepThroughPassage } from './passages'
+import { enterRackHatch, stepThroughPassage } from './passages'
 import { updateShots } from './shots'
 import { updateSwordDrop } from './swordDrop'
 import { updateHorde } from './horde'
@@ -46,7 +55,7 @@ import { startDash, startHeal, updatePlayer } from './player'
 import { context2d } from './pixel'
 import { rideSlabs, updateSlabs } from './slabs'
 import { openTrapdoor } from './trapdoor'
-import { isClimbing, startClimb, stepOntoHatch, updateClimb } from './climb'
+import { isClimbing, startClimb, updateClimb } from './climb'
 import { isLightingTerminal, updateTerminalFx } from './terminal'
 import { enterDoorway, isCrossing, updateCrossing } from './doorways'
 import { updateMeltdowns } from './meltdown'
@@ -177,14 +186,28 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
       updateEffects(world, dt)
       return
     }
+    updateVeilScene(dt)
+    if (isPullingCord(world)) {
+      updateCordPull(world, dt)
+      updateCat(world, dt)
+      updateEffects(world, dt)
+      return
+    }
+    if (world.rackExit !== null) {
+      updateRackExit(world, dt)
+      updateEnemies(world, dt)
+      updateEffects(world, dt)
+      return
+    }
+    updateParty(world, dt)
     updateDisguise(world, dt)
     updateHealHint(world)
     updateGroundMessages(world, dt)
     updateSoulGuide(world, dt)
-    if (world.monologue || isHoldingDaniel(world)) {
+    if (world.monologue || isHoldingDaniel(world) || isPartyScene(world)) {
       updateMonologue(world, dt)
       updateCat(world, dt)
-      updatePlayer(world, world.monologue ? still : approachInput(world), dt)
+      updatePlayer(world, isHoldingDaniel(world) && !world.monologue ? approachInput(world) : still, dt)
       updateEffects(world, dt)
       return
     }
@@ -201,9 +224,11 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     updateRecovery(world, dt)
     updateSwordDrop(world, dt)
     updateInteractions(world)
-    stepOntoHatch(world)
     stepThroughPassage(world)
     updateDuctLife(world, dt)
+    updateLiftShut(world, dt)
+    updateBeltSounds(world, dt)
+    updatePartySounds(world, dt)
     updateEruption(world)
     updateForge(world, dt)
     updateAftermath(world, dt)
@@ -224,6 +249,12 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     if (world.player.dead) die()
   }
 
+  function updateVeilScene(dt: number): void {
+    const before = world.veilTime
+    updateVeil(world, dt)
+    updateApproval(world, before)
+  }
+
   function frame(now: number): void {
     const dt = Math.max(0, Math.min(MAX_FRAME_TIME, (now - lastTime) / 1000))
     lastTime = now
@@ -232,7 +263,9 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     autosave(dt)
     world.beat = musicBeat() ?? world.clock / BEAT
     followPlayer(world)
-    setAmbiencePlace(areaAt(world.player.x), world.cameraX)
+    const area = areaAt(world.player.x)
+    setSoundMix(soundMixAt(world.player.x))
+    setAmbiencePlace(area, world.cameraX)
     const view = currentView(world, reduceMotion.matches)
     renderWorld(ctx, scenery, world, view)
     renderFx(fx, world, view)
@@ -322,7 +355,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     held.add(action)
     if (hud.mode !== 'play' || world.player.dead || world.sink || world.unplug !== null || isRising(world) || isLightingTerminal(world) || isClimbing(world) || isCrossing(world)) return
     const player = world.player
-    if (isHoldingDaniel(world) || isBossPresenting(world) || isCrawling(player)) return
+    if (isStaged(world) || isHoldingDaniel(world) || isBossPresenting(world) || isCrawling(player)) return
     if (action === 'down') dropDown(world)
     if (action === 'jump') jumpOrDrop()
     if (action === 'punch') {
@@ -349,24 +382,27 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     if (place === 'hatch') startClimb(world, true)
     if (place === 'ladder') startClimb(world, false)
     if (place === 'cat') wakeCat(world)
+    if (place === 'cord') pullCord(world)
+    if (place === 'pineapple') askPineapple(world)
+    if (place === 'rack') enterRackHatch(world)
     if (place === 'door') enterDoorway(world)
   }
 
   function devSkip(direction: number): void {
-    if (hud.mode !== 'play' || hud.cinematic || world.sink || world.gatesClosed || world.monologue || world.unplug !== null || isRising(world) || isCrossing(world) || isHoldingDaniel(world)) return
+    if (hud.mode !== 'play' || hud.cinematic || world.sink || world.gatesClosed || world.monologue || world.unplug !== null || isRising(world) || isCrossing(world) || isStaged(world) || isHoldingDaniel(world)) return
     held.clear()
     skipToStation(world, direction)
   }
 
   function devGrant(gift: DevGift): void {
-    if (hud.mode !== 'play' || hud.cinematic || world.player.dead || world.sink || world.monologue || world.heroScene || world.unplug !== null || isRising(world) || isLightingTerminal(world) || isClimbing(world) || isCrossing(world) || isHoldingDaniel(world)) return
+    if (hud.mode !== 'play' || hud.cinematic || world.player.dead || world.sink || world.monologue || world.heroScene || world.unplug !== null || isRising(world) || isLightingTerminal(world) || isClimbing(world) || isCrossing(world) || isStaged(world) || isHoldingDaniel(world)) return
     grantGift(world, gift)
   }
 
   function pointerPunch(screenX: number): void {
     if (hud.mode !== 'play') return
     if (hud.cinematic || world.sink || world.unplug !== null || isRising(world) || isClimbing(world) || isCrossing(world)) return
-    if (world.monologue || isHoldingDaniel(world) || isBossPresenting(world) || isCrawling(world.player)) return
+    if (world.monologue || isStaged(world) || isHoldingDaniel(world) || isBossPresenting(world) || isCrawling(world.player)) return
     const player = world.player
     if (player.attack) {
       queuePunch(world)

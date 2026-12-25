@@ -17,8 +17,6 @@ const SEAMS = [CEILING_Y + 10, TOP - 3]
 const TORN_BACK = [6, 5, 5, 3, 4, 2, 2, 1, 1, 0, 1, 0, 1, 1, 2, 2, 4, 3]
 const HANGER_X = 2065
 
-export const COOLING_DUCT = { bottom: BOTTOM }
-
 export function drawCoolingDuct(ctx: Ctx): void {
   drawDrop(ctx)
   drawElbow(ctx)

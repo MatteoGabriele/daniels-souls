@@ -5,6 +5,7 @@ import { createCanvas } from './backdrop'
 type Ctx = CanvasRenderingContext2D
 
 const SPIN_SPEED = 10
+const JOLT_TIME = 0.15
 
 const SPRITES: Record<JunkKind, { rows: SpriteRows; colors: Palette }> = {
   monitor: {
@@ -31,12 +32,13 @@ function bake(kind: JunkKind): HTMLCanvasElement {
   return canvas
 }
 
-export function drawJunk(ctx: Ctx, junk: Junk): void {
+export function drawJunk(ctx: Ctx, junk: Junk, clock: number): void {
   const image = baked.get(junk.kind) ?? bake(junk.kind)
   const quarterTurns = Math.floor(junk.age * SPIN_SPEED) * Math.sign(junk.vx)
   if (!junk.thrown) fillEllipse(ctx, junk.x, junk.y, Math.round(junk.width / 2), 1, 'rgba(0,0,0,.4)')
+  const jolt = clock - junk.joltAt < JOLT_TIME ? 1 : 0
   ctx.save()
-  ctx.translate(Math.round(junk.x), Math.round(junk.y) - Math.floor(junk.height / 2))
+  ctx.translate(Math.round(junk.x) + jolt, Math.round(junk.y) - Math.floor(junk.height / 2))
   ctx.rotate((quarterTurns * Math.PI) / 2)
   ctx.drawImage(image, -Math.floor(image.width / 2), -Math.ceil(image.height / 2))
   ctx.restore()

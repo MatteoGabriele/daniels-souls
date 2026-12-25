@@ -60,7 +60,9 @@ export interface SaveState {
   broken: BreakableId[]
   clearedJunk: number[]
   liftOpen: boolean
-  quenchLiftOpen: boolean
+  rackOpen: boolean
+  metPineapple: boolean
+  veilDown: boolean
   relics: RelicId[]
 }
 
@@ -100,7 +102,9 @@ export function createSaveState(): SaveState {
     broken: [],
     clearedJunk: [],
     liftOpen: false,
-    quenchLiftOpen: false,
+    rackOpen: false,
+    metPineapple: false,
+    veilDown: false,
     relics: [],
   }
 }
@@ -114,7 +118,7 @@ export const maxHotfixes = (save: SaveState) => MAX_HOTFIXES + Number(hasRelic(s
 export const hasBackupDuck = (save: SaveState) => hasRelic(save, 'backupDuck')
 export const hasForcePush = (save: SaveState) => hasRelic(save, 'glove')
 export const encoreGoal = (save: SaveState) => 8 - save.upgrades.time
-export const hasDoubleJump = (save: SaveState) => save.upgrades.jump >= 1
+export const hasDoubleJump = (save: SaveState) => import.meta.dev || save.upgrades.jump >= 1
 
 export function upgradeCost(save: SaveState, upgrade: Upgrade): number | undefined {
   return upgrade.costs[save.upgrades[upgrade.id]]

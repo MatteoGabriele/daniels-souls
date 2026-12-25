@@ -81,6 +81,32 @@ const GROOM_DOWN: SpriteRows = [
   '...wWWWw.WW...',
 ]
 
+const PAW_UP: SpriteRows = [
+  '........K..K..',
+  '........KKKK..',
+  '........KeWe..',
+  '........WWnW..',
+  '......KKWWW...',
+  '.....KKKWWWW..',
+  '....WKKWWW.W..',
+  '...WWWWWWW....',
+  '...wWWWWWW....',
+  '...wWWWwW.....',
+]
+
+const PAW_OUT: SpriteRows = [
+  '........K..K..',
+  '........KKKK..',
+  '........KeWe..',
+  '........WWnW..',
+  '......KKWWW.WW',
+  '.....KKKWWWWW.',
+  '....WKKWWW....',
+  '...WWWWWWW....',
+  '...wWWWWWW....',
+  '...wWWWwW.....',
+]
+
 const LOAF: SpriteRows = [
   '..........K..K',
   '..........KKKK',
@@ -126,6 +152,8 @@ export const POSES = {
   sitFlick: { body: SIT, legs: EMPTY, tail: SIT_FLICK },
   groomUp: { body: GROOM_UP, legs: EMPTY, tail: SIT_TAIL },
   groomDown: { body: GROOM_DOWN, legs: EMPTY, tail: SIT_TAIL },
+  pawUp: { body: PAW_UP, legs: EMPTY, tail: SIT_TAIL },
+  pawOut: { body: PAW_OUT, legs: EMPTY, tail: SIT_FLICK },
   loaf: { body: LOAF, legs: EMPTY, tail: LOAF_TAIL },
   loafFlick: { body: LOAF, legs: EMPTY, tail: LOAF_FLICK },
   stretch: { body: STRETCH, legs: EMPTY, tail: STRETCH_TAIL },

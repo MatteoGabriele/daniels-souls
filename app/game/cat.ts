@@ -4,6 +4,7 @@ import { updateFetch } from './catFetch'
 import { updateFollow } from './catFollow'
 import { updateIdle, wakeFromRest } from './catIdle'
 import { updateJump } from './catJump'
+import { updatePlay, type Play } from './catPlay'
 import { updateRide } from './catRide'
 import { isCrawling } from './crawl'
 import { TILE, WORLD_HEIGHT } from './constants'
@@ -14,7 +15,7 @@ import { isRising, riseTime, TOMB } from './rise'
 import { startMonologue, type Line } from './monologue'
 import { burst, type World } from './world'
 
-export type CatMode = 'follow' | 'idle' | 'leap' | 'pounce' | 'ride' | 'rest'
+export type CatMode = 'follow' | 'idle' | 'leap' | 'pounce' | 'ride' | 'rest' | 'play'
 export type CatActivity = 'sit' | 'groom' | 'loaf' | 'stroll' | 'stretch'
 
 export interface Cat extends Body {
@@ -43,6 +44,9 @@ export interface Cat extends Body {
   fetchTime: number
   fetchRest: number
   mount: Enemy | null
+  play: Play | null
+  playRest: number
+  toyTime: number
 }
 
 const LEASH = 240
@@ -66,7 +70,7 @@ const WAKE_LINES: Line[] = [
 export const createCat = (spot: Point): Cat => ({
   x: spot.x, y: spot.y, width: 8, height: 8, vx: 0, vy: 0, onGround: false, hitWall: 0,
   facing: 1, mode: 'follow', then: 'follow', activity: 'sit', activityTime: 0, idleTime: 0, reaction: 0, strollX: spot.x, heel: 16,
-  crouch: 0, landTime: 0, leapVx: 0, leapVy: 0, planWait: 0, perched: false, restX: 0, struck: false, cooldown: 0, stuckTime: 0, apartTime: 0, stride: 0, skidding: false, fetchTime: 0, fetchRest: 0, mount: null,
+  crouch: 0, landTime: 0, leapVx: 0, leapVy: 0, planWait: 0, perched: false, restX: 0, struck: false, cooldown: 0, stuckTime: 0, apartTime: 0, stride: 0, skidding: false, fetchTime: 0, fetchRest: 0, mount: null, play: null, playRest: 0, toyTime: 0,
 })
 
 export const isNearSleepingCat = (world: World) =>
@@ -104,11 +108,13 @@ export function updateCat(world: World, dt: number): void {
   cat.cooldown -= dt
   cat.planWait -= dt
   cat.landTime -= dt
+  cat.playRest -= dt
   updateFetch(world, cat, dt)
   const startX = cat.x
   const startY = cat.y
   if (cat.mode === 'idle') updateIdle(world, cat, dt)
   else if (cat.mode === 'follow') updateFollow(world, cat, dt)
+  else if (cat.mode === 'play') updatePlay(world, cat, dt)
   else updateJump(world, cat, dt)
   stepBody(cat, dt, world.blocked)
   const moved = Math.abs(cat.x - startX) + Math.abs(cat.y - startY)
@@ -133,6 +139,10 @@ function trackProgress(world: World, cat: Cat, dt: number, moved: number): void 
   const player = world.player
   const gap = Math.abs(player.x - cat.x)
   const still = moved < STILL_SPEED * dt && cat.onGround
+  if (cat.play) {
+    Object.assign(cat, { stuckTime: 0, apartTime: 0 })
+    return
+  }
   cat.stuckTime = gap > gaitOf(world).far && still ? cat.stuckTime + dt : 0
   cat.apartTime = gap > APART_WIDTH && Math.abs(player.y - cat.y) > APART_HEIGHT ? cat.apartTime + dt : 0
 }

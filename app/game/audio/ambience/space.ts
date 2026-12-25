@@ -3,6 +3,7 @@ import { roomImpulse } from './impulse'
 
 export interface Space {
   context: AudioContext
+  level: GainNode
   output: GainNode
   dry: GainNode
   wet: GainNode
@@ -19,11 +20,13 @@ export interface SpaceOptions {
 }
 
 const FADE_IN = 1.2
+const LEVEL_FADE = 0.2
 
 export function createSpace({ tail, damping, effectsEcho, volume }: SpaceOptions): Space | null {
   const bus = getBus()
   if (!bus) return null
   const { context, master } = bus
+  const level = context.createGain()
   const output = context.createGain()
   const dry = context.createGain()
   const wet = context.createGain()
@@ -36,15 +39,21 @@ export function createSpace({ tail, damping, effectsEcho, volume }: SpaceOptions
   effectsHall.normalize = false
   effectsHall.buffer = hall.buffer
   send.gain.value = effectsEcho
+  level.gain.value = 0
+  level.connect(context.destination)
   output.gain.setValueAtTime(0, context.currentTime)
   output.gain.linearRampToValueAtTime(volume, context.currentTime + FADE_IN)
   dry.connect(output)
   wet.connect(hall)
   hall.connect(output)
   master.connect(send)
-  send.connect(effectsHall).connect(effects).connect(context.destination)
-  output.connect(context.destination)
-  return { context, output, dry, wet, send, effects, sources: [] }
+  send.connect(effectsHall).connect(effects).connect(level)
+  output.connect(level)
+  return { context, level, output, dry, wet, send, effects, sources: [] }
+}
+
+export function setSpaceLevel({ context, level }: Space, value: number): void {
+  level.gain.setTargetAtTime(value, context.currentTime, LEVEL_FADE)
 }
 
 export function closeSpace(space: Space, seconds: number): void {

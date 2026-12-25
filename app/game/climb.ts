@@ -46,11 +46,6 @@ export function startClimb(world: World, down: boolean, wait = 0): void {
   world.hud.prompt = ''
 }
 
-export function stepOntoHatch(world: World): void {
-  const player = world.player
-  if (world.save.trapdoorOpen && player.onGround && Math.abs(player.x - hatchLadder.x) < 4 && Math.abs(player.y - hatchLadder.y) < 2) startClimb(world, true)
-}
-
 export function updateClimb(world: World, dt: number): void {
   const climb = world.climb
   if (climb?.stage !== 'dark') world.fade = Math.max(0, world.fade - dt / LIGHT_TIME)

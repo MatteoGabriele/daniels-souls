@@ -16,7 +16,9 @@ import { ROOF_LIGHTS } from './rooftop'
 import { ARCHIVE_LAMPS } from './archive'
 import { CATWALK_LAMPS } from './catwalk'
 import { QUENCH_TANKS } from './quenchHall'
+import { BENCH_LAMP, WALL_LAMP } from './serviceLayout'
 import { SERVICE_BULBS } from './serviceRoom'
+import { DEN_GLOWS } from './denLights'
 import { DOORWAYS } from '../doorways'
 import { FORGE_TORCHES } from './underforge'
 import { GATE_X } from './yard'
@@ -70,9 +72,12 @@ const LIGHTS: Light[] = [
   { x: (HEARTH.left + HEARTH.right) / 2, y: HEARTH.top - 6, radius: 64, strength: 0.34, tint: [60, 24, 0] },
   ...FORGE_TORCHES.map((torch): Light => ({ x: torch.x, y: torch.y - 6, radius: 44, strength: 0.26, tint: [56, 22, 0] })),
   ...CATWALK_LAMPS.map(({ x, y }): Light => ({ x, y, radius: 34, strength: 0.42, tint: [26, 16, 4] })),
-  ...ARCHIVE_LAMPS.map((x): Light => ({ x, y: 90, radius: 84, strength: 0.3, tint: [44, 26, 6] })),
+  ...ARCHIVE_LAMPS.map((x, i): Light => ({ x, y: 90, radius: 84, strength: 0.18 + i * 0.04, tint: [44, 26, 6] })),
   ...QUENCH_TANKS.map((x): Light => ({ x, y: 120, radius: 70, strength: 0.26, tint: [0, 34, 38] })),
   ...SERVICE_BULBS.map((x): Light => ({ x, y: 84, radius: 84, strength: 0.36, tint: [40, 26, 8] })),
+  { x: BENCH_LAMP.x + 3, y: BENCH_LAMP.y + 6, radius: 44, strength: 0.4, tint: [30, 20, 6] },
+  { x: WALL_LAMP.x, y: WALL_LAMP.y + 30, radius: 80, strength: 0.42, tint: [34, 20, 6] },
+  ...DEN_GLOWS.map(({ x, y, radius, tint }): Light => ({ x, y, radius, strength: 0.5, tint })),
   ...ATTIC_LIGHTS.map((x): Light => ({ x: x + 14, y: 70, radius: 74, strength: 0.3, tint: [40, 16, 10] })),
   ...ROOF_LIGHTS.map((x): Light => ({ x, y: 120, radius: 110, strength: 0.34, tint: [22, 18, 10] })),
   ...DOORWAYS.filter(({ kind }) => kind !== 'rope').map(({ x, y }): Light => ({ x, y: y - 14, radius: 34, strength: 0.28, tint: [10, 20, 22] })),

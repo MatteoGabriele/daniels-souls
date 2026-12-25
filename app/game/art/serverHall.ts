@@ -2,7 +2,7 @@ import { ROWS, TILE } from '../constants'
 import { JUNCTION_COL, mainDoors, SERVER_HALL_COL, trapdoor, TRAY_ROW, UNDERGROUND_X } from '../level'
 import { fillRect, seededRandom } from '../pixel'
 import { CABLE_START } from './cableRoute'
-import { COOLING_DUCT, drawCoolingDuct } from './coolingDuct'
+import { drawCoolingDuct } from './coolingDuct'
 import { CEILING_Y } from './headquarters'
 import { drawDoorWall } from './slidingDoor'
 
@@ -26,8 +26,7 @@ const LEFT = SERVER_HALL_COL * TILE
 const RIGHT = UNDERGROUND_X - TILE
 const RACK = { width: 16, top: CEILING_Y + 26 }
 const RACKS_LEFT = 2004
-const RACKS_RIGHT = RIGHT - 28
-const DUCT_RACKS_TOP = COOLING_DUCT.bottom + 1
+const RACKS_RIGHT = 2012
 const LED_COLORS = ['#7ab4c0', '#5a94a4', '#5a94a4', '#a8702c']
 const HOLE = { left: trapdoor.x - 8, width: TILE }
 const SERVER_BLOCK = { left: 114 * TILE, right: 116 * TILE, top: 9 * TILE }
@@ -37,7 +36,6 @@ const WATER_PIPES = [{ y: 50, turn: 1988, body: '#2a343c', shine: '#46545e' }, {
 
 const RACKS: Rack[] = []
 for (let x = RACKS_LEFT; x + RACK.width <= RACKS_RIGHT; x += RACK.width + 2) RACKS.push({ x, top: RACK.top })
-for (const x of [2040, RIGHT - RACK.width - 2]) RACKS.push({ x, top: DUCT_RACKS_TOP })
 
 const isCovered = ({ x, y }: Blink) => y >= JUNCTION.top && x >= JUNCTION.left && x < JUNCTION.left + TILE
 

@@ -146,6 +146,7 @@ export function noise(start: number, duration: number, volume: number, coarse = 
   const gain = context.createGain()
   source.buffer = noiseBuffer(context, coarse ? 18 : 2)
   source.loop = true
+  gain.gain.value = volume
   gain.gain.setValueAtTime(volume, start)
   gain.gain.linearRampToValueAtTime(0, start + duration)
   source.connect(gain)

@@ -4,7 +4,7 @@ import type { Space } from './space'
 
 export type Bed = (space: Space) => void
 
-function sway(space: Space, target: AudioParam, rate: number, depth: number): void {
+export function sway(space: Space, target: AudioParam, rate: number, depth: number): void {
   const lfo = space.context.createOscillator()
   const amount = space.context.createGain()
   lfo.frequency.value = rate

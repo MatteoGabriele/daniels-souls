@@ -1,4 +1,5 @@
 import type { Cat } from '../cat'
+import { isPawing, isPlayLooking } from '../catPlay'
 import { isPatting } from '../catRide'
 import type { Point } from '../level'
 import { drawSprite, fillEllipse, fillRect, recolor, type Palette, type SpriteRows } from '../pixel'
@@ -48,6 +49,7 @@ function poseOf(cat: Cat, clock: number): PoseName {
   if (cat.mode === 'pounce' && !cat.onGround && cat.crouch <= 0) return 'pounce'
   if (cat.crouch > 0 || (cat.landTime > 0 && cat.onGround)) return 'crouch'
   if (!cat.onGround) return airPose(cat.vy)
+  if (cat.mode === 'play') return playPose(cat, clock)
   const speed = Math.abs(cat.vx)
   if (speed > GALLOP_SPEED) return Math.floor(cat.stride / GALLOP_STRIDE) % 2 === 0 ? 'reach' : 'gather'
   if (speed > WALK_SPEED) return WALK_CYCLE[Math.floor(cat.stride / WALK_STRIDE) % WALK_CYCLE.length] ?? 'stand'
@@ -56,6 +58,11 @@ function poseOf(cat: Cat, clock: number): PoseName {
   if (cat.activity === 'loaf') return swish(clock, 0.6) ? 'loafFlick' : 'loaf'
   if (cat.activity === 'stretch') return 'stretch'
   return swish(clock, 0.7) ? 'sitFlick' : 'sit'
+}
+
+function playPose(cat: Cat, clock: number): PoseName {
+  if (cat.play?.isBelow || isPlayLooking(cat, false)) return swish(clock, 1.4) ? 'sitFlick' : 'sit'
+  return isPawing(cat) ? 'pawOut' : 'pawUp'
 }
 
 function airPose(vy: number): PoseName {

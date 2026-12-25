@@ -23,6 +23,8 @@ import { createMessageGlows } from './groundMessages'
 import { createSoulGuide, type SoulGuide } from './soulGuide'
 import { fogLevel } from './fog'
 import type { Meltdown } from './meltdown'
+import { createParty, type Party } from './party'
+import { createVeil } from './veil'
 import { createVentState, type VentState } from './vent'
 import { createCat, type Cat } from './cat'
 import { rollAgents } from './spawns'
@@ -62,6 +64,11 @@ export interface World {
   cracks: Record<BreakableId, Crack>
   junk: Junk[]
   crossing: Crossing | null
+  liftShutTime: number | null
+  party: Party
+  cordPull: number | null
+  veilTime: number
+  rackExit: number | null
   doorSwing: DoorSwing | null
   followers: Follower[]
   entryDoor: EntryDoor
@@ -89,7 +96,7 @@ export interface World {
 export function createWorld(save: SaveState, hud: HudState, tips: Tips, guided = false): World {
   const world: World = {
     save, hud, tips, guided, player: createPlayer({ x: 0, y: 0 }, maxHealth(save), maxHotfixes(save), hasBackupDuck(save)), enemies: [], smokes: [], essences: [],
-    particles: [], waves: [], dents: [], floaters: [], shots: [], blast: null, horde: null, rise: null, sink: null, climb: null, recovery: null, rescue: null, terminalFx: null, monologue: null, disguise: null, vent: createVentState(), ductLife: createDuctLife(), cracks: createCracks(), junk: [], crossing: null, doorSwing: null, followers: [], entryDoor: createEntryDoor(), crows: createCrows(), messageGlows: createMessageGlows(), guide: null, fog: 0, meltdowns: [], cat: null, unplug: null, heroScene: null, aftermath: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
+    particles: [], waves: [], dents: [], floaters: [], shots: [], blast: null, horde: null, rise: null, sink: null, climb: null, recovery: null, rescue: null, terminalFx: null, monologue: null, disguise: null, vent: createVentState(), ductLife: createDuctLife(), cracks: createCracks(), junk: [], crossing: null, liftShutTime: null, party: createParty(save), cordPull: null, veilTime: createVeil(save), rackExit: null, doorSwing: null, followers: [], entryDoor: createEntryDoor(), crows: createCrows(), messageGlows: createMessageGlows(), guide: null, fog: 0, meltdowns: [], cat: null, unplug: null, heroScene: null, aftermath: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
     clock: 0, timers: { toast: 0, bubble: 0, bossBubble: 0 },
   }
   world.blocked = (col, row) => isBarrier(world, col, row)
@@ -122,6 +129,11 @@ export function resetLevel(world: World): void {
   world.cracks = createCracks()
   world.junk = createJunk(world.save)
   world.crossing = null
+  world.liftShutTime = null
+  world.party = createParty(world.save)
+  world.cordPull = null
+  world.veilTime = createVeil(world.save)
+  world.rackExit = null
   world.doorSwing = null
   world.followers = []
   world.entryDoor = createEntryDoor()

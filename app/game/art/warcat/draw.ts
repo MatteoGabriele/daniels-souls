@@ -1,4 +1,5 @@
 import type { Cat } from '../../cat'
+import { buttProgress, isPlayLooking, isRoaringAtToy } from '../../catPlay'
 import { SKID_SPEED } from '../../catGait'
 import { fillEllipse } from '../../pixel'
 import type { WarcatFrames } from './frames'
@@ -55,11 +56,19 @@ function momentOf(cat: Cat, clock: number): Moment {
   if (cat.crouch > 0) return { motion: 'crouch', progress: clock * 3 }
   if (!cat.onGround) return cat.mode === 'pounce' ? { motion: 'pounce', progress: cat.struck ? LAST : 0 } : leapMoment(cat.vy)
   if (cat.landTime > 0) return { motion: 'land', progress: 0 }
+  if (cat.mode === 'play') return playMoment(cat, clock)
   if (cat.vx * cat.facing < -SKID_SPEED || cat.skidding) return { motion: 'skid', progress: 0 }
   const speed = Math.abs(cat.vx)
   if (speed > GALLOP_FROM) return { motion: 'gallop', progress: cat.stride / GALLOP_STRIDE }
   if (speed > WALK_FROM) return { motion: 'prowl', progress: cat.stride / PROWL_STRIDE }
   return cat.mode === 'idle' ? idleMoment(cat, clock) : { motion: 'stand', progress: clock * 0.4 }
+}
+
+function playMoment(cat: Cat, clock: number): Moment {
+  if (isRoaringAtToy(cat)) return { motion: 'roar', progress: clock * 5 }
+  const butt = buttProgress(cat)
+  if (butt !== null && !isPlayLooking(cat, true)) return { motion: 'butt', progress: Math.min(LAST, butt) }
+  return { motion: 'stand', progress: clock * 0.4 }
 }
 
 const leapMoment = (vy: number): Moment => ({ motion: 'leap', progress: Math.max(0, Math.min(LAST, (vy / LEAP_SPEED + 1) / 2)) })

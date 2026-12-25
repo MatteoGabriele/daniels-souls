@@ -1,29 +1,9 @@
-import { getBus, midiToFrequency, noise, tone } from '../synth'
-import { noiseLoop } from './noiseLoop'
+import { midiToFrequency, noise, tone } from '../synth'
+import { gust } from './gust'
 
 export type Voice = (time: number, output: AudioNode) => void
 
 const random = (low: number, high: number) => low + Math.random() * (high - low)
-
-function gust(time: number, seconds: number, from: number, to: number, volume: number, output: AudioNode, width = 2, peak = 0.45): void {
-  const context = getBus()?.context
-  if (!context) return
-  const source = context.createBufferSource()
-  const filter = context.createBiquadFilter()
-  const gain = context.createGain()
-  source.buffer = noiseLoop(context)
-  source.loop = true
-  filter.type = 'bandpass'
-  filter.Q.value = width
-  filter.frequency.setValueAtTime(from, time)
-  filter.frequency.exponentialRampToValueAtTime(to, time + seconds)
-  gain.gain.setValueAtTime(0, time)
-  gain.gain.linearRampToValueAtTime(volume, time + seconds * peak)
-  gain.gain.linearRampToValueAtTime(0, time + seconds)
-  source.connect(filter).connect(gain).connect(output)
-  source.start(time, Math.random() * 10)
-  source.stop(time + seconds + 0.05)
-}
 
 function vowel(output: AudioNode, first: number, second: number): AudioNode {
   const context = output.context
@@ -99,6 +79,30 @@ export const diskChatter: Voice = (time, output) => {
 }
 
 export const batteryChirp: Voice = (time, output) => tone(0.5, 1046, 1046, time, 0.11, 0.035, output)
+
+export const packageShuffle: Voice = (time, output) => {
+  const slide = random(0.3, 0.6)
+  gust(time, slide, random(700, 1000), 420, 0.22, output, 1.2, 0.3)
+  tone('triangle', 130, 55, time + slide, 0.14, 0.17, output, { hold: 0.1 })
+  noise(time + slide, 0.06, 0.06, true, output)
+}
+
+export const packageStack: Voice = (time, output) => {
+  const count = 2 + Math.floor(Math.random() * 3)
+  for (let i = 0; i < count; i++) {
+    const at = time + i * random(0.42, 0.6)
+    tone('triangle', random(120, 170), 60, at, 0.12, 0.14, output, { hold: 0.1 })
+    noise(at, 0.05, 0.05, true, output)
+  }
+}
+
+export const shelfCreak: Voice = (time, output) => {
+  tone(0.3, random(95, 120), random(140, 170), time, 0.9, 0.03, output, { slide: 0.8, vibrato: 9, vibratoRate: 23 })
+}
+
+export const metalTick: Voice = (time, output) => {
+  for (const offset of [0, random(0.15, 0.4), random(0.6, 1.1)]) strike(time + offset, random(300, 420), 0.35, 0.05, output, IRON)
+}
 
 export const steam: Voice = (time, output) => gust(time, 2.6, 3000, 1500, 0.13, output, 0.8, 0.08)
 

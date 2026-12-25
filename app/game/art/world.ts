@@ -16,6 +16,8 @@ import { drawCatwalk } from './catwalk'
 import { drawDoorFrames } from './doorways'
 import { drawQuenchHall } from './quenchHall'
 import { drawDuct } from './duct'
+import { drawReturnDuct } from './returnDuct'
+import { drawOldDoor } from './oldDoor'
 import { drawAttic } from './attic'
 import { drawRooftop } from './rooftop'
 import { drawServiceRoom } from './serviceRoom'
@@ -67,6 +69,7 @@ export function bakeWorld(): HTMLCanvasElement {
   drawDataCenterFront(ctx)
   drawDataCenter(ctx)
   drawArchive(ctx)
+  drawOldDoor(ctx)
   drawQuenchHall(ctx)
   drawServiceRoom(ctx)
   drawAttic(ctx)
@@ -78,6 +81,7 @@ export function bakeWorld(): HTMLCanvasElement {
     for (let col = 0; col < COLS; col++) drawTile(ctx, col, row, random)
   }
   drawDuct(ctx)
+  drawReturnDuct(ctx)
   drawProps(ctx)
   applyLighting(ctx, WORLD_WIDTH, WORLD_HEIGHT)
   drawSections(ctx)

@@ -1,4 +1,4 @@
-export type ArmPose = 'rest' | 'jab' | 'cross' | 'hook' | 'grip' | 'raise' | 'drink'
+export type ArmPose = 'rest' | 'jab' | 'cross' | 'hook' | 'grip' | 'raise' | 'drink' | 'pull'
 export type StrikePhase = 'load' | 'hit' | 'recover'
 
 type Ink = 'K' | 'k' | 's' | 'b'
@@ -23,6 +23,8 @@ const FRONT = {
   hookLoad: [[8, 11, 'K'], [8, 12, 'k'], [8, 13, 's'], ...fist(8, 14, 's')],
   hook: [[8, 11, 'K'], [9, 11, 'K'], [9, 12, 'k'], [10, 10, 's'], ...fist(11, 8, 's')],
   raise: [[8, 11, 'K'], [9, 10, 'k'], [10, 9, 's'], [10, 8, 's'], [10, 7, 's'], [10, 6, 's'], ...fist(10, 4, 's')],
+  pullHalf: [[8, 11, 'K'], [9, 11, 'k'], [9, 12, 'k'], [10, 10, 's'], ...fist(10, 8, 's')],
+  pullLow: [[8, 11, 'K'], [8, 12, 'k'], [9, 13, 's'], ...fist(10, 12, 's')],
 } satisfies Record<string, ArmShape>
 
 const BACK = {
@@ -31,7 +33,7 @@ const BACK = {
   half: [[9, 12, 'b'], ...fist(10, 11, 'b')],
 } satisfies Record<string, ArmShape>
 
-const STRIKES: Record<'jab' | 'cross' | 'hook', Record<StrikePhase, ArmFrame>> = {
+const STRIKES: Record<'jab' | 'cross' | 'hook' | 'pull', Record<StrikePhase, ArmFrame>> = {
   jab: {
     load: { back: BACK.rest, front: FRONT.guard, lean: 0 },
     hit: { back: BACK.rest, front: FRONT.jab, lean: 1 },
@@ -47,10 +49,15 @@ const STRIKES: Record<'jab' | 'cross' | 'hook', Record<StrikePhase, ArmFrame>> =
     hit: { back: BACK.rest, front: FRONT.hook, lean: 1 },
     recover: { back: BACK.rest, front: FRONT.guard, lean: 0 },
   },
+  pull: {
+    load: { back: BACK.rest, front: FRONT.raise, lean: 0 },
+    hit: { back: BACK.rest, front: FRONT.pullHalf, lean: 0 },
+    recover: { back: BACK.rest, front: FRONT.pullLow, lean: 0 },
+  },
 }
 
 export function armFrame(arm: ArmPose, phase: StrikePhase): ArmFrame {
-  if (arm === 'jab' || arm === 'cross' || arm === 'hook') return STRIKES[arm][phase]
+  if (arm === 'jab' || arm === 'cross' || arm === 'hook' || arm === 'pull') return STRIKES[arm][phase]
   if (arm === 'raise') return { back: BACK.rest, front: FRONT.raise, lean: 0 }
   if (arm === 'drink') return { back: BACK.rest, front: [], lean: 0 }
   if (arm === 'grip') return { back: [], front: [], lean: 0 }

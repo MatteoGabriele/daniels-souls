@@ -1,8 +1,10 @@
 import type { Area } from '../../level'
 import { air, hum, type Bed } from './beds'
 import { createKeyboards } from './keyboards'
+import { createNeonBuzz } from './neonBuzz'
 import type { Space } from './space'
-import { batteryChirp, crow, diskChatter, drip, fanSpin, hammer, lavaBubble, sprinkler, steam, trainHorn, tubeFlicker, waterCooler, type Voice } from './voices'
+import { batteryChirp, crow, diskChatter, drip, fanSpin, hammer, lavaBubble, metalTick, packageShuffle, packageStack, shelfCreak, sprinkler, steam, trainHorn, tubeFlicker, waterCooler, type Voice } from './voices'
+import { createVortex } from './vortex'
 
 export interface AmbientEvent {
   play: Voice
@@ -18,6 +20,14 @@ export interface Scene {
   beds: Bed[]
   events: AmbientEvent[]
   followView?: (space: Space) => (viewX: number) => void
+}
+
+const BELT_MOTOR = hum(43, 0.014, 'triangle', 0.2, 0.3)
+const BELT_ROLLERS = air(620, 1.2, 0.018, 0.09, 0.2)
+
+function createArchiveSources(space: Space): (viewX: number) => void {
+  const sources = [createVortex(space), createNeonBuzz(space)]
+  return (viewX) => sources.forEach((follow) => follow(viewX))
 }
 
 const on = (play: Voice, first: number, gap: AmbientEvent['gap'], distance: number): AmbientEvent => ({ play, first, gap, distance })
@@ -60,9 +70,10 @@ export const SCENES: Record<Area, Scene> = {
     events: [on(diskChatter, 3, [7, 13], 0.7), on(fanSpin, 6, [12, 20], 0.7), on(batteryChirp, 11, [21, 21], 0.85)],
   },
   archive: {
-    tail: 2, damping: 0.2, effectsEcho: 0.3,
-    beds: [air(200, 0.9, 0.035, 0.05, 0.2), hum(47, 0.01, 'sawtooth', 0.4, 0.2)],
-    events: [on(diskChatter, 2, [7, 14], 0.6), on(tubeFlicker, 7, [14, 24], 0.6)],
+    tail: 3.2, damping: 0.3, effectsEcho: 0.45,
+    beds: [air(200, 0.9, 0.05, 0.05, 0.3), BELT_MOTOR, BELT_ROLLERS],
+    events: [on(packageShuffle, 2, [5, 10], 0.7), on(packageStack, 5, [8, 15], 0.85), on(shelfCreak, 8, [12, 22], 0.75), on(diskChatter, 6, [14, 24], 0.7), on(tubeFlicker, 10, [18, 30], 0.7)],
+    followView: createArchiveSources,
   },
   quench: {
     tail: 4.5, damping: 0.35, effectsEcho: 0.55,
@@ -70,14 +81,14 @@ export const SCENES: Record<Area, Scene> = {
     events: [on(drip, 1, [2, 5], 0.85), on(waterCooler, 4, [9, 16], 0.7), on(steam, 8, [14, 22], 0.7)],
   },
   duct: {
-    tail: 1.1, damping: 0.5, effectsEcho: 0.5,
-    beds: [air(420, 2.5, 0.05, 0.12, 0.5)],
-    events: [on(hammer, 3, [12, 20], 0.98)],
+    tail: 2.2, damping: 0.45, effectsEcho: 0.55,
+    beds: [air(420, 2.5, 0.07, 0.12, 0.5), air(180, 1.2, 0.05, 0.07, 0.4)],
+    events: [on(metalTick, 1.5, [4, 8], 0.75), on(packageStack, 3, [7, 12], 0.98), on(hammer, 8, [16, 26], 0.98)],
   },
   service: {
-    tail: 1.5, damping: 0.35, effectsEcho: 0.32,
-    beds: [air(220, 0.9, 0.03, 0.05, 0.2), hum(47, 0.012, 'sawtooth', 0.3, 0.2)],
-    events: [on(drip, 1.5, [3, 6], 0.6), on(tubeFlicker, 4, [9, 16], 0.5)],
+    tail: 3, damping: 0.35, effectsEcho: 0.45,
+    beds: [air(220, 0.9, 0.045, 0.05, 0.3), BELT_MOTOR, BELT_ROLLERS],
+    events: [on(packageShuffle, 2.5, [7, 13], 0.85), on(drip, 1.5, [3, 6], 0.7), on(shelfCreak, 9, [15, 26], 0.85), on(tubeFlicker, 6, [12, 20], 0.6)],
   },
   attic: {
     tail: 1, damping: 0.2, effectsEcho: 0.2,

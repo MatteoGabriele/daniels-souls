@@ -23,7 +23,7 @@ interface RelicTank {
 
 const RELIC_TANKS: RelicTank[] = [
   { id: 'tank', relic: 'mug', scale: 0.94 },
-  { id: 'duckTank', relic: 'backupDuck', scale: 0.94, drift: { x: 2, y: 7 }, tint: 'rgba(26,116,132,.4)' },
+  { id: 'gloveTank', relic: 'glove', scale: 0.94, drift: { x: 2, y: 7 }, tint: 'rgba(26,116,132,.22)' },
 ]
 
 export function drawBreakables(ctx: Ctx, world: World): void {

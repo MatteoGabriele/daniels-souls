@@ -1,5 +1,6 @@
 import { TILE, VIEW_HEIGHT, VIEW_WIDTH, WORLD_HEIGHT } from './constants'
 import { arena, zoneAt } from './level'
+import { isPartyScene } from './party'
 import type { World } from './world'
 
 export interface View {
@@ -10,6 +11,7 @@ export interface View {
 const ZONE_LEFT = VIEW_WIDTH * 0.32
 const ZONE_RIGHT = VIEW_WIDTH * 0.68
 const CATCH_UP = 0.25
+const SLOW_PAN = 0.05
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
 
@@ -34,7 +36,8 @@ export function followPlayer(world: World): void {
   if (screenX < ZONE_LEFT) target = world.player.x - ZONE_LEFT
   if (screenX > ZONE_RIGHT) target = world.player.x - ZONE_RIGHT
   const [min, max] = cameraLimits(world)
-  world.cameraX += (clamp(target, min, max) - world.cameraX) * CATCH_UP
+  const showsVent = isPartyScene(world)
+  world.cameraX += (clamp(showsVent ? min : target, min, max) - world.cameraX) * (showsVent ? SLOW_PAN : CATCH_UP)
 }
 
 export function currentView(world: World, reduceMotion: boolean): View {
