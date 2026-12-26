@@ -872,7 +872,7 @@ Matteo gives a hint, but he never says "agent" or "AI".
 4. Daniel: "...Did that pineapple just move?"
 5. The pineapple turns around.
 6. Pineapple: "Is npm install done yet?"
-7. Daniel: "It is at 99%."
+7. Daniel: "Still spinning."
 8. Pineapple: "Almost there."
 9. Daniel: "Know the way out?"
 10. Pineapple: "Trust me, this is the best route."

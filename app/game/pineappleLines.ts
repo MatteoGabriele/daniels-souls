@@ -10,7 +10,7 @@ export const DEAD_END = [daniel('Dead end. Great.')]
 export const DISBELIEF = [daniel('...Did that pineapple just move?')]
 export const MEETING = [
   pineapple('Is npm install done yet?'),
-  daniel('It is at 99%.'),
+  daniel('Still spinning.'),
   pineapple('Almost there.'),
   daniel('Know the way out?'),
   pineapple('Trust me, this is the best route.'),
