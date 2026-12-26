@@ -2,23 +2,24 @@ import { setMusicSection } from './audio/music'
 import { sounds } from './audio/sounds'
 import { TILE } from './constants'
 import { createBoss } from './entities'
-import { BOSS_NAME } from './hud'
+import { BOSSES } from './hud'
 import { startHorde } from './horde'
 import { autoLightTerminal, isLit } from './terminal'
-import { arena, BOSS_X, catSpot, cordSpot, hatchLadder, mainPlug, pineappleSpot, rackHatch, shaftLadder, socket, terminals, trapdoor, type Point } from './level'
+import { arena, BOSS_X, catSpot, cordSpot, mainPlug, pineappleSpot, rackHatch, socket, terminals, trapdoor, ventValve, type Point } from './level'
 import { isAwake } from './agent'
 import { readableTip } from './groundMessages'
 import { isNearClosedTrapdoor } from './trapdoor'
-import { isNearOpenHatch, isNearShaftLadder } from './climb'
+import { nearbyLadder } from './climb'
 import { isNearCord } from './cordPull'
 import { isNearPineapple } from './party'
 import { isNearRackHatch } from './passages'
 import { nearbyDoorway } from './doorways'
 import { isNearSleepingCat } from './cat'
+import { isNearValve } from './valveWheel'
 import { isStaged } from './staged'
 import type { World } from './world'
 
-export type Place = 'terminal' | 'plug' | 'trapdoor' | 'hatch' | 'ladder' | 'cat' | 'cord' | 'pineapple' | 'rack' | 'door' | null
+export type Place = 'terminal' | 'plug' | 'trapdoor' | 'ladder' | 'cat' | 'cord' | 'valve' | 'pineapple' | 'rack' | 'door' | null
 
 const REMATCH_PAUSE = 1
 
@@ -31,10 +32,10 @@ export function nearbyPlace(world: World): Place {
   if (isLit(world.save, nearbyTerminal(world))) return 'terminal'
   if (world.save.hordeCleared && Math.abs(world.player.x - mainPlug.x) < 18) return 'plug'
   if (isNearClosedTrapdoor(world)) return 'trapdoor'
-  if (isNearOpenHatch(world)) return 'hatch'
-  if (isNearShaftLadder(world)) return 'ladder'
+  if (nearbyLadder(world)) return 'ladder'
   if (isNearSleepingCat(world)) return 'cat'
   if (isNearCord(world)) return 'cord'
+  if (isNearValve(world)) return 'valve'
   if (isNearPineapple(world)) return 'pineapple'
   if (isNearRackHatch(world)) return 'rack'
   if (nearbyDoorway(world)) return 'door'
@@ -58,10 +59,10 @@ export function actionAnchor(world: World): Point | null {
   if (place === 'terminal') return above(terminals[nearbyTerminal(world)], ABOVE_STATION)
   if (place === 'plug') return above(socket, 8)
   if (place === 'trapdoor') return above(trapdoor, ABOVE_HEAD)
-  if (place === 'hatch') return above(hatchLadder, ABOVE_HEAD)
-  if (place === 'ladder') return above(shaftLadder, ABOVE_HEAD)
+  if (place === 'ladder') return above(nearbyLadder(world)?.foot, ABOVE_HEAD)
   if (place === 'cat') return above(catSpot, 12)
   if (place === 'cord') return above({ x: cordSpot.x + 4, y: cordSpot.floor }, ABOVE_HEAD)
+  if (place === 'valve') return above(ventValve, 46)
   if (place === 'pineapple') return above(pineappleSpot, ABOVE_LEAVES)
   if (place === 'rack') return above(rackHatch, ABOVE_HEAD)
   if (place === 'door') return above(nearbyDoorway(world), DOOR_LABEL)
@@ -85,7 +86,8 @@ function enterArena(world: World): void {
 function summonBoss(world: World): void {
   world.gatesClosed = true
   world.enemies.push(createBoss(BOSS_X, world.save.cycle))
-  world.hud.bossName = BOSS_NAME
+  world.hud.bossName = BOSSES.sun.name
+  world.hud.bossBubble.text = BOSSES.sun.line
   world.hud.bossVisible = true
   sounds.shutter()
   sounds.bossArrives()

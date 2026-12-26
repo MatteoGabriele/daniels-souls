@@ -1,7 +1,11 @@
 import { MAX_HOTFIXES } from './constants'
+import type { BossId } from './entities'
 import type { UpgradeId } from './state'
 
-export const BOSS_NAME = 'The Hallucinated Sun'
+export const BOSSES: Record<BossId, { name: string; line: string }> = {
+  sun: { name: 'The Hallucinated Sun', line: 'I am absolutely right — Daniel' },
+  crab: { name: 'The Rustacean', line: 'Who tapped the glass?' },
+}
 
 export type GameMode = 'start' | 'play' | 'pause' | 'dead' | 'rest' | 'menu' | 'end'
 
@@ -67,6 +71,7 @@ export interface HudState {
   bossHealth: number
   bubble: Bubble
   bossBubble: Bubble
+  chatterBubble: Bubble
   dialogue: Dialogue
   deathLine: string
   endStats: string
@@ -104,7 +109,8 @@ export function createHudState(): HudState {
     bossName: '',
     bossHealth: 1,
     bubble: hiddenBubble(),
-    bossBubble: hiddenBubble('I am absolutely right — Daniel'),
+    bossBubble: hiddenBubble(BOSSES.sun.line),
+    chatterBubble: hiddenBubble(),
     dialogue: { speaker: '', text: '', shown: 0, visible: false, learned: false },
     deathLine: '',
     endStats: '',

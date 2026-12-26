@@ -5,6 +5,7 @@ import { updateFollow } from './catFollow'
 import { updateIdle, wakeFromRest } from './catIdle'
 import { updateJump } from './catJump'
 import { updatePlay, type Play } from './catPlay'
+import { updateTap } from './catTap'
 import { updateRide } from './catRide'
 import { boardVacuum, landsOnVacuum, updateSpin } from './catVacuum'
 import { isCrawling } from './crawl'
@@ -16,7 +17,7 @@ import { isRising, riseTime, TOMB } from './rise'
 import { startMonologue, type Line } from './monologue'
 import { burst, type World } from './world'
 
-export type CatMode = 'follow' | 'idle' | 'leap' | 'pounce' | 'ride' | 'rest' | 'play' | 'spin'
+export type CatMode = 'follow' | 'idle' | 'leap' | 'pounce' | 'ride' | 'rest' | 'play' | 'spin' | 'tap'
 export type CatActivity = 'sit' | 'groom' | 'loaf' | 'stroll' | 'stretch'
 
 export interface Cat extends Body {
@@ -123,6 +124,7 @@ export function updateCat(world: World, dt: number): void {
   if (cat.mode === 'idle') updateIdle(world, cat, dt)
   else if (cat.mode === 'follow') updateFollow(world, cat, dt)
   else if (cat.mode === 'play') updatePlay(world, cat, dt)
+  else if (cat.mode === 'tap') updateTap(world, cat, dt)
   else updateJump(world, cat, dt)
   stepBody(cat, dt, world.blocked)
   if (landsOnVacuum(world, cat)) {
@@ -151,7 +153,7 @@ function trackProgress(world: World, cat: Cat, dt: number, moved: number): void 
   const player = world.player
   const gap = Math.abs(player.x - cat.x)
   const still = moved < STILL_SPEED * dt && cat.onGround
-  if (cat.play) {
+  if (cat.play || cat.mode === 'tap') {
     Object.assign(cat, { stuckTime: 0, apartTime: 0 })
     return
   }

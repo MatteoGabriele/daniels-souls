@@ -1,3 +1,4 @@
+import type { Smash } from './crabSmash'
 import { floorY, standY, type AgentSpawn, type Point } from './level'
 import { HORDE_MODELS, type AgentModel } from './agentModels'
 import { enemyHealth } from './difficulty'
@@ -46,8 +47,12 @@ export type EnemyState =
   | 'dormant' | 'rise' | 'walk' | 'chase' | 'search' | 'return' | 'windup' | 'charge' | 'tossWindup' | 'recover' | 'hurt' | 'blind'
   | 'drop' | 'speak' | 'slamWindup' | 'hop' | 'chargeWindup' | 'stunned'
 
+export type BossId = 'sun' | 'crab'
+
 export interface Enemy extends Body {
   kind: 'agent' | 'boss'
+  boss?: BossId
+  turnsLeft?: number
   model: AgentModel
   facing: number
   spin: number
@@ -68,6 +73,7 @@ export interface Enemy extends Body {
   post: Point
   blind: number
   push: Push | null
+  smash?: Smash
   dead: boolean
 }
 
@@ -179,8 +185,13 @@ export function createHordeAgent(x: number, facing: number, cycle: number): Enem
 export function createBoss(x: number, cycle: number): Enemy {
   const health = enemyHealth(26, cycle)
   return {
-    x, y: -10, width: 30, height: 38, vx: 0, vy: 0, onGround: false, hitWall: 0,
-    kind: 'boss', model: 'refactorer', facing: -1, spin: 0, health, maxHealth: health, state: 'drop',
+    x, y: -10, width: 38, height: 50, vx: 0, vy: 0, onGround: false, hitWall: 0,
+    kind: 'boss', boss: 'sun', model: 'refactorer', facing: -1, spin: 0, health, maxHealth: health, state: 'drop',
     timer: 0, cooldown: 1.4, flash: 0, animTime: 0, struckPlayer: false, hunting: true, stompGuard: 0, hopCooldown: 0, stuckTime: 0, unseenTime: 0, lastSeenX: x, post: { x, y: 0 }, blind: 0, push: null, dead: false,
   }
+}
+
+export function createCrabBoss({ x, y }: Point, cycle: number): Enemy {
+  const health = enemyHealth(18, cycle)
+  return { ...createBoss(x, cycle), boss: 'crab', y, width: 46, height: 36, health, maxHealth: health }
 }

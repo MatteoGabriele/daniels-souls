@@ -95,6 +95,11 @@ export const SCENES: Record<Area, Scene> = {
     beds: [air(280, 1.5, 0.045, 0.08, 0.6)],
     events: [on(crow, 6, [16, 28], 0.8)],
   },
+  loft: {
+    tail: 1.1, damping: 0.45, effectsEcho: 0.22,
+    beds: [air(300, 0.8, 0.035, 0.05, 0.2), hum(45, 0.012, 'triangle', 0.4, 0.2)],
+    events: [on(diskChatter, 4, [9, 16], 0.5), on(metalTick, 2, [6, 11], 0.6), on(tubeFlicker, 8, [16, 26], 0.7)],
+  },
   roof: {
     tail: 1.6, damping: 0.35, effectsEcho: 0.18,
     beds: [air(320, 1, 0.06, 0.08, 0.5), air(210, 1.2, 0.03, 4.5, 0.3)],

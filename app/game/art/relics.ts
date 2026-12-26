@@ -6,12 +6,13 @@ import { createCanvas } from './backdrop'
 
 type Ctx = CanvasRenderingContext2D
 
-const COLORS: Palette = { y: '#ffd84a', Y: '#e0a020', o: '#ff8a2a', k: '#1a1418', w: '#f2ead8', g: '#b8b0a0', d: '#7a7468', n: '#00dc82', c: '#5a3018', r: '#e0303a', R: '#8a1420' }
+const COLORS: Palette = { y: '#ffd84a', Y: '#e0a020', o: '#ff8a2a', k: '#1a1418', d: '#7a7468', n: '#00dc82', c: '#5a3018', w: '#f2ead8', g: '#b8b0a0', r: '#e0303a', R: '#8a1420', D: '#4a1018', W: '#fff6ec' }
 
 const SPRITES: Record<RelicId, SpriteRows> = {
   duck: ['...yyy...', '..yykyo..', '..yyyyoo.', 'y..yyy...', 'yyyyyyyy.', 'yyyYYyyy.', '.yyyyyy..'],
   glove: ['..rrrrrr.', '.rrwwrrrr', '.rrwrrrrr', 'rrRrrrrrr', 'rrrRrrrrr', 'rrrrRrrr.', '.rrrrrrr.', '.RRRRRRR.', '.wwwwwww.', '.wwwwwww.'],
   mug: ['ccccccc..', 'wwwwwwwww', 'wwnwnww.w', 'wwnnnwwww', 'wwwnwww..', 'gwwwwwg..'],
+  shoes: ['.DDDD......', '.WWWWW.....', 'RrrrrrW....', 'RrrrrWrr...', 'RrrrrrWrrr.', 'RRrrrrrrrrr', 'wwwwwwwwwww', 'ggggggggggg'],
   backupDuck: ['...yyy...', '..yykyo..', '..yyyyoo.', 'y..yyy...', 'rrwwrrwwr', 'rrwwrrwwr', '.yyyyyy..'],
 }
 

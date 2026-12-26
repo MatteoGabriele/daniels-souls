@@ -1,5 +1,5 @@
 import { sounds } from './audio/sounds'
-import { startClimb } from './climb'
+import { startClimb, TRAPDOOR_LADDER } from './climb'
 import { trapdoor } from './level'
 import type { World } from './world'
 
@@ -19,5 +19,5 @@ export function openTrapdoor(world: World): void {
       life: 0.4 + Math.random() * 0.4, color: DUST[i % DUST.length] ?? '#8a8e9a', gravity: 160, floor: trapdoor.y, size: 1,
     })
   }
-  startClimb(world, true, LID_TIME)
+  startClimb(world, TRAPDOOR_LADDER, true, LID_TIME)
 }

@@ -1,5 +1,7 @@
 import type { Enemy, Player, Smoke } from '../entities'
 import { drawBoss, drawBossGlow } from './boss'
+import { drawCrabBoss, drawCrabGlow, drawSmashShadow } from './crab'
+import { isLeavingTank } from '../crabTank'
 import { drawHeldSword, swordLean } from './sword'
 import { drawText, fillEllipse, fillRect, recolor, type Palette } from '../pixel'
 import type { SaveState, Stash } from '../state'
@@ -73,7 +75,7 @@ function glowPalette({ soulGlow }: Player): Palette | null {
 function nitroPalette(time: number | null): Palette | null {
   if (time === null) return null
   if (time < STRUCK_TIME) return FLASH_COLORS
-  if (time < RAISE_TIME) return CHARGED_COLORS
+  if (time < RAISE_TIME) return { ...CHARGED_COLORS, o: LOOK_COLORS.nuxt.o ?? '#8a5430' }
   return null
 }
 
@@ -106,13 +108,17 @@ function drawFallenDaniel(ctx: Ctx, player: Player, look: Look): void {
 }
 
 export function drawEnemy(ctx: Ctx, enemy: Enemy, clock: number): void {
+  if (isLeavingTank(enemy)) return
   const warning = isWarning(enemy)
   if (isScraper(enemy.model)) {
     drawScraper(ctx, enemy)
     return
   }
   if (enemy.kind === 'boss') {
-    drawBoss(ctx, enemy, warning)
+    if (enemy.boss === 'crab') {
+      drawSmashShadow(ctx, enemy)
+      drawCrabBoss(ctx, enemy)
+    } else drawBoss(ctx, enemy, warning)
     if (enemy.state === 'stunned') drawDizzyStars(ctx, enemy, clock)
     return
   }
@@ -154,7 +160,8 @@ function drawDizzyStars(ctx: Ctx, enemy: Enemy, clock: number): void {
 }
 
 export function drawWarningGlow(ctx: Ctx, enemy: Enemy): void {
-  if (enemy.kind === 'boss') drawBossGlow(ctx, enemy, isWarning(enemy))
+  if (enemy.boss === 'crab') drawCrabGlow(ctx, enemy, isWarning(enemy))
+  else if (enemy.kind === 'boss') drawBossGlow(ctx, enemy, isWarning(enemy))
   else if (isWarning(enemy) && isScraper(enemy.model)) scraperEyeGlow(ctx, enemy)
   else if (isWarning(enemy) && !isRaw(enemy.model)) (isOrchestrator(enemy.model) ? orchestratorEyeGlow : agentEyeGlow)(ctx, enemy)
 }

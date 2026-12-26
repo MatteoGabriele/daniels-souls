@@ -8,12 +8,18 @@ export interface PaperStrip extends Point {
   phase: number
 }
 
-const PAPER = { lit: '#a8a69a', shade: '#74746c', knot: '#54565a' }
+const PAPER = { lit: '#a8a69a', shade: '#74746c', limp: '#4c4d4c', knot: '#54565a' }
+const LIMP_LENGTH = 5
 const FLUTTER = { speed: 9, curl: 0.6, reach: 1.4 }
 const GUST = { speed: 1.3, droop: 0.22 }
 
-export function drawPaperStrips(ctx: Ctx, strips: PaperStrip[], clock: number): void {
-  for (const strip of strips) drawStrip(ctx, strip, clock)
+export function drawPaperStrips(ctx: Ctx, strips: PaperStrip[], clock: number, isBlowing: boolean): void {
+  for (const strip of strips) (isBlowing ? drawStrip : drawLimpStrip)(ctx, strip, clock)
+}
+
+function drawLimpStrip(ctx: Ctx, { x, y, length }: PaperStrip): void {
+  fillRect(ctx, PAPER.limp, x - 1, y, 1, Math.min(length, LIMP_LENGTH))
+  fillRect(ctx, PAPER.knot, x, y, 1, 1)
 }
 
 function drawStrip(ctx: Ctx, { x, y, length, phase }: PaperStrip, clock: number): void {

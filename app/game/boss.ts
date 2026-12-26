@@ -11,10 +11,11 @@ import type { World } from './world'
 
 const HOP_SPEED = -300
 const ROLL_SPEED = 175
-const ROLL_SPIN = ROLL_SPEED / 22
+const ROLL_SPIN = ROLL_SPEED / 32
+const ROLL_BODY = { width: 30, height: 38 }
 const IDLE_SPIN = 0.8
 const HOP_SPIN = 6
-const SPEECH_TIME = 3.4
+export const SPEECH_TIME = 3.4
 const FIRST_PAUSE = 0.7
 
 export function updateBoss(world: World, enemy: Enemy, dt: number): void {
@@ -55,7 +56,7 @@ export function updateBoss(world: World, enemy: Enemy, dt: number): void {
         enemy.vx = 0
         setState(enemy, 'recover', 0.8)
         quake(world, enemy)
-        if (Math.abs(player.x - enemy.x) < 34 && Math.abs(player.y - enemy.y) < 40) hurtPlayer(world, enemy.x, 2)
+        if (Math.abs(player.x - enemy.x) < 40 && Math.abs(player.y - enemy.y) < 50) hurtPlayer(world, enemy.x, 2)
       }
       break
     case 'tossWindup':
@@ -74,7 +75,7 @@ export function updateBoss(world: World, enemy: Enemy, dt: number): void {
       break
     case 'charge':
       enemy.vx = enemy.facing * ROLL_SPEED
-      if (overlaps(boxOf(enemy), boxOf(player))) hurtPlayer(world, enemy.x)
+      if (overlaps(boxOf({ ...enemy, ...ROLL_BODY }), boxOf(player))) hurtPlayer(world, enemy.x)
       if (enemy.hitWall || enemy.timer <= 0) {
         setState(enemy, 'stunned', 1.3, sounds.slam)
         world.shake = 6
@@ -104,7 +105,7 @@ function spinRate(enemy: Enemy): number {
 function chooseAttack(enemy: Enemy, distance: number): void {
   enemy.vx = 0
   const roll = Math.random()
-  if (distance < 50 || roll < 0.35) setState(enemy, 'slamWindup', 0.6, sounds.bossRoar)
+  if (distance < 56 || roll < 0.35) setState(enemy, 'slamWindup', 0.6, sounds.bossRoar)
   else if (roll < 0.7) setState(enemy, 'tossWindup', 0.7, sounds.bossRoar)
   else setState(enemy, 'chargeWindup', 0.6, sounds.bossRoar)
 }

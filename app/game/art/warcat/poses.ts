@@ -177,6 +177,16 @@ function butt(u: number): WarcatPose {
   }
 }
 
+function rear(u: number): WarcatPose {
+  const push = Math.sin(u * Math.PI) * 4
+  const hip = at(25, 36)
+  return {
+    hip, shoulder: at(38, 23), head: at(48, 17), jaw: 0.2,
+    nearFront: at(56 - push, 21), farFront: at(59, 24), nearHind: at(23, PAW_Y), farHind: at(30, PAW_Y),
+    tail: floorTail(hip, 0), claws: true, shut: false,
+  }
+}
+
 export const MOTIONS = {
   stand: { frames: 12, pose: stand },
   roar: { frames: 4, pose: roar },
@@ -187,6 +197,7 @@ export const MOTIONS = {
   pounce: { frames: 2, pose: pounce },
   land: { frames: 1, pose: land },
   skid: { frames: 1, pose: skid },
+  rear: { frames: 4, pose: rear },
   butt: { frames: 12, pose: butt },
   sit: { frames: 14, pose: sit },
   groom: { frames: 8, pose: groom },

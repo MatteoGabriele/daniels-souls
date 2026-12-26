@@ -20,6 +20,8 @@ import { drawReturnDuct } from './returnDuct'
 import { drawOldDoor } from './oldDoor'
 import { drawAttic } from './attic'
 import { drawRooftop } from './rooftop'
+import { ROOM } from './loft/layout'
+import { drawLoft, drawLoftHatch } from './loft/room'
 import { drawServiceRoom } from './serviceRoom'
 import { drawPeaks } from './peaks'
 import { drawDataCenter } from './dataCenter'
@@ -54,6 +56,7 @@ const STONES: Record<Area, Stone> = {
   service: { fill: '#3e4046', shade: '#383a40', edge: '#26282c' },
   attic: { fill: '#4a3c34', shade: '#42352e', edge: '#2c221c' },
   roof: { fill: '#7a7e8a', shade: '#6e727e', edge: '#50545e' },
+  loft: { fill: '#2a3440', shade: '#242d38', edge: '#161d26' },
 }
 
 export function bakeWorld(): HTMLCanvasElement {
@@ -74,6 +77,7 @@ export function bakeWorld(): HTMLCanvasElement {
   drawServiceRoom(ctx)
   drawAttic(ctx)
   drawRooftop(ctx)
+  drawLoft(ctx)
   drawDoorFrames(ctx)
   drawCableRoute(ctx)
   drawWallDetails(ctx)
@@ -82,6 +86,7 @@ export function bakeWorld(): HTMLCanvasElement {
   }
   drawDuct(ctx)
   drawReturnDuct(ctx)
+  drawLoftHatch(ctx)
   drawProps(ctx)
   applyLighting(ctx, WORLD_WIDTH, WORLD_HEIGHT)
   drawSections(ctx)
@@ -94,6 +99,7 @@ function drawTile(ctx: Ctx, col: number, row: number, random: () => number): voi
   const y = row * TILE
   const area = areaAt(x)
   const exposed = row > 0 && tileAt(col, row - 1) === '.'
+  if (area === 'loft' && row * TILE >= ROOM.floor && x >= ROOM.left && x < ROOM.right) return
   const hanging = row < ROWS - 1 && tileAt(col, row + 1) === '.'
   if (tile === '#' && (isLava(col - 1) || isLava(col + 1))) {
     drawScorchedStone(ctx, x, y, exposed, row, random)
@@ -156,6 +162,10 @@ function drawSurface(ctx: Ctx, area: Area, col: number, x: number, y: number, ra
     fillRect(ctx, '#7a808c', x, y, TILE, 1)
     for (let k = 2; k < TILE; k += 4) fillRect(ctx, '#3a3e48', x + k, y + 2, 1, 1)
     fillRect(ctx, '#2a2e38', x + 15, y, 1, 4)
+  } else if (area === 'loft') {
+    fillRect(ctx, '#3a4856', x, y, TILE, 4)
+    fillRect(ctx, '#8aa0b2', x, y, TILE, 1)
+    for (let k = 1; k < TILE; k += 3) fillRect(ctx, '#161c1c', x + k, y + 2, 2, 1)
   } else if (area === 'attic') {
     fillRect(ctx, '#6a5240', x, y, TILE, 4)
     fillRect(ctx, '#8a6c50', x, y, TILE, 1)

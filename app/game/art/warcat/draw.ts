@@ -1,5 +1,7 @@
 import type { Cat } from '../../cat'
 import { buttProgress, isPlayLooking, isRoaringAtToy } from '../../catPlay'
+import { isOnHindLegs, isPawBack } from '../../catTap'
+import type { TapScene } from '../../crabTank'
 import { SKID_SPEED } from '../../catGait'
 import { fillEllipse } from '../../pixel'
 import type { WarcatFrames } from './frames'
@@ -22,6 +24,12 @@ const WALK_FROM = 6
 const LEAP_SPEED = 260
 const STRETCH_TIME = 0.7
 const SHADOW = 'rgba(0,0,0,.4)'
+
+export function drawTappingWarcat(ctx: Ctx, frames: WarcatFrames, cat: Cat, scene: TapScene, clock: number): void {
+  fillEllipse(ctx, cat.x, cat.y, 19, 1, SHADOW)
+  if (isOnHindLegs(scene)) drawFrame(ctx, frames.color.rear, cat, isPawBack(scene) ? 0.5 : 0)
+  else drawFrame(ctx, frames.color.sit, cat, clock * 0.28)
+}
 
 export function drawWarcat(ctx: Ctx, frames: WarcatFrames, cat: Cat, clock: number): void {
   if (cat.onGround) fillEllipse(ctx, cat.x, cat.y, 19, 1, SHADOW)

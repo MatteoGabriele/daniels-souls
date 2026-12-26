@@ -1,26 +1,28 @@
 import { sounds } from './audio/sounds'
-import { BREAKABLES, isBroken, type BreakableId } from './breakables'
-import type { Point } from './level'
+import { BREAKABLES, isBroken } from './breakables'
+import { loftHatch, type Point } from './level'
 import { maxHealth, type RelicId } from './state'
 import { burst, showToast, type World } from './world'
 
 export interface Relic extends Point {
   id: RelicId
   text: string
-  inside: BreakableId
+  isOut: (world: World) => boolean
 }
 
 const REACH = { x: 12, y: 22 }
 const GOLD = '#ffe27a'
 
 export const RELICS: Relic[] = [
-  { id: 'duck', x: BREAKABLES.pizza.x, y: BREAKABLES.pizza.y, text: 'Rubber Duck. One more heal.', inside: 'pizza' },
-  { id: 'mug', x: BREAKABLES.tank.x, y: BREAKABLES.tank.y, text: 'Coffee Mug. One more heart.', inside: 'tank' },
-  { id: 'glove', x: BREAKABLES.gloveTank.x, y: BREAKABLES.gloveTank.y, text: 'Git Hooks. Your third punch sends agents flying.', inside: 'gloveTank' },
+  { id: 'duck', x: BREAKABLES.pizza.x, y: BREAKABLES.pizza.y, text: 'Rubber Duck. One more heal.', isOut: (world) => isBroken(world, 'pizza') },
+  { id: 'mug', x: BREAKABLES.tank.x, y: BREAKABLES.tank.y, text: 'Coffee Mug. One more heart.', isOut: (world) => isBroken(world, 'tank') },
+  { id: 'glove', x: BREAKABLES.gloveTank.x, y: BREAKABLES.gloveTank.y, text: 'Git Hooks. Your third punch sends agents flying.', isOut: (world) => isBroken(world, 'gloveTank') },
+  { id: 'shoes', x: loftHatch.x, y: loftHatch.y, text: 'Red Shoes. Blazingly fast.', isOut: ({ save }) => save.crabDefeated },
 ]
 
 export function visibleRelics(world: World): Relic[] {
-  return RELICS.filter((relic) => !world.save.relics.includes(relic.id) && isBroken(world, relic.inside))
+  const { save } = world
+  return RELICS.filter((relic) => !save.relics.includes(relic.id) && relic.isOut(world)).map((relic) => (relic.id === 'shoes' ? { ...relic, x: save.shoesX } : relic))
 }
 
 export function collectRelics(world: World): void {

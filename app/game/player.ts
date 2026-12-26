@@ -6,16 +6,15 @@ import { JUMP_SPEED, TILE } from './constants'
 import { horizontalInput, type HeldActions } from './input'
 import { areaAt } from './level'
 import { isFloor, stepBody } from './physics'
-import { hasDoubleJump, maxHealth } from './state'
+import { hasDoubleJump, maxHealth, runSpeed } from './state'
 import type { Player } from './entities'
 import type { World } from './world'
 
-const RUN_SPEED = 92
 const DASH_SPEED = 240
 const GROUND_ACCELERATION = 1100
 const AIR_ACCELERATION = 700
 const FOOTSTEPS_PER_SECOND = 3
-const DRINK_WALK_SPEED = RUN_SPEED * 0.3
+const DRINK_WALK_SHARE = 0.3
 
 export function updatePlayer(world: World, held: HeldActions, dt: number): void {
   const player = world.player
@@ -59,7 +58,7 @@ function tickTimers(world: World, dt: number): void {
 function updateHeal(world: World, held: HeldActions, dt: number): void {
   const player = world.player
   const direction = horizontalInput(held)
-  player.vx = direction * DRINK_WALK_SPEED
+  player.vx = direction * runSpeed(world.save) * DRINK_WALK_SHARE
   if (direction !== 0) player.walkTime += dt
   const before = healElapsed(player)
   player.healTime = Math.max(0, player.healTime - dt)
@@ -79,7 +78,7 @@ function updateDash(world: World, dt: number): void {
   if (player.trail.length > 4) player.trail.shift()
   if (player.dashTime > 0) return
   player.trail = []
-  player.vx = player.facing * RUN_SPEED * 0.5
+  player.vx = player.facing * runSpeed(world.save) * 0.5
 }
 
 function updateControl(world: World, held: HeldActions, dt: number): void {
@@ -87,7 +86,7 @@ function updateControl(world: World, held: HeldActions, dt: number): void {
   const direction = unlockedInput(player, horizontalInput(held))
   const rooted = player.attack !== null && player.onGround
   if (direction !== 0 && !rooted) player.facing = direction
-  const target = direction * RUN_SPEED * (rooted ? 0.35 : 1)
+  const target = direction * runSpeed(world.save) * (rooted ? 0.35 : 1)
   const acceleration = (player.onGround ? GROUND_ACCELERATION : AIR_ACCELERATION) * dt
   player.vx += Math.max(-acceleration, Math.min(acceleration, target - player.vx))
   if (direction !== 0) player.walkTime += dt

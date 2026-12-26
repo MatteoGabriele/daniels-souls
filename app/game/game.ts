@@ -26,6 +26,7 @@ import { isMeetingMatteo, meetingInput, updateMatteo } from './matteo'
 import { updateTrashRats } from './trashRats'
 import { isHearingWarning, updateWarning, warningInput } from './matteoWarning'
 import { updatePassersby } from './passersby'
+import { updateTapTrigger } from './catTap'
 import { updateVeil } from './veil'
 import { updateDuctLife } from './ductLife'
 import { updateLiftShut } from './liftShut'
@@ -60,7 +61,12 @@ import { startDash, startHeal, updatePlayer } from './player'
 import { context2d } from './pixel'
 import { rideSlabs, updateSlabs } from './slabs'
 import { openTrapdoor } from './trapdoor'
-import { isClimbing, startClimb, updateClimb } from './climb'
+import { climbNearbyLadder, isClimbing, updateClimb } from './climb'
+import { updateDropLadder } from './dropLadder'
+import { updateChatter } from './chatter'
+import { updateSubAgents } from './subAgents'
+import { startValve, updateValve } from './valveWheel'
+import { updateVentilation } from './ventilation'
 import { isLightingTerminal, updateTerminalFx } from './terminal'
 import { enterDoorway, isCrossing, updateCrossing } from './doorways'
 import { updateMeltdowns } from './meltdown'
@@ -73,7 +79,8 @@ import { startUnplug, updateUnplug } from './unplug'
 import { restAtGrave, updateCat, wakeCat } from './cat'
 import { bakeScenery, renderFx, renderWorld } from './render'
 import { createFxLayer } from './fx/layer'
-import { createSaveState, encoreGoal, maxHealth, UPGRADES, upgradeCost, type SaveState, type UpgradeId } from './state'
+import { sceneMusic } from './sceneMusic'
+import { createSaveState, encoreGoal, maxHealth, UPGRADES, upgradeCost, type UpgradeId } from './state'
 import { updateVacuum } from './vacuum'
 import { createWorld, resetLevel, showToast, type World } from './world'
 
@@ -82,8 +89,6 @@ const DEATH_PAUSE = 2.6
 const AUTOSAVE_TIME = 1
 
 const isFirstPlay = () => loadSave() === null && loadFinished() === null
-
-const sceneMusic = (save: SaveState) => (save.unmaskedAgent && (save.hasScanner || save.litTerminals.length > 0) && !save.hordeCleared ? 'main' : 'organ')
 
 function sceneInput(world: World): HeldActions {
   if (world.monologue) return STAND_STILL
@@ -215,6 +220,8 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     updateDisguise(world, dt)
     updateMatteo(world, dt)
     updateWarning(world, dt)
+    updateTapTrigger(world)
+    updateValve(world, dt)
     updateTrashRats(world, dt)
     updatePassersby(world, dt)
     updateHealHint(world)
@@ -243,6 +250,10 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     stepThroughPassage(world)
     updateDuctLife(world, dt)
     updateLiftShut(world, dt)
+    updateDropLadder(world, dt)
+    updateSubAgents(world, dt)
+    updateChatter(world, dt)
+    updateVentilation(world, dt)
     updateBeltSounds(world, dt)
     updatePartySounds(world, dt)
     updateEruption(world)
@@ -395,17 +406,17 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     if (place === 'terminal') askRest()
     if (place === 'plug') startUnplug(world)
     if (place === 'trapdoor') openTrapdoor(world)
-    if (place === 'hatch') startClimb(world, true)
-    if (place === 'ladder') startClimb(world, false)
+    if (place === 'ladder') climbNearbyLadder(world)
     if (place === 'cat') wakeCat(world)
     if (place === 'cord') pullCord(world)
+    if (place === 'valve') startValve(world)
     if (place === 'pineapple') askPineapple(world)
     if (place === 'rack') enterRackHatch(world)
     if (place === 'door') enterDoorway(world)
   }
 
   function devSkip(direction: number): void {
-    if (hud.mode !== 'play' || hud.cinematic || world.sink || world.gatesClosed || world.monologue || world.unplug !== null || isRising(world) || isCrossing(world) || isStaged(world) || isHoldingDaniel(world)) return
+    if (hud.mode !== 'play' || hud.cinematic || world.sink || world.gatesClosed || hud.bossVisible || world.monologue || world.unplug !== null || isRising(world) || isCrossing(world) || isStaged(world) || isHoldingDaniel(world)) return
     held.clear()
     skipToStation(world, direction)
   }

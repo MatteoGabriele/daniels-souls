@@ -11,6 +11,8 @@ const METAL = ['#5a6474', '#a8b4c4', '#3e4652']
 const SCREWS = ['#5af0ff', '#c8d4e0', '#101218']
 const RAYS = ['#e07a50', '#f4a27a', '#f2b632', '#ffe27a']
 
+const SHELL = ['#d8562a', '#983214', '#ff9a5c', '#f6b483']
+
 const pick = (colors: string[]) => colors[Math.floor(Math.random() * colors.length)] ?? '#8a94a6'
 
 export function splatter(world: World, enemy: Enemy, direction: number): void {
@@ -18,7 +20,7 @@ export function splatter(world: World, enemy: Enemy, direction: number): void {
   const [shell, core] = isRaw(enemy.model) && !big ? [SLAG, MOLTEN] : isScraper(enemy.model) ? [METAL, SCREWS] : [SUIT, CODE]
   const scale = big ? 2 : 1
   const centerY = enemy.y - enemy.height * 0.5
-  spray(world, enemy, direction, 22 * scale, big ? RAYS : shell, 70, 2.2)
+  spray(world, enemy, direction, 22 * scale, enemy.boss === 'crab' ? SHELL : big ? RAYS : shell, 70, 2.2)
   spray(world, enemy, direction, 18 * scale, big ? OIL : core, 110, 4)
   burst(world, enemy.x, centerY, big ? '#7ff0ff' : '#3aff7a', 10 * scale, 110 * scale)
   burst(world, enemy.x, centerY, '#ffe27a', 8 * scale, 80 * scale, 260)

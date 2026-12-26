@@ -97,8 +97,9 @@ export const SERVICE = { left: 432, right: 455 }
 export const ATTIC = { left: 456, right: 480 }
 export const ROOF = { left: 481, right: 508 }
 const ARCHIVE_VIEW_COL = 509
-export const ARCHIVE = { left: 511, right: COLS - 1 }
+export const ARCHIVE = { left: 511, right: 563 }
 export const DEPOT = { left: 528, right: ARCHIVE.right }
+export const LOFT = { left: ARCHIVE.right + 1, right: COLS - 1 }
 export const DUCTS = [DUCT, RETURN_DUCT]
 export const ROOFTOP_OPEN: boolean = false
 
@@ -154,12 +155,13 @@ catwalk(204, 208, 6)
 catwalk(211, 215, 6)
 catwalk(218, 222, 6)
 
-for (const room of [ARCHIVE, QUENCH, SERVICE, ATTIC]) {
+for (const room of [ARCHIVE, QUENCH, SERVICE, ATTIC, LOFT]) {
   ground(room.left, room.right, 2)
   ceiling(room.left, room.right, 2)
   wall(room.left, 0, ROWS - 1)
   wall(room.right, 0, ROWS - 1)
 }
+
 
 catwalk(461, 464, 8)
 catwalk(467, 471, 6)
@@ -316,6 +318,22 @@ export const hatchLadder: Point = { x: trapdoor.x + 1, y: trapdoor.y }
 
 export const shaftLadder: Point = { x: SHAFT_COL * TILE + 7, y: floorY(SHAFT_COL) }
 
+export const LOFT_X = (LOFT.left + 1) * TILE
+
+export const ladderLatch: Point = { x: 1906, y: 66 }
+
+export const officeLadder: Point = { x: 1912, y: floorY(119) }
+
+export const loftHatch: Point = { x: LOFT_X + 40, y: floorY(LOFT.left + 3) }
+
+export const crabHall = { left: LOFT_X + 640, right: LOFT_X + 988 }
+
+export const crabPerch: Point = { x: LOFT_X + 812, y: 146 }
+
+export const crabTank = { left: crabPerch.x - 78, right: crabPerch.x + 78, top: 74, bottom: 150 }
+
+export const ventValve: Point = { x: LOFT_X + 1184, y: loftHatch.y }
+
 export const UNDERGROUND_X = (SHAFT_COL - 1) * TILE
 
 const FLOOR_Y = (ROWS - 2) * TILE
@@ -333,7 +351,8 @@ const CAMERA_ZONES: Span[] = [
   { left: UNDERGROUND_X, right: DATA_CENTER_WALL_COL * TILE },
   { left: DATA_CENTER_WALL_COL * TILE, right: MAIN_COLS * TILE },
   ...[RETURN_DUCT, QUENCH, DUCT, SERVICE, ATTIC, ROOF].map((room) => ({ left: room.left * TILE, right: (room.right + 1) * TILE })),
-  { left: ARCHIVE_VIEW_COL * TILE, right: COLS * TILE },
+  { left: ARCHIVE_VIEW_COL * TILE, right: LOFT.left * TILE },
+  { left: LOFT.left * TILE, right: COLS * TILE },
 ]
 
 export function zoneAt(x: number): Span {
@@ -354,10 +373,10 @@ export const YARD_END = (YARD.right + 1) * TILE
 
 export const BACK_DOOR_X = YARD_LEFT + 36
 
-export type Area = 'yard' | 'campus' | 'office' | 'servers' | 'forge' | 'peaks' | 'dataCenter' | 'archive' | 'quench' | 'duct' | 'service' | 'attic' | 'roof'
+export type Area = 'yard' | 'campus' | 'office' | 'servers' | 'forge' | 'peaks' | 'dataCenter' | 'archive' | 'quench' | 'duct' | 'service' | 'attic' | 'roof' | 'loft'
 
 const areaStarts: [Area, number][] = [
-  ['yard', 0], ['campus', YARD.right + 1], ['office', HQ_DOOR_COL + 1], ['servers', SERVER_HALL_COL], ['forge', SHAFT_COL - 1], ['peaks', CAVE_MOUTH_COL], ['dataCenter', DATA_CENTER_WALL_COL], ['duct', RETURN_DUCT.left], ['quench', QUENCH.left], ['duct', DUCT.left], ['service', SERVICE.left], ['attic', ATTIC.left], ['roof', ROOF.left], ['archive', ARCHIVE_VIEW_COL],
+  ['yard', 0], ['campus', YARD.right + 1], ['office', HQ_DOOR_COL + 1], ['servers', SERVER_HALL_COL], ['forge', SHAFT_COL - 1], ['peaks', CAVE_MOUTH_COL], ['dataCenter', DATA_CENTER_WALL_COL], ['duct', RETURN_DUCT.left], ['quench', QUENCH.left], ['duct', DUCT.left], ['service', SERVICE.left], ['attic', ATTIC.left], ['roof', ROOF.left], ['archive', ARCHIVE_VIEW_COL], ['loft', LOFT.left],
 ]
 
 export function areaAt(x: number): Area {

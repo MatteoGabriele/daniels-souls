@@ -2,6 +2,7 @@ import { sounds } from './audio/sounds'
 import type { Attack } from './entities'
 import { TILE } from './constants'
 import { DEPOT, floorY, grilleSpot, ROOFTOP_OPEN, ropeSpot, YARD, YARD_LEFT, type Point } from './level'
+import { isAirFlowing } from './ventilation'
 import { overlaps, type Box } from './physics'
 import { VENT_SIZE } from './vent'
 import { burst, type World } from './world'
@@ -42,14 +43,14 @@ const newCrack = (): Crack => ({ hits: 0, struck: null, joltAt: -Infinity })
 
 export const isBroken = (world: World, id: BreakableId) => world.save.broken.includes(id)
 
-export const isSealed = (id: BreakableId) => id === 'ceilingPanel' && !ROOFTOP_OPEN
+export const isSealed = (world: World, id: BreakableId) => (id === 'ceilingPanel' && !ROOFTOP_OPEN) || (id === 'grille' && !isAirFlowing(world))
 
 const boxAround = ({ x, y, width, height }: Breakable): Box => ({ left: x - width / 2, top: y - height, right: x + width / 2, bottom: y })
 
 export function strikeBreakables(world: World, attack: Attack, hitbox: Box): void {
   for (const target of Object.values(BREAKABLES)) {
     const crack = world.cracks[target.id]
-    if (isSealed(target.id) || isBroken(world, target.id) || crack.struck === attack || !overlaps(hitbox, boxAround(target))) continue
+    if (isSealed(world, target.id) || isBroken(world, target.id) || crack.struck === attack || !overlaps(hitbox, boxAround(target))) continue
     crack.struck = attack
     crack.hits++
     crack.joltAt = world.clock

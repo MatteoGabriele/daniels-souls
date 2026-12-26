@@ -61,8 +61,8 @@ export function drawDoorFloor(ctx: Ctx): void {
 }
 
 export function drawCutWall(ctx: Ctx): void {
-  fillRect(ctx, '#050609', CUT_X, CEILING_Y, WALL, DOOR_TOP - CEILING_Y)
-  for (const x of [CUT_X, CUT_X + WALL - 1]) fillRect(ctx, 'rgba(200,210,235,.2)', x, CEILING_Y, 1, DOOR_TOP - CEILING_Y)
+  fillRect(ctx, '#050609', CUT_X, 0, WALL, DOOR_TOP)
+  for (const x of [CUT_X, CUT_X + WALL - 1]) fillRect(ctx, 'rgba(200,210,235,.2)', x, 0, 1, DOOR_TOP)
   fillRect(ctx, STEEL.body, CUT_X, DOOR_TOP, WALL, 5)
   fillRect(ctx, STEEL.light, CUT_X, DOOR_TOP, WALL, 1)
   fillRect(ctx, STEEL.dark, CUT_X, DOOR_TOP + 4, WALL, 1)

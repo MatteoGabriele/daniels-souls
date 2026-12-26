@@ -1,7 +1,8 @@
 import { isBroken } from '../breakables'
 import { grilleSpot, serviceGrille } from '../level'
-import { fillRect } from '../pixel'
+import { fillRect, noise } from '../pixel'
 import { VENT_SIZE } from '../vent'
+import { isAirFlowing } from '../ventilation'
 import type { World } from '../world'
 import { drawPaperStrips, type PaperStrip } from './paperStrips'
 import { drawVentMouth } from './ventMouth'
@@ -13,6 +14,7 @@ const SLITS = [4, 6, 8]
 const RUST_SPOTS = [[1, 9], [7, 3], [6, 10]] as const
 const JOLT_TIME = 0.2
 const TOP = grilleSpot.y - SIZE.height
+const DRAFT = { specks: 5, speed: 0.7, reach: 34 }
 const COVER_STRIPS: PaperStrip[] = [
   { x: grilleSpot.x + 1, y: TOP + 3, length: 8, phase: 0 },
   { x: grilleSpot.x + 1, y: TOP + 6, length: 11, phase: 0.8 },
@@ -28,8 +30,17 @@ export function drawGrilles(ctx: Ctx, world: World): void {
   if (isBroken(world, 'grille')) {
     drawVentMouth(ctx, grilleSpot, 1)
     drawFallenCover(ctx)
-    drawPaperStrips(ctx, RIM_STRIPS, world.clock)
+    drawPaperStrips(ctx, RIM_STRIPS, world.clock, true)
   } else drawCover(ctx, world)
+}
+
+function drawDraft(ctx: Ctx, clock: number): void {
+  for (let i = 0; i < DRAFT.specks; i++) {
+    const age = (clock * DRAFT.speed + i / DRAFT.specks) % 1
+    ctx.globalAlpha = 0.45 * (1 - age)
+    fillRect(ctx, '#c8d4e0', grilleSpot.x - 3 - age * DRAFT.reach, TOP + 3 + noise(i) * 8 + Math.sin(clock * 4 + i * 2) * 2, 2, 1)
+  }
+  ctx.globalAlpha = 1
 }
 
 function drawFallenCover(ctx: Ctx): void {
@@ -54,5 +65,6 @@ function drawCover(ctx: Ctx, world: World): void {
     if (hits === 0) fillRect(ctx, '#7c8696', left + dx, TOP + 2, 1, 1)
     fillRect(ctx, '#7c8696', left + dx, grilleSpot.y - 4, 1, 1)
   }
-  drawPaperStrips(ctx, COVER_STRIPS, world.clock)
+  drawPaperStrips(ctx, COVER_STRIPS, world.clock, isAirFlowing(world))
+  if (isAirFlowing(world)) drawDraft(ctx, world.clock)
 }

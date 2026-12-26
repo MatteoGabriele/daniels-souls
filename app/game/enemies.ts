@@ -1,6 +1,7 @@
 import { updateAgent } from './agent'
 import type { Enemy } from './entities'
 import { updateBoss } from './boss'
+import { updateCrabBoss } from './crabBoss'
 import { updatePush } from './forcePush'
 import { isScraper } from './agentModels'
 import { updateScraper } from './scraper'
@@ -20,6 +21,7 @@ export function updateEnemy(world: World, enemy: Enemy, dt: number): void {
   enemy.blind = Math.max(0, enemy.blind - dt)
   enemy.animTime += dt
   if (enemy.push) updatePush(world, enemy, enemy.push, dt)
+  else if (enemy.boss === 'crab') updateCrabBoss(world, enemy, dt)
   else if (enemy.kind === 'boss') updateBoss(world, enemy, dt)
   else if (isScraper(enemy.model)) updateScraper(world, enemy, dt)
   else updateAgent(world, enemy, dt)

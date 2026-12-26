@@ -1,0 +1,85 @@
+{
+  "width": 156,
+  "height": 92,
+  "footX": 78,
+  "footY": 80,
+  "columns": 8,
+  "clips": {
+    "idle": {
+      "first": 0,
+      "count": 8
+    },
+    "happy": {
+      "first": 8,
+      "count": 8
+    },
+    "wave": {
+      "first": 16,
+      "count": 8
+    },
+    "grumpy": {
+      "first": 24,
+      "count": 8
+    },
+    "walk": {
+      "first": 32,
+      "count": 8
+    },
+    "threat": {
+      "first": 40,
+      "count": 4
+    },
+    "leap": {
+      "first": 44,
+      "count": 1
+    },
+    "raiseRight": {
+      "first": 45,
+      "count": 2
+    },
+    "holdRight": {
+      "first": 47,
+      "count": 2
+    },
+    "farRight": {
+      "first": 49,
+      "count": 2
+    },
+    "nearRight": {
+      "first": 51,
+      "count": 2
+    },
+    "bothRight": {
+      "first": 53,
+      "count": 3
+    },
+    "liftRight": {
+      "first": 56,
+      "count": 1
+    },
+    "raiseLeft": {
+      "first": 57,
+      "count": 2
+    },
+    "holdLeft": {
+      "first": 59,
+      "count": 2
+    },
+    "farLeft": {
+      "first": 61,
+      "count": 2
+    },
+    "nearLeft": {
+      "first": 63,
+      "count": 2
+    },
+    "bothLeft": {
+      "first": 65,
+      "count": 3
+    },
+    "liftLeft": {
+      "first": 68,
+      "count": 1
+    }
+  }
+}

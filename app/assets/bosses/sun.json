@@ -1,0 +1,21 @@
+{
+  "width": 74,
+  "height": 74,
+  "footX": 37,
+  "footY": 72,
+  "columns": 8,
+  "clips": {
+    "spin": {
+      "first": 0,
+      "count": 36
+    },
+    "glare": {
+      "first": 36,
+      "count": 36
+    },
+    "scorch": {
+      "first": 72,
+      "count": 36
+    }
+  }
+}

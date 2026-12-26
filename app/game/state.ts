@@ -27,7 +27,7 @@ export interface SwordDrop {
   age: number
 }
 
-export const RELIC_IDS = ['duck', 'glove', 'mug', 'backupDuck'] as const
+export const RELIC_IDS = ['duck', 'glove', 'mug', 'shoes', 'backupDuck'] as const
 export type RelicId = (typeof RELIC_IDS)[number]
 
 export const LAYOUT = 7
@@ -66,6 +66,10 @@ export interface SaveState {
   rackOpen: boolean
   metPineapple: boolean
   veilDown: boolean
+  ladderDown: boolean
+  crabDefeated: boolean
+  shoesX: number
+  ventsOn: boolean
   relics: RelicId[]
 }
 
@@ -111,6 +115,10 @@ export function createSaveState(): SaveState {
     rackOpen: false,
     metPineapple: false,
     veilDown: false,
+    ladderDown: false,
+    crabDefeated: false,
+    shoesX: 0,
+    ventsOn: false,
     relics: [],
   }
 }
@@ -122,6 +130,8 @@ export const damageTaken = (save: SaveState) => (save.heroForm ? 0.5 : 1)
 export const maxHealth = (save: SaveState) => 5 + save.upgrades.heart + Number(hasRelic(save, 'mug'))
 export const maxHotfixes = (save: SaveState) => MAX_HOTFIXES + Number(hasRelic(save, 'duck'))
 export const hasBackupDuck = (save: SaveState) => hasRelic(save, 'backupDuck')
+export const hasRedShoes = (save: SaveState) => hasRelic(save, 'shoes')
+export const runSpeed = (save: SaveState) => (hasRedShoes(save) ? 122 : 92)
 export const hasForcePush = (save: SaveState) => hasRelic(save, 'glove')
 export const encoreGoal = (save: SaveState) => 8 - save.upgrades.time
 export const hasDoubleJump = (save: SaveState) => import.meta.dev || save.upgrades.jump >= 1

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BOSS_NAME, type HudState } from '~/game/hud'
+import type { HudState } from '~/game/hud'
 
 defineProps<{ hud: HudState }>()
 
@@ -30,7 +30,8 @@ const LOW_HEALTH = 2
     <SpeechBubble :bubble="hud.bubble" loud />
     <DialogueBox :dialogue="hud.dialogue" />
     <SoulKeys :marker="hud.guide" :on="hud.mode === 'play' && !hud.cinematic && !hud.dialogue.visible" />
-    <SpeechBubble :bubble="hud.bossBubble" :speaker="BOSS_NAME" />
+    <SpeechBubble :bubble="hud.chatterBubble" />
+    <SpeechBubble :bubble="hud.bossBubble" :speaker="hud.bossName" />
   </div>
 </template>
 

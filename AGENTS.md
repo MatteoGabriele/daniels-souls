@@ -35,6 +35,11 @@ When the owner asks for a change to the game, update `GAME.md` in the same chang
 - Sprites are rows of characters with a palette. Keep them small and simple: Daniel is 12×20 pixels.
 - Draw limbs that move as separate parts. An attack moves the arm that is already there. It never adds a new limb.
 
+- Bosses are the exception. `tools/bosses/` models them in 3D and bakes them to sheets in `app/assets/bosses/`.
+  - A main boss has size 100%. A sub-boss has size 80%. Both have detail level 4 and no border.
+  - `tools/bosses/style.mjs` holds these numbers. Do not change them for one boss.
+  - Run `pnpm bosses` after a change to a model. Never scale a baked sheet in the game.
+
 ## Believable places
 
 The world is invented, but every place must make sense. This applies to each change, also to the far background.
@@ -43,6 +48,7 @@ The world is invented, but every place must make sense. This applies to each cha
 - Give each door, stair, lift and tunnel a destination, and draw it in the direction of that destination.
 - Give each thing that moves an origin and a destination. It never appears or vanishes in the open.
 - Make each space a closed room with its own camera zone. A door and a short black screen connect two spaces. There are two exceptions: Daniel walks through the HQ entrance, and through the open bay into the data center. `app/game/art/sections.ts` draws the edges.
+- Make each thing that Daniel uses fit his body: a wheel, a lever or a button has the size of his hands and is in his reach.
 - Make a door about 1.3 times Daniel's height, in a wall that is wide enough for it.
 - Look at the change in the browser from more than one camera position. Make sure that no edge or gap breaks the effect.
 

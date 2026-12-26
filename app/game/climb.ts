@@ -1,11 +1,22 @@
 import { sounds } from './audio/sounds'
 import { centerCamera } from './camera'
-import { hatchLadder, shaftLadder, type Point } from './level'
+import { hatchLadder, loftHatch, officeLadder, shaftLadder, type Point } from './level'
+import { isLadderDown } from './dropLadder'
 import type { World } from './world'
 
 type Stage = 'wait' | 'leave' | 'dark' | 'arrive' | 'exit'
 
+export interface Ladder {
+  top: Point
+  bottom: Point
+  ceiling: number
+  exitSide: 1 | -1
+  isOpen: (world: World) => boolean
+  isOpenBelow: (world: World) => boolean
+}
+
 export interface Climb {
+  ladder: Ladder
   down: boolean
   stage: Stage
   time: number
@@ -20,7 +31,8 @@ const DARK_TIME = 0.3
 const LIGHT_TIME = 0.5
 const HATCH_DEPTH = 24
 const SHAFT_TOP = 4
-const EXIT_X = hatchLadder.x - 15
+const EXIT_STEP = 15
+const OFFICE_CEILING = 46
 const REACH = 10
 
 const nearLadder = (world: World, ladder: Point) => {
@@ -30,14 +42,35 @@ const nearLadder = (world: World, ladder: Point) => {
 
 export const isClimbing = (world: World) => world.climb !== null
 
-export const isNearShaftLadder = (world: World) => nearLadder(world, shaftLadder)
+export const TRAPDOOR_LADDER: Ladder = {
+  top: hatchLadder, bottom: shaftLadder, ceiling: 0, exitSide: -1,
+  isOpen: ({ save }) => save.trapdoorOpen,
+  isOpenBelow: () => true,
+}
 
-export const isNearOpenHatch = (world: World) => world.save.trapdoorOpen && nearLadder(world, hatchLadder)
+const isLoftOpen = (world: World) => isLadderDown(world) && !world.hud.bossVisible
 
-export function startClimb(world: World, down: boolean, wait = 0): void {
+const LOFT_LADDER: Ladder = { top: loftHatch, bottom: officeLadder, ceiling: OFFICE_CEILING, exitSide: 1, isOpen: isLoftOpen, isOpenBelow: isLoftOpen }
+
+const LADDERS = [TRAPDOOR_LADDER, LOFT_LADDER]
+
+export function nearbyLadder(world: World): { ladder: Ladder; down: boolean; foot: Point } | null {
+  for (const ladder of LADDERS) {
+    if (ladder.isOpen(world) && nearLadder(world, ladder.top)) return { ladder, down: true, foot: ladder.top }
+    if (ladder.isOpenBelow(world) && nearLadder(world, ladder.bottom)) return { ladder, down: false, foot: ladder.bottom }
+  }
+  return null
+}
+
+export function climbNearbyLadder(world: World): void {
+  const near = nearbyLadder(world)
+  if (near) startClimb(world, near.ladder, near.down)
+}
+
+export function startClimb(world: World, ladder: Ladder, down: boolean, wait = 0): void {
   const player = world.player
   if (world.climb || player.healTime > 0) return
-  world.climb = { down, stage: 'wait', time: 0, wait, onLadder: false }
+  world.climb = { ladder, down, stage: 'wait', time: 0, wait, onLadder: false }
   player.vx = 0
   player.vy = 0
   player.attack = null
@@ -55,16 +88,16 @@ export function updateClimb(world: World, dt: number): void {
   if (climb.stage === 'leave') leave(world, climb, dt)
   else if (climb.stage === 'dark') darken(world, climb)
   else if (climb.stage === 'arrive') arrive(world, climb, dt)
-  else if (climb.stage === 'exit') exit(world, dt)
+  else if (climb.stage === 'exit') exit(world, climb.ladder, dt)
 }
 
 function leave(world: World, climb: Climb, dt: number): void {
-  const ladder = climb.down ? hatchLadder : shaftLadder
+  const { top, bottom, ceiling } = climb.ladder
   if (!climb.onLadder) {
-    if (walkTo(world, ladder.x, dt)) climb.onLadder = true
+    if (walkTo(world, (climb.down ? top : bottom).x, dt)) climb.onLadder = true
     return
   }
-  const target = climb.down ? hatchLadder.y + HATCH_DEPTH : 0
+  const target = climb.down ? top.y + HATCH_DEPTH : ceiling
   if (!climbTo(world, target, dt)) return
   climb.stage = 'dark'
   climb.time = 0
@@ -73,10 +106,11 @@ function leave(world: World, climb: Climb, dt: number): void {
 function darken(world: World, climb: Climb): void {
   world.fade = Math.min(1, climb.time / DARK_TIME)
   if (climb.time < DARK_TIME) return
-  if (!climb.down) pushLidOpen(world)
+  const { ladder, down } = climb
+  if (!down && ladder === TRAPDOOR_LADDER) pushLidOpen(world)
   const player = world.player
-  player.x = climb.down ? shaftLadder.x : hatchLadder.x
-  player.y = climb.down ? SHAFT_TOP : hatchLadder.y + HATCH_DEPTH
+  player.x = (down ? ladder.bottom : ladder.top).x
+  player.y = down ? ladder.ceiling + SHAFT_TOP : ladder.top.y + HATCH_DEPTH
   centerCamera(world)
   climb.stage = 'arrive'
   climb.time = 0
@@ -89,14 +123,14 @@ function pushLidOpen(world: World): void {
 }
 
 function arrive(world: World, climb: Climb, dt: number): void {
-  if (!climbTo(world, climb.down ? shaftLadder.y : hatchLadder.y, dt)) return
+  if (!climbTo(world, (climb.down ? climb.ladder.bottom : climb.ladder.top).y, dt)) return
   climb.onLadder = false
   if (climb.down) finish(world, 1)
   else climb.stage = 'exit'
 }
 
-function exit(world: World, dt: number): void {
-  if (walkTo(world, EXIT_X, dt)) finish(world, -1)
+function exit(world: World, { top, exitSide }: Ladder, dt: number): void {
+  if (walkTo(world, top.x + exitSide * EXIT_STEP, dt)) finish(world, exitSide)
 }
 
 function walkTo(world: World, x: number, dt: number): boolean {

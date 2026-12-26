@@ -36,6 +36,8 @@ export function syncHud(world: World, view: View): void {
   hud.duckReady = player.duckReady
   hud.canHeal = player.hotfixes > 0 && player.health > 0 && player.health < hud.maxHealth && player.healTime <= 0
   placeBubble(hud.bubble, player.x - view.x, player.y - 26 - view.y)
+  const { speaker } = world.chatter
+  if (speaker) placeBubble(hud.chatterBubble, speaker.x - view.x, speaker.y - speaker.height - 9 - view.y)
   placeMarker(hud.action, actionAnchor(world), view)
   placeGuide(world, view)
   if (world.horde) hud.bossHealth = hordeLeft(world)

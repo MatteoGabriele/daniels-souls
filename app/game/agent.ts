@@ -11,7 +11,7 @@ import { returnToPost, search, spotPlayer, startReturn, startSearch } from './ag
 import { alertEnemy, canSee, remembersPlayer, trackPlayer, WAKE } from './agentSenses'
 import { crowdPace } from './agentSpacing'
 import { hop, steerInAir, travel } from './agentTravel'
-import { AGENT_SLAM, groundImpact } from './impact'
+import { summonSubAgents } from './subAgents'
 import { stumble } from './agentBlind'
 import { enemyPace } from './difficulty'
 import type { World } from './world'
@@ -28,13 +28,12 @@ const REACH_UP_RANGE = 56
 const STUCK_LIMIT = 1.2
 const PACE_TIME = 1.1
 
-const SLAM_WAVE_LIFE = 0.6
-const SLAM_WINDUP = 0.75
-const SLAM_STEP = 40
+const CONDUCT = { time: 0.95, range: 130, rest: 1.2 }
 const RAW = { speed: 34, windup: 0.6, lunge: 120 }
 
-const windupTime = (enemy: Enemy, pace: number) => (isOrchestrator(enemy.model) ? SLAM_WINDUP : isRaw(enemy.model) ? RAW.windup : enemy.hunting ? 0.35 : 0.45) / pace
-const lungeSpeed = (enemy: Enemy) => (isOrchestrator(enemy.model) ? SLAM_STEP : isRaw(enemy.model) ? RAW.lunge : enemy.hunting ? 200 : 180)
+const windupTime = (enemy: Enemy, pace: number) => (isOrchestrator(enemy.model) ? CONDUCT.time : isRaw(enemy.model) ? RAW.windup : enemy.hunting ? 0.35 : 0.45) / pace
+const attackRange = (enemy: Enemy) => (isOrchestrator(enemy.model) ? CONDUCT.range : LUNGE_RANGE)
+const lungeSpeed = (enemy: Enemy) => (isOrchestrator(enemy.model) ? 0 : isRaw(enemy.model) ? RAW.lunge : enemy.hunting ? 200 : 180)
 const chaseSpeed = (enemy: Enemy, pace: number) => (isRaw(enemy.model) ? RAW.speed : enemy.hunting ? 62 : 52) * pace
 
 export const isAwake = (enemy: Enemy) => enemy.state !== 'dormant' && enemy.state !== 'rise' && !isIntroState(enemy.state)
@@ -87,18 +86,17 @@ export function updateAgent(world: World, enemy: Enemy, dt: number): void {
       if (enemy.timer <= 0) {
         setState(enemy, 'charge', 0.28, sounds.agentPunch)
         enemy.struckPlayer = false
-        if (isOrchestrator(enemy.model)) slam(world, enemy)
       }
       break
     case 'charge':
       enemy.vx = pathClear(enemy, enemy.facing, world.blocked) ? enemy.facing * lungeSpeed(enemy) : 0
-      if (!enemy.struckPlayer && overlaps(punchBox(enemy), boxOf(player))) {
+      if (!isOrchestrator(enemy.model) && !enemy.struckPlayer && overlaps(punchBox(enemy), boxOf(player))) {
         enemy.struckPlayer = true
         hurtPlayer(world, enemy.x)
       }
       if (enemy.timer <= 0) {
         enemy.vx = 0
-        setState(enemy, 'recover', 0.55 / enemyPace(world.save.cycle))
+        setState(enemy, 'recover', (isOrchestrator(enemy.model) ? CONDUCT.rest : 0.55) / enemyPace(world.save.cycle))
       }
       break
     case 'recover':
@@ -130,11 +128,6 @@ export function updateAgent(world: World, enemy: Enemy, dt: number): void {
   if (enemy.y > WORLD_HEIGHT + 40) enemy.dead = true
 }
 
-function slam(world: World, enemy: Enemy): void {
-  groundImpact(world, enemy.x + enemy.facing * 8, enemy.y, AGENT_SLAM)
-  world.waves.push({ x: enemy.x + enemy.facing * 10, y: enemy.y, direction: enemy.facing, scale: 1, time: 0, life: SLAM_WAVE_LIFE, friendly: false, struck: new Set() })
-}
-
 function chase(world: World, enemy: Enemy, dy: number): void {
   if (!enemy.onGround) {
     steerInAir(enemy)
@@ -160,7 +153,10 @@ function chase(world: World, enemy: Enemy, dy: number): void {
   if (!enemy.onGround || enemy.unseenTime > 0) return
   if (enemy.hopCooldown <= 0 && dy < -TILE && distance < REACH_UP_RANGE) hop(enemy, move === 'walk' ? speed : 0, REACH_UP_COOLDOWN)
   if (enemy.cooldown > 0 || !enemy.onGround) return
-  if (distance < LUNGE_RANGE && Math.abs(dy) < 20) setState(enemy, 'windup', windupTime(enemy, enemyPace(world.save.cycle)), sounds.agentBeep)
+  if (distance > attackRange(enemy) || Math.abs(dy) >= 20) return
+  const windup = windupTime(enemy, enemyPace(world.save.cycle))
+  setState(enemy, 'windup', windup, sounds.agentBeep)
+  if (isOrchestrator(enemy.model)) summonSubAgents(world, enemy, windup)
 }
 
 function pace(enemy: Enemy): void {

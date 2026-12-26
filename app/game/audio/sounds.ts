@@ -313,6 +313,36 @@ export const sounds = {
     noise(t, 0.12, 0.12, true)
     for (let i = 1; i < 5; i++) noise(t + 0.1 + i * 0.07, 0.02, 0.05, false)
   }),
+  clawSnap: () => playNow((t) => {
+    for (const at of [0, 0.12]) {
+      noise(t + at, 0.03, 0.13)
+      tone('triangle', 420, 190, t + at, 0.05, 0.09, undefined, { slide: 0.04 })
+    }
+  }),
+  clawRaise: () => playNow((t) => {
+    for (let i = 0; i < 5; i++) noise(t + i * 0.07, 0.02, 0.05 + i * 0.012, true)
+    tone('triangle', 70, 130, t, 0.4, 0.09, undefined, { slide: 0.38, vibrato: 8, vibratoRate: 24 })
+  }),
+  clawSwing: () => playNow((t) => gust(t, 0.16, 500, 2400, 0.2, undefined, 0.8, 0.3)),
+  valveCreak: () => playNow((t) => {
+    for (let i = 0; i < 7; i++) tone('triangle', 190 + i * 14 + Math.random() * 30, 170 + i * 12, t + i * 0.055, 0.05, 0.06)
+    noise(t, 0.05, 0.08, true)
+  }),
+  latchSlip: () => playNow((t) => {
+    tone('triangle', 260, 150, t, 0.12, 0.05, undefined, { slide: 0.1 })
+    noise(t, 0.05, 0.06, true)
+  }),
+  ladderDrop: () => playNow((t) => {
+    for (let i = 0; i < 7; i++) tone('triangle', 240 - i * 14, 170 - i * 8, t + i * 0.07, 0.06, 0.05)
+    noise(t, 0.5, 0.08, true)
+    kick(t + 0.52, undefined, 0.7)
+    noise(t + 0.52, 0.14, 0.2, true)
+  }),
+  fanStart: () => playNow((t) => {
+    kick(t, undefined, 0.5)
+    tone('triangle', 38, 108, t + 0.1, 2.4, 0.13, undefined, { slide: 2.2, hold: 1.4, vibrato: 4, vibratoRate: 9 })
+    gust(t + 0.2, 2.6, 200, 900, 0.22, undefined, 0.8, 0.6)
+  }),
   costumeRustle: () => playNow((t) => {
     for (let i = 0; i < 3; i++) gust(t + i * 0.07, 0.07, 3600 - i * 500, 2000, 0.07 - i * 0.015, undefined, 1.1, 0.25)
     tone('triangle', 120, 90, t + 0.03, 0.05, 0.02)

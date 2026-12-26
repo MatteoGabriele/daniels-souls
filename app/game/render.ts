@@ -1,5 +1,9 @@
 import { drawEnemy, drawPlayer, drawSmoke, drawStash, drawWarningGlow, lookOf } from './art/actors'
-import { LOOK_COLORS } from './sprites'
+import { LOOK_COLORS, wearShoes } from './sprites'
+import { hasRedShoes } from './state'
+import { drawDropLadder } from './art/dropLadder'
+import { drawLoftLife } from './art/loft/life'
+import { drawSubAgent } from './art/subAgent'
 import { drawEssence } from './art/soul'
 import { bakeCoast, bakeSky, COAST_WIDTH } from './art/backdrop'
 import { drawNitroFocus } from './art/nitroStrike'
@@ -53,8 +57,9 @@ import { drawPassersby } from './art/passersby'
 import { isHoldingScanner } from './matteo'
 import { drawVent } from './art/vent'
 import { drawCat } from './art/cat'
+import { drawTappingCat } from './art/catTap'
 import { drawSpinningCat } from './art/catSpin'
-import { drawWarcat } from './art/warcat/draw'
+import { drawTappingWarcat, drawWarcat } from './art/warcat/draw'
 import { bakeWarcat, type WarcatFrames } from './art/warcat/frames'
 import { drawHeroScene } from './art/heroScene'
 import { drawScanBeam } from './art/scanBeam'
@@ -87,6 +92,7 @@ import { isCrawling } from './crawl'
 import { drawLift, drawTapeTear } from './art/lift'
 import { drawReturnDuctFront } from './art/returnDuct'
 import { drawCordPull } from './art/cordPull'
+import { drawValvePush } from './art/valvePush'
 import { drawFrontRacks } from './art/frontRacks'
 import { drawLaunchParty } from './art/launchParty'
 import { isStandingAtCord } from './cordPull'
@@ -166,6 +172,7 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   drawGrave(ctx, world.rise)
   if (!world.heroScene) drawCompanion(ctx, scenery, world)
   const look = lookOf(world.save)
+  wearShoes(hasRedShoes(world.save))
   const tear = tearTime(world)
   if (unplug) drawUnplugSword(ctx, unplug)
   if (world.heroScene) drawHeroScene(ctx, world.heroScene, world.player, world.cat, scenery.warcat, world.clock, view)
@@ -173,8 +180,9 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   else if (world.rise?.story && isRising(world)) drawEntrance(ctx, world.rise, look)
   else if (world.rise && isRising(world)) drawRisingDaniel(ctx, world.rise, look)
   else if (world.sink) drawSinkingDaniel(ctx, world.sink, look, world.clock)
-  else if (world.climb?.onLadder) drawClimbingDaniel(ctx, world.player, LOOK_COLORS[look])
+  else if (world.climb?.onLadder) drawClimbingDaniel(ctx, world.player, world.climb, LOOK_COLORS[look])
   else if (world.cordPull !== null && isStandingAtCord(world)) drawCordPull(ctx, world.player, world.cordPull, look)
+  else if (world.valveTime !== null) drawValvePush(ctx, world.player, world.valveTime, look)
   else if (isCrawling(world.player) || isClimbingOut(world)) drawCrawlingDaniel(ctx, world.player, look)
   else if (tear !== null) drawTapeTear(ctx, world.player, look, tear)
   else if (world.terminalFx && isLightingTerminal(world) && !world.save.hasSword) drawTerminalPunch(ctx, world.player, world.terminalFx)
@@ -189,6 +197,7 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
     drawScanBeam(ctx, world.player, world.disguise)
   }
   for (const meltdown of world.meltdowns) drawMeltdown(ctx, meltdown)
+  for (const agent of world.subAgents) drawSubAgent(ctx, agent)
   for (const shot of world.shots) drawShot(ctx, shot)
   for (const wave of world.waves) drawShockwave(ctx, wave, world.clock)
   for (const enemy of visibleEnemies) drawWarningGlow(ctx, enemy)
@@ -215,7 +224,11 @@ function drawTubeFront(ctx: Ctx, world: World, view: View): void {
 
 function drawCompanion(ctx: Ctx, scenery: Scenery, world: World): void {
   if (!world.cat || world.rackExit !== null || (isBigCat(world) && isCrawling(world.player))) return
-  if (isBigCat(world)) drawWarcat(ctx, scenery.warcat, world.cat, world.clock)
+  const { scene } = world.tankGlass
+  if (scene?.phase === 'tap') {
+    if (isBigCat(world)) drawTappingWarcat(ctx, scenery.warcat, world.cat, scene, world.clock)
+    else drawTappingCat(ctx, world.cat, scene, world.clock)
+  } else if (isBigCat(world)) drawWarcat(ctx, scenery.warcat, world.cat, world.clock)
   else if (isSpinning(world)) drawSpinningCat(ctx, world.cat, world.vacuum.turn, world.clock)
   else drawCat(ctx, world.cat, world.clock)
 }
@@ -288,6 +301,8 @@ function drawPropsAndLights(ctx: Ctx, world: World, unplug: UnplugPose | null, v
   drawServiceLife(ctx, clock)
   drawAtticLife(ctx, clock, view.x)
   drawRooftopLife(ctx, clock, view.x)
+  drawDropLadder(ctx, world)
+  if (areaAt(world.player.x) === 'loft') drawLoftLife(ctx, world)
   if (isCrawling(world.player)) drawDuctLife(ctx, world.player, world.ductLife, clock)
   for (const junk of world.junk) drawJunk(ctx, junk, clock)
   drawForgeLife(ctx, clock)

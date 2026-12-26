@@ -1,4 +1,5 @@
 import { setMusicSection } from './audio/music'
+import { sceneMusic } from './sceneMusic'
 import { sounds } from './audio/sounds'
 import { playSoulChime } from './audio/soulChime'
 import { TILE } from './constants'
@@ -28,6 +29,8 @@ import { SOUL_GLOW_TIME } from './soulGuide'
 import { startRecovery } from './recovery'
 import { losePlayer } from './secondChance'
 import { strikeVent } from './vent'
+import { strikeLatch } from './dropLadder'
+import { strikeSubAgents } from './subAgents'
 import { burst, type World } from './world'
 
 export function startPunch(world: World, combo = 0): void {
@@ -79,6 +82,8 @@ function strike(world: World, attack: Attack): void {
   const hitbox = attackStyle(world.save).box(world.player)
   strikeEnemies(world, attack, hitbox)
   strikeVent(world, attack, hitbox)
+  strikeLatch(world, attack, hitbox)
+  strikeSubAgents(world, hitbox)
   strikeBreakables(world, attack, hitbox)
   strikeJunk(world, attack, hitbox)
   if (world.save.hasSword) cutShots(world, hitbox)
@@ -142,15 +147,28 @@ export function defeatEnemy(world: World, enemy: Enemy, direction: number): void
 }
 
 function bossDefeated(world: World, enemy: Enemy): void {
-  world.save.bossDefeated = true
-  if (world.save.hasSword) startAftermath(world)
-  else dropSword(world, enemy)
+  if (enemy.boss === 'crab') crabDefeated(world, enemy)
+  else sunDefeated(world, enemy)
   world.freeze = 0.25
   world.shake = 10
   burst(world, enemy.x, enemy.y - 30, '#ffffff', 30, 140)
-  setMusicSection('main')
   world.hud.bossVisible = false
   world.hud.bossBubble.visible = false
+}
+
+function crabDefeated(world: World, enemy: Enemy): void {
+  world.save.crabDefeated = true
+  world.save.shoesX = enemy.x
+  world.shots = []
+  world.waves = world.waves.filter((wave) => wave.friendly)
+  setMusicSection(sceneMusic(world.save))
+}
+
+function sunDefeated(world: World, enemy: Enemy): void {
+  world.save.bossDefeated = true
+  setMusicSection('main')
+  if (world.save.hasSword) startAftermath(world)
+  else dropSword(world, enemy)
 }
 
 function dropSword(world: World, enemy: Enemy): void {

@@ -54,6 +54,13 @@ const NUXT_COLORS: Palette = { ...STRIPES_COLORS, K: '#00dc82' }
 const HERO_COLORS: Palette = { ...NUXT_COLORS, Y: '#ffd86a', H: '#b87a34', h: '#6e4420', k: '#0a5a3c', j: '#3c5a90', o: '#f2b632' }
 
 export const LOOK_COLORS: Record<Look, Palette> = { stripes: STRIPES_COLORS, nuxt: NUXT_COLORS, hero: HERO_COLORS }
+const RED_SHOE = '#e0303a'
+const OWN_SHOES = { stripes: STRIPES_COLORS.o, nuxt: NUXT_COLORS.o, hero: HERO_COLORS.o }
+
+export function wearShoes(red: boolean): void {
+  for (const look of ['stripes', 'nuxt', 'hero'] as const) LOOK_COLORS[look].o = red ? RED_SHOE : OWN_SHOES[look] ?? RED_SHOE
+}
+
 const SOUL_SHADES = 6
 const SOUL_BLUE = '#6ac0ff'
 const tinted = (palette: Palette, amount: number): Palette =>

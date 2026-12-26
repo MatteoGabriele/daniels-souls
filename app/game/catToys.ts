@@ -28,7 +28,7 @@ export function findToy(world: World, cat: Cat): Toy | undefined {
 
 function toysNear(world: World): Toy[] {
   const things = Object.values(BREAKABLES)
-    .filter((thing) => !isSealed(thing.id) && !isBroken(world, thing.id) && isPlayable(world, thing))
+    .filter((thing) => !isSealed(world, thing.id) && !isBroken(world, thing.id) && isPlayable(world, thing))
     .map(({ id, x, y, width, height, ring }): Toy => ({ x, y, width, height, ring, shaken: world.cracks[id], isIntact: (now) => !isBroken(now, id) }))
   const junk = world.junk
     .filter((piece) => !piece.thrown && isPlayable(world, piece))

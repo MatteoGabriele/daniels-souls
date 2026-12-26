@@ -10,7 +10,6 @@ export interface Impact {
   shake: number
 }
 
-export const AGENT_SLAM: Impact = { radius: 6, chunks: 12, dust: 8, fallingRocks: 0, shake: 4 }
 export const BOSS_QUAKE: Impact = { radius: 14, chunks: 34, dust: 22, fallingRocks: 10, shake: 12 }
 
 const RUBBLE = ['#6a5068', '#4a3a4c', '#8a7488', '#2a2030']
@@ -54,8 +53,7 @@ export function groundImpact(world: World, x: number, floor: number, impact: Imp
     })
   }
   world.shake = Math.max(world.shake, impact.shake)
-  if (impact.fallingRocks > 0) sounds.quake()
-  else sounds.slam()
+  sounds.quake()
 }
 
 export function tearUpRubble(world: World, wave: Shockwave, dt: number): void {

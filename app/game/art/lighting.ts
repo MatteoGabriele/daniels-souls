@@ -1,5 +1,5 @@
 import { ROWS, TILE } from '../constants'
-import { BACK_DOOR_X, CAVE_MOUTH_COL, floorY, HQ_DOOR_COL, hqEntrance, LAVA_Y, SERVER_HALL_COL, startSpot, terminals, UNDERGROUND_X } from '../level'
+import { BACK_DOOR_X, CAVE_MOUTH_COL, floorY, HQ_DOOR_COL, hqEntrance, LAVA_Y, LOFT, SERVER_HALL_COL, startSpot, terminals, UNDERGROUND_X } from '../level'
 import { DC_CENTER, DISPLAY, SOCKET } from './dataCenter'
 import { BOLLARDS } from './approach'
 import { BAY } from './dataCenterFront'
@@ -13,6 +13,7 @@ import { CAMPUS_LAMPS, lampHeadY } from './lamps'
 import { STEADY_LIGHTS } from './officeLights'
 import { ATTIC_LIGHTS } from './attic'
 import { ROOF_LIGHTS } from './rooftop'
+import { LOFT_LIGHTS } from './loft/layout'
 import { ARCHIVE_LAMPS } from './archive'
 import { CATWALK_LAMPS } from './catwalk'
 import { QUENCH_TANKS } from './quenchHall'
@@ -44,6 +45,7 @@ const ZONES: Zone[] = [
   { from: 0, to: (HQ_DOOR_COL + 1) * TILE, scale: 0.6, edge: 0 },
   { from: (HQ_DOOR_COL + 1) * TILE, to: SERVER_HALL_COL * TILE, scale: 0.5, edge: 0 },
   { from: SERVER_HALL_COL * TILE, to: UNDERGROUND_X, scale: 0.5, edge: 0 },
+  { from: LOFT.left * TILE, to: (LOFT.right + 1) * TILE, scale: 0.6, edge: 0 },
   { from: UNDERGROUND_X, to: CAVE_MOUTH_COL * TILE + TILE, scale: 0.7, edge: 2 * TILE },
 ]
 const MAX_LIGHT = 0.95
@@ -81,6 +83,7 @@ const LIGHTS: Light[] = [
   ...DEN_GLOWS.map(({ x, y, radius, tint }): Light => ({ x, y, radius, strength: 0.5, tint })),
   ...ATTIC_LIGHTS.map((x): Light => ({ x: x + 14, y: 70, radius: 74, strength: 0.3, tint: [40, 16, 10] })),
   ...ROOF_LIGHTS.map((x): Light => ({ x, y: 120, radius: 110, strength: 0.34, tint: [22, 18, 10] })),
+  ...LOFT_LIGHTS,
   ...DOORWAYS.filter(({ kind }) => kind !== 'rope').map(({ x, y }): Light => ({ x, y: y - 14, radius: 34, strength: 0.28, tint: [10, 20, 22] })),
   ...LAVA_SPANS.map((span): Light => ({ x: (span.left + span.right) / 2, y: LAVA_Y, radius: 30 + span.right - span.left, strength: 0.32, tint: [64, 20, 0] })),
   ...BOLLARDS.map((x): Light => ({ x, y: FLOOR - 8, radius: 30, strength: 0.45, tint: [40, 26, 8] })),
