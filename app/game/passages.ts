@@ -1,7 +1,7 @@
 import { sounds } from './audio/sounds'
 import { isBroken } from './breakables'
 import { TILE } from './constants'
-import { denVent, DUCT, grilleSpot, rackHatch, RETURN_DUCT, serviceGrille, type Point } from './level'
+import { denVent, DUCT, grilleSpot, LOW_VENT_OPEN, rackHatch, RETURN_DUCT, serviceGrille, type Point } from './level'
 import { climbOut } from './rackExit'
 import { isVentClear } from './veil'
 import type { World } from './world'
@@ -22,7 +22,7 @@ const RETURN_FLOOR = RETURN_DUCT.floorRow * TILE
 const HATCH_REACH = 12
 
 const PASSAGES: Passage[] = [
-  { x: grilleSpot.x - HALF_BODY, y: grilleSpot.y, side: 1, leadsTo: 1, isOpen: (world) => isBroken(world, 'grille') },
+  { x: grilleSpot.x - HALF_BODY, y: grilleSpot.y, side: 1, leadsTo: 1, isOpen: (world) => LOW_VENT_OPEN && isBroken(world, 'grille') },
   { x: (DUCT.left + 1) * TILE + HALF_BODY, y: DUCT_FLOOR, side: -1, leadsTo: 0 },
   { x: DUCT.exit * TILE - HALF_BODY, y: DUCT_FLOOR, side: 1, leadsTo: 3 },
   { x: serviceGrille.x + HALF_BODY, y: serviceGrille.y, side: -1, leadsTo: 2 },

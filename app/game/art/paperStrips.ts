@@ -16,6 +16,16 @@ export function drawPaperStrips(ctx: Ctx, strips: PaperStrip[], clock: number): 
   for (const strip of strips) drawStrip(ctx, strip, clock)
 }
 
+export function drawLimpStrips(ctx: Ctx, strips: PaperStrip[], floor: number): void {
+  for (const { x, y, length } of strips) {
+    for (let i = 1; i <= length; i++) {
+      const fallen = Math.max(0, y + i - floor)
+      fillRect(ctx, i % 4 === 0 ? PAPER.shade : PAPER.lit, x - 1 - fallen, Math.min(y + i, floor), 1, 1)
+    }
+    fillRect(ctx, PAPER.knot, x, y, 1, 1)
+  }
+}
+
 function drawStrip(ctx: Ctx, { x, y, length, phase }: PaperStrip, clock: number): void {
   const droop = GUST.droop * (0.5 + 0.5 * Math.sin(clock * GUST.speed))
   for (let i = 1; i <= length; i++) {

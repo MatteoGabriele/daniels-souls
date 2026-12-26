@@ -1,9 +1,9 @@
 import { isBroken } from '../breakables'
-import { grilleSpot, serviceGrille } from '../level'
+import { grilleSpot, LOW_VENT_OPEN, serviceGrille } from '../level'
 import { fillRect } from '../pixel'
 import { VENT_SIZE } from '../vent'
 import type { World } from '../world'
-import { drawPaperStrips, type PaperStrip } from './paperStrips'
+import { drawLimpStrips, drawPaperStrips, type PaperStrip } from './paperStrips'
 import { drawVentMouth } from './ventMouth'
 
 type Ctx = CanvasRenderingContext2D
@@ -25,7 +25,7 @@ const RIM_STRIPS: PaperStrip[] = [
 
 export function drawGrilles(ctx: Ctx, world: World): void {
   drawVentMouth(ctx, { x: serviceGrille.x - SIZE.width, y: serviceGrille.y }, -1)
-  if (isBroken(world, 'grille')) {
+  if (LOW_VENT_OPEN && isBroken(world, 'grille')) {
     drawVentMouth(ctx, grilleSpot, 1)
     drawFallenCover(ctx)
     drawPaperStrips(ctx, RIM_STRIPS, world.clock)
@@ -54,5 +54,6 @@ function drawCover(ctx: Ctx, world: World): void {
     if (hits === 0) fillRect(ctx, '#7c8696', left + dx, TOP + 2, 1, 1)
     fillRect(ctx, '#7c8696', left + dx, grilleSpot.y - 4, 1, 1)
   }
-  drawPaperStrips(ctx, COVER_STRIPS, world.clock)
+  if (LOW_VENT_OPEN) drawPaperStrips(ctx, COVER_STRIPS, world.clock)
+  else drawLimpStrips(ctx, COVER_STRIPS, grilleSpot.y - 1)
 }
