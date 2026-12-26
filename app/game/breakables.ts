@@ -1,7 +1,7 @@
 import { sounds } from './audio/sounds'
 import type { Attack } from './entities'
 import { TILE } from './constants'
-import { DEPOT, floorY, grilleSpot, LOW_VENT_OPEN, ROOFTOP_OPEN, ropeSpot, YARD, YARD_LEFT, type Point } from './level'
+import { DEPOT, floorY, grilleSpot, ROOFTOP_OPEN, ropeSpot, YARD, YARD_LEFT, type Point } from './level'
 import { overlaps, type Box } from './physics'
 import { VENT_SIZE } from './vent'
 import { burst, type World } from './world'
@@ -42,7 +42,7 @@ const newCrack = (): Crack => ({ hits: 0, struck: null, joltAt: -Infinity })
 
 export const isBroken = (world: World, id: BreakableId) => world.save.broken.includes(id)
 
-export const isSealed = (id: BreakableId) => (id === 'ceilingPanel' && !ROOFTOP_OPEN) || (id === 'grille' && !LOW_VENT_OPEN)
+export const isSealed = (id: BreakableId) => id === 'ceilingPanel' && !ROOFTOP_OPEN
 
 const boxAround = ({ x, y, width, height }: Breakable): Box => ({ left: x - width / 2, top: y - height, right: x + width / 2, bottom: y })
 

@@ -101,7 +101,6 @@ export const ARCHIVE = { left: 511, right: COLS - 1 }
 export const DEPOT = { left: 528, right: ARCHIVE.right }
 export const DUCTS = [DUCT, RETURN_DUCT]
 export const ROOFTOP_OPEN: boolean = false
-export const LOW_VENT_OPEN: boolean = false
 
 ground(0, YARD.left, 12)
 ground(0, 98, 2)
