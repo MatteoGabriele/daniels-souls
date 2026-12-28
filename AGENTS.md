@@ -38,7 +38,19 @@ When the owner asks for a change to the game, update `GAME.md` in the same chang
 - Bosses are the exception. `tools/bosses/` models them in 3D and bakes them to sheets in `app/assets/bosses/`.
   - A main boss has size 100%. A sub-boss has size 80%. Both have detail level 4 and no border.
   - `tools/bosses/style.mjs` holds these numbers. Do not change them for one boss.
+  - James is not a boss, but `tools/bosses/james/` models him in the same way.
   - Run `pnpm bosses` after a change to a model. Never scale a baked sheet in the game.
+
+## Human scale
+
+Daniel is a regular adult human. He is 20 pixels high, so 11 pixels are about one meter. Every person and every thing keeps its size in proportion to him.
+
+- Before you draw a thing, think of its real size. Compare it with a real person, then with Daniel.
+- Other people have about Daniel's size. James, the performance giant, is the one exception.
+- Furniture can be a little bigger than its real size, so that the player can read it. It never looks made for a giant or for a child.
+- A thing on a wall, like a board, a picture or a screen, has the size of a real one. Do not make it bigger to fit more text or detail. Remove detail.
+  - The exceptions are the board and the "DO NOT TAP" sheet in the loft. The player must be able to read them.
+- Look at each new thing with Daniel next to it before you show it.
 
 ## Believable places
 

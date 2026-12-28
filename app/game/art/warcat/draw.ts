@@ -1,4 +1,5 @@
 import type { Cat } from '../../cat'
+import { beatOf } from '../../crabPlush'
 import { buttProgress, isPlayLooking, isRoaringAtToy } from '../../catPlay'
 import { isOnHindLegs, isPawBack } from '../../catTap'
 import type { TapScene } from '../../crabTank'
@@ -6,7 +7,7 @@ import { SKID_SPEED } from '../../catGait'
 import { fillEllipse } from '../../pixel'
 import type { WarcatFrames } from './frames'
 import { GROUND, WALK_REACH, type MotionName } from './poses'
-import { SCALE, SHEET } from './raster'
+import { HEADROOM, SCALE, SHEET } from './raster'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -16,7 +17,7 @@ interface Moment {
 }
 
 const CENTER_X = 25
-const FEET_Y = Math.round(GROUND * SCALE)
+const FEET_Y = Math.round(GROUND * SCALE) + HEADROOM
 const PROWL_STRIDE = (WALK_REACH * 2 * SCALE) / 0.62
 const GALLOP_STRIDE = 66
 const GALLOP_FROM = 58
@@ -65,6 +66,7 @@ function momentOf(cat: Cat, clock: number): Moment {
   if (!cat.onGround) return cat.mode === 'pounce' ? { motion: 'pounce', progress: cat.struck ? LAST : 0 } : leapMoment(cat.vy)
   if (cat.landTime > 0) return { motion: 'land', progress: 0 }
   if (cat.mode === 'play') return playMoment(cat, clock)
+  if (cat.mode === 'plush') return plushMoment(cat, clock)
   if (cat.vx * cat.facing < -SKID_SPEED || cat.skidding) return { motion: 'skid', progress: 0 }
   const speed = Math.abs(cat.vx)
   if (speed > GALLOP_FROM) return { motion: 'gallop', progress: cat.stride / GALLOP_STRIDE }
@@ -77,6 +79,12 @@ function playMoment(cat: Cat, clock: number): Moment {
   const butt = buttProgress(cat)
   if (butt !== null && !isPlayLooking(cat, true)) return { motion: 'butt', progress: Math.min(LAST, butt) }
   return { motion: 'stand', progress: clock * 0.4 }
+}
+
+function plushMoment(cat: Cat, clock: number): Moment {
+  const beat = beatOf(cat)
+  if (beat?.move === 'nudge') return { motion: 'butt', progress: Math.min(LAST, (cat.plushPlay?.time ?? 0) / beat.seconds) }
+  return beat?.move === 'rest' ? { motion: 'lie', progress: clock * 0.22 } : { motion: 'sit', progress: clock * 0.28 }
 }
 
 const leapMoment = (vy: number): Moment => ({ motion: 'leap', progress: Math.max(0, Math.min(LAST, (vy / LEAP_SPEED + 1) / 2)) })

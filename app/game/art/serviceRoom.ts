@@ -3,7 +3,7 @@ import { addGlow, fillEllipse, fillRect, noise } from '../pixel'
 import { drawBelt, drawBeltLife, drawHatch } from './belt'
 import { drawCage } from './serviceCage'
 import { drawServiceFurniture } from './serviceFurniture'
-import { BENCH_LAMP, LEAK_X, ROOM, SHAFT, WALL_LAMP } from './serviceLayout'
+import { BENCH_LAMP, LEAK_X, ROOM, WALL_LAMP } from './serviceLayout'
 import { drawServiceProps, drawServicePropsLife } from './serviceProps'
 import { drawWeb } from './webs'
 
@@ -25,14 +25,12 @@ export function drawServiceRoom(ctx: Ctx): void {
   drawPipes(ctx)
   drawFuseBox(ctx)
   drawCage(ctx)
-  drawShaftSide(ctx)
   drawServiceFurniture(ctx)
   drawServiceProps(ctx)
   drawBelt(ctx, SERVICE_BELT, TOP)
   drawHatch(ctx, LEFT, SERVICE_BELT.y)
   drawHatch(ctx, SERVICE_BELT.right, SERVICE_BELT.y)
   drawWeb(ctx, { x: LEFT, y: TOP, side: 1, down: 1, size: 26 })
-  drawWeb(ctx, { x: RIGHT - 1, y: TOP, side: -1, down: 1, size: 22 })
 }
 
 function drawBackWall(ctx: Ctx): void {
@@ -70,16 +68,6 @@ function drawPillar(ctx: Ctx, x: number): void {
   fillRect(ctx, '#747882', x, TOP, 1, BACK + 2 - TOP)
   fillRect(ctx, '#34383e', x + 9, TOP, 3, BACK - TOP)
   fillRect(ctx, '#3f5e4c', x, BACK - 30, 9, 32)
-}
-
-function drawShaftSide(ctx: Ctx): void {
-  const { left, side, top } = SHAFT
-  for (let i = 0; i < side; i++) {
-    const bottom = BACK + Math.round((i / side) * DEPTH)
-    fillRect(ctx, '#262932', left - side + i, top, 1, bottom - top)
-    for (let y = top + 14; y < bottom - 20; y += 28) fillRect(ctx, '#1c1f26', left - side + i, y, 1, 1)
-  }
-  fillRect(ctx, 'rgba(0,0,0,.3)', left + 48, top, 6, BACK - top)
 }
 
 function drawPipes(ctx: Ctx): void {

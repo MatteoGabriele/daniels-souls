@@ -1,11 +1,12 @@
 import { MAX_HOTFIXES } from './constants'
 import type { BossId } from './entities'
+import type { PadStatus } from './wallPad'
 import type { UpgradeId } from './state'
 
-export const BOSSES: Record<BossId, { name: string; line: string }> = {
+export const BOSSES = {
   sun: { name: 'The Hallucinated Sun', line: 'I am absolutely right — Daniel' },
-  crab: { name: 'The Rustacean', line: 'Who tapped the glass?' },
-}
+  crab: { name: 'Ferris' },
+} satisfies Record<BossId, { name: string; line?: string }>
 
 export type GameMode = 'start' | 'play' | 'pause' | 'dead' | 'rest' | 'menu' | 'end'
 
@@ -14,6 +15,12 @@ export interface Bubble {
   x: number
   y: number
   visible: boolean
+}
+
+export interface PadView {
+  visible: boolean
+  typed: string
+  status: PadStatus
 }
 
 export interface Marker {
@@ -32,6 +39,8 @@ export interface Dialogue {
   shown: number
   visible: boolean
   learned: boolean
+  isAside: boolean
+  isPassive: boolean
 }
 
 export interface UpgradeOption {
@@ -73,6 +82,7 @@ export interface HudState {
   bossBubble: Bubble
   chatterBubble: Bubble
   dialogue: Dialogue
+  pad: PadView
   deathLine: string
   endStats: string
   upgrades: UpgradeOption[]
@@ -111,7 +121,8 @@ export function createHudState(): HudState {
     bubble: hiddenBubble(),
     bossBubble: hiddenBubble(BOSSES.sun.line),
     chatterBubble: hiddenBubble(),
-    dialogue: { speaker: '', text: '', shown: 0, visible: false, learned: false },
+    dialogue: { speaker: '', text: '', shown: 0, visible: false, learned: false, isAside: false, isPassive: false },
+    pad: { visible: false, typed: '', status: 'typing' },
     deathLine: '',
     endStats: '',
     upgrades: [],

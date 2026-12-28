@@ -40,7 +40,7 @@ export function drawDetailLife(ctx: Ctx, world: World, viewX: number): void {
   const life: Partial<Record<Area, () => void>> = {
     yard: () => drawYardLife(ctx, clock),
     office: () => drawOfficeDetailLife(ctx, world),
-    servers: () => drawServerLife(ctx, clock),
+    servers: () => drawServerLife(ctx, world),
     forge: () => drawForgeDetailLife(ctx, clock),
     peaks: () => drawPeaksLife(ctx, clock),
     quench: () => drawQuenchLife(ctx, clock),

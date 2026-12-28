@@ -3,7 +3,7 @@ import type { Cat, CatMode } from './cat'
 import { gaitOf, isBigCat } from './catGait'
 import { brake, steer } from './catMotion'
 import { createTankGlass, isInCrabHall, isTankEmpty, releaseCrab, type TapScene } from './crabTank'
-import { crabPerch, crabTank } from './level'
+import { crabPerch, crabTank, loftHatch, type Point } from './level'
 import { stopDaniel } from './matteoSneak'
 import { say, type World } from './world'
 
@@ -11,7 +11,8 @@ const TAP_TIMES = [2, 2.3, 3.6, 3.9, 5.1, 5.35, 6.4, 6.6, 6.8]
 const RISE_AT = 1.4
 const LEAP_AT = 7.7
 const PAW_BACK_TIME = 0.13
-const SPOT = { cat: -12, bigCat: -34 }
+const SPOT = { cat: -9, bigCat: -20 }
+const PAW_HEIGHT = { cat: 13, bigCat: 24 }
 const ARRIVE = 2
 const APPROACH_LIMIT = 3
 const GLASS_RING = 1240
@@ -22,6 +23,8 @@ const READY_MODES = new Set<CatMode>(['follow', 'idle', 'play'])
 export const TAPS = TAP_TIMES.length
 
 export const isTapScene = ({ tankGlass, save }: World) => tankGlass.scene !== null && !save.speedrun
+
+export const tapSpot = (world: World): Point => ({ x: crabPerch.x - 4, y: loftHatch.y - (isBigCat(world) ? PAW_HEIGHT.bigCat : PAW_HEIGHT.cat) })
 
 export const isOnHindLegs = (scene: TapScene) => scene.phase === 'tap' && scene.time > RISE_AT
 

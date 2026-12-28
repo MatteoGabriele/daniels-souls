@@ -7,10 +7,10 @@ type Ctx = CanvasRenderingContext2D
 
 const FLOOR = (ROWS - 2) * TILE
 const PIPE_BOTTOM = 2 * TILE + 11
-const GAUGE = { x: 5976, y: PIPE_BOTTOM + 7 }
+const GAUGE = { x: 6200, y: PIPE_BOTTOM + 7 }
 const DRIPS: Drip[] = [
-  { x: 6289, from: PIPE_BOTTOM, to: FLOOR, period: 2.1, color: '#8ae0ea' },
-  { x: 6094, from: PIPE_BOTTOM, to: FLOOR, period: 3.4, color: '#8ae0ea' },
+  { x: 6513, from: PIPE_BOTTOM, to: FLOOR, period: 2.1, color: '#8ae0ea' },
+  { x: 6318, from: PIPE_BOTTOM, to: FLOOR, period: 3.4, color: '#8ae0ea' },
 ]
 
 export function drawQuenchDetails(ctx: Ctx): void {

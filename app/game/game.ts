@@ -27,10 +27,11 @@ import { updateTrashRats } from './trashRats'
 import { isHearingWarning, updateWarning, warningInput } from './matteoWarning'
 import { updatePassersby } from './passersby'
 import { updateTapTrigger } from './catTap'
+import { isCrabEnding, updateCrabEnd } from './crabEnd'
 import { updateVeil } from './veil'
 import { updateDuctLife } from './ductLife'
-import { updateLiftShut } from './liftShut'
-import { updateJunk } from './junk'
+import { updateLiftShut } from './liftDoors'
+import { updatePackages } from './loosePackages'
 import { enterRackHatch, stepThroughPassage } from './passages'
 import { updateShots } from './shots'
 import { updateSwordDrop } from './swordDrop'
@@ -41,7 +42,7 @@ import { updateEruption } from './eruption'
 import { updateForge } from './forge'
 import { refreshUpgrades, syncHud, tickHudTimers } from './hudSync'
 import { grantGift, type DevGift } from './devGrant'
-import { skipToStation } from './devSkip'
+import { visitRoom, type DevRoom } from './devRooms'
 import { updateCrows } from './crows'
 import { updateDoorSwing } from './doorSwing'
 import { updateEntryDoor } from './entryDoor'
@@ -62,15 +63,22 @@ import { context2d } from './pixel'
 import { rideSlabs, updateSlabs } from './slabs'
 import { openTrapdoor } from './trapdoor'
 import { climbNearbyLadder, isClimbing, updateClimb } from './climb'
-import { updateDropLadder } from './dropLadder'
+import { updateLooseWire } from './looseWire'
+import { closePad, eraseDigit, openPad, typeDigit, updatePad } from './wallPad'
+import { lookAtPlush } from './crabPlush'
+import { askJames, updateJames } from './james'
+import { isWatchingBooks, updateBookcase, watchInput } from './bookcase'
+import { updateDraught } from './draught'
+import { updateAdminChair } from './adminChair'
 import { updateChatter } from './chatter'
 import { updateSubAgents } from './subAgents'
 import { startValve, updateValve } from './valveWheel'
+import { hookInput, openHookBox, updateHookBox } from './hookBox'
 import { updateVentilation } from './ventilation'
 import { isLightingTerminal, updateTerminalFx } from './terminal'
 import { enterDoorway, isCrossing, updateCrossing } from './doorways'
 import { updateMeltdowns } from './meltdown'
-import { collectRelics, RELICS } from './relics'
+import { collectRelics, countRelics, RELIC_COUNT } from './relics'
 import { updateRecovery } from './recovery'
 import { isRising, skipRise, startRise, updateRise } from './rise'
 import { updateSink } from './sink'
@@ -93,16 +101,21 @@ const isFirstPlay = () => loadSave() === null && loadFinished() === null
 function sceneInput(world: World): HeldActions {
   if (world.monologue) return STAND_STILL
   if (isHearingWarning(world)) return warningInput(world)
+  if (isWatchingBooks(world)) return watchInput(world)
+  if (world.hookScene) return hookInput(world)
   return isMeetingMatteo(world) ? meetingInput(world) : approachInput(world)
 }
 
 export interface Game {
   press: (action: Action) => void
   skipIntro: () => void
-  devSkip: (direction: number) => void
+  devVisit: (room: DevRoom) => void
   devGrant: (gift: DevGift) => void
   release: (action: Action) => void
   pointerPunch: (screenX: number) => void
+  padDigit: (digit: string) => void
+  padErase: () => void
+  padClose: () => void
   begin: () => void
   playStoryMusic: () => void
   canContinue: () => boolean
@@ -220,8 +233,15 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     updateDisguise(world, dt)
     updateMatteo(world, dt)
     updateWarning(world, dt)
+    updateJames(world, dt)
     updateTapTrigger(world)
+    updateCrabEnd(world, dt)
     updateValve(world, dt)
+    updateHookBox(world, dt)
+    updatePad(world, dt)
+    updateBookcase(world, dt)
+    updateDraught(world, dt)
+    updateAdminChair(world, dt)
     updateTrashRats(world, dt)
     updatePassersby(world, dt)
     updateHealHint(world)
@@ -230,7 +250,9 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     if (world.monologue || isHoldingDaniel(world) || isStaged(world)) {
       updateMonologue(world, dt)
       updateCat(world, dt)
+      updatePackages(world, dt)
       updatePlayer(world, sceneInput(world), dt)
+      if (isCrabEnding(world)) updateBlast(world, dt)
       updateEffects(world, dt)
       return
     }
@@ -250,7 +272,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     stepThroughPassage(world)
     updateDuctLife(world, dt)
     updateLiftShut(world, dt)
-    updateDropLadder(world, dt)
+    updateLooseWire(world, dt)
     updateSubAgents(world, dt)
     updateChatter(world, dt)
     updateVentilation(world, dt)
@@ -271,7 +293,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     updateShockwaveHits(world)
     updateMeltdowns(world, dt)
     updateShots(world, dt)
-    updateJunk(world, dt)
+    updatePackages(world, dt)
     updateEffects(world, dt)
     if (world.player.dead) die()
   }
@@ -365,7 +387,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
   function finish(): void {
     const save = world.save
     const hidden = soulCaches.reduce((total, cache) => total + cache.count, 0)
-    hud.endStats = `Agents stopped: ${save.kills} · Souls: ${save.souls} · Hidden Souls found: ${save.foundSouls.length}/${hidden} · Relics: ${RELICS.filter(({ id }) => save.relics.includes(id)).length}/${RELICS.length} · Lost forever: ${save.lostForever}`
+    hud.endStats = `Agents stopped: ${save.kills} · Souls: ${save.souls} · Hidden Souls found: ${save.foundSouls.length}/${hidden} · Relics: ${countRelics(save)}/${RELIC_COUNT} · Lost forever: ${save.lostForever}`
     hud.mode = 'end'
     recordFinished(save)
     setMusicSection('organ')
@@ -375,7 +397,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     if (held.has(action)) return
     if (world.monologue && hud.mode === 'play') {
       held.add(action)
-      if (action === 'advance') advanceMonologue(world)
+      if (action === 'advance' || action === 'interact') advanceMonologue(world)
       return
     }
     if (hud.cinematic) return
@@ -410,19 +432,31 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     if (place === 'cat') wakeCat(world)
     if (place === 'cord') pullCord(world)
     if (place === 'valve') startValve(world)
+    if (place === 'hook') openHookBox(world)
     if (place === 'pineapple') askPineapple(world)
     if (place === 'rack') enterRackHatch(world)
     if (place === 'door') enterDoorway(world)
+    if (place === 'pad') openPad(world)
+    if (place === 'plush') lookAtPlush(world)
+    if (place === 'james') askJames(world)
   }
 
-  function devSkip(direction: number): void {
-    if (hud.mode !== 'play' || hud.cinematic || world.sink || world.gatesClosed || hud.bossVisible || world.monologue || world.unplug !== null || isRising(world) || isCrossing(world) || isStaged(world) || isHoldingDaniel(world)) return
+  function devVisit(room: DevRoom): void {
+    if (!import.meta.dev || hud.mode !== 'play') return
+    if (hud.cinematic || world.player.dead || world.heroScene || world.unplug !== null || isRising(world) || isCrabEnding(world) || isWatchingBooks(world)) {
+      showToast(world, 'Dev: not during a scene.', 1.2)
+      return
+    }
     held.clear()
-    skipToStation(world, direction)
+    visitRoom(world, room)
   }
 
   function devGrant(gift: DevGift): void {
-    if (hud.mode !== 'play' || hud.cinematic || world.player.dead || world.sink || world.monologue || world.heroScene || world.unplug !== null || isRising(world) || isLightingTerminal(world) || isClimbing(world) || isCrossing(world) || isStaged(world) || isHoldingDaniel(world)) return
+    if (!import.meta.dev || hud.mode !== 'play') return
+    if (hud.cinematic || world.player.dead || world.sink || world.monologue || world.heroScene || world.unplug !== null || isRising(world) || isLightingTerminal(world) || isClimbing(world) || isCrossing(world) || isStaged(world) || isHoldingDaniel(world)) {
+      showToast(world, 'Dev: not during a scene.', 1.2)
+      return
+    }
     grantGift(world, gift)
   }
 
@@ -524,10 +558,13 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
   return {
     press,
     skipIntro: () => skipRise(world),
-    devSkip,
+    devVisit,
     devGrant,
     release: (action) => held.delete(action),
     pointerPunch,
+    padDigit: (digit) => typeDigit(world, digit),
+    padErase: () => eraseDigit(world),
+    padClose: () => closePad(world),
     begin,
     playStoryMusic,
     canContinue: () => loadSave() !== null,

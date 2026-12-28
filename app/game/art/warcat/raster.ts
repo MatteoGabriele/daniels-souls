@@ -1,7 +1,8 @@
 import type { Point } from '../../level'
 
 export const SCALE = 0.74
-export const SHEET = { width: 58, height: 42 }
+export const HEADROOM = 12
+export const SHEET = { width: 58, height: 42 + HEADROOM }
 
 export type Ramp = readonly [light: string, base: string, shade: string, edge: string]
 export type Joint = Point & { r: number }
@@ -42,9 +43,9 @@ export function createRaster(): Raster {
   function shape(inside: Inside, bounds: Bounds, ramp: Ramp, { line = true, depth = 2 }: ShapeStyle = {}): void {
     const left = Math.max(0, Math.floor(bounds.left * SCALE) - 1)
     const right = Math.min(width - 1, Math.ceil(bounds.right * SCALE) + 1)
-    const top = Math.max(0, Math.floor(bounds.top * SCALE) - 1)
-    const bottom = Math.min(height - 1, Math.ceil(bounds.bottom * SCALE) + 1)
-    const hit = (x: number, y: number) => inside((x + 0.5) / SCALE, (y + 0.5) / SCALE)
+    const top = Math.max(0, Math.floor(bounds.top * SCALE) + HEADROOM - 1)
+    const bottom = Math.min(height - 1, Math.ceil(bounds.bottom * SCALE) + HEADROOM + 1)
+    const hit = (x: number, y: number) => inside((x + 0.5) / SCALE, (y - HEADROOM + 0.5) / SCALE)
     for (let y = top; y <= bottom; y++) {
       for (let x = left; x <= right; x++) {
         if (!hit(x, y)) continue
@@ -54,7 +55,7 @@ export function createRaster(): Raster {
     }
   }
 
-  const dot = (at: Point, color: string) => put(Math.round(at.x * SCALE), Math.round(at.y * SCALE), color)
+  const dot = (at: Point, color: string) => put(Math.round(at.x * SCALE), Math.round(at.y * SCALE) + HEADROOM, color)
   const poly = (points: Point[], ramp: Ramp, style?: ShapeStyle) => shape((x, y) => isInPolygon(points, x, y), boundsOf(points, 0), ramp, style)
 
   return {

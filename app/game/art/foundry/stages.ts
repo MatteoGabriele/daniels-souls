@@ -104,30 +104,23 @@ function drawSparks(ctx: Ctx, x: number, y: number, age: number, scale: number, 
   }
 }
 
-interface Drift {
-  x: number
-  y: number
-}
-
 export interface Tank {
   x: number
   floor: number
   scale: number
   phase: number
-  drift?: Drift
 }
 
 export function drawTankWater(ctx: Ctx, tank: Tank, content: HTMLCanvasElement | undefined, tone: (color: string) => string, clock: number): void {
-  const { x, floor, scale, phase, drift = { x: 0, y: 2 * scale } } = tank
+  const { x, floor, scale, phase } = tank
   const half = grow(9, scale)
   const height = grow(36, scale)
   const top = floor - height
   const cap = grow(3, scale)
   fillRect(ctx, tone(WATER.deep), x - half, top, half * 2, height)
   fillRect(ctx, tone(WATER.body), x - half + 1, top + cap + 1, half * 2 - 2, Math.round(height * 0.5))
-  const bob = Math.round(Math.sin(clock * 0.9 + phase) * drift.y)
-  const sway = Math.round(Math.sin(clock * 0.55 + phase) * drift.x)
-  if (content) ctx.drawImage(content, Math.round(x - content.width / 2) + sway, Math.round(floor - height * 0.5 - content.height / 2) + bob)
+  const bob = Math.round(Math.sin(clock * 0.9 + phase) * 2 * scale)
+  if (content) ctx.drawImage(content, Math.round(x - content.width / 2), Math.round(floor - height * 0.5 - content.height / 2) + bob)
   for (let k = 0; k < 3; k++) {
     const rise = (clock * 0.35 + k * 0.33 + phase) % 1
     const wobble = Math.sin(rise * 9 + k + phase) * 1.5

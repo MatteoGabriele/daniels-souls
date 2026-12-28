@@ -8,14 +8,14 @@ export interface Drip {
   color: string
 }
 
-const GRAVITY = 260
+export const DRIP_GRAVITY = 260
 const RIPPLE_TIME = 0.6
 
 export function drawDrip(ctx: CanvasRenderingContext2D, { x, from, to, period, color }: Drip, clock: number): void {
   const time = clock % period
-  const fallTime = Math.sqrt((2 * (to - from)) / GRAVITY)
+  const fallTime = Math.sqrt((2 * (to - from)) / DRIP_GRAVITY)
   if (time < fallTime) {
-    fillRect(ctx, color, x, from + (GRAVITY * time * time) / 2, 1, 2)
+    fillRect(ctx, color, x, from + (DRIP_GRAVITY * time * time) / 2, 1, 2)
     return
   }
   const ripple = (time - fallTime) / RIPPLE_TIME

@@ -13,6 +13,7 @@ const LEGS = [
 ]
 const LEG = 3.2
 const ANKLE = 11.5
+const BARE_LEG = { side: 1, index: 0 }
 const EYE = { x: 6, y: 36.5 }
 
 const groove = (x, z) => Math.exp(-(((Math.abs(x) - 7 - Math.abs(z + 1) * 0.35) / 1.1) ** 2)) + (Math.abs(x) < 12 ? Math.exp(-((z + 3 + Math.cos(x * 0.25) * 2) ** 2)) : 0)
@@ -51,7 +52,7 @@ function eyes({ mad = 0, lid = 0 }, at) {
   return part(shapes, { at, bound: [0, 31, 20, 22] })
 }
 
-function legParts({ dx = 0, dy = 0, step, dangle = 0 }, side, index) {
+function legParts({ dx = 0, dy = 0, step, dangle = 0, isBare = false }, side, index) {
   const { foot: reach, depth, knee: kneeX, rise, hip: hipZ } = LEGS[index]
   const phase = (step ?? 0) + index * 2.1 + (side > 0 ? 0 : 1.6)
   const lift = dangle || (step === undefined ? 0 : Math.max(0, Math.sin(phase)) * 5)
@@ -68,5 +69,8 @@ function legParts({ dx = 0, dy = 0, step, dangle = 0 }, side, index) {
     const [x, y, z] = hip.map((value, axis) => value + (knee[axis] - value) * share)
     shapes.push(limb([x, y + LEG * 0.7, z], [x + side * 1.6, y + LEG + 3, z + 1], 1.3, 0.3, 'spike'))
   }
-  return [part(shapes, { bound: [(hip[0] + top[0]) / 2, 20 + dy / 2 + lift / 2, (hipZ + depth) / 2, 30] }), shoe([footX, lift, depth], side)]
+  const isBareLeg = isBare && side === BARE_LEG.side && index === BARE_LEG.index
+  if (isBareLeg) shapes.push(ball(top, [LEG * 0.7, LEG * 0.65, LEG * 0.7], 'joint'), limb(top, [footX + side * 1.5, lift + 0.4, depth + 1], LEG * 0.62, 0.5, 'spike'))
+  const leg = part(shapes, { bound: [(hip[0] + top[0]) / 2, 20 + dy / 2 + lift / 2, (hipZ + depth) / 2, 30] })
+  return isBareLeg ? [leg] : [leg, shoe([footX, lift, depth], side)]
 }

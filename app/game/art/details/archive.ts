@@ -21,12 +21,11 @@ export function drawArchiveDetails(ctx: Ctx): void {
 }
 
 export function drawArchiveFloor(ctx: Ctx): void {
-  for (const x of [LEFT + 277, LEFT + 531]) {
-    DISKS.forEach((color, i) => {
-      fillRect(ctx, color, x + (i * 3) % 2, FLOOR - 2 - i * 2, 9, 2)
-      fillRect(ctx, '#c8c8b8', x + 3 + (i * 3) % 2, FLOOR - 2 - i * 2, 3, 1)
-    })
-  }
+  DISKS.forEach((color, i) => {
+    const x = LEFT + 277 + (i * 3) % 2
+    fillRect(ctx, color, x, FLOOR - 2 - i * 2, 9, 2)
+    fillRect(ctx, '#c8c8b8', x + 3, FLOOR - 2 - i * 2, 3, 1)
+  })
 }
 
 export function drawArchiveDetailLife(ctx: Ctx, clock: number): void {

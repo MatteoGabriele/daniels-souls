@@ -1,6 +1,9 @@
 import { drawEnemy, drawPlayer, drawSmoke, drawStash, drawWarningGlow, lookOf } from './art/actors'
 import { LOOK_COLORS, wearShoes } from './sprites'
-import { hasRedShoes } from './state'
+import type { Wind } from './blownHair'
+import { draughtStrength } from './draught'
+import { hasForcePush, hasRedShoes } from './state'
+import { drawCrabPlush, drawHugPaws, isHuggingPlush } from './art/crabPlush'
 import { drawDropLadder } from './art/dropLadder'
 import { drawLoftLife } from './art/loft/life'
 import { drawSubAgent } from './art/subAgent'
@@ -22,6 +25,8 @@ import { drawTorches } from './art/underforge'
 import { bakeFoundry, drawFoundry, type FoundryDepth } from './art/foundry/depth'
 import { drawArchiveLife } from './art/archive'
 import { drawBreakables } from './art/breakables'
+import { drawForcePunch } from './art/forcePunch'
+import { drawHookBox, drawHookGlove } from './art/hookBox'
 import { drawCatwalkLamps } from './art/catwalk'
 import { drawQuenchTanks } from './art/quenchHall'
 import { drawMeltdown } from './art/rawModel'
@@ -33,6 +38,7 @@ import { drawForgeLife } from './art/smiths'
 import { bakeVolcano, drawVolcano } from './art/volcano'
 import { eruptionAge } from './eruption'
 import { drawShot } from './art/pullRequest'
+import { drawCrabEnd } from './art/crabEnd'
 import { drawShockwave } from './art/shockwave'
 import { drawDent } from './art/dent'
 import { drawDroppedSword } from './art/sword'
@@ -56,7 +62,7 @@ import { drawTrash } from './art/trash/trash'
 import { drawPassersby } from './art/passersby'
 import { isHoldingScanner } from './matteo'
 import { drawVent } from './art/vent'
-import { drawCat } from './art/cat'
+import { catColors, drawCat } from './art/cat'
 import { drawTappingCat } from './art/catTap'
 import { drawSpinningCat } from './art/catSpin'
 import { drawTappingWarcat, drawWarcat } from './art/warcat/draw'
@@ -75,7 +81,7 @@ import { drawSlidingDoors, drawStepInShade } from './art/slidingDoor'
 import type { View } from './camera'
 import { isBigCat } from './catGait'
 import { TILE, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
-import { areaAt, RETURN_DUCT, terminals } from './level'
+import { ADMIN_CORNER, areaAt, RETURN_DUCT, terminals } from './level'
 import { drawText, fillRect } from './pixel'
 import { isRising } from './rise'
 import { darkness, PLUGGED, unplugPose, type UnplugPose } from './unplug'
@@ -83,13 +89,15 @@ import { drawUnplugDaniel, drawUnplugSword } from './art/unplugScene'
 import { drawCrawlingDaniel } from './art/crawl'
 import { drawDuctFront, drawDuctLife } from './art/duct'
 import { drawGrilles } from './art/grille'
-import { drawJunk } from './art/junk'
+import { drawLoosePackages } from './art/loosePackages'
 import { drawAtticLife } from './art/attic'
 import { drawRooftopLife } from './art/rooftop'
 import { drawServiceLife } from './art/serviceRoom'
+import { bakeJamesHeap, type JamesHeap } from './art/jamesHeap'
+import { drawJames } from './art/james'
 import { bakeServiceStore, drawServiceStore, type StoreRow } from './art/serviceStore'
 import { isCrawling } from './crawl'
-import { drawLift, drawTapeTear } from './art/lift'
+import { drawLift } from './art/lift'
 import { drawReturnDuctFront } from './art/returnDuct'
 import { drawCordPull } from './art/cordPull'
 import { drawValvePush } from './art/valvePush'
@@ -97,7 +105,6 @@ import { drawFrontRacks } from './art/frontRacks'
 import { drawLaunchParty } from './art/launchParty'
 import { isStandingAtCord } from './cordPull'
 import { isClimbingOut, isInsideRack, panelTime } from './rackExit'
-import { tearTime } from './tape'
 import { isSpinning } from './vacuum'
 import type { World } from './world'
 
@@ -120,11 +127,12 @@ export interface Scenery {
   foundry: FoundryDepth[]
   dataHall: DataHall
   serviceStore: StoreRow[]
+  jamesHeap: JamesHeap
   warcat: WarcatFrames
 }
 
 export function bakeScenery(): Scenery {
-  return { sky: bakeSky(), volcano: bakeVolcano(), coast: bakeCoast(), world: bakeWorld(), fog: bakeFog(), campus: bakeCampusDepth(), office: bakeOfficeDepth(), servers: bakeServerDepth(), foundry: bakeFoundry(), dataHall: bakeDataHall(), serviceStore: bakeServiceStore(), warcat: bakeWarcat() }
+  return { sky: bakeSky(), volcano: bakeVolcano(), coast: bakeCoast(), world: bakeWorld(), fog: bakeFog(), campus: bakeCampusDepth(), office: bakeOfficeDepth(), servers: bakeServerDepth(), foundry: bakeFoundry(), dataHall: bakeDataHall(), serviceStore: bakeServiceStore(), jamesHeap: bakeJamesHeap(), warcat: bakeWarcat() }
 }
 
 export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View): void {
@@ -140,6 +148,7 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   ctx.drawImage(scenery.world, view.x, view.y, VIEW_WIDTH, VIEW_HEIGHT, view.x, view.y, VIEW_WIDTH, VIEW_HEIGHT)
   const unplug = world.unplug === null ? null : unplugPose(world.unplug, world.save.hasSword)
   drawPropsAndLights(ctx, world, unplug, view)
+  if (areaAt(world.player.x) === 'service') drawJames(ctx, world, scenery.jamesHeap)
   drawSlidingDoors(ctx, world, view.x, VIEW_WIDTH)
   drawEntryDoor(ctx, world.entryDoor)
   drawCrows(ctx, world.crows, world.clock)
@@ -162,7 +171,10 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   drawBushes(ctx, world, view.x)
   drawTrash(ctx, world, view.x)
   const area = areaAt(world.player.x)
-  if (area === 'archive') drawLaunchParty(ctx, world)
+  if (area === 'archive') {
+    drawLaunchParty(ctx, world)
+    drawHookBox(ctx, world)
+  }
   if (area === 'servers') drawFrontRacks(ctx, world.clock, panelTime(world))
   const visibleEnemies = world.enemies.filter((enemy) => enemy.x > view.x - OFFSCREEN_MARGIN && enemy.x < view.x + VIEW_WIDTH + OFFSCREEN_MARGIN)
   for (const enemy of visibleEnemies) drawEnemy(ctx, enemy, world.clock)
@@ -170,10 +182,16 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   const drop = world.save.swordDrop
   if (drop) drawDroppedSword(ctx, drop, world.clock)
   drawGrave(ctx, world.rise)
+  const hugged = isHuggingPlush(world.cat)
+  if (area === 'servers' && !hugged) drawCrabPlush(ctx, world.plush, world.save.foundPlush)
   if (!world.heroScene) drawCompanion(ctx, scenery, world)
+  if (area === 'servers' && world.cat && hugged) {
+    drawCrabPlush(ctx, world.plush, world.save.foundPlush)
+    drawHugPaws(ctx, world.cat, catColors(world.cat, world.clock))
+  }
+  drawHookGlove(ctx, world, 'back')
   const look = lookOf(world.save)
   wearShoes(hasRedShoes(world.save))
-  const tear = tearTime(world)
   if (unplug) drawUnplugSword(ctx, unplug)
   if (world.heroScene) drawHeroScene(ctx, world.heroScene, world.player, world.cat, scenery.warcat, world.clock, view)
   else if (unplug && !unplug.armed) drawUnplugDaniel(ctx, unplug, look)
@@ -184,9 +202,10 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   else if (world.cordPull !== null && isStandingAtCord(world)) drawCordPull(ctx, world.player, world.cordPull, look)
   else if (world.valveTime !== null) drawValvePush(ctx, world.player, world.valveTime, look)
   else if (isCrawling(world.player) || isClimbingOut(world)) drawCrawlingDaniel(ctx, world.player, look)
-  else if (tear !== null) drawTapeTear(ctx, world.player, look, tear)
   else if (world.terminalFx && isLightingTerminal(world) && !world.save.hasSword) drawTerminalPunch(ctx, world.player, world.terminalFx)
-  else if (!isInsideRack(world)) drawPlayer(ctx, world.player, world.clock, look, isScanning(world) || isHoldingScanner(world), world.blast?.time ?? null)
+  else if (!isInsideRack(world)) drawPlayer(ctx, world.player, world.clock, look, isScanning(world) || isHoldingScanner(world), world.blast?.time ?? null, windOn(world))
+  if (hasForcePush(world.save)) drawForcePunch(ctx, world.player, world.save.hasSword)
+  drawHookGlove(ctx, world, 'front')
   drawStepInShade(ctx, world)
   if (world.guide) drawSoulGuide(ctx, world.guide, world.clock)
   drawSoulGlow(ctx, world.player, world.clock)
@@ -205,6 +224,7 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   for (const particle of world.particles) {
     if (particle.floor === null) fillRect(ctx, particle.color, particle.x, particle.y, 1, 1)
   }
+  drawCrabEnd(ctx, world, view.x)
   drawFog(ctx, scenery.fog, world, view.x, 'front')
   if (isCrawling(world.player)) drawTubeFront(ctx, world, view)
   if (world.recovery) drawRecovery(ctx, world.recovery, world.player)
@@ -220,6 +240,11 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
 function drawTubeFront(ctx: Ctx, world: World, view: View): void {
   if (world.player.x < RETURN_DUCT.right * TILE) drawReturnDuctFront(ctx, world, view)
   else drawDuctFront(ctx, world, view)
+}
+
+function windOn(world: World): Wind | null {
+  const strength = draughtStrength(world)
+  return strength > 0 ? { strength, clock: world.clock } : null
 }
 
 function drawCompanion(ctx: Ctx, scenery: Scenery, world: World): void {
@@ -274,9 +299,10 @@ function drawBlack(ctx: Ctx, amount: number): void {
 }
 
 function drawBackdrop(ctx: Ctx, scenery: Scenery, view: View, world: World): void {
+  const skyX = view.x < ADMIN_CORNER.left * TILE ? view.x : view.x - ADMIN_CORNER.cols * TILE
   ctx.drawImage(scenery.sky, 0, view.y, VIEW_WIDTH, VIEW_HEIGHT, 0, 0, VIEW_WIDTH, VIEW_HEIGHT)
-  drawVolcano(ctx, scenery.volcano, view.x, view.y, world.clock, eruptionAge(world))
-  const offset = Math.round(view.x * 0.25 + COAST_START) % COAST_WIDTH
+  drawVolcano(ctx, scenery.volcano, skyX, view.y, world.clock, eruptionAge(world))
+  const offset = Math.round(skyX * 0.25 + COAST_START) % COAST_WIDTH
   const firstWidth = Math.min(COAST_WIDTH - offset, VIEW_WIDTH)
   ctx.drawImage(scenery.coast, offset, view.y, firstWidth, VIEW_HEIGHT, 0, 0, firstWidth, VIEW_HEIGHT)
   if (firstWidth < VIEW_WIDTH) {
@@ -304,7 +330,7 @@ function drawPropsAndLights(ctx: Ctx, world: World, unplug: UnplugPose | null, v
   drawDropLadder(ctx, world)
   if (areaAt(world.player.x) === 'loft') drawLoftLife(ctx, world)
   if (isCrawling(world.player)) drawDuctLife(ctx, world.player, world.ductLife, clock)
-  for (const junk of world.junk) drawJunk(ctx, junk, clock)
+  drawLoosePackages(ctx, world.packages, clock)
   drawForgeLife(ctx, clock)
   drawDataCenterLights(ctx, clock, world.unplug, unplug?.plug ?? PLUGGED)
   drawGroundMessages(ctx, world.messageGlows, clock)

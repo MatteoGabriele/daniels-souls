@@ -5,27 +5,29 @@ import { drawStairsDown, drawStairsUp } from './stairs'
 
 type Ctx = CanvasRenderingContext2D
 
-export const LIFT = { half: 24, door: 12, height: 30, ceiling: 32, underPipes: 46 }
+const SHAFT = { half: 24, top: 46 }
 const IRON = { half: 9, height: 26 }
 
 export function drawDoorFrames(ctx: Ctx): void {
   for (const door of DOORWAYS) {
-    if (door.kind === 'lift') drawLiftCore(ctx, door)
+    if (door.kind === 'lift') drawLiftShaft(ctx, door)
     else if (door.kind === 'iron') drawIronDoor(ctx, door)
     else if (isSliding(door)) drawSlidingFrame(ctx, door)
   }
 }
 
-function drawLiftCore(ctx: Ctx, { x, y, lock }: Doorway): void {
-  const top = lock ? LIFT.underPipes : LIFT.ceiling
-  fillRect(ctx, '#3a3e4a', x - LIFT.half, top, LIFT.half * 2, y - top)
-  fillRect(ctx, '#5a606c', x - LIFT.half, top, 2, y - top)
-  fillRect(ctx, '#22252e', x + LIFT.half - 2, top, 2, y - top)
-  for (let line = top + 14; line < y - 40; line += 14) fillRect(ctx, '#2e323c', x - LIFT.half + 2, line, LIFT.half * 2 - 4, 1)
-  fillRect(ctx, '#7a808c', x - LIFT.door - 2, y - LIFT.height - 2, LIFT.door * 2 + 4, LIFT.height + 2)
-  fillRect(ctx, '#0a0c12', x - LIFT.door, y - LIFT.height, LIFT.door * 2, LIFT.height)
-  fillRect(ctx, '#c8b070', x - LIFT.door + 2, y - LIFT.height + 2, LIFT.door * 2 - 4, LIFT.height - 2)
-  fillRect(ctx, '#8a7a50', x - LIFT.door + 2, y - 12, LIFT.door * 2 - 4, 1)
+function drawLiftShaft(ctx: Ctx, { x, y }: Doorway): void {
+  const { half, top } = SHAFT
+  fillRect(ctx, '#474c58', x - half, top, half * 2, y - top)
+  for (let row = top; row < y; row += 22) {
+    fillRect(ctx, '#363a45', x - half, row, half * 2, 1)
+    fillRect(ctx, '#565c69', x - half, row + 1, half * 2, 1)
+    for (const dx of [-half + 6, half - 8]) fillRect(ctx, '#30343e', x + dx, row + 6, 2, 2)
+  }
+  fillRect(ctx, '#6a707e', x - half, top, 2, y - top)
+  fillRect(ctx, '#31353f', x + half - 5, top, 5, y - top)
+  fillRect(ctx, '#22252e', x + half - 2, top, 2, y - top)
+  fillRect(ctx, '#8a909c', x + half - 2, top, 1, y - 19 - top)
 }
 
 function drawIronDoor(ctx: Ctx, door: Doorway): void {

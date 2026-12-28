@@ -1,5 +1,6 @@
 import { gust } from './ambience/gust'
 import { playBell } from './bell'
+import { farSide } from './farSide'
 import { playNitroJingle } from './nitroJingle'
 import { kick, midiToFrequency as note, noise, organ, playNow, tone } from './synth'
 
@@ -300,6 +301,23 @@ export const sounds = {
     tone('triangle', 210, 130, t, 0.09, 0.12 * volume)
     noise(t + 0.13, 0.03, 0.03 * volume, true)
   }),
+  packagePeel: (volume: number) => playNow((t) => {
+    for (let i = 0; i < 4; i++) noise(t + i * 0.035, 0.04, (0.07 - i * 0.012) * volume)
+  }),
+  packageVanish: () => playNow((t) => {
+    noise(t, 0.05, 0.12)
+    gust(t, 0.5, 2600, 300, 0.12, undefined, 3, 0.05)
+    tone('triangle', 420, 80, t, 0.3, 0.07)
+  }),
+  airBlast: (volume: number) => playNow((t) => {
+    noise(t, 0.05, 0.05 * volume, true)
+    gust(t, 0.9, 1800, 260, 0.08 * volume, undefined, 2, 0.05)
+    gust(t + 0.95, 0.5, 300, 900, 0.03 * volume, undefined, 2, 0.15)
+  }),
+  tubeSuck: (volume: number) => playNow((t) => {
+    gust(t, 0.55, 500, 2400, 0.1 * volume, undefined, 3, 0.08)
+    tone('triangle', 300, 900, t + 0.05, 0.4, 0.05 * volume)
+  }),
   vortexSwallow: (volume: number) => playNow((t) => {
     gust(t, 1.1, 1500, 160, 0.2 * volume, undefined, 1.6, 0.25)
     gust(t + 0.1, 1.4, 2600, 500, 0.08 * volume, undefined, 7, 0.3)
@@ -328,16 +346,64 @@ export const sounds = {
     for (let i = 0; i < 7; i++) tone('triangle', 190 + i * 14 + Math.random() * 30, 170 + i * 12, t + i * 0.055, 0.05, 0.06)
     noise(t, 0.05, 0.08, true)
   }),
-  latchSlip: () => playNow((t) => {
-    tone('triangle', 260, 150, t, 0.12, 0.05, undefined, { slide: 0.1 })
-    noise(t, 0.05, 0.06, true)
+  wireCrackle: (volume: number) => playNow((t) => {
+    for (const at of [0, 0.05, 0.09, 0.38, 0.42]) {
+      noise(t + at, 0.025, 0.07 * volume)
+      tone(0.125, 120, 90, t + at, 0.03, 0.02 * volume)
+    }
   }),
-  ladderDrop: () => playNow((t) => {
-    for (let i = 0; i < 7; i++) tone('triangle', 240 - i * 14, 170 - i * 8, t + i * 0.07, 0.06, 0.05)
-    noise(t, 0.5, 0.08, true)
-    kick(t + 0.52, undefined, 0.7)
-    noise(t + 0.52, 0.14, 0.2, true)
+  waterDrop: (volume: number) => playNow((t) => tone('triangle', 820, 1230, t, 0.06, 0.06 * volume, undefined, { slide: 0.05, hold: 0.1 })),
+  farLadder: () => playNow((t) => {
+    for (let i = 0; i < 7; i++) tone('triangle', 240 - i * 14, 170 - i * 8, t + i * 0.1, 0.06, 0.018)
+    noise(t, 0.7, 0.02, true)
+    kick(t + 0.75, undefined, 0.16)
   }),
+  padCover: () => playNow((t) => {
+    tone('triangle', 900, 620, t, 0.03, 0.04)
+    noise(t, 0.02, 0.04, true)
+  }),
+  padKey: (digit: number) => playNow((t) => tone(0.5, note(76 + (digit % 5)), note(76 + (digit % 5)), t, 0.07, 0.025)),
+  padWrong: () => playNow((t) => {
+    for (const at of [0, 0.16]) tone(0.25, 116, 110, t + at, 0.12, 0.05)
+  }),
+  padRight: () => playNow((t) => {
+    beeps(t + 0.05, [76, 83], 0.1, 0.03)
+    kick(t + 0.3, undefined, 0.35)
+    noise(t + 0.3, 0.06, 0.08, true)
+  }),
+  shelfGlow: () => playNow((t) => {
+    for (const [pitch, detune] of [[45, 1], [52, 1.003], [57, 0.997]] as const) tone('triangle', note(pitch) * detune, note(pitch) * detune, t + 0.2, 5.6, 0.03, undefined, { hold: 4, vibrato: 2, vibratoRate: 3 })
+    gust(t, 5.5, 2600, 1800, 0.018, undefined, 0.8, 0.5)
+  }),
+  cornerQuake: (seconds: number) => playNow((t) => {
+    kick(t, undefined, 0.5)
+    tone('triangle', 41, 33, t, seconds, 0.12, undefined, { attack: 0.6, hold: 0.7, vibrato: 5, vibratoRate: 11 })
+    gust(t, seconds, 110, 160, 0.3, undefined, 0.7, 0.5)
+  }),
+  hallGust: () => playNow((t) => gust(t, 2.2, 300, 800, 0.14, farSide(-0.7, 900), 0.9, 0.3)),
+  booksSlide: () => playNow((t) => {
+    gust(t, 0.8, 700, 1100, 0.05, undefined, 1.4, 0.4)
+    for (let i = 0; i < 5; i++) noise(t + 0.1 + i * 0.13, 0.03, 0.018, true)
+  }),
+  bookThud: () => playNow((t) => {
+    kick(t, undefined, 0.2)
+    noise(t, 0.05, 0.08, true)
+  }),
+  woodTap: (volume: number) => playNow((t) => {
+    tone('triangle', 420, 260, t, 0.05, 0.09 * volume)
+    noise(t, 0.03, 0.06 * volume, true)
+  }),
+  frameSlap: () => playNow((t) => {
+    kick(t, undefined, 0.22)
+    noise(t, 0.05, 0.12, true)
+    tone('triangle', 240, 130, t, 0.08, 0.07)
+  }),
+  chairRoll: () => playNow((t) => {
+    tone('triangle', 200, 110, t, 0.06, 0.08)
+    noise(t, 0.05, 0.09, true)
+    gust(t + 0.04, 0.6, 900, 400, 0.07, undefined, 1.6, 0.3)
+  }),
+  plushKick: () => playNow((t) => noise(t, 0.05, 0.035, true)),
   fanStart: () => playNow((t) => {
     kick(t, undefined, 0.5)
     tone('triangle', 38, 108, t + 0.1, 2.4, 0.13, undefined, { slide: 2.2, hold: 1.4, vibrato: 4, vibratoRate: 9 })
@@ -387,9 +453,52 @@ export const sounds = {
     sounds.glassBreak()
     sounds.waterBurst()
   },
-  junkThrow: () => playNow((t) => {
+  packageKnock: () => playNow((t) => {
+    kick(t, undefined, 0.12)
+    noise(t, 0.04, 0.06, true)
+  }),
+  packageThrow: () => playNow((t) => {
     kick(t, undefined, 0.35)
     noise(t, 0.07, 0.14, true)
+  }),
+  shellHit: () => playNow((t) => {
+    noise(t, 0.04, 0.1, true)
+    tone('triangle', 520, 300, t, 0.07, 0.09, undefined, { slide: 0.05 })
+  }),
+  crabRev: () => playNow((t) => {
+    for (let i = 0; i < 9; i++) noise(t + i * 0.034, 0.02, 0.04 + i * 0.008)
+    tone(0.25, 90, 300, t, 0.3, 0.035, undefined, { slide: 0.28 })
+  }),
+  crabDash: () => playNow((t) => {
+    gust(t, 0.4, 600, 3200, 0.3, undefined, 0.8, 0.2)
+    tone(0.25, 700, 160, t, 0.22, 0.035, undefined, { slide: 0.2 })
+  }),
+  crabSnore: () => playNow((t) => {
+    for (const at of [0.2, 1.3]) {
+      tone('triangle', 90, 130, t + at, 0.45, 0.09, undefined, { slide: 0.4, vibrato: 10, vibratoRate: 22 })
+      tone('triangle', 420, 300, t + at + 0.5, 0.3, 0.03, undefined, { slide: 0.28 })
+    }
+  }),
+  crabShell: () => {
+    sounds.clawSnap()
+    playNow((t) => {
+      kick(t, undefined, 0.6)
+      noise(t, 0.3, 0.2)
+      for (let i = 0; i < 5; i++) tone('triangle', 240 + (i % 2) * 90, 330 + (i % 2) * 60, t + 0.2 + i * 0.17, 0.14, 0.06, undefined, { slide: 0.12, vibrato: 18, vibratoRate: 12 })
+    })
+  },
+  crabBurst: () => {
+    sounds.quake()
+    sounds.waterBurst()
+    playNow((t) => noise(t + 0.05, 1.5, 0.2))
+  },
+  floodWave: (seconds: number) => playNow((t) => {
+    gust(t, seconds + 0.8, 260, 1100, 0.3, undefined, 0.7, 0.6)
+    noise(t, 0.5, 0.12)
+  }),
+  shoeLands: () => playNow((t) => {
+    noise(t, 0.12, 0.12, true)
+    playBell(t + 0.1, [64, 71, 76], undefined, 0.06)
   }),
   waterBurst: () => playNow((t) => {
     noise(t, 0.1, 0.16, true)
@@ -419,8 +528,10 @@ export const sounds = {
     for (const pitch of [410, 655, 1010]) tone(0.125, pitch, pitch * 0.97, t, 0.3, 0.014)
     noise(t + 0.09, 0.03, 0.05, false)
   }),
-  tapeRip: () => playNow((t) => {
-    for (let i = 0; i < 6; i++) noise(t + i * 0.025, 0.03, 0.05 + i * 0.01)
+  liftDoors: () => playNow((t) => {
+    noise(t, 0.42, 0.06, true)
+    tone(0.25, 150, 210, t, 0.4, 0.018, undefined, { slide: 0.35 })
+    kick(t + 0.42, undefined, 0.3)
   }),
   slidingDoor: () => playNow((t) => {
     noise(t, 0.26, 0.07, true)
@@ -446,10 +557,23 @@ export const sounds = {
     organ(t + 0.05, [52, 59, 64, 68], 1.4, undefined, 0.045)
     playBell(t + 0.2, [52], undefined, 0.05)
   }),
+  gloveRise: () => playNow((t) => {
+    gust(t, 0.8, 260, 1300, 0.12)
+    tone('triangle', 150, 420, t, 0.7, 0.05, undefined, { slide: 0.65 })
+  }),
+  gloveSwirl: (seconds: number) => playNow((t) => {
+    for (let turn = 0; turn < 4; turn++) gust(t + seconds * (1 - (1 - turn / 4) ** 0.7), 0.42 - turn * 0.06, 420 + turn * 160, 1000 + turn * 420, 0.1)
+    tone('triangle', 130, 520, t, seconds, 0.035, undefined, { slide: seconds, vibrato: 8, vibratoRate: 7 })
+  }),
   scraperWake: () => playNow((t) => tone(0.25, 90, 210, t, 0.4, 0.03, undefined, { slide: 0.35, vibrato: 16, vibratoRate: 34 })),
   scraperDive: () => playNow((t) => {
     tone(0.25, 380, 120, t, 0.35, 0.035, undefined, { slide: 0.35, vibrato: 20, vibratoRate: 40 })
     noise(t, 0.3, 0.07)
+  }),
+  forceSwing: () => playNow((t) => {
+    gust(t, 0.26, 260, 1500, 0.16)
+    kick(t + 0.03, undefined, 0.35)
+    tone('triangle', 190, 70, t + 0.02, 0.18, 0.06, undefined, { slide: 0.16 })
   }),
   forcePush: () => playNow((t) => {
     kick(t, undefined, 0.75)

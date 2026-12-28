@@ -4,7 +4,7 @@ import { addGlow, drawText, fillEllipse, fillRect } from '../pixel'
 
 type Ctx = CanvasRenderingContext2D
 
-const HOLE = { x: 23, y: 4 }
+export const HOLE = { x: 23, y: 4 }
 const RINGS = 3
 const SPECKS = 14
 const WOOD = { fill: '#6e5434', light: '#94754a', dark: '#463420' }

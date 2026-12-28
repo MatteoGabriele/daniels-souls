@@ -5,7 +5,7 @@ import { createBoss } from './entities'
 import { BOSSES } from './hud'
 import { startHorde } from './horde'
 import { autoLightTerminal, isLit } from './terminal'
-import { arena, BOSS_X, catSpot, cordSpot, mainPlug, pineappleSpot, rackHatch, socket, terminals, trapdoor, ventValve, type Point } from './level'
+import { arena, BOSS_X, catSpot, cordSpot, mainPlug, pineappleSpot, rackHatch, socket, terminals, trapdoor, ventValve, wallPad, type Point } from './level'
 import { isAwake } from './agent'
 import { readableTip } from './groundMessages'
 import { isNearClosedTrapdoor } from './trapdoor'
@@ -15,11 +15,15 @@ import { isNearPineapple } from './party'
 import { isNearRackHatch } from './passages'
 import { nearbyDoorway } from './doorways'
 import { isNearSleepingCat } from './cat'
+import { isNearPlush } from './crabPlush'
+import { isNearJames, jamesTalkSpot } from './james'
+import { isNearPad, standSpot } from './wallPad'
 import { isNearValve } from './valveWheel'
+import { hookBox, isNearHookBox } from './hookBox'
 import { isStaged } from './staged'
 import type { World } from './world'
 
-export type Place = 'terminal' | 'plug' | 'trapdoor' | 'ladder' | 'cat' | 'cord' | 'valve' | 'pineapple' | 'rack' | 'door' | null
+export type Place = 'terminal' | 'plug' | 'trapdoor' | 'ladder' | 'cat' | 'cord' | 'valve' | 'hook' | 'pineapple' | 'rack' | 'door' | 'pad' | 'plush' | 'james' | null
 
 const REMATCH_PAUSE = 1
 
@@ -36,9 +40,13 @@ export function nearbyPlace(world: World): Place {
   if (isNearSleepingCat(world)) return 'cat'
   if (isNearCord(world)) return 'cord'
   if (isNearValve(world)) return 'valve'
+  if (isNearHookBox(world)) return 'hook'
   if (isNearPineapple(world)) return 'pineapple'
   if (isNearRackHatch(world)) return 'rack'
   if (nearbyDoorway(world)) return 'door'
+  if (isNearPad(world)) return 'pad'
+  if (isNearPlush(world)) return 'plush'
+  if (isNearJames(world)) return 'james'
   return null
 }
 
@@ -63,9 +71,13 @@ export function actionAnchor(world: World): Point | null {
   if (place === 'cat') return above(catSpot, 12)
   if (place === 'cord') return above({ x: cordSpot.x + 4, y: cordSpot.floor }, ABOVE_HEAD)
   if (place === 'valve') return above(ventValve, 46)
+  if (place === 'hook') return above(hookBox, ABOVE_HEAD)
   if (place === 'pineapple') return above(pineappleSpot, ABOVE_LEAVES)
   if (place === 'rack') return above(rackHatch, ABOVE_HEAD)
   if (place === 'door') return above(nearbyDoorway(world), DOOR_LABEL)
+  if (place === 'pad') return above({ x: standSpot, y: wallPad.floor }, ABOVE_HEAD)
+  if (place === 'plush') return above(world.plush, ABOVE_HEAD)
+  if (place === 'james') return above(jamesTalkSpot, ABOVE_HEAD)
   return null
 }
 

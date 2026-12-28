@@ -42,11 +42,12 @@ function slabDistance({ from, to, fromRadius, toRadius, bottom, top, round }, x,
   return Math.hypot(Math.max(flat, 0), Math.max(tall, 0)) + Math.min(Math.max(flat, tall), 0) - round
 }
 
-export function part(shapes, { at = [0, 0, 0], turn = 0, yaw = 0, flip = 1, size = 1, bound, bumps } = {}) {
-  return { shapes, at, cos: Math.cos(turn), sin: Math.sin(turn), yawCos: Math.cos(yaw), yawSin: Math.sin(yaw), flip, size, bound, bumps }
+export function part(shapes, { at = [0, 0, 0], turn = 0, yaw = 0, flip = 1, size = 1, bound, bumps, basis = null } = {}) {
+  return { basis, shapes, at, cos: Math.cos(turn), sin: Math.sin(turn), yawCos: Math.cos(yaw), yawSin: Math.sin(yaw), flip, size, bound, bumps }
 }
 
-function toLocal({ at, cos, sin, yawCos, yawSin, flip, size }, x, y, z) {
+function toLocal({ at, cos, sin, yawCos, yawSin, flip, size, basis }, x, y, z) {
+  if (basis) return basis.map((axis) => (axis[0] * (x - at[0]) + axis[1] * (y - at[1]) + axis[2] * (z - at[2])) / size)
   const [dx, dy, dz] = [((x - at[0]) * flip) / size, (y - at[1]) / size, (z - at[2]) / size]
   const across = dx * cos + dy * sin
   return [across * yawCos - dz * yawSin, dy * cos - dx * sin, across * yawSin + dz * yawCos]

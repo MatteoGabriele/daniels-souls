@@ -1,0 +1,29 @@
+{
+  "width": 200,
+  "height": 144,
+  "footX": 116,
+  "footY": 138,
+  "columns": 8,
+  "clips": {
+    "work": {
+      "first": 0,
+      "count": 56
+    },
+    "listen": {
+      "first": 56,
+      "count": 4
+    },
+    "talk": {
+      "first": 60,
+      "count": 4
+    },
+    "workTalk": {
+      "first": 64,
+      "count": 56
+    },
+    "look": {
+      "first": 120,
+      "count": 28
+    }
+  }
+}

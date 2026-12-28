@@ -3,6 +3,7 @@ import { sounds } from '~/game/audio/sounds'
 import { initAudio } from '~/game/audio/synth'
 import { createGame, type Game } from '~/game/game'
 import type { DevGift } from '~/game/devGrant'
+import type { DevRoom } from '~/game/devRooms'
 import { createHudState } from '~/game/hud'
 import { KEY_ACTIONS } from '~/game/input'
 import type { RunKind } from '~/game/runs'
@@ -25,8 +26,7 @@ const canContinue = ref(false)
 const nextCycle = ref<number | null>(null)
 const canPause = computed(() => hud.mode === 'play' || hud.mode === 'pause')
 let resumeAfterControls = false
-const DEV_SKIP_KEYS: Record<string, number> = { Digit1: -1, Digit2: 1 }
-const DEV_GIFT_KEYS: Record<string, DevGift> = { Digit3: 'cat', Digit4: 'sword' }
+const DevMenu = import.meta.dev ? defineAsyncComponent(() => import('~/components/DevMenu.vue')) : null
 
 onMounted(() => {
   if (canvas.value && fxCanvas.value) game.value = createGame(canvas.value, fxCanvas.value, hud)
@@ -91,6 +91,18 @@ function togglePause(): void {
   focusScreen()
 }
 
+function visitRoom(room: DevRoom): void {
+  if (hud.mode === 'pause') begin()
+  game.value?.devVisit(room)
+  focusScreen()
+}
+
+function grantGift(gift: DevGift): void {
+  if (hud.mode === 'pause') begin()
+  game.value?.devGrant(gift)
+  focusScreen()
+}
+
 function handlePauseKey(event: KeyboardEvent): boolean {
   if (event.code !== 'KeyP' && event.code !== 'Escape') return false
   if (event.metaKey || event.ctrlKey || event.altKey || !canPause.value) return false
@@ -124,8 +136,22 @@ function handleControlsKey(event: KeyboardEvent): boolean {
   return true
 }
 
+const usesPad = computed(() => hud.mode === 'play' && hud.pad.visible)
+
+function handlePadKey(event: KeyboardEvent): boolean {
+  if (!usesPad.value || event.metaKey || event.ctrlKey || event.altKey) return false
+  const digit = /^(?:Digit|Numpad)(\d)$/.exec(event.code)?.[1]
+  const leaves = event.code === 'Escape' || event.code === 'KeyE'
+  if (!digit && !leaves && event.code !== 'Backspace') return false
+  if (event.repeat) return true
+  if (digit) game.value?.padDigit(digit)
+  else if (leaves) game.value?.padClose()
+  else game.value?.padErase()
+  return true
+}
+
 function onKeyDown(event: KeyboardEvent): void {
-  if (handleControlsKey(event) || handlePauseKey(event)) {
+  if (handlePadKey(event) || handleControlsKey(event) || handlePauseKey(event)) {
     event.preventDefault()
     return
   }
@@ -136,18 +162,6 @@ function onKeyDown(event: KeyboardEvent): void {
   if (hud.skippable && event.code === 'KeyS') {
     event.preventDefault()
     game.value?.skipIntro()
-    return
-  }
-  const devDirection = DEV_SKIP_KEYS[event.code]
-  if (import.meta.dev && devDirection && hud.mode === 'play') {
-    event.preventDefault()
-    if (!event.repeat) game.value?.devSkip(devDirection)
-    return
-  }
-  const devGift = DEV_GIFT_KEYS[event.code]
-  if (import.meta.dev && devGift && hud.mode === 'play') {
-    event.preventDefault()
-    if (!event.repeat) game.value?.devGrant(devGift)
     return
   }
   if (hud.mode === 'rest' && event.code === 'Escape') {
@@ -213,7 +227,7 @@ function onButtonClick(event: MouseEvent): void {
   const button = event.target instanceof Element ? event.target.closest('button') : null
   if (!button || button.getAttribute('aria-disabled') === 'true') return
   initAudio()
-  sounds.confirm()
+  if (!button.hasAttribute('data-quiet')) sounds.confirm()
 }
 
 function onPointerDown(event: PointerEvent): void {
@@ -240,6 +254,8 @@ function onPointerDown(event: PointerEvent): void {
       <canvas ref="canvas" @pointerdown="onPointerDown" />
       <canvas ref="fxCanvas" class="fx" aria-hidden="true" />
       <GameHud :hud="hud" />
+
+      <KeyPad v-if="usesPad" :pad="hud.pad" @digit="game?.padDigit($event)" @erase="game?.padErase()" @close="game?.padClose()" />
 
       <TitleScreen
         v-if="hud.mode === 'start' && introStep === 'title'"
@@ -280,6 +296,8 @@ function onPointerDown(event: PointerEvent): void {
 
       <ControlsPanel v-if="controlsOpen" ref="controls" @close="closeControls" />
 
+      <component :is="DevMenu" v-if="DevMenu && canPause" @visit="visitRoom" @grant="grantGift" />
+
       <ScreenToggles
         :can-pause="canPause"
         :paused="hud.mode === 'pause'"
@@ -303,9 +321,13 @@ function onPointerDown(event: PointerEvent): void {
   height: 100vh;
 }
 
+.frame:fullscreen {
+  --widest: 100vw;
+}
+
 .screen {
   position: relative;
-  width: min(100vw, calc(100vh * 16 / 9));
+  width: min(100vw, calc(100vh * 16 / 9), var(--widest, 1480px));
   aspect-ratio: 16 / 9;
   container-type: inline-size;
   background: #000;

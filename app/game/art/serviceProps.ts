@@ -6,7 +6,7 @@ type Ctx = CanvasRenderingContext2D
 const LEFT = ROOM.left
 const AUDIT = { x: LEFT + 56, y: 96, first: 847, period: 4, limit: 150 }
 const TIN = { x: BENCH.x + 30, y: BENCH.top }
-const POSTER = { x: LEFT + 311, y: 85 }
+const POSTER = { x: ROOM.left + 270, y: 85 }
 const MOTH = { period: 9, flight: 3, rise: 62 }
 
 export function drawServiceProps(ctx: Ctx): void {

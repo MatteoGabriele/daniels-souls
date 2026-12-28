@@ -1,10 +1,11 @@
 import type { Cat } from './cat'
-import { findSoul } from './catFetch'
+import { approachSoul, findSoul } from './catFetch'
 import { canPounce, findPrey } from './catHunt'
 import { startIdle } from './catIdle'
 import { startPounce, tryLeap } from './catJump'
 import { playSpot, startPlay } from './catPlay'
 import { findToy, type Toy } from './catToys'
+import { approachPlush, wantsPlush } from './crabPlush'
 import { approachVacuum, wantsVacuum } from './catVacuum'
 import { gaitOf, isBigCat } from './catGait'
 import { brake, isWayClear, steer, turnTo } from './catMotion'
@@ -27,6 +28,10 @@ export function updateFollow(world: World, cat: Cat, dt: number): void {
     approachVacuum(world, cat, dt)
     return
   }
+  if (wantsPlush(world, cat)) {
+    approachPlush(world, cat, dt)
+    return
+  }
   const gait = gaitOf(world)
   const prey = findPrey(world, cat)
   if (prey && canPounce(cat, prey, gait)) {
@@ -34,33 +39,36 @@ export function updateFollow(world: World, cat: Cat, dt: number): void {
     return
   }
   const soul = prey ? undefined : findSoul(world, cat)
-  const toy = prey || soul ? undefined : findToy(world, cat)
+  if (soul) {
+    approachSoul(world, cat, soul, dt)
+    return
+  }
+  const toy = prey ? undefined : findToy(world, cat)
   if (toy) {
     approachToy(world, cat, toy, dt)
     return
   }
-  const chase = prey ?? soul
-  const goal = chase ?? heelSpot(world, cat)
+  const goal = prey ?? heelSpot(world, cat)
   const dx = goal.x - cat.x
   const level = Math.abs(goal.y - cat.y) < SAME_LEVEL
-  if (!chase && Math.abs(dx) < ARRIVE && isStill(world) && (level || isNearPlayer(world, cat))) {
+  if (!prey && Math.abs(dx) < ARRIVE && isStill(world) && (level || isNearPlayer(world, cat))) {
     settle(cat, dt)
     return
   }
-  const goalLanded = prey ? prey.onGround : soul ? true : world.player.onGround
+  const goalLanded = prey ? prey.onGround : world.player.onGround
   if (!level && goalLanded && tryLeap(world, cat, goal)) return
   const direction = Math.sign(dx)
-  if (Math.abs(dx) < (soul ? 1 : ARRIVE)) {
+  if (Math.abs(dx) < ARRIVE) {
     brake(cat, dt)
     return
   }
   if (!isWayClear(cat, direction, world.blocked)) {
     brake(cat, dt)
-    if (!tryLeap(world, cat, goal) && !chase && isNearPlayer(world, cat)) settle(cat, dt)
+    if (!tryLeap(world, cat, goal) && !prey && isNearPlayer(world, cat)) settle(cat, dt)
     return
   }
   turnTo(cat, direction, isBigCat(world))
-  const speed = chase ? gait.sprint : Math.min(gait.sprint, gait.base + Math.abs(dx) * gait.gain)
+  const speed = prey ? gait.sprint : Math.min(gait.sprint, gait.base + Math.abs(dx) * gait.gain)
   steer(cat, direction * speed, dt, gait.acceleration)
 }
 

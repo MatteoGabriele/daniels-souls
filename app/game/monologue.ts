@@ -11,6 +11,7 @@ export interface Monologue {
   page: number
   shown: number
   wait: number
+  isAside: boolean
   onDone: ((world: World) => void) | null
 }
 
@@ -28,12 +29,12 @@ const STOP_TIME = 0.3
 
 const textOf = (talk: Monologue) => talk.lines[talk.page]?.text ?? ''
 
-export function startMonologue(world: World, lines: Line[], onDone: Monologue['onDone'] = null): void {
+export function startMonologue(world: World, lines: Line[], onDone: Monologue['onDone'] = null, isAside = false): void {
   if (world.save.speedrun) {
     onDone?.(world)
     return
   }
-  world.monologue = { lines, page: 0, shown: 0, wait: START_TIME, onDone }
+  world.monologue = { lines, page: 0, shown: 0, wait: START_TIME, isAside, onDone }
   world.player.attack = null
   showPage(world)
 }
@@ -85,4 +86,6 @@ function showPage(world: World): void {
   dialogue.speaker = talk.lines[talk.page]?.speaker ?? ''
   dialogue.text = textOf(talk)
   dialogue.shown = talk.shown
+  dialogue.isAside = talk.isAside
+  dialogue.isPassive = false
 }

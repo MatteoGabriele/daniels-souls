@@ -1,7 +1,6 @@
 import { fillRect, mixColor, noise } from '../../pixel'
 import { bakeShape, type Blob, type Shape } from '../shaded'
 import { TANK } from './layout'
-import { drawLine, fillShape, recede, type Spot } from './perspective'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -9,7 +8,6 @@ const WIDTH = TANK.right - TANK.left
 const HEIGHT = TANK.bottom - TANK.top
 const SURFACE = TANK.water - TANK.top
 const BED = TANK.sand - TANK.top
-const INNER_DEPTH = 0.17
 const ROCK = ['#0c1c2a', '#1c3444', '#34505e', '#55747c', '#86a29c', '#b8c8b4']
 const REDDISH = ['#1c1622', '#3a2834', '#5e4048', '#88645c', '#b08c74', '#d4b494']
 const WOOD = ['#1a1014', '#38221e', '#5c3a28', '#80563a', '#a87c54']
@@ -37,7 +35,6 @@ function bakeScape(): HTMLCanvasElement {
   const ctx = canvas.getContext('2d')
   if (!ctx) return canvas
   drawDeepWater(ctx)
-  drawInnerWalls(ctx)
   drawWood(ctx)
   for (const rock of ROCKS) drawRock(ctx, rock)
   drawBed(ctx)
@@ -58,20 +55,6 @@ function drawDeepWater(ctx: Ctx): void {
     const height = 12 + noise(Math.floor(x / 11)) * 14 + noise(Math.floor(x / 4) + 60) * 5
     fillRect(ctx, 'rgba(12,48,68,.6)', x, BED - height, 1, height)
   }
-}
-
-function drawInnerWalls(ctx: Ctx): void {
-  const vanish = WIDTH / 2
-  const inTank = (x: number, y: number, depth: number): Spot => {
-    const spot = recede({ x, y: y + TANK.top }, depth, vanish)
-    return { x: spot.x, y: spot.y - TANK.top }
-  }
-  for (const [x, tone] of [[0, 'rgba(8,36,58,.45)'], [WIDTH, 'rgba(120,220,230,.13)']] as const) {
-    fillShape(ctx, [inTank(x, SURFACE, 0), inTank(x, SURFACE, INNER_DEPTH), inTank(x, HEIGHT, INNER_DEPTH), inTank(x, HEIGHT, 0)], tone)
-    drawLine(ctx, inTank(x, SURFACE, INNER_DEPTH), inTank(x, BED, INNER_DEPTH), 'rgba(150,230,240,.35)')
-  }
-  fillShape(ctx, [inTank(0, SURFACE, 0), inTank(0, SURFACE, INNER_DEPTH), inTank(WIDTH, SURFACE, INNER_DEPTH), inTank(WIDTH, SURFACE, 0)], '#8fdfe6', '#4fb4c2')
-  fillShape(ctx, [inTank(0, BED, 0), inTank(0, BED, INNER_DEPTH), inTank(WIDTH, BED, INNER_DEPTH), inTank(WIDTH, BED, 0)], '#6d6a58', '#b89a6c')
 }
 
 function drawRock(ctx: Ctx, { x, y, rx, ry, ramp }: Rock): void {

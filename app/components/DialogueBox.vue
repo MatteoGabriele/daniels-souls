@@ -7,11 +7,11 @@ const done = computed(() => props.dialogue.shown >= props.dialogue.text.length)
 </script>
 
 <template>
-  <div v-if="dialogue.visible" class="dialogue" aria-live="polite">
+  <div v-if="dialogue.visible" class="dialogue" :class="{ aside: dialogue.isAside }" aria-live="polite">
     <b v-if="dialogue.speaker">{{ dialogue.speaker }}</b>
     <p>{{ dialogue.text.slice(0, dialogue.shown) }}<span class="rest">{{ dialogue.text.slice(dialogue.shown) }}</span></p>
-    <i v-if="done" class="more" aria-hidden="true">Enter ▼</i>
-    <span v-if="!dialogue.learned" class="hint">Press Enter to continue</span>
+    <i v-if="done && !dialogue.isPassive" class="more" aria-hidden="true">Enter ▼</i>
+    <span v-if="!dialogue.learned && !dialogue.isPassive" class="hint">Press Enter to continue</span>
   </div>
 </template>
 
@@ -34,6 +34,11 @@ const done = computed(() => props.dialogue.shown >= props.dialogue.text.length)
     inset 0 0 0 max(2px, 0.4cqw) #000,
     inset 0 0 0 max(3px, 0.7cqw) #f4ead6,
     0 0 0 max(2px, 0.4cqw) #000;
+}
+
+.aside {
+  left: 28cqw;
+  top: 10.8cqw;
 }
 
 b {

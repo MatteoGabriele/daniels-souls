@@ -1,6 +1,6 @@
 import { GRAVITY, MAX_FALL_SPEED, ROWS, TILE } from './constants'
 import type { Point } from './level'
-import { isFloor, isSolid, type Blocked } from './physics'
+import { isFloor, isOneWay, isSolid, type Blocked } from './physics'
 
 export interface Leap extends Point {
   vx: number
@@ -19,7 +19,7 @@ const MAX_SPEED = 240
 const EXTRA_LIFT = [0, 12, 24, 40]
 const MIN_GAIN = 8
 const SAMPLES = 16
-const HALF_WIDTH = 3
+const HALF_WIDTH = 4
 const HEIGHT = 7
 
 export function findLeap(from: Point, goal: Point, reach: number, blocked: Blocked): Leap | undefined {
@@ -31,7 +31,7 @@ export function findLeap(from: Point, goal: Point, reach: number, blocked: Block
 function directLeap(from: Point, spots: Spot[], here: number, blocked: Blocked): Leap | undefined {
   for (const spot of spots) {
     if (spot.score >= here - MIN_GAIN) break
-    const leap = arcTo(from, spot, blocked)
+    const leap = leapTo(from, spot, blocked)
     if (leap) return leap
   }
   return undefined
@@ -39,7 +39,7 @@ function directLeap(from: Point, spots: Spot[], here: number, blocked: Blocked):
 
 function firstHop(from: Point, goal: Point, spots: Spot[], here: number, reach: number, blocked: Blocked): Leap | undefined {
   for (const spot of spots) {
-    const leap = arcTo(from, spot, blocked)
+    const leap = leapTo(from, spot, blocked)
     if (!leap) continue
     const next = spotsNear(spot, goal, reach, blocked).sort((a, b) => a.score - b.score)
     if (directLeap(spot, next, here, blocked)) return leap
@@ -52,7 +52,11 @@ function scoreOf(point: Point, goal: Point): number {
 }
 
 function spotsNear(from: Point, goal: Point, reach: number, blocked: Blocked): Spot[] {
-  const spots: Spot[] = []
+  return landingsNear(from, reach, blocked).map((spot) => ({ ...spot, score: scoreOf(spot, goal) }))
+}
+
+export function landingsNear(from: Point, reach: number, blocked: Blocked): Point[] {
+  const spots: Point[] = []
   const home = Math.floor(from.x / TILE)
   for (let col = home - reach; col <= home + reach; col++) {
     for (let row = 1; row < ROWS; row++) {
@@ -61,7 +65,7 @@ function spotsNear(from: Point, goal: Point, reach: number, blocked: Blocked): S
       const rise = from.y - spot.y
       if (rise > MAX_RISE || -rise > MAX_DROP) continue
       if (Math.abs(spot.x - from.x) < TILE / 2 && Math.abs(rise) < 1) continue
-      spots.push({ ...spot, score: scoreOf(spot, goal) })
+      spots.push(spot)
     }
   }
   return spots
@@ -78,7 +82,8 @@ const fallTime = (distance: number) =>
 
 const apexOf = (leap: Leap) => (leap.vy * leap.vy) / (2 * GRAVITY)
 
-function arcTo(from: Point, spot: Point, blocked: Blocked): Leap | undefined {
+export function leapTo(from: Point, spot: Point, blocked: Blocked): Leap | undefined {
+  if (canDropTo(from, spot, blocked)) return { ...spot, vx: 0, vy: 0 }
   const drop = spot.y - from.y
   const base = Math.max(0, -drop) + (drop > 0 ? DROP_CLEARANCE : RISE_CLEARANCE)
   for (const lift of EXTRA_LIFT) {
@@ -89,6 +94,17 @@ function arcTo(from: Point, spot: Point, blocked: Blocked): Leap | undefined {
     if (isClear(from, leap, blocked)) return leap
   }
   return undefined
+}
+
+function canDropTo(from: Point, spot: Point, blocked: Blocked): boolean {
+  if (spot.y <= from.y || Math.abs(spot.x - from.x) > TILE / 2) return false
+  const row = Math.floor(from.y / TILE)
+  const cols = [Math.floor((from.x - HALF_WIDTH) / TILE), Math.floor((from.x + HALF_WIDTH) / TILE)]
+  if (!isOneWay(Math.floor(from.x / TILE), row) || cols.some((col) => isSolid(col, row, blocked))) return false
+  for (let below = row + 1; below < spot.y / TILE; below++) {
+    if (cols.some((col) => isFloor(col, below, blocked))) return false
+  }
+  return true
 }
 
 function isClear(from: Point, leap: Leap, blocked: Blocked): boolean {

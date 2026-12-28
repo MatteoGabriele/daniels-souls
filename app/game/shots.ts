@@ -3,6 +3,7 @@ import { hurtPlayer } from './combat'
 import { TILE, WORLD_HEIGHT } from './constants'
 import type { Enemy, Shot } from './entities'
 import { isFloor, overlaps, type Box } from './physics'
+import { crumble, isSlab, SLAB_REACH } from './slab'
 import { burst, type World } from './world'
 
 const GRAVITY = 420
@@ -34,7 +35,7 @@ export function updateShots(world: World, dt: number): void {
     shot.vy += shot.gravity * dt
     shot.x += shot.vx * dt
     shot.y += shot.vy * dt
-    if (Math.abs(shot.x - player.x) < 6 && shot.y > player.y - 20 && shot.y < player.y + 2) {
+    if (Math.abs(shot.x - player.x) < (isSlab(shot) ? SLAB_REACH : 6) && shot.y > player.y - 20 && shot.y < player.y + 2) {
       hurtPlayer(world, shot.x)
       tearShot(world, shot)
       return false
@@ -55,6 +56,10 @@ export function cutShots(world: World, hitbox: Box): void {
 }
 
 function tearShot(world: World, shot: Shot): void {
+  if (isSlab(shot)) {
+    crumble(world, shot)
+    return
+  }
   burst(world, shot.x, shot.y - 3, PAPER, 8, 70, 300)
   for (const color of DIFF) burst(world, shot.x, shot.y - 3, color, 2, 50, 300)
   sounds.prTear()

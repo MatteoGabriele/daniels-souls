@@ -1,6 +1,7 @@
 import { BREAKABLES, isBroken, isSealed } from './breakables'
 import type { Cat } from './cat'
 import { zoneAt, type Point } from './level'
+import { boxAround } from './loosePackages'
 import type { World } from './world'
 
 export interface Toy extends Point {
@@ -14,7 +15,7 @@ export interface Toy extends Point {
 const RANGE = 110
 const HIGHEST = 72
 const LOWEST = -8
-const JUNK_RING = 240
+const PACKAGE_RING = 190
 
 export function isPlayable({ player }: World, { x, y }: Point): boolean {
   const above = player.y - y
@@ -30,8 +31,11 @@ function toysNear(world: World): Toy[] {
   const things = Object.values(BREAKABLES)
     .filter((thing) => !isSealed(world, thing.id) && !isBroken(world, thing.id) && isPlayable(world, thing))
     .map(({ id, x, y, width, height, ring }): Toy => ({ x, y, width, height, ring, shaken: world.cracks[id], isIntact: (now) => !isBroken(now, id) }))
-  const junk = world.junk
-    .filter((piece) => !piece.thrown && isPlayable(world, piece))
-    .map((piece): Toy => ({ x: piece.x, y: piece.y, width: piece.width, height: piece.height, ring: JUNK_RING, shaken: piece, isIntact: (now) => now.junk.includes(piece) && !piece.thrown }))
-  return [...things, ...junk]
+  const packages = world.packages
+    .filter((loose) => !loose.isThrown && isPlayable(world, loose))
+    .map((loose): Toy => {
+      const { left, right, top, bottom } = boxAround(loose)
+      return { x: loose.x, y: bottom, width: right - left, height: bottom - top, ring: PACKAGE_RING, shaken: loose, isIntact: (now) => now.packages.includes(loose) && !loose.isThrown }
+    })
+  return [...things, ...packages]
 }

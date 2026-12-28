@@ -45,6 +45,16 @@ export function drawSheetFrame<Name extends string>(ctx: Ctx, sheet: BossSheet<N
   ctx.drawImage(source, (index % columns) * width, Math.floor(index / columns) * height, width, height, Math.round(x) - footX, Math.round(y) - footY, width, height)
 }
 
+export function copySheetFrame<Name extends string>(sheet: BossSheet<Name>, frame: Pick<FramePose<Name>, 'clip' | 'frame'>): HTMLCanvasElement | null {
+  if (!sheet.image.complete || !sheet.image.naturalWidth) return null
+  const { width, height, footX, footY } = sheet.data
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  drawSheetFrame(context2d(canvas), sheet, { ...frame, x: footX, y: footY })
+  return canvas
+}
+
 function whiteOf<Name extends string>(sheet: BossSheet<Name>): HTMLCanvasElement {
   if (sheet.white) return sheet.white
   const canvas = document.createElement('canvas')

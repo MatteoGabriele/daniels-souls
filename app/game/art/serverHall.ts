@@ -2,6 +2,7 @@ import { ROWS, TILE } from '../constants'
 import { JUNCTION_COL, mainDoors, SERVER_HALL_COL, trapdoor, TRAY_ROW, UNDERGROUND_X } from '../level'
 import { fillRect, seededRandom } from '../pixel'
 import { CABLE_START } from './cableRoute'
+import { drawAdminCorner } from './adminCorner/index'
 import { drawCoolingDuct } from './coolingDuct'
 import { CEILING_Y } from './headquarters'
 import { drawDoorWall } from './slidingDoor'
@@ -25,14 +26,14 @@ const FLOOR = (ROWS - 2) * TILE
 const LEFT = SERVER_HALL_COL * TILE
 const RIGHT = UNDERGROUND_X - TILE
 const RACK = { width: 16, top: CEILING_Y + 26 }
-const RACKS_LEFT = 2756
-const RACKS_RIGHT = 2764
+const RACKS_LEFT = 2980
+const RACKS_RIGHT = 2988
 const LED_COLORS = ['#7ab4c0', '#5a94a4', '#5a94a4', '#a8702c']
 const HOLE = { left: trapdoor.x - 8, width: TILE }
-const SERVER_BLOCK = { left: 161 * TILE, right: 163 * TILE, top: 9 * TILE }
+const SERVER_BLOCK = { left: 175 * TILE, right: 177 * TILE, top: 9 * TILE }
 const TRAY_Y = TRAY_ROW * TILE
 const JUNCTION = { left: JUNCTION_COL * TILE, top: 8 * TILE }
-const WATER_PIPES = [{ y: 50, turn: 2740, body: '#2a343c', shine: '#46545e' }, { y: 56, turn: 2732, body: '#342c2c', shine: '#544644' }]
+const WATER_PIPES = [{ y: 50, turn: 2964, body: '#2a343c', shine: '#46545e' }, { y: 56, turn: 2956, body: '#342c2c', shine: '#544644' }]
 
 const RACKS: Rack[] = []
 for (let x = RACKS_LEFT; x + RACK.width <= RACKS_RIGHT; x += RACK.width + 2) RACKS.push({ x, top: RACK.top })
@@ -50,6 +51,7 @@ const BLINKS: Blink[] = RACKS.flatMap(({ x, top }) => {
 }).filter((blink) => !isCovered(blink))
 
 export function drawServerHall(ctx: Ctx): void {
+  drawAdminCorner(ctx)
   drawWaterPipes(ctx)
   for (const rack of RACKS) drawRack(ctx, rack)
   drawCoolingDuct(ctx)
@@ -86,7 +88,7 @@ function drawRack(ctx: Ctx, { x, top }: Rack): void {
 function drawTray(ctx: Ctx): void {
   fillRect(ctx, '#5a4e1a', LEFT, TRAY_Y, RIGHT - LEFT, 3)
   fillRect(ctx, '#a08a2a', LEFT, TRAY_Y, RIGHT - LEFT, 1)
-  for (let x = LEFT + 24; x < RIGHT; x += 48) fillRect(ctx, '#3a3e48', x, CEILING_Y, 1, TRAY_Y - CEILING_Y)
+  for (let x = LEFT + 8; x < RIGHT; x += 48) fillRect(ctx, '#3a3e48', x, CEILING_Y, 1, TRAY_Y - CEILING_Y)
 }
 
 function drawCableRun(ctx: Ctx): void {

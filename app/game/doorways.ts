@@ -3,19 +3,17 @@ import { isBroken } from './breakables'
 import { centerCamera } from './camera'
 import { bringCat } from './cat'
 import { gatherFollowers } from './followers'
-import { isLiftBlocked } from './junk'
-import { shutLift } from './liftShut'
+import { LIFT_CALL, shutLift } from './liftDoors'
 import { archiveLift, atticDoor, atticHole, floorY, liftSpot, mainDoors, QUENCH_DOOR_COLS, roofDoor, ROOFTOP_OPEN, ropeSpot, type Point } from './level'
 import { TILE } from './constants'
 import { OPEN_TIME } from './doorSwing'
-import { TEAR, updateTear } from './tape'
 import type { World } from './world'
 
 export type DoorKind = 'lift' | 'iron' | 'rope' | 'steel'
 
 export type Stairs = 'up' | 'down'
 
-type Lock = 'tape' | 'oneWay' | 'panel'
+type Lock = 'oneWay' | 'panel'
 
 export interface Doorway extends Point {
   kind: DoorKind
@@ -40,11 +38,11 @@ const ARRIVAL_SHIELD = 1.2
 const doorAt = (col: number) => ({ x: col * TILE + 8, y: floorY(col) })
 
 export const DOORWAYS: Doorway[] = [
-  { ...liftSpot, kind: 'lift', leadsTo: 1, lock: 'tape' },
+  { ...liftSpot, kind: 'lift', leadsTo: 1 },
   { ...archiveLift, kind: 'lift', leadsTo: 0, lock: 'oneWay' },
-  { ...doorAt(200), kind: 'iron', leadsTo: 3, stairs: 'down' },
+  { ...doorAt(214), kind: 'iron', leadsTo: 3, stairs: 'down' },
   { ...doorAt(QUENCH_DOOR_COLS.left), kind: 'iron', leadsTo: 2, stairs: 'up' },
-  { ...doorAt(223), kind: 'iron', leadsTo: 5, stairs: 'down' },
+  { ...doorAt(237), kind: 'iron', leadsTo: 5, stairs: 'down' },
   { ...doorAt(QUENCH_DOOR_COLS.right), kind: 'iron', leadsTo: 4, stairs: 'up' },
   { ...ropeSpot, kind: 'rope', leadsTo: 7, lock: 'panel' },
   { ...atticHole, kind: 'rope', leadsTo: 6 },
@@ -57,7 +55,6 @@ export const DOORWAYS: Doorway[] = [
 export const isSliding = (door: Doorway) => door.kind === 'steel'
 
 function isShut(world: World, door: Doorway): boolean {
-  if (door.lock === 'tape') return isLiftBlocked(world)
   if (door.lock === 'panel') return !ROOFTOP_OPEN || !isBroken(world, 'ceilingPanel')
   return door.lock === 'oneWay'
 }
@@ -74,21 +71,19 @@ export function enterDoorway(world: World): void {
   const door = nearbyDoorway(world)
   const target = door && DOORWAYS[door.leadsTo]
   if (!target || world.player.healTime > 0) return
-  const taped = door.lock === 'tape' && !world.save.liftOpen
-  world.crossing = { target, time: taped ? -TEAR.end : 0, door, onArrive: target.lock === 'oneWay' ? shutLift : undefined }
+  world.crossing = { target, time: door.kind === 'lift' ? -LIFT_CALL : 0, door, onArrive: target.lock === 'oneWay' ? shutLift : undefined }
   world.hud.prompt = ''
   Object.assign(world.player, { vx: 0, vy: 0, attack: null, dashTime: 0, trail: [] })
   if (door.kind === 'rope') sounds.rung()
   else if (isSliding(door)) sounds.slidingDoor()
-  else if (!taped) sounds.ironDoor()
+  else if (door.kind === 'lift') sounds.liftDoors()
+  else sounds.ironDoor()
 }
 
 export function updateCrossing(world: World, dt: number): void {
   const crossing = world.crossing
   if (!crossing) return
-  const before = crossing.time
   crossing.time += dt
-  if (before < 0) updateTear(world, before + TEAR.end, crossing.time + TEAR.end)
   const { door, target } = crossing
   const sliding = door !== undefined && isSliding(door)
   const dark = sliding ? SLIDING_DARK : DARK

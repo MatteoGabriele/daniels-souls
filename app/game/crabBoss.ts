@@ -1,19 +1,24 @@
 import { sounds } from './audio/sounds'
-import { SPEECH_TIME } from './boss'
 import { hurtPlayer } from './combat'
 import { isLastBlow, lungeToward, SMASH, strikeElapsed, strikingClaws } from './crabSmash'
+import { hasWokenUp } from './crabNap'
+import { revUp, runSprint, startSprint } from './crabSprint'
+import { landHop, ROAM, startThrow, swingSlab, windUpSlab } from './crabThrow'
 import { enemyPace } from './difficulty'
 import { setState } from './enemies'
 import type { Enemy } from './entities'
 import { groundImpact, type Impact } from './impact'
-import { crabHall } from './level'
 import { stepBody } from './physics'
 import type { World } from './world'
 
 const WALK_SPEED = 44
 const SCURRY_SPEED = 92
 const HOP_OUT = -375
+const THREAT_TIME = 1.1
 const FIRST_PAUSE = 0.6
+const THROW_PAUSE = 0.7
+const WAKE_PAUSE = 0.5
+const CHASE_LIMIT = 2
 const REACH = { near: 34, strikeFrom: 60 }
 const AIM_LOCK = 0.2
 const CLAW_HALF = 13
@@ -21,6 +26,8 @@ const CLAW_HEIGHT = 24
 const DAMAGE = { single: 1, double: 2 }
 const LIGHT_BLOW: Impact = { radius: 7, chunks: 14, dust: 10, fallingRocks: 0, shake: 6 }
 const HEAVY_BLOW: Impact = { radius: 11, chunks: 24, dust: 18, fallingRocks: 0, shake: 10 }
+
+export type CrabMove = 'smash' | 'throw' | 'sprint'
 
 const isAngry = (enemy: Enemy) => enemy.health < enemy.maxHealth / 2
 
@@ -40,7 +47,10 @@ export function updateCrabBoss(world: World, enemy: Enemy, dt: number): void {
       break
     case 'walk':
       walk(enemy, dx)
-      if (enemy.cooldown <= 0 && Math.abs(dx) < REACH.strikeFrom) startSmash(enemy, pace)
+      if (enemy.cooldown > 0) break
+      if (enemy.nextMove === 'sprint') startSprint(enemy, isAngry(enemy) ? 2 : 1)
+      else if (enemy.nextMove === 'throw' || enemy.cooldown < -CHASE_LIMIT) startThrow(enemy, player.x, isAngry(enemy) ? 3 : 2)
+      else if (Math.abs(dx) < REACH.strikeFrom) startSmash(enemy, pace)
       break
     case 'chargeWindup':
       enemy.vx = 0
@@ -52,25 +62,51 @@ export function updateCrabBoss(world: World, enemy: Enemy, dt: number): void {
     case 'charge':
       strike(world, enemy, pace)
       break
+    case 'hop':
+      if (enemy.onGround) landHop(world, enemy)
+      break
+    case 'tossWindup':
+      windUpSlab(world, enemy, dt)
+      break
+    case 'toss':
+      if (!swingSlab(world, enemy)) break
+      enemy.nextMove = 'sprint'
+      rest(enemy, THROW_PAUSE * pace)
+      break
+    case 'sprintWindup':
+      revUp(world, enemy, dt)
+      break
+    case 'sprint':
+      runSprint(world, enemy, dt)
+      break
+    case 'nap':
+      enemy.vx = 0
+      if (!hasWokenUp(enemy)) break
+      sounds.clawSnap()
+      enemy.nextMove = 'smash'
+      rest(enemy, WAKE_PAUSE * pace)
+      break
+    case 'burst':
+      enemy.vx = 0
+      break
     default:
       enemy.vx = 0
       if (enemy.timer <= 0) rest(enemy, (0.5 + Math.random() * 0.6) * pace)
   }
   stepBody(enemy, dt, world.blocked)
   if (enemy.onGround) enemy.spin += Math.abs(enemy.vx) * dt
-  const half = enemy.width / 2
-  enemy.x = Math.max(crabHall.left + half, Math.min(crabHall.right - half, enemy.x))
+  enemy.x = Math.max(ROAM.left, Math.min(ROAM.right, enemy.x))
 }
 
 function land(world: World, enemy: Enemy): void {
-  world.timers.bossBubble = SPEECH_TIME
   groundImpact(world, enemy.x, enemy.y, LIGHT_BLOW)
-  setState(enemy, 'speak', world.save.speedrun ? 0 : SPEECH_TIME, sounds.slam)
+  setState(enemy, 'speak', world.save.speedrun ? 0 : THREAT_TIME, sounds.slam)
 }
 
 function rest(enemy: Enemy, cooldown: number): void {
   enemy.state = 'walk'
   enemy.smash = undefined
+  enemy.toss = undefined
   enemy.cooldown = cooldown
 }
 
@@ -83,6 +119,7 @@ function walk(enemy: Enemy, dx: number): void {
 function startSmash(enemy: Enemy, pace: number): void {
   const blows = isAngry(enemy) ? 3 : Math.random() < 0.55 ? 1 : 2
   enemy.smash = { blow: 1, blows, lunge: 0 }
+  enemy.nextMove = 'throw'
   setState(enemy, 'chargeWindup', SMASH.windup * Math.max(0.8, pace), sounds.clawRaise)
 }
 

@@ -6,6 +6,7 @@ import { actionAnchor } from './interactions'
 import type { Point } from './level'
 import { guideKeys } from './soulGuide'
 import { encoreGoal, hasBackupDuck, maxHealth, UPGRADES, upgradeCost } from './state'
+import { isPadOpen } from './wallPad'
 import type { World } from './world'
 
 const ABOVE_SOUL = 10
@@ -40,6 +41,8 @@ export function syncHud(world: World, view: View): void {
   if (speaker) placeBubble(hud.chatterBubble, speaker.x - view.x, speaker.y - speaker.height - 9 - view.y)
   placeMarker(hud.action, actionAnchor(world), view)
   placeGuide(world, view)
+  hud.pad.visible = isPadOpen(world)
+  if (world.pad) Object.assign(hud.pad, { typed: world.pad.typed, status: world.pad.status })
   if (world.horde) hud.bossHealth = hordeLeft(world)
   const boss = world.enemies.find((enemy) => enemy.kind === 'boss')
   if (!boss) return

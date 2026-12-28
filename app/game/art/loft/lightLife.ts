@@ -1,6 +1,6 @@
 import { addGlow, fillRect, noise } from '../../pixel'
 import type { World } from '../../world'
-import { BULBS, CHANNEL, MAIN_FAN, ROOM, TANK, TUBES } from './layout'
+import { BULBS, MAIN_FAN, ROOM, TANK, TUBES } from './layout'
 import { drawLightCone } from './props'
 
 type Ctx = CanvasRenderingContext2D
@@ -41,51 +41,16 @@ export function drawBulbs(ctx: Ctx, clock: number, left: number, right: number):
 export function drawFloorShine(ctx: Ctx, clock: number, anger: number): void {
   ctx.globalCompositeOperation = 'lighter'
   const color = anger > 0.6 ? '200,60,50' : '60,180,200'
-  for (let y = ROOM.back + 14; y < ROOM.front; y++) {
-    const spread = (y - ROOM.back - 12) * 2.4
+  for (let y = ROOM.back; y < ROOM.front; y++) {
+    const spread = (y - ROOM.back) * 2.4
     const wobble = Math.sin(y * 1.7 + clock * 1.8) * 3
     fillRect(ctx, `rgba(${color},.1)`, TANK.left - spread + wobble, y, TANK.right - TANK.left + spread * 2, 1)
   }
   ctx.globalCompositeOperation = 'source-over'
 }
 
-function mirroredLight(x: number, anger: number): string | null {
-  if (x > TANK.left - 4 && x < TANK.right + 4) return anger > 0.6 ? '190,62,58' : '66,186,200'
-  return Math.abs(x - MAIN_FAN.x) < MAIN_FAN.radius ? '70,130,190' : null
-}
-
-export function drawChannel(ctx: Ctx, clock: number, left: number, right: number, anger: number): void {
-  const { top, bottom } = CHANNEL
-  const from = Math.max(CHANNEL.left, Math.floor(left / 4) * 4)
-  const to = Math.min(CHANNEL.right, right)
-  if (from >= to) return
-  for (let y = top; y < bottom; y++) fillRect(ctx, `rgb(${8 - (y - top) * 0.2},${32 - (y - top)},${48 - (y - top) * 1.3})`, from, y, to - from, 1)
-  for (let y = top + 1; y < bottom; y++) {
-    const depth = (y - top) / (bottom - top)
-    const size = 5 + depth * 9
-    for (let x = from + (y % 3) * 2; x < to; x += size) {
-      const swell = Math.sin(x * 0.045 + clock * 0.9 + y * 0.7) + Math.sin(x * 0.11 - clock * 1.3 + y * 1.9)
-      if (swell < 0.15) continue
-      const light = mirroredLight(x + swell * 4, anger)
-      fillRect(ctx, `rgba(${light ?? '70,100,140'},${((light ? 0.42 : 0.16) * (1 - depth * 0.7) * Math.min(1, swell)).toFixed(2)})`, x, y, size * Math.min(1, swell), 1)
-    }
-  }
-  for (let x = BULBS.left + 7, i = 0; x < BULBS.right; x += BULBS.gap, i++) if (x > from && x < to - 3) drawBulbMirror(ctx, x, i, clock)
-  fillRect(ctx, '#050a10', from, top - 3, to - from, 2)
-  fillRect(ctx, 'rgba(150,215,230,.35)', from, top - 1, to - from, 1)
-}
-
-function drawBulbMirror(ctx: Ctx, x: number, i: number, clock: number): void {
-  const length = 5 + Math.round(noise(i + 70) * 8)
-  for (let row = 0; row < length; row++) {
-    const drift = Math.sin(clock * 1.4 + row * 1.1 + i * 2.3)
-    if (drift < -0.2) continue
-    fillRect(ctx, `rgba(255,186,110,${(0.34 * (1 - row / length)).toFixed(2)})`, x + Math.round(drift), CHANNEL.top + 1 + row, 2 + Math.round(noise(row + i) * 2), 1)
-  }
-}
-
 export function drawFanLight(ctx: Ctx, { fan, clock }: World): void {
-  const { x, y, radius } = MAIN_FAN
+  const { x, y } = MAIN_FAN
   const flicker = 0.9 + Math.sin(fan.angle * 6) * 0.1 + Math.sin(clock * 0.7) * 0.04
   addGlow(ctx, 'rgba(90,160,230,.4)', x, y, 44, 0.7 * flicker)
   ctx.globalCompositeOperation = 'lighter'

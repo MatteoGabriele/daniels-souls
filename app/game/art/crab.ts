@@ -1,9 +1,14 @@
 import kingData from '~/assets/bosses/king.json'
 import kingUrl from '~/assets/bosses/king.png'
 import { bodyLunge, isLifting, SMASH, strikeElapsed, strikeOf, strikingClaws } from '../crabSmash'
+import { isHoldingSlab, isTearing, slabPlace } from '../crabThrow'
+import { SHELL_AT } from '../crabEnd'
 import type { Enemy } from '../entities'
 import { addGlow, fillEllipse } from '../pixel'
-import { drawSheetFrame, loadSheet, type BossSheet } from './bossSheet'
+import { drawCompileBar, drawSnore } from './crabNap'
+import { drawWaterCrab } from './crabWater'
+import { drawHeldSlab } from './slab'
+import { copySheetFrame, drawSheetFrame, loadSheet, type BossSheet } from './bossSheet'
 
 type Ctx = CanvasRenderingContext2D
 type CrabClip = keyof typeof kingData.clips
@@ -17,6 +22,14 @@ const EYES = { x: 4, y: 27 }
 const STRIDE = 3
 const IDLE_RATE = 7
 const SHAKE_RATE = 24
+const SHIVER_RATE = 26
+const STRUCK_TIME = 0.1
+const REV_RATE = 30
+const NAP_RATE = 3
+const FACE = { half: 20, top: 50, bottom: 14 }
+const GHOSTS = [0.12, 0.24, 0.4]
+const GHOST_GAP = 17
+export const CRAB_FOOT = { x: kingData.footX, y: kingData.footY }
 const RISE_SHARES = [0.14, 0.34]
 
 let sheet: BossSheet<CrabClip> | undefined
@@ -26,20 +39,73 @@ export function drawCrab(ctx: Ctx, x: number, floor: number, frame: CrabFrame, f
   drawSheetFrame(ctx, sheet, { ...frame, x, y: floor, flash })
 }
 
+export function crabFrame(frame: CrabFrame): HTMLCanvasElement | null {
+  sheet ??= loadSheet(kingUrl, kingData)
+  return copySheetFrame(sheet, frame)
+}
+
 export function drawCrabBoss(ctx: Ctx, enemy: Enemy): void {
   if (enemy.onGround) fillEllipse(ctx, enemy.x, enemy.y, 52, 2, 'rgba(0,0,0,.45)')
+  if (enemy.state === 'burst') {
+    drawDyingCrab(ctx, enemy)
+    return
+  }
+  if (enemy.state === 'nap') {
+    drawNappingCrab(ctx, enemy)
+    return
+  }
+  if (enemy.state === 'sprint') drawSpeedGhosts(ctx, enemy)
   drawCrab(ctx, enemy.x + bodyLunge(enemy), enemy.y, frameOf(enemy), enemy.flash > 0)
+  if (!isHoldingSlab(enemy)) return
+  const { x, y } = slabPlace(enemy)
+  drawHeldSlab(ctx, x, y)
+}
+
+function drawNappingCrab(ctx: Ctx, enemy: Enemy): void {
+  const { x, y, animTime, flash } = enemy
+  const frame = animTime * NAP_RATE
+  drawCrab(ctx, x, y, { clip: 'fightIdle', frame }, flash > 0)
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(Math.round(x) - FACE.half, Math.round(y) - FACE.top, FACE.half * 2, FACE.top - FACE.bottom)
+  ctx.clip()
+  drawCrab(ctx, x, y, { clip: 'happy', frame }, flash > 0)
+  ctx.restore()
+  drawSnore(ctx, enemy)
+  drawCompileBar(ctx, enemy)
+}
+
+function drawSpeedGhosts(ctx: Ctx, enemy: Enemy): void {
+  for (const [i, alpha] of GHOSTS.entries()) {
+    ctx.globalAlpha = alpha
+    drawCrab(ctx, enemy.x - enemy.facing * (GHOSTS.length - i) * GHOST_GAP, enemy.y, frameOf(enemy))
+  }
+  ctx.globalAlpha = 1
+}
+
+function drawDyingCrab(ctx: Ctx, { x, y, animTime }: Enemy): void {
+  if (animTime >= SHELL_AT) {
+    drawWaterCrab(ctx, x, y, animTime)
+    return
+  }
+  const isWhite = animTime < STRUCK_TIME || animTime > SHELL_AT - STRUCK_TIME
+  const shiver = isWhite ? 0 : (Math.floor(animTime * SHIVER_RATE) % 2) * 2 - 1
+  drawCrab(ctx, x + shiver, y, { clip: 'fightThreat', frame: 0 }, isWhite)
 }
 
 function frameOf(enemy: Enemy): CrabFrame {
   const { state, animTime, facing, smash, vx, spin } = enemy
-  if (state === 'drop') return { clip: 'leap', frame: 0 }
-  if (state === 'speak') return { clip: 'threat', frame: animTime * IDLE_RATE }
+  if (state === 'drop' || state === 'hop') return { clip: 'leap', frame: 0 }
+  if (state === 'tossWindup' && isTearing(enemy)) return { clip: facing > 0 ? 'farRight' : 'farLeft', frame: 1 }
+  if (state === 'tossWindup') return { clip: facing > 0 ? 'holdRight' : 'holdLeft', frame: animTime * SHAKE_RATE }
+  if (state === 'toss') return { clip: facing > 0 ? 'farRight' : 'farLeft', frame: 0 }
+  if (state === 'sprintWindup' || state === 'sprint') return { clip: 'walk', frame: animTime * REV_RATE * facing }
+  if (state === 'speak') return { clip: 'fightThreat', frame: animTime * IDLE_RATE }
   if (state === 'chargeWindup') return windupFrame(enemy)
   if (state === 'charge' && smash) return { clip: facing > 0 ? `${strikeOf(enemy)}Right` : `${strikeOf(enemy)}Left`, frame: strikeElapsed(enemy) < SMASH.fall / 2 ? 0 : 1 }
   if (state === 'recover' && isLifting(enemy)) return { clip: facing > 0 ? 'liftRight' : 'liftLeft', frame: 0 }
   if (state === 'recover') return { clip: facing > 0 ? 'bothRight' : 'bothLeft', frame: 2 }
-  return Math.abs(vx) > 1 ? { clip: 'walk', frame: (spin * Math.sign(vx)) / STRIDE } : { clip: 'idle', frame: animTime * IDLE_RATE }
+  return Math.abs(vx) > 1 ? { clip: 'walk', frame: (spin * Math.sign(vx)) / STRIDE } : { clip: 'fightIdle', frame: animTime * IDLE_RATE }
 }
 
 function windupFrame({ smash, timer, facing, animTime }: Enemy): CrabFrame {

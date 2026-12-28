@@ -5,19 +5,21 @@ import { updateFollow } from './catFollow'
 import { updateIdle, wakeFromRest } from './catIdle'
 import { updateJump } from './catJump'
 import { updatePlay, type Play } from './catPlay'
+import type { Route } from './catRoute'
 import { updateTap } from './catTap'
 import { updateRide } from './catRide'
+import { updatePlushPlay, type PlushPlay } from './crabPlush'
 import { boardVacuum, landsOnVacuum, updateSpin } from './catVacuum'
 import { isCrawling } from './crawl'
 import { TILE, WORLD_HEIGHT } from './constants'
-import type { Enemy } from './entities'
+import type { Enemy, Essence } from './entities'
 import { catSpot, isLava, LAVA_Y, vent, type Point } from './level'
 import { isSolid, stepBody, type Body } from './physics'
 import { isRising, riseTime, TOMB } from './rise'
 import { startMonologue, type Line } from './monologue'
 import { burst, type World } from './world'
 
-export type CatMode = 'follow' | 'idle' | 'leap' | 'pounce' | 'ride' | 'rest' | 'play' | 'spin' | 'tap'
+export type CatMode = 'follow' | 'idle' | 'leap' | 'pounce' | 'ride' | 'rest' | 'play' | 'spin' | 'tap' | 'plush'
 export type CatActivity = 'sit' | 'groom' | 'loaf' | 'stroll' | 'stretch'
 
 export interface Cat extends Body {
@@ -45,12 +47,17 @@ export interface Cat extends Body {
   skidding: boolean
   fetchTime: number
   fetchRest: number
+  skippedSouls: Essence[]
+  route: Route | null
   mount: Enemy | null
   play: Play | null
   playRest: number
   toyTime: number
   vacuumTime: number
   vacuumRest: number
+  plushPlay: PlushPlay | null
+  plushTime: number
+  plushRest: number
 }
 
 const LEASH = 240
@@ -74,7 +81,7 @@ const WAKE_LINES: Line[] = [
 export const createCat = (spot: Point): Cat => ({
   x: spot.x, y: spot.y, width: 8, height: 8, vx: 0, vy: 0, onGround: false, hitWall: 0,
   facing: 1, mode: 'follow', then: 'follow', activity: 'sit', activityTime: 0, idleTime: 0, reaction: 0, strollX: spot.x, heel: 16,
-  crouch: 0, landTime: 0, leapVx: 0, leapVy: 0, planWait: 0, perched: false, restX: 0, struck: false, cooldown: 0, stuckTime: 0, apartTime: 0, stride: 0, skidding: false, fetchTime: 0, fetchRest: 0, mount: null, play: null, playRest: 0, toyTime: 0, vacuumTime: 0, vacuumRest: 0,
+  crouch: 0, landTime: 0, leapVx: 0, leapVy: 0, planWait: 0, perched: false, restX: 0, struck: false, cooldown: 0, stuckTime: 0, apartTime: 0, stride: 0, skidding: false, fetchTime: 0, fetchRest: 0, skippedSouls: [], route: null, mount: null, play: null, playRest: 0, toyTime: 0, vacuumTime: 0, vacuumRest: 0, plushPlay: null, plushTime: 0, plushRest: 0,
 })
 
 export const isNearSleepingCat = (world: World) =>
@@ -113,11 +120,16 @@ export function updateCat(world: World, dt: number): void {
     updateSpin(world, cat, dt)
     return
   }
+  if (cat.mode === 'plush') {
+    updatePlushPlay(world, cat, dt)
+    return
+  }
   cat.cooldown -= dt
   cat.planWait -= dt
   cat.landTime -= dt
   cat.playRest -= dt
   cat.vacuumRest -= dt
+  cat.plushRest -= dt
   updateFetch(world, cat, dt)
   const startX = cat.x
   const startY = cat.y

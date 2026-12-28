@@ -1,8 +1,7 @@
 import { ventValve } from '../../level'
 import { fillEllipse, fillRect } from '../../pixel'
 import { drawRustGear } from '../rustGear'
-import { BULBS, DUCT, GEAR_SIGN, ROOM, TANK, TUBES, VALVE } from './layout'
-import { drawBox, drawFloorShadow } from './perspective'
+import { BULBS, DUCT, FRAME, GEAR_SIGN, TUBES, VALVE } from './layout'
 import { COPPER, drawCable, drawFlange, drawPipe, IRON, PETROL } from './props'
 
 type Ctx = CanvasRenderingContext2D
@@ -10,26 +9,21 @@ type Ctx = CanvasRenderingContext2D
 const UNDER_DUCT = DUCT.y + DUCT.height
 
 export function drawHall(ctx: Ctx): void {
-  drawTankStand(ctx)
+  drawTankFrame(ctx)
   drawGear(ctx)
   drawManifold(ctx)
   for (const { x } of TUBES) drawTubeCase(ctx, x)
   for (let span = 0; span <= BULBS.spans; span++) fillRect(ctx, '#1c2630', BULBS.left + ((BULBS.right - BULBS.left) * span) / BULBS.spans, UNDER_DUCT, 1, BULBS.y - UNDER_DUCT)
 }
 
-function drawTankStand(ctx: Ctx): void {
-  const { left, right, top, bottom } = TANK
-  const width = right - left
-  for (const x of [left + 10, right - 16]) drawPipe(ctx, x, UNDER_DUCT, top - UNDER_DUCT + 6, 5, PETROL, true)
-  const stand = { x: left - 3, top: bottom, width: width + 6, bottom: ROOM.floor - 1, depth: 0.2 }
-  drawFloorShadow(ctx, stand, 12)
-  drawBox(ctx, stand, { front: '#364654', side: '#1a2530', lid: '#5d7284' })
-  for (let x = left + 1; x < right - 20; x += 40) {
-    fillRect(ctx, '#17212b', x, bottom + 2, 34, 6)
-    fillRect(ctx, '#2a3845', x + 1, bottom + 3, 32, 4)
-    fillRect(ctx, '#8ba0b0', x + 15, bottom + 4, 5, 1)
-  }
-  fillRect(ctx, '#0d141c', left - 1, ROOM.floor - 2, width + 2, 1)
+function drawTankFrame(ctx: Ctx): void {
+  const { left, right, top, bottom } = FRAME
+  fillRect(ctx, 'rgba(4,8,16,.45)', left - 2, top - 2, right - left + 4, bottom - top + 4)
+  fillRect(ctx, '#4c5e6e', left, top, right - left, bottom - top)
+  fillRect(ctx, '#9db2c2', left, top, right - left, 1)
+  fillRect(ctx, '#26333f', left, bottom - 1, right - left, 1)
+  fillRect(ctx, '#0a121c', left + 4, top + 3, right - left - 8, bottom - top - 5)
+  for (let x = left + 2; x < right; x += 27) for (const y of [top + 1, bottom - 3]) fillRect(ctx, '#c4d6e2', x, y, 1, 1)
 }
 
 function drawGear(ctx: Ctx): void {
@@ -52,7 +46,6 @@ function drawManifold(ctx: Ctx): void {
   fillEllipse(ctx, x, VALVE.wheelY, 2, 2, '#4f9cae')
   fillEllipse(ctx, x, VALVE.gaugeY, 3, 3, '#0e151c')
   fillEllipse(ctx, x, VALVE.gaugeY, 2, 2, '#e4e8e0')
-  drawFloorShadow(ctx, { x: x - 7, width: 27, bottom: 159, depth: 0.05 }, 5)
 }
 
 function drawTubeCase(ctx: Ctx, x: number): void {

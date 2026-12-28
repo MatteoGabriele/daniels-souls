@@ -1,5 +1,5 @@
 import { COLS, ROWS, TILE, VIEW_WIDTH } from '../constants'
-import { areaAt, tileAt } from '../level'
+import { ADMIN_CORNER, areaAt, tileAt } from '../level'
 import { addGlow, fillRect } from '../pixel'
 import { CEILING_Y } from './headquarters'
 
@@ -33,8 +33,10 @@ function drawHanger(ctx: Ctx, x: number, y: number): void {
   for (let line = Math.max(areaAt(x) === 'office' ? CEILING_Y : 0, top); line < y; line += 4) fillRect(ctx, '#4a505c', x, line, 1, 3)
 }
 
+const lampPhase = (col: number) => (col < ADMIN_CORNER.left ? col : col - ADMIN_CORNER.cols) % LAMP_SPACING
+
 const LAMPS: Point[] = Array.from({ length: ROWS * COLS }, (_, i) => ({ col: i % COLS, row: Math.floor(i / COLS) }))
-  .filter(({ col, row }) => isCatwalk(col, row) && col % LAMP_SPACING === 1)
+  .filter(({ col, row }) => isCatwalk(col, row) && lampPhase(col) === 1)
   .map(({ col, row }) => ({ x: col * TILE + 8, y: row * TILE + 4 }))
 
 export const CATWALK_LAMPS = LAMPS

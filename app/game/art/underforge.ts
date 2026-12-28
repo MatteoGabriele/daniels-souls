@@ -26,13 +26,13 @@ const HALL_ROOF = 2 * TILE
 const TUNNEL_ROOF = 5 * TILE
 const MOUTH_WALL = 14
 const FLARE = 16
-export const FORGE_TORCHES: Point[] = [{ x: 3048, y: 100 }, ...TUNNEL_FRAMES.map((x) => ({ x, y: 112 }))]
+export const FORGE_TORCHES: Point[] = [{ x: 3272, y: 100 }, ...TUNNEL_FRAMES.map((x) => ({ x, y: 112 }))]
 
 const PILLARS: Pillar[] = [
   { x: SHAFT.right, half: 9, top: LOW_ROOF },
-  { x: 3048, half: 9, top: LOW_ROOF },
-  { x: 200 * TILE + 12, half: 28, top: HALL_ROOF },
-  { x: 223 * TILE + 8, half: 24, top: HALL_ROOF },
+  { x: 3272, half: 9, top: LOW_ROOF },
+  { x: 214 * TILE + 12, half: 28, top: HALL_ROOF },
+  { x: 237 * TILE + 8, half: 24, top: HALL_ROOF },
 ]
 
 export function drawUnderforge(ctx: Ctx): void {
@@ -80,7 +80,7 @@ function drawShaft(ctx: Ctx): void {
 }
 
 function drawChains(ctx: Ctx): void {
-  for (const [x, length, top] of [[3122, 10, LOW_ROOF], [3264, 24, HALL_ROOF], [3368, 30, HALL_ROOF], [3480, 18, HALL_ROOF], [3686, 12, TUNNEL_ROOF]] as const) {
+  for (const [x, length, top] of [[3346, 10, LOW_ROOF], [3488, 24, HALL_ROOF], [3592, 30, HALL_ROOF], [3704, 18, HALL_ROOF], [3910, 12, TUNNEL_ROOF]] as const) {
     for (let y = 0; y < length; y += 3) fillRect(ctx, y % 6 ? '#4a4044' : '#2e2629', x, top + y, 1, 2)
     fillRect(ctx, '#5a5054', x - 1, top + length, 3, 2)
   }

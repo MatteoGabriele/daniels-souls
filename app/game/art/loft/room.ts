@@ -2,12 +2,11 @@ import { TILE } from '../../constants'
 import { loftHatch } from '../../level'
 import { fillRect } from '../../pixel'
 import { drawWeb } from '../webs'
-import { drawProjector } from './board'
-import { drawWorkstation } from './desk'
 import { drawFloorFront } from './floorFront'
 import { drawHall } from './hall'
 import { DUCT, ROOM } from './layout'
-import { drawNook } from './nook'
+import { drawKitchen } from './kitchen'
+import { drawLiving } from './living'
 import { drawDuctwork, drawShell } from './shell'
 
 type Ctx = CanvasRenderingContext2D
@@ -16,10 +15,9 @@ export function drawLoft(ctx: Ctx): void {
   drawShell(ctx)
   drawFloorFront(ctx)
   drawDuctwork(ctx, DUCT.y, DUCT.height)
-  drawNook(ctx)
-  drawWorkstation(ctx)
+  drawLiving(ctx)
   drawHall(ctx)
-  drawProjector(ctx)
+  drawKitchen(ctx)
   drawWeb(ctx, { x: ROOM.left, y: ROOM.top, side: 1, down: 1, size: 14 })
   drawWeb(ctx, { x: ROOM.right - 1, y: ROOM.top, side: -1, down: 1, size: 20 })
 }

@@ -1,4 +1,7 @@
 import type { Smash } from './crabSmash'
+import type { CrabMove } from './crabBoss'
+import type { Sprint } from './crabSprint'
+import type { Toss } from './crabThrow'
 import { floorY, standY, type AgentSpawn, type Point } from './level'
 import { HORDE_MODELS, type AgentModel } from './agentModels'
 import { enemyHealth } from './difficulty'
@@ -14,7 +17,7 @@ export interface Attack {
   queued: boolean
   lunged: boolean
   impact: boolean
-  threwJunk?: boolean
+  threwPackage?: boolean
 }
 
 export interface Player extends Body {
@@ -44,8 +47,8 @@ export interface Player extends Body {
 }
 
 export type EnemyState =
-  | 'dormant' | 'rise' | 'walk' | 'chase' | 'search' | 'return' | 'windup' | 'charge' | 'tossWindup' | 'recover' | 'hurt' | 'blind'
-  | 'drop' | 'speak' | 'slamWindup' | 'hop' | 'chargeWindup' | 'stunned'
+  | 'dormant' | 'rise' | 'walk' | 'chase' | 'search' | 'return' | 'windup' | 'charge' | 'tossWindup' | 'toss' | 'recover' | 'hurt' | 'blind'
+  | 'drop' | 'speak' | 'slamWindup' | 'hop' | 'chargeWindup' | 'stunned' | 'burst' | 'sprintWindup' | 'sprint' | 'nap'
 
 export type BossId = 'sun' | 'crab'
 
@@ -74,6 +77,10 @@ export interface Enemy extends Body {
   blind: number
   push: Push | null
   smash?: Smash
+  toss?: Toss
+  sprint?: Sprint
+  napHealth?: number
+  nextMove?: CrabMove
   dead: boolean
 }
 
@@ -127,6 +134,7 @@ export interface Shot extends Point {
   vy: number
   gravity: number
   time: number
+  landing?: Point
 }
 
 export interface FloatingText extends Point {
@@ -192,6 +200,6 @@ export function createBoss(x: number, cycle: number): Enemy {
 }
 
 export function createCrabBoss({ x, y }: Point, cycle: number): Enemy {
-  const health = enemyHealth(18, cycle)
+  const health = enemyHealth(36, cycle)
   return { ...createBoss(x, cycle), boss: 'crab', y, width: 46, height: 36, health, maxHealth: health }
 }

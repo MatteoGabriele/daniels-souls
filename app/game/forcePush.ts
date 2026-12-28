@@ -19,8 +19,22 @@ const LAUNCH = { speed: 270, rise: 150 }
 const CRASH_KNOCKBACK = 110
 const MAX_TIME = 1.2
 const DUST = '#e6edf5'
+const SPARKS = { count: 12, colors: ['#ff5a4a', '#ffd070', '#fff2d8'] }
 
 export const canPush = (world: World, enemy: Enemy) => hasForcePush(world.save) && enemy.kind === 'agent' && !enemy.push
+
+export function swingForce(world: World): void {
+  const { player } = world
+  sounds.forceSwing()
+  world.shake = Math.max(world.shake, 2)
+  for (let i = 0; i < SPARKS.count; i++) {
+    world.particles.push({
+      x: player.x + player.facing * 10, y: player.y - 11 + (Math.random() - 0.5) * 10,
+      vx: player.facing * (70 + Math.random() * 130), vy: (Math.random() - 0.5) * 70, life: 0.15 + Math.random() * 0.2,
+      color: SPARKS.colors[i % SPARKS.colors.length] ?? DUST, gravity: 0, floor: null, size: 1,
+    })
+  }
+}
 
 export function pushEnemy(world: World, enemy: Enemy, damage: number, direction: number): void {
   enemy.push = { damage, direction, time: 0, struck: new Set([enemy]) }

@@ -2,7 +2,13 @@ import { sounds } from './audio/sounds'
 import { createCat } from './cat'
 import { burst, showToast, type World } from './world'
 
-export type DevGift = 'cat' | 'sword'
+export type DevGift = 'cat' | 'battleCat' | 'sword'
+
+export const DEV_GIFTS: { id: DevGift; name: string }[] = [
+  { id: 'cat', name: 'Add Patak' },
+  { id: 'battleCat', name: 'Transform Patak' },
+  { id: 'sword', name: 'Get The Edge' },
+]
 
 const FUR = '#f2f0ea'
 const STEEL = '#cfd6e6'
@@ -10,11 +16,12 @@ const GREEN = '#00dc82'
 
 export function grantGift(world: World, gift: DevGift): void {
   if (gift === 'sword') grantSword(world)
-  else if (!world.cat) grantCat(world)
+  else if (gift === 'cat') grantCat(world)
   else grantBattleCat(world)
 }
 
 function grantCat(world: World): void {
+  if (world.cat) return
   const { x, y, facing } = world.player
   world.save.hasCat = true
   world.cat = { ...createCat({ x, y }), mode: 'leap', vy: -150, facing }
@@ -24,6 +31,7 @@ function grantCat(world: World): void {
 }
 
 function grantBattleCat(world: World): void {
+  grantCat(world)
   const cat = world.cat
   if (!cat || world.save.heroForm) return
   equipSword(world)

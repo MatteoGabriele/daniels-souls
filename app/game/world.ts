@@ -13,7 +13,7 @@ import type { HeroScene } from './heroScene'
 import { createDuctLife, type DuctLife } from './ductLife'
 import type { Climb } from './climb'
 import { createCracks, type BreakableId, type Crack } from './breakables'
-import { createJunk, type Junk } from './junk'
+import { createLoosePackages, type LoosePackage } from './loosePackages'
 import type { Crossing } from './doorways'
 import type { DoorSwing } from './doorSwing'
 import type { Follower } from './followers'
@@ -31,8 +31,14 @@ import { createWarning, type MatteoWarning } from './matteoWarning'
 import { createPassersby, type Passerby } from './passersby'
 import { createVacuum, type Vacuum } from './vacuum'
 import { createVentState, type VentState } from './vent'
-import { createDropLadder, type DropLadder } from './dropLadder'
+import { createCrabPlush, type CrabPlush } from './crabPlush'
+import type { PadUse } from './wallPad'
+import { createJames, type James } from './james'
+import { createBookcase, type Bookcase } from './bookcase'
+import { createDraught, type Draught } from './draught'
+import { createAdminChair, type AdminChair } from './adminChair'
 import { createTankGlass, type TankGlass } from './crabTank'
+import type { HookScene } from './hookBox'
 import { createChatter, type Chatter } from './chatter'
 import type { SubAgent } from './subAgents'
 import { createFan, type Fan } from './ventilation'
@@ -73,15 +79,20 @@ export interface World {
   vacuum: Vacuum
   ductLife: DuctLife
   cracks: Record<BreakableId, Crack>
-  junk: Junk[]
+  packages: LoosePackage[]
   crossing: Crossing | null
   liftShutTime: number | null
   party: Party
-  dropLadder: DropLadder
+  plush: CrabPlush
+  pad: PadUse | null
+  bookcase: Bookcase
+  draught: Draught
+  chair: AdminChair
   tankGlass: TankGlass
   subAgents: SubAgent[]
   chatter: Chatter
   valveTime: number | null
+  hookScene: HookScene | null
   fan: Fan
   cordPull: number | null
   veilTime: number
@@ -92,6 +103,7 @@ export interface World {
   crows: Crow[]
   matteo: Matteo
   warning: MatteoWarning
+  james: James
   trashRats: TrashRat[]
   passersby: Passerby[]
   messageGlows: number[]
@@ -117,7 +129,7 @@ export interface World {
 export function createWorld(save: SaveState, hud: HudState, tips: Tips, guided = false): World {
   const world: World = {
     save, hud, tips, guided, player: createPlayer({ x: 0, y: 0 }, maxHealth(save), maxHotfixes(save), hasBackupDuck(save)), enemies: [], smokes: [], essences: [],
-    particles: [], waves: [], dents: [], floaters: [], shots: [], blast: null, horde: null, rise: null, sink: null, climb: null, recovery: null, rescue: null, terminalFx: null, monologue: null, disguise: null, vent: createVentState(), vacuum: createVacuum(), ductLife: createDuctLife(), cracks: createCracks(), junk: [], crossing: null, liftShutTime: null, party: createParty(save), dropLadder: createDropLadder(save), tankGlass: createTankGlass(), subAgents: [], chatter: createChatter(), valveTime: null, fan: createFan(save), cordPull: null, veilTime: createVeil(save), rackExit: null, doorSwing: null, followers: [], entryDoor: createEntryDoor(), crows: createCrows(), matteo: createMatteo(save), warning: createWarning(save), trashRats: createTrashRats(), passersby: createPassersby(save), messageGlows: createMessageGlows(), guide: null, fog: 0, meltdowns: [], cat: null, unplug: null, heroScene: null, aftermath: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
+    particles: [], waves: [], dents: [], floaters: [], shots: [], blast: null, horde: null, rise: null, sink: null, climb: null, recovery: null, rescue: null, terminalFx: null, monologue: null, disguise: null, vent: createVentState(), vacuum: createVacuum(), ductLife: createDuctLife(), cracks: createCracks(), packages: [], crossing: null, liftShutTime: null, party: createParty(save), plush: createCrabPlush(save), pad: null, bookcase: createBookcase(), draught: createDraught(), chair: createAdminChair(), tankGlass: createTankGlass(), subAgents: [], chatter: createChatter(), valveTime: null, hookScene: null, fan: createFan(save), cordPull: null, veilTime: createVeil(save), rackExit: null, doorSwing: null, followers: [], entryDoor: createEntryDoor(), crows: createCrows(), matteo: createMatteo(save), warning: createWarning(save), james: createJames(), trashRats: createTrashRats(), passersby: createPassersby(save), messageGlows: createMessageGlows(), guide: null, fog: 0, meltdowns: [], cat: null, unplug: null, heroScene: null, aftermath: null, slabs: createSlabs(), gatesClosed: false, blocked: () => false, beat: 0, cameraX: 0, shake: 0, fade: 0, freeze: 0,
     clock: 0, timers: { toast: 0, bubble: 0, bossBubble: 0 },
   }
   world.blocked = (col, row) => isBarrier(world, col, row)
@@ -148,16 +160,18 @@ export function resetLevel(world: World): void {
   world.vent = createVentState()
   world.ductLife = createDuctLife()
   world.cracks = createCracks()
-  world.junk = createJunk(world.save)
+  world.packages = createLoosePackages(world.save)
   world.crossing = null
   world.liftShutTime = null
   world.party = createParty(world.save)
-  world.dropLadder = createDropLadder(world.save)
+  world.plush = createCrabPlush(world.save)
+  world.pad = null
   world.tankGlass = createTankGlass()
   world.subAgents = []
   world.chatter = createChatter()
   world.hud.chatterBubble.visible = false
   world.valveTime = null
+  world.hookScene = null
   world.fan = createFan(world.save)
   world.cordPull = null
   world.veilTime = createVeil(world.save)
@@ -178,6 +192,7 @@ export function resetLevel(world: World): void {
   world.cameraX = Math.max(min, Math.min(max, world.player.x - 140))
   world.hud.bossVisible = false
   world.hud.bossBubble.visible = false
+  world.timers.bossBubble = 0
 }
 
 function respawnSpot(save: SaveState): Point {

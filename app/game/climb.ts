@@ -1,7 +1,6 @@
 import { sounds } from './audio/sounds'
 import { centerCamera } from './camera'
 import { hatchLadder, loftHatch, officeLadder, shaftLadder, type Point } from './level'
-import { isLadderDown } from './dropLadder'
 import type { World } from './world'
 
 type Stage = 'wait' | 'leave' | 'dark' | 'arrive' | 'exit'
@@ -48,7 +47,7 @@ export const TRAPDOOR_LADDER: Ladder = {
   isOpenBelow: () => true,
 }
 
-const isLoftOpen = (world: World) => isLadderDown(world) && !world.hud.bossVisible
+const isLoftOpen = (world: World) => world.save.ladderDown && !world.hud.bossVisible
 
 const LOFT_LADDER: Ladder = { top: loftHatch, bottom: officeLadder, ceiling: OFFICE_CEILING, exitSide: 1, isOpen: isLoftOpen, isOpenBelow: isLoftOpen }
 

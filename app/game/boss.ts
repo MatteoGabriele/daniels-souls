@@ -15,7 +15,7 @@ const ROLL_SPIN = ROLL_SPEED / 32
 const ROLL_BODY = { width: 30, height: 38 }
 const IDLE_SPIN = 0.8
 const HOP_SPIN = 6
-export const SPEECH_TIME = 3.4
+const SPEECH_TIME = 3.4
 const FIRST_PAUSE = 0.7
 
 export function updateBoss(world: World, enemy: Enemy, dt: number): void {

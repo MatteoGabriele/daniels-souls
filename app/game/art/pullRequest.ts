@@ -1,5 +1,7 @@
 import type { Shot } from '../entities'
+import { isSlab } from '../slab'
 import { drawSprite, type Palette, type SpriteRows } from '../pixel'
+import { drawFlyingSlab } from './slab'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -26,5 +28,6 @@ export function drawPullRequest(ctx: Ctx, x: number, y: number, frame = 0): void
 }
 
 export function drawShot(ctx: Ctx, shot: Shot): void {
-  drawPullRequest(ctx, shot.x, shot.y - 3, Math.floor(shot.time * SPIN_RATE))
+  if (isSlab(shot)) drawFlyingSlab(ctx, shot)
+  else drawPullRequest(ctx, shot.x, shot.y - 3, Math.floor(shot.time * SPIN_RATE))
 }

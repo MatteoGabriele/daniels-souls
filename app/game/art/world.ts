@@ -22,6 +22,7 @@ import { drawAttic } from './attic'
 import { drawRooftop } from './rooftop'
 import { ROOM } from './loft/layout'
 import { drawLoft, drawLoftHatch } from './loft/room'
+import { drawGiantKitchen } from './giantKitchen'
 import { drawServiceRoom } from './serviceRoom'
 import { drawPeaks } from './peaks'
 import { drawDataCenter } from './dataCenter'
@@ -84,6 +85,7 @@ export function bakeWorld(): HTMLCanvasElement {
   for (let row = 0; row < ROWS; row++) {
     for (let col = 0; col < COLS; col++) drawTile(ctx, col, row, random)
   }
+  drawGiantKitchen(ctx)
   drawDuct(ctx)
   drawReturnDuct(ctx)
   drawLoftHatch(ctx)

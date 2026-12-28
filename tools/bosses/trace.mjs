@@ -8,15 +8,17 @@ const unit = (vector) => {
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 const KEY_LIGHT = unit([-0.55, 0.85, 0.62])
 const RIM_LIGHT = unit([0.8, 0.25, -0.35])
+const FILL_LIGHT = unit([0.6, 0.75, 0.3])
+const SUNLIGHT = { ambient: 1, direct: 0.52, fill: 0 }
 
-export function tracePixels(parts, materials, { width, height, footX, footY, scale, tilt }) {
+export function tracePixels(parts, materials, { width, height, footX, footY, scale, tilt, lamp }) {
   const camera = { rise: Math.sin(tilt), run: Math.cos(tilt) }
   return Array.from({ length: width * height }, (_, index) => {
     const votes = new Map()
     let hits = 0
     for (const dy of SAMPLES) {
       for (const dx of SAMPLES) {
-        const sample = traceRay(parts, materials, camera, ((index % width) + dx - footX) / scale, (footY - Math.floor(index / width) - dy) / scale)
+        const sample = traceRay(parts, materials, camera, lamp, ((index % width) + dx - footX) / scale, (footY - Math.floor(index / width) - dy) / scale)
         if (!sample) continue
         hits++
         const vote = votes.get(sample.key) ?? { key: sample.key, count: 0, bumpy: 0, plain: 0, rim: 0, depth: 0, part: sample.part }
@@ -31,7 +33,7 @@ export function tracePixels(parts, materials, { width, height, footX, footY, sca
   })
 }
 
-function traceRay(parts, materials, { rise, run }, across, up) {
+function traceRay(parts, materials, { rise, run }, lamp, across, up) {
   const start = [across, up * run + 90 * rise, 90 * run - up * rise]
   let travel = 0
   let distance = 1
@@ -48,13 +50,15 @@ function traceRay(parts, materials, { rise, run }, across, up) {
   const bumpyNormal = normalAt(parts, point, true)
   const plainNormal = normalAt(parts, point, false)
   const open = openness(parts, point, bumpyNormal)
-  const sun = shadowAt(parts, point, bumpyNormal)
-  const light = (normal) => lightOn(normal, look, open, sun, [0, rise, run])
+  const source = sourceAt(lamp, point)
+  const sun = shadowAt(parts, point, bumpyNormal, source.toLight) * source.power
+  const dim = duskAt(lamp, point)
+  const light = (normal) => lightOn(normal, look, open, sun, [0, rise, run], source) * dim
   const facing = Math.max(0, dot(bumpyNormal, [0, rise, run]))
   return {
     key: look.swap?.(...spot) ?? material, part, depth: travel, plain: light(plainNormal),
     bumpy: light(bumpyNormal) + (look.grain?.(...spot) ?? 0),
-    rim: Math.max(0, dot(bumpyNormal, RIM_LIGHT)) * (1 - facing) ** 1.5 * open,
+    rim: Math.max(0, dot(bumpyNormal, RIM_LIGHT)) * (1 - facing) ** 1.5 * open * dim,
   }
 }
 
@@ -71,20 +75,33 @@ function openness(parts, point, normal) {
   return Math.max(0, 1 - blocked * 0.36)
 }
 
-function shadowAt(parts, point, normal) {
+function sourceAt(lamp, point) {
+  if (!lamp) return { ...SUNLIGHT, toLight: KEY_LIGHT, power: 1 }
+  const path = lamp.at.map((value, axis) => value - point[axis])
+  return { ...lamp, toLight: unit(path), power: Math.max(0, 1 - Math.hypot(...path) / lamp.reach) }
+}
+
+function duskAt(lamp, [x]) {
+  if (!lamp?.dusk) return 1
+  const { from, to, share } = lamp.dusk
+  return 1 - (1 - share) * Math.max(0, Math.min(1, (x - from) / (to - from)))
+}
+
+function shadowAt(parts, point, normal, toLight) {
   const start = along(point, normal, 0.5)
   let light = 1
   for (let reach = 1.6; reach < 42 && light > 0;) {
-    const distance = measure(parts, ...along(start, KEY_LIGHT, reach))
+    const distance = measure(parts, ...along(start, toLight, reach))
     light = Math.min(light, 0.5 + (6 * distance) / reach)
     reach += Math.max(1, distance)
   }
   return Math.max(0, light)
 }
 
-function lightOn(normal, { gloss = 24, shine = 0.35, glow = 0 }, open, sun, camera) {
-  const half = unit(along(KEY_LIGHT, camera, 1))
+function lightOn(normal, { gloss = 24, shine = 0.35, glow = 0 }, open, sun, camera, source) {
+  const half = unit(along(source.toLight, camera, 1))
   const ambient = 0.07 + 0.2 * open * (0.5 + 0.5 * normal[1]) + 0.12 * open * Math.max(0, dot(normal, camera))
-  const direct = 0.52 * Math.max(0, dot(normal, KEY_LIGHT)) * (0.55 + 0.45 * open)
-  return glow + ambient + (direct + Math.max(0, dot(normal, half)) ** gloss * shine) * sun
+  const direct = source.direct * Math.max(0, dot(normal, source.toLight)) * (0.55 + 0.45 * open)
+  const fill = source.fill * Math.max(0, dot(normal, FILL_LIGHT)) * open
+  return glow + ambient * source.ambient + fill + (direct + Math.max(0, dot(normal, half)) ** gloss * shine) * sun
 }

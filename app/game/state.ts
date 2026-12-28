@@ -30,7 +30,7 @@ export interface SwordDrop {
 export const RELIC_IDS = ['duck', 'glove', 'mug', 'shoes', 'backupDuck'] as const
 export type RelicId = (typeof RELIC_IDS)[number]
 
-export const LAYOUT = 7
+export const LAYOUT = 12
 
 export interface SaveState {
   layout: number
@@ -54,6 +54,8 @@ export interface SaveState {
   heardSoul: boolean
   hasScanner: boolean
   heardWarning: boolean
+  metJames: boolean
+  jamesTalks: number
   fogCleared: boolean
   unmaskedAgent: boolean
   eruptedAt: number | null
@@ -61,14 +63,15 @@ export interface SaveState {
   hasCat: boolean
   ventOpen: boolean
   broken: BreakableId[]
-  clearedJunk: number[]
+  brokenPackages: number[]
   liftOpen: boolean
   rackOpen: boolean
   metPineapple: boolean
   veilDown: boolean
+  foundPlush: boolean
+  padBare: boolean
   ladderDown: boolean
   crabDefeated: boolean
-  shoesX: number
   ventsOn: boolean
   relics: RelicId[]
 }
@@ -103,6 +106,8 @@ export function createSaveState(): SaveState {
     heardSoul: false,
     hasScanner: false,
     heardWarning: false,
+    metJames: false,
+    jamesTalks: 0,
     fogCleared: false,
     unmaskedAgent: false,
     eruptedAt: null,
@@ -110,14 +115,15 @@ export function createSaveState(): SaveState {
     hasCat: false,
     ventOpen: false,
     broken: [],
-    clearedJunk: [],
+    brokenPackages: [],
     liftOpen: false,
     rackOpen: false,
     metPineapple: false,
     veilDown: false,
+    foundPlush: false,
+    padBare: false,
     ladderDown: false,
     crabDefeated: false,
-    shoesX: 0,
     ventsOn: false,
     relics: [],
   }

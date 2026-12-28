@@ -21,64 +21,72 @@
       "first": 24,
       "count": 8
     },
-    "walk": {
+    "threat": {
       "first": 32,
+      "count": 4
+    },
+    "fightIdle": {
+      "first": 36,
       "count": 8
     },
-    "threat": {
-      "first": 40,
+    "walk": {
+      "first": 44,
+      "count": 8
+    },
+    "fightThreat": {
+      "first": 52,
       "count": 4
     },
     "leap": {
-      "first": 44,
-      "count": 1
-    },
-    "raiseRight": {
-      "first": 45,
-      "count": 2
-    },
-    "holdRight": {
-      "first": 47,
-      "count": 2
-    },
-    "farRight": {
-      "first": 49,
-      "count": 2
-    },
-    "nearRight": {
-      "first": 51,
-      "count": 2
-    },
-    "bothRight": {
-      "first": 53,
-      "count": 3
-    },
-    "liftRight": {
       "first": 56,
       "count": 1
     },
-    "raiseLeft": {
+    "raiseRight": {
       "first": 57,
       "count": 2
     },
-    "holdLeft": {
+    "holdRight": {
       "first": 59,
       "count": 2
     },
-    "farLeft": {
+    "farRight": {
       "first": 61,
       "count": 2
     },
-    "nearLeft": {
+    "nearRight": {
       "first": 63,
       "count": 2
     },
-    "bothLeft": {
+    "bothRight": {
       "first": 65,
       "count": 3
     },
-    "liftLeft": {
+    "liftRight": {
       "first": 68,
+      "count": 1
+    },
+    "raiseLeft": {
+      "first": 69,
+      "count": 2
+    },
+    "holdLeft": {
+      "first": 71,
+      "count": 2
+    },
+    "farLeft": {
+      "first": 73,
+      "count": 2
+    },
+    "nearLeft": {
+      "first": 75,
+      "count": 2
+    },
+    "bothLeft": {
+      "first": 77,
+      "count": 3
+    },
+    "liftLeft": {
+      "first": 80,
       "count": 1
     }
   }

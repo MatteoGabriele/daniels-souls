@@ -31,7 +31,7 @@ These rules apply to every change.
 
 - **One chapter.** The game is one level, "The Forge". There is no Chapter Two, but the ending is open.
 - **Tribute, not mockery.** The game is a tribute to all open source developers. Daniel is the hero. The jokes are about open source life and AI slop, never about him.
-- **No real company or tool.** The Forge stands for every code forge. The game never names GitHub or another forge, and never names a real AI detector. There are three exceptions: Rust and the tools on the "PORT TO RUST" list, in [the loft](#the-loft), "NPM", on the ticker in the server hall and on the packages of the secret loop, with the package jokes there, and the relic "Git Hooks".
+- **No real company or tool.** The Forge stands for every code forge. The game never names GitHub or another forge, and never names a real AI detector. There are three exceptions: Rust, with the emblem and the stickers of Biome, in [the loft](#the-loft), "NPM", on the ticker in the server hall and on the packages of the secret loop, with the package jokes there and the packages that [James](#james) names, and the relic "Lefthook", with its name stamped on the package.
 - **Dark but hopeful.** The look is dark like a soulslike and the tone is funny. It is never grim or sad.
 - **The player discovers the game.** Keep messages to a minimum. Only the messages in this file exist.
 - **Easy to read.** Characters, Souls and lights stand out against a dark level. A danger is clear from its shape alone.
@@ -84,6 +84,7 @@ Daniel's Souls: Adventures in the Open Source is a soulslike parody in a short s
 - The browser keeps one game in its local storage. The game saves by itself, about once a second, from the first change on. There is no save button and no message.
 - "Continue" puts Daniel at his last lit terminal with full hearts and heals, without the entrance or the tomb. The agents are back, as after a rest. He keeps his Souls, his upgrades, his relics and all that he opened, broke or found.
 - A saved game from the time before the campus got longer still works: its dropped sword and its lost Souls move along with the level. A save at the old campus terminal continues in the back yard.
+- The same is true for a saved game from the time before the admin corner, or before James got his place next to the lift: the lost Souls move along with the level. A ladder that is down stays down.
 - A speedrun is never saved and never changes the saved game.
 - The game also keeps the finished game with the highest Game+ number, apart from the saved game. "Game+ N" on the title screen starts from it, also after a new game. A speedrun only counts here when there is no other finished game.
 - The game also remembers the tips that the player knows (see [Messages](#messages)). A new game does not clear them.
@@ -152,8 +153,9 @@ The buttons are "Game+ N", "Speedrun" and "New game". The gold one is Game+. Aft
 | A A / D D / ← ← / → → | dash |
 | F | Nitro, when the meter is full |
 | Q | heal with a hotfix |
-| E | interact: rest at a lit terminal, open the trapdoor, climb a ladder, open the valve, go through a door, wake the cat, pull the plug |
-| Enter | next line in the dialogue box |
+| E | interact: rest at a lit terminal, open the trapdoor, climb a ladder, open the valve, go through a door, wake the cat, look at the crab, use the pad, pull the plug |
+| 0–9 / Backspace | type or erase a digit, only at the pad. E or Esc leaves it. The mouse works too. |
+| Enter or E | next line in the dialogue box |
 | P / Esc | pause or resume |
 | M | sound on or off |
 | H | show or hide the controls page |
@@ -166,8 +168,9 @@ The buttons are "Game+ N", "Speedrun" and "New game". The gold one is Game+. Aft
   - A dim "◄ Back" sits alone at the bottom left, without a key cap, so it does not look like a key binding. It is the last stop of the cursor, after heal, and turns gold when selected. The preview keeps the last move.
   - With reduced motion, the preview shows one still frame of the move.
 - **Pause.** P, Esc or the pixel pause button stops the play, also in a cutscene or a dialogue. The world, the messages and the music stop. The screen says "Paused" with a "Keep going" button. P, Esc, Enter or either button resumes the play. The game also pauses when it loses the focus.
-- **Dev skip.** Only in `pnpm dev`, 1 moves Daniel to the previous terminal and 2 to the next. It does nothing in a cutscene, a dialogue or the closed arena.
-- **Dev gifts.** Only in `pnpm dev`, 3 brings Patak. A second 3 makes him the battle cat and Daniel E-Daniel with The Edge, without the scene. 4 gives The Edge. They do nothing in a cutscene or a dialogue.
+- **Dev menu.** Only in `pnpm dev`, a "Dev" button at the top center opens a small menu.
+  - **Rooms.** A list of all rooms. A click moves Daniel and Patak there. In a fight, a dialogue or a short scene it also resets the level. It does not work in a long cutscene, or while Ferris dies. The trapdoor or the loft ladder opens, so that he can walk back.
+  - **Gifts.** "Add Patak" brings the cat. "Transform Patak" makes him the battle cat and Daniel E-Daniel with The Edge, without the scene. "Get The Edge" gives only the sword. Gifts do not work in a scene.
 
 ## Daniel
 
@@ -294,11 +297,12 @@ The level runs from left to right: the back yard, the campus, the agent office, 
 
 ### Small details
 
-Each place has a few small things that make it feel used. They are scenery: quiet, dim and never in the way. None of them points to a secret.
+Each place has a few small things that make it feel used. They are scenery: quiet, dim and never in the way. None of them points to a secret, except the loose wire in the office.
 
 - **The back yard:** a power meter, a drainpipe, mushrooms at the graves and moths around the bulb.
 - **The campus:** students on their way (see [The students](#the-students)), moths at the street lamps, steam from the coffee and a charger that counts up.
 - **The office:** a security camera that follows Daniel, a wall clock, a warm mug on the front desk, sticky notes, a fire extinguisher, bins with paper that missed, and a robot vacuum that leaves its dock and comes back. Patak rides it (see [Movement](#movement)).
+  - **The loose wire.** The broken lamp between the two catwalks hangs from a loose wire. It crackles pale blue every few seconds, with a few hot sparks. A teal drop falls from the ceiling next to it into a small flat puddle, and the puddle flashes with the crackle. No other lamp does this. The water comes from the crab's tank in [the loft](#the-loft), and the wire feeds the motor of the ladder. Near it, the player hears a soft crackle and a "plip".
 - **The server hall:** a slim LED ticker over the door with a fixed red 0 and the running text "DAYS WITHOUT NPM SUPPLY CHAIN ATTACK", a leaking pipe with a puddle, a coil of blue cable and a toolbox.
 - **The underground forge:** pressure gauges with nervous needles, a coal cart on a short rail and sleeping bats in the last tunnel.
 - **The quench hall:** drips from the pipe that make rings in puddles, and a gauge.
@@ -390,7 +394,7 @@ It happens once, and the game saves it. Game+ and a speedrun do not have it, and
 - **Scale.** An agent who walks is taller than an agent who sits at the same depth.
 - **The lights.** Most ceiling lights do not work well. Some burn steady and throw a cone of cold light. Some flicker off for a moment every few seconds. Some are dying and stutter on in short bursts. Some are broken, hang at an angle and drop sparks. The flicker is rare and slow, never a strobe. The back lamps are always dimmer than the front lamps.
 - **Props.** A "NONSTOP" neon with a letter that stutters, a small "PRS 9000" counter that never stops, a red "EXIT" sign over the door, a white front desk with stacks of pull requests, plants and a water cooler.
-- **The floor above.** Over the ceiling, the player sees the feet of one more floor: pillars, cabinets and shut doors in the dark. There is no sky over the office or the server hall, so the building looks higher. The way up to [the loft](#the-loft) is hidden at the broken lamp between the two catwalks.
+- **The floor above.** Over the ceiling, the player sees the feet of one more floor: pillars, cabinets and shut doors in the dark. There is no sky over the office or the server hall, so the building looks higher. The way up to [the loft](#the-loft) is in the dark ceiling next to the loose wire. Nothing shows there before the ladder comes down.
 - **The mezzanine.** Two steel catwalks hang over the desks. A Scraper and a PR Spammer guard the high one, and it has a hidden cache at its far end. The closed way to the rooftop is over the cache (see [The rooftop](#the-rooftop)).
 - **Enemies.** Three Orchestrators stand among the desks and conduct the agents.
 - **Jumps.** The long front desk, and the filing cabinets that lead to a high shelf with a hidden cache. Nobody guards the shelf, so it holds only Souls.
@@ -407,6 +411,14 @@ It happens once, and the game saves it. Game+ and a speedrun do not have it, and
 - **The monitoring station.** Twelve screens with code, load graphs and heat maps hang from the ceiling over a console. Two technicians stand at it and watch.
 - **The technicians.** They are almost silhouettes, in dark work clothes with one amber strip. They walk the corridors, stop at a rack, read a tablet and touch the rack. One pushes a cart with spare parts along the front, and one crosses far at the back. They are scenery and never fight. They stay dimmer than an enemy, and they get smaller and darker with distance.
 - **The front.** A small group of racks stands at the right end, with blue cables up to a yellow cable tray under the ceiling. Two water pipes run above the tray. The thick cable comes out of a tall junction box.
+- **The admin corner.** The hall goes on for 14 tiles to the left of the door. The administrator of the server room works there, and likes cats. There is no sign. The room has a plan from left to right: the desk, a small rack, a clear piece of wall with one picture, and the library. All furniture fits Daniel's size.
+  - **The desk.** A steel desk with two screens and a chair. Three small pictures hang in a row over it: an orange cat, a green cliff and a tower at sunset. Under them is a shelf with books and spare parts. A pencil cup holds a tiny Italian flag and a tiny Irish flag. A green crate of beer bottles stands to the left of the desk.
+  - **The rack.** A small rack with a cushion on top. A patch panel hangs over it, with one bundle of blue cables up to the tray.
+  - **The library.** Two bookcases and a low one with a cat bed on top, under two lamps with cables down from the tray. The books in the first bookcase stand or lie in piles, and the shelves hold 7, 8, 7 and 8 books. No text says so: it is a second clue for the code. The second bookcase is full. One loose book lies on top of the first bookcase, and a broom leans on the wall next to it.
+  - **The crab.** A small plush crab lies under the chair. The player sees only two dim orange specks. Patak finds it (see [Patak and the plush crab](#patak-and-the-plush-crab)). Daniel can also find it alone: a punch rolls the chair away, the crab tumbles out, and he says "...A crab. Uh!"
+  - **The pad.** A grey box, as small as Daniel's hand, sits on the wall behind a picture of the Colosseum. Nobody can use it before [the books move](#the-books-move). It gives no hint, and Patak never goes to it. "Press E" shows only when Daniel stands right at the box.
+  - **The code.** Daniel opens the cover, and a small keypad with phone letters shows. The code is 7878, which spells RUST. No text says so: the crab is the clue. A wrong code buzzes and clears, as often as the player likes. 6898 spells NUXT and shows "NUXT. Nice try, Daniel."
+  - **After the code.** The keypad closes and a ladder clanks down far away. A message says "Somewhere, a way has opened." It does not say where: the player must know the loose wire from the office. No picture shows the place. A speedrun shows the message at once.
 - **The trapdoor.** A steel lid with a yellow and black hazard strip. E swings it up with a creak, a clank and dust, and Daniel climbs down. It stays open for the rest of the game.
   - Near the open hole, E climbs down again. Only E starts the climb. A steel bar crosses the top of the hole, so Daniel can walk over it and past it. He can never fall in.
   - E at the foot of the shaft climbs back up. If an older saved game still has the lid shut, he pushes it open from below and it stays open.
@@ -422,29 +434,30 @@ It happens once, and the game saves it. Game+ and a speedrun do not have it, and
 
 ### The loft
 
-The ventilation room of the building, on a secret floor over the office. A developer who loves Rust lives there without permission. Daniel needs it for the secret shortcut, because its fan moves the air in the low vent. E works only at the ladder and at the one valve.
+The ventilation room of the building, on a secret floor over the office. A developer who loves Rust lives there without permission. It is a tribute to Ematipico of the Biome team, but no text says his name. Daniel needs the room for the secret shortcut, because its fan moves the air in the low vent. E works only at the ladder and at the one valve.
 
-- **The hatch.** A steel hatch with worn yellow stripes hangs a little open in the ceiling, over the gap between the two office catwalks, where the Scraper hunts. Warm light and dust fall through the crack, and a red handle swings on a chain under it. The player can see it from the floor, but no message explains it.
-  - A punch at the top of a jump from the end of the low catwalk reaches it. It needs three hits in three and a half seconds, or it slips back.
-  - Then a steel ladder slides down through the gap to the office floor. It stays down for the rest of the game.
-- **The room.** One long hall of concrete with old rust-red paint on the lower wall and no windows. A big spiral duct runs under the ceiling with a copper pipe below it. Square columns stand in front of the wall and cut the hall into bays. A barred air intake goes into the wall at the start. Two small fans and one large fan, twice Daniel's height, stand still, with paper ribbons that hang down.
-- **The depth.** Each bay is a real box with one vanishing point in its middle, at one eye line for the whole hall. The floor tiles, the beams, the side walls and the furniture all point to it. Furniture shows its top and one side, and has a soft shadow on the floor.
-- **The light.** It is dark, like in a film. Cold tubes hang from the duct, and they fail now and then. Each place has its own small light: a bedside lamp, the screens, the projector and the tank. Blue daylight comes through the blades of the large fan.
-- **The nook.** Between two columns, behind a curtain: a bed with a plush crab, a bedside table with a lamp, a clothes rail, a small fridge, a rug and three posters.
-- **The list.** A projector on the duct shows "PORT TO RUST" on the bare wall. Each line is a real port: BABEL > SWC, WEBPACK > RSPACK, ROLLUP > ROLLDOWN, ESLINT > OXLINT and PRETTIER > OXFMT are done. TYPESCRIPT is crossed out in red, because it went to GO. NUXT is still open.
-- **The workstation.** A deep wooden desk stands away from the wall on a rug, and the screens stand on its top. It has a wide screen, an upright screen, a small laptop, a desk lamp, a chair with a jacket and a computer with a teal light under the desk. A shelf with books hangs over it. A server rack stands next to it, on the same cable.
-- **The tank.** A large, real aquarium on a dark stand is the home of a big crab in red shoes. It has thin glass, an open top, sand, rocks, driftwood, plants, small fish, bubbles and rays of light. There is no furniture in it. The crab is relaxed and happy. It feeds with its claws, smiles with closed eyes and waves a claw when Daniel comes near.
-  - This bay looks like a bar at the water in the evening. Warm bulbs hang on a string. The tank throws blue-green light on the floor. The walls stay dry: no ripples and no blue paint. A water channel under the floor grating mirrors the tank and the bulbs.
-  - A small sheet of paper on the glass says "DO NOT TAP !". It hangs crooked on two strips of tape, with one corner curled up. Daniel's punches do nothing to the glass: only Patak makes trouble (see [Patak and the tank](#patak-and-the-tank)). A gear with an "R" hangs next to the tank.
+- **The ladder.** The ceiling over the gap between the two office catwalks looks closed. The code at the pad in [the admin corner](#the-server-hall) opens it. Then a steel ladder slides down through the gap to the office floor, and stays down for the rest of the game.
+- **The room.** One long hall of concrete with old rust-red paint on the lower wall and no windows. A big spiral duct and two pipes run under the ceiling through the whole room. Square pillars cut it into four parts: the entrance, the living space, the tank with the kitchen, and the large fan. Two small fans and one large fan, twice Daniel's height, stand still, with paper ribbons that hang down.
+- **The view.** The player sees everything straight from the side, on one floor line, like in the admin corner. Nothing points to a vanishing point.
+- **The light.** It is dark, like in a film. Cold tubes hang from the duct, and they fail now and then. Each place has its own small light: a bedside lamp, the lamps over the board, the emblem, the screens, the tank and the kitchen. Blue daylight comes through the blades of the large fan.
+- **The living space.** It is still the ventilation room. The only wood is what he added.
+  - **The bed.** It stands in front of a wall of old planks with three pictures: a tower in the south, a rocket and a green cliff with a lighthouse. It has a pillow, a striped mattress, a checked blue quilt and a rust-colored blanket. A bedside table with a lamp and a bookcase with books sorted from dark to light blue stand next to it.
+  - **The board.** A large pinboard with its own two lamps, over a low sideboard. The title is "MAKE THE WEB FAST". A world map shows how far Rust has come, in orange. Two photos show a crab with a crown and a crab with dark glasses. Under the map are three notes: "FAST", "FASTER" and "RUST". Red string connects all of it. A tiny live crab walks along the top edge. The board names no library.
+  - **The desk.** Three screens, a chair and a computer. Code on the wide screen gets formatted line by line, and then "1MS" flies through the stars. Only the blue Biome emblem hangs over the desk. It flickers now and then. A server rack stands next to it.
+  - **The stickers.** Small blue triangles are on the drawers, the sideboard, the bookcase and the rack.
+- **The tank.** A large aquarium sits in a steel frame in the wall. It is the home of Ferris, a big crab in red shoes. It has sand, rocks, driftwood, plants, small fish and bubbles, and no furniture. The crab sleeps: its eyes are closed, it breathes slowly and small "Z" letters rise. Warm bulbs hang on a string over it, and the tank throws blue-green light on the floor.
+  - One white sheet of paper on the glass says "DO NOT TAP". Daniel's punches do nothing to the glass: only Patak makes trouble (see [Patak and the tank](#patak-and-the-tank)). A gear with an "R" hangs next to the tank.
+  - **The leak.** The glass has a crack in the lower left corner, with silver tape over it. A drop still gets through every few seconds. A few small puddles lie on the way to the hatch, and now and then a drop falls through it. That is the drip next to the loose wire in the office.
+- **The kitchen.** It stands between the gear and the last pillar, and it should not be there. One camping burner with a pot stands on a plank over two boxes, with food next to it. A hood with a silver hose goes into the ventilation duct. The pantry is three odd wooden boxes on top of each other, with cans, pasta and jars. Three crates of beer stand under the gear.
 - **The valve.** A small red wheel, as wide as Daniel's shoulders, sits at the height of his hands on a thick pipe, with a small gauge over it. It is at the end of the room, next to the large fan. E turns it: Daniel takes the wheel with both hands and heaves four times. It needs neither Patak nor the crab.
-- **The air.** When the valve is open, the needle of the gauge goes up, the fans turn, their ribbons fly, and the paper strips on the low vent start to fly.
+- **The air.** When the valve is open, the needle of the gauge goes up, the fans turn, their ribbons fly, and the paper strips on the low vent start to fly. A message says "Far below, stale air stirs."
 - What Daniel solved stays solved, also after a death. Game+ starts it again.
 
 ### The secret shortcut
 
-The low vent, the service room, the broken lift, the archive and a second vent make one loop that starts and ends in the server hall.
+The low vent, the service room, the hidden lift, the archive and a second vent make one loop that starts and ends in the server hall.
 
-- **The map of the loop.** The rooms fit together like a real building. The low vent and the service room lie to the right of the server hall, one floor up. The lift goes down one floor. The archive lies under them, on the same floor as the server hall. So Daniel walks back to the left, until only the end wall of the hall is between them. The second vent goes through it and comes out behind the front racks.
+- **The map of the loop.** The rooms fit together like a real building. The low vent leads down to the service room, one floor below the server hall and to the right of it. The lift goes up one floor. The archive lies above the service room, on the same floor as the server hall. So Daniel walks back to the left, until only the end wall of the hall is between them. The second vent goes through it and comes out behind the front racks.
 
 - **The low vent.** A short, narrow metal duct, black except for a small circle of light around Daniel.
   - The player moves him: left and right make him crawl on hands and knees, slower than a walk. It takes about five seconds. He cannot jump, dash, punch, heal or use Nitro there. He can turn and crawl back.
@@ -459,27 +472,28 @@ The low vent, the service room, the broken lift, the archive and a second vent m
   - Spiders hang on threads and pull up when he comes near. The other cobwebs are always behind him, so that they never hide him. Nothing in the vent can hurt him.
   - The curtains and the rat come back after a death or a rest.
   - Patak follows him. The battle cat is too big: he waits and comes back when Daniel leaves the vent.
-- **The service room.** A forgotten maintenance room: brick and old green paint, pipes, a fuse box, a workbench with a lamp, a shelf of spare parts, a mop, a wet floor sign, a drip with a puddle and three green enamel lamps with soft cones of light, one of them loose. It is old but tidy: each prop has a true size next to Daniel, and nothing lies around on the floor without a reason. Nobody is there. The way from the vent to the end of the archive is quiet, without agents.
+- **The service room.** A forgotten maintenance room: brick and old green paint, pipes, a fuse box, a workbench with a lamp, a shelf of spare parts, a mop, a wet floor sign, a drip with a puddle and three green enamel lamps with soft cones of light, one of them loose. It is old but tidy: each prop has a true size next to Daniel, and nothing lies around on the floor without a reason. [James](#james) sits near the far end, and his home starts behind him. The way from the vent to the end of the archive is quiet, without agents.
   - **The depth.** The floor runs back to the wall, and the side walls and the lift shaft show their sides. A locked wire cage in the back wall closes off an old store: rows of shelves with packages run away to one dim lamp, and they shift a little when the camera moves. Daniel cannot go in.
-  - **The packages.** Old "NPM" packages are stacked high on both sides of the lift, as if nobody collected them for years. They stand in neat rows. One is open. They are scenery, and they never cover the doors or the junk in front of them.
-  - **The belt.** A conveyor belt hangs under the pipes. Small packages come out of a hatch in the left wall and ride into the lift shaft. They come out again in the archive.
+  - **The packages.** A few "NPM" packages stand in small, straight stacks near the coat and the poster. They are scenery.
+  - **The belt.** A conveyor belt hangs under the pipes. Small old packages come out of a hatch in the left wall and ride into a chute on the second pillar.
   - **The jokes.** "MAINTAINERS ONLY" over the locked cage, but there is only one coat. An "AUDIT" panel has a red number that only goes up. A label on the workbench says "FUND" under a small tin, and now and then a moth flies out of it. A poster next to the lift says "DO NOT UPDATE".
-- **The broken lift.** At the end of the service room. It has no sign. A small red lamp flickers over it, three strips of yellow and black caution tape cross the doors, and a small pile of three pieces of junk stands in front.
-  - "Press E" shows only when all three pieces are gone.
-  - E tears the tape. Daniel reaches up and rips the strips off one by one, and they swing down to the floor. The doors slide open and he rides to the archive. This takes about a second and a half, and nothing can hurt him.
-  - The lift stays open for the rest of the game, with a green lamp and torn tape on the floor.
+- **The hidden lift.** In the kitchen of [James](#james), right behind his back. He and his heap fill the way: Daniel stops in front of him and cannot walk past. The camera stops at his back, so the player does not see that there is more. No text points to it.
+  - [James](#james) opens it, but only when Patak is with Daniel. Without the cat, the service room is a dead end, and Daniel goes back through the low vent.
+  - **The look.** An old service lift: dark green double doors with brass trim and wire glass, a timber frame with brass nails, a brass dial over the doors, a small green lamp and a brass panel with two buttons. The lamp and the windows are warm and the button is green. The lift in the archive looks the same, but it is dark and its button is red.
+  - With E the doors slide open on a small wooden cabin, and Daniel and Patak ride up to the archive. This takes less than a second. The lift works for the rest of the game. In a speedrun it works from the start, because James does not talk.
 - **The archive.** The place for everything that is deprecated: cardboard packages with an "NPM" label everywhere, packed on old shelves and piled on the floor, beige computers with amber text that still run, warm lamps and dust in the air.
-  - It is quiet and empty: no agents and no Souls. The lift arrives at the right end, and catwalks lead up and down to the left. The only prize is the glass tank with the boxing glove, on the last catwalk.
-  - **Node modules.** The belt comes out of the lift shaft and runs to the left under the ceiling. Its packages fall into a bulging crate, "NODE MODULES", with a violet black hole in it. The crate cracks the floor and never fills up.
-  - **The balanced tower.** A tall, crooked tower of packages stands on one tiny red block. Next to the block is written "< 1 DEV".
-  - **The shelves.** One place is empty, with only the label "LEFT PAD". "IS EVEN" stands on "IS ODD". One package is locked with a chain and a padlock.
-  - **The rest.** One old computer stays at 99%. The aisle signs are "LEGACY", "DEV DEPS", "TMP" and "PEER DEPS".
+  - It is quiet and empty: no agents and no Souls. The lift arrives at the right end, and catwalks lead up and down to the left. The only prize is the "lefthook" package, on the last catwalk (see [Relics](#relics)). Nothing points to it.
+  - **The fixed packages.** Everything that James sends up arrives here. A glass pipe with brass rings comes out of the floor next to the lift, runs up the wall and over the lift, and drops the small green packages on the belt. It works with air pressure, like the old message tubes: a blast from below shoots a package up with white streaks of air, it slows down into the corner, a weaker push moves it over the lift, and it drops out. Each blast makes a soft whoosh near the pipe. The belt carries them to the left under the ceiling. They fall into a bulging crate, "NODE MODULES", with a violet black hole in it. Each package lands inside the rim, swirls around with the hole two times, gets smaller and darker, and sinks in the middle. The front rim covers it, so it never seems to fall behind the crate. The crate cracks the floor and never fills up.
+  - **The stock.** Straight stacks of packages fill the back wall behind the shelves, in the dark, and a few more stand in front. There are more packages here than around [James](#james). All of them come in three sizes with the same cardboard, tape and labels, and each one stands flat on a shelf or on another package. They are old: here and there one has crushed corners or stands open and empty. The light on them is smooth, without a checkered pattern.
+  - **The balanced tower.** A wide, high pile of packages in many different sizes, all straight and close together. At the bottom, one tiny package at the right holds up the whole pile. It shows the old joke that everything depends on one small package. No text explains it.
+  - **The shelves.** They hold only packages without a name. A package shows "NPM" or a small shipping label, and nothing else. One package is locked with a chain and a padlock.
+  - **The rest.** The old computers still work on something: each one shows a terminal spinner that never ends. One has turning dots, one a turning line and one a bouncing bar. `app/game/art/spinner.ts` draws them. The aisle signs are "LEGACY", "DEV DEPS", "TMP" and "PEER DEPS".
   - All of this is scenery. It stays behind Daniel, never blocks him and never needs a message.
   - **No way back.** The lift doors stay open for a moment after Daniel arrives. Then they slam shut and the lamp turns red. They never open from this side. The only way is forward, to the left.
   - The lamps get a little weaker to the left.
-- **The launch party.** The archive does not end at the tank. It continues to the left, in the same room, without a door. The shelves stop, and Daniel walks into the launch party of NPM. It stopped all of a sudden many years ago, and nobody cleaned up.
+- **The launch party.** The archive does not end at the "lefthook" package. It continues to the left, in the same room, without a door. The shelves stop, and Daniel walks into the launch party of NPM. It stopped all of a sudden many years ago, and nobody cleaned up.
   - **The room.** A banner says "NPM LAUNCH PARTY". There are pennants, lanterns, warm bulbs, streamers, balloons, palms, an umbrella, a surfboard, cups and confetti. A mirror ball still turns and its light moves over the walls. Between the party things stands the old office: partitions with sticky notes, cabinets, a chair, a water cooler, a whiteboard with a "USERS" line, a camera on a tripod and a bricked-up door with a "404" sign.
-  - **The jokes.** A chalkboard on the tiki bar says "BRB / NPM INSTALL". The computer on the desk still installs the first package and stands at 99%. Everything has cobwebs, but one piña colada on the bar is fresh.
+  - **The jokes.** A chalkboard on the tiki bar says "BRB / NPM INSTALL". The computer on the desk still installs the first package, with a spinner that never ends. Everything has cobwebs, but one piña colada on the bar is fresh.
   - **The mice.** They run between holes in the wall, nibble and run back. One lives on the bar.
   - **The veil.** A cloth with a painted sunset hangs in front of the left end, as a photo wall. A neon sign is always on behind it. Its light shines through the cloth, blurred, and leaks out at the sides and on the floor. Nobody can read the sign or see the vent through it.
 - **The pineapple.** Three pineapples stand in the dark next to the bar, and a fourth one is a guest in a costume with his back turned. Only his sneakers show it. The game must never point at him before he speaks.
@@ -493,6 +507,29 @@ The low vent, the service room, the broken lift, the archive and a second vent m
 - **The front racks.** The vent ends behind two server racks in the server hall. They stand in front of the wall, under the cooling duct, to the right of the trapdoor. They have real units: drives, ports, cables and lights.
   - The bottom panel of the right rack shakes twice and falls off. Then Daniel crawls out of the rack, and Patak comes after him. Nothing can hurt him in this scene.
   - Before that, the panel looks like a part of the rack and nothing points to it. After that, the hole stays open. "Press E" shows in front of it, and Daniel can go back.
+
+### James
+
+The Performance Giant sits at the right end of the service room, in front of the hidden lift. He likes making packages smaller and faster, or making them disappear. The game only calls him "The Performance Giant". The name James is for this document and the code, and the player never sees it.
+
+- **The giant.** He is the one person who is not at Daniel's scale. If he stood up, he would be more than twelve times as high as Daniel. The room is far too low for him: he sits in a heap of packages with his knees close to his body, his upper back is bent under the ceiling and his head is pushed forward. He has short brown hair with a side part, a trimmed beard, dark glasses, a blue shirt, jeans and a warm smile. The smile shows only a slim row of teeth, with the lip under it.
+- **The light.** The room is dark. A weak, cold light falls out of the glass tube, on his hands, his face and his knees. His back gets darker to the right. A string of small warm garden bulbs makes his corner cozy: it hangs in short bows under the ceiling, from the poster to his back, and goes behind him. The green lamps and the lamp at the poster are small warm pools. Nothing falls on his face, and his skin does not shine: he never looks as if he sweats.
+- **The look.** He is solid, not a ghost. `tools/bosses/james/` models him in 3D, with the same detail as the bosses. His body follows real human anatomy: his joints bend only as far as real ones.
+- **The heap.** Old "NPM" packages lie behind him, under him and in front of him. Each box rests on the boxes below it. Behind his back the heap goes on and slopes down to the lift. When the way is free, Daniel walks past in front of it.
+- **His home.** Behind his back is the start of his apartment. It is a surprise: the camera never shows it before the way is free. The player only gets a hint of it, never the whole house.
+  - **The kitchen.** Everything has his size, so the worktop is four times as high as Daniel. On it stand a pot of basil, a cutting board with knife marks, his mug with hot tea, and a kettle and a pot that steam on a red stove. A loaf of bread bakes in the oven, and the glass is dirty: burnt corners, grease drips and a wiped arc. All things show wear, like chips in the paint and stains. The light is cozy and low in the room: small warm garden bulbs in the cupboard and the glow of the oven. Nothing shines down from the ceiling, and the upper part of the kitchen stays darker.
+  - **The lift in the cupboard.** The lift is wedged into an open cupboard, between his things. Over it is a shelf with bowls, a jar of small green packages, cookbooks and a tin. A matchbox and a ball of twine lie on the lift, a rolling pin leans on its left side and a tea towel hangs on its right side. Onions and garlic lie on the floor around it.
+  - **The end.** The view ends in the middle of the stove, so the kitchen seems to go on. A potato sack, more than twice as high as Daniel, stands in the way there.
+  - **The quilt.** A folded patchwork quilt lies on the heap behind him.
+- **The magic.** He never touches a package. One floats up out of the heap and hovers between his open hands. He squeezes the air three times. Each time the package gets smaller and dependencies crumble off as dust. The small green rest drifts up into a glass tube in the ceiling with the sign "LATEST". Then the next one comes. One package takes seven seconds. He never works faster or backwards, also not when a talk starts. The package always floats between his arms: in front of his legs and the arm at the wall, and behind the arm that is close to the player.
+- **The greeting.** When James sees Daniel for the first time, he calls out and asks what Daniel does down here. He does not mention the lift. First the camera moves to James, and he calls only when it has arrived. The view shows the whole way from the lift to the heap, so Daniel keeps walking while James calls, and the lines go on by themselves.
+- **A talk.** For each real talk, Daniel stands still and the camera moves so that James and the lift are in view. The dialogue box appears only when the camera has arrived. He goes on with his work while he talks, and his mouth moves. He holds his hands still only when the package in the air is part of the story. The dialogue box is on the left, so that it never covers his hands or the package. See [Dialogue scripts](#dialogue-scripts).
+- **Patak opens the way.** James always tells his stories first, also when Patak is already there. After the last story he stops for a moment, sees the cat and starts to talk by himself. He tells Daniel to use the lift behind him, because cats love boxes. If Daniel comes back later with Patak, James first says his usual "Still here, little one?" when Daniel talks to him, and sees the cat right after it. He never starts the scene from far away. This happens once in each saved game.
+- **The reveal.** Right after the last line, the box closes and he squeezes the package in his hands once more. It disappears with a flash and a ring of green sparks. He looks over his shoulder, and the camera moves to the right, past his back, and shows his kitchen with the lift. He stays where he is, and no light goes on or off. Then the camera goes back to Daniel, and the way is free for the rest of the game. In a speedrun it is free from the start.
+- **is-even.** "Press E" shows in front of the heap. The first time, when a new package is in his hands, a small label with its name appears on it: is-even. The print is too small to read, and he says the name. When he is in the middle of a package, he asks Daniel to wait and finishes it first. He says what is silly about it and makes it disappear. Daniel says nothing. This happens once in each saved game.
+- **Small talk.** After that, he says two more short lines, one for each talk. When he has nothing left to tell, he only says "Still here, little one? Mind the boxes." He never says that he waits for a cat: the player finds this out alone. Daniel can talk to him as often as he likes. The game saves how far they are.
+- **The size of a package.** A package from the story, like is-even, is never bigger than the other packages, and it is made of the same cardboard. Only its label is different. The package between his hands has the size of a usual one from the heap, and it only gets smaller.
+- In a speedrun he works, but he does not talk.
 
 ### The rooftop
 
@@ -645,7 +682,7 @@ All bosses look like one family, and the size tells the player who is the main o
 
 | | Main boss | Sub-boss |
 | --- | --- | --- |
-| Example | the Hallucinated Sun | The Rustacean |
+| Example | the Hallucinated Sun | Ferris |
 | Size | 100% | 80% |
 | Detail | level 4 | level 4 |
 | Border | none | none |
@@ -669,18 +706,31 @@ A huge coral starburst, about three and a half times Daniel's height: tapered ra
 - **Hot rays.** Daniel can punch it or stomp on it. After a stomp, its ray tips flicker red-hot for 3.5 seconds. A stomp in that time does no damage, burns Daniel for one heart and throws him off.
 - When it dies, it bursts twice as big as an agent, in coral, gold and dark oil.
 
-### The Rustacean
+### Ferris
 
-The optional boss of [the loft](#the-loft): a king crab in dark red with spines on its shell, two large claws with dark tips, and red shoes, drawn for this game. It is a sub-boss, so it has [the sub-boss size](#boss-style). It has about two thirds of the health of the Hallucinated Sun. It has no shockwaves.
+The optional boss of [the loft](#the-loft): a king crab in dark red with spines on its shell, two large claws with dark tips, and red shoes, drawn for this game. It is a sub-boss, so it has [the sub-boss size](#boss-style). It has more health than the Hallucinated Sun, and a hard shell. It has no shockwaves.
 
-- It only fights when Patak is with Daniel. After the scene at the tank it hops out and says "Who tapped the glass?" The camera shows the whole hall. The ladder and the valve are closed during the fight, and the crab stays in its hall.
-- **The smash.** Its only attack. It stops, lifts both huge claws high over its head, leans back and hammers them on the floor. The claws are as tall as Daniel. The floor breaks and dust flies, but no wave runs along the floor.
+- It only fights when Patak is with Daniel. After the scene at the tank it hops out and lifts its claws for a moment. It never speaks. The fight uses the whole loft: the crab follows Daniel from wall to wall, and he can run past it. The camera moves as in the rest of the game. The ladder and the valve are closed during the fight.
+- **The pattern.** It has three moves and takes them in turn: the smash, the throw, then the sprint. After the sprint it sleeps for a moment. When Daniel keeps his distance for about two seconds, it throws again without a smash.
+- **The smash.** It stops, lifts both huge claws high over its head, leans back and hammers them on the floor. The claws are as tall as Daniel. The floor breaks and dust flies, but no wave runs along the floor.
 - It aims at Daniel until just before the blow. He runs, dashes or jumps away.
 - A combo has one or two blows, and three below half health. All blows but the last use one claw and take one heart. The last blow uses both claws and takes two.
-- After the last blow the claws stay stuck in the floor for a moment. This is the best time to hit it.
+- After the last blow the claws stay stuck in the floor for a moment. Daniel can hit it then, but the shell is still hard.
+- **The throw.** It hops away from Daniel, or over him when a wall is near. It digs one claw into the floor, tears out a slab as big as Daniel's chest, lifts it over its head and throws it in a high arc. A shadow on the floor shows where the slab lands. It takes one heart and breaks on the floor.
+  - It throws two slabs, and three below half health. The first goes to the place where Daniel stands. The second goes ahead of him when he runs. The Edge cuts a slab in the air.
+- **The sprint.** Rust is fast, and so is the crab. Its legs spin on the spot for half a second and dust flies. Then it shoots across the floor, about five times as fast as Daniel, and stops far behind him. It leaves a trail of faded copies. It takes one heart. Daniel jumps over it or dashes through it. Below half health it sprints twice.
+- **The nap.** Rust is slow to compile. After the sprint the crab falls asleep for 2.4 seconds: its eyes close, "Z" letters rise, and a small orange bar with "COMPILING" fills over it. This is its weak spot.
+- **The shell.** Awake, it takes only about a third of the damage, with a dry clack and few sparks. Asleep, it takes all of it, with gold sparks. It wakes up early when it loses a third of its full health in one nap, so strong upgrades do not end the fight in one nap.
 - Below half health it is also faster.
-- When it dies, its shoes stay on the floor. They are the Red Shoes, and they wait there until Daniel takes them.
-- After Daniel's death it is back in its tank, happy. When Daniel passes with Patak, the scene plays again.
+- **The lost shoe.** When it leaps out, one shoe stays behind. The crab fights with one bare foot, and the shoe floats in the low water of the tank. It stays there.
+- **The end.** At the last hit a scene of about six seconds plays, and Daniel stands still. A speedrun does not hold him.
+  1. The crab lifts its claws and shakes. Its shell bursts off in small pieces.
+  2. For about a second a crab of clear blue water stands in its place, with its claws up. It wobbles and drips.
+  3. The water crab sags and falls apart. The water runs along the floor to both sides, and the Souls come out.
+  4. One of its red shoes flies up, turns in the air and lands in the water. A wave as high as Daniel's waist carries it to him, at any place in the loft. When the crab dies close to him, the wave takes the shoe past him.
+  5. The wave leaves the shoe about three steps from him and runs on. Three small bells ring, and the shoe stands in a column of gold light with a ring on the floor. Daniel turns to it.
+- The shoe keeps its light until Daniel takes it. It is the relic Red Shoes. If he dies, rests or closes the game first, the shoe waits in front of the tank.
+- After Daniel's death the glass is whole again and the crab is back in its tank, asleep. When Daniel passes with Patak, the scene plays again.
 
 ### The Edge
 
@@ -724,31 +774,41 @@ A swarm of agents comes in over both gates, already awake. There is no smoke. It
 - **More than one way.** The office, the great hall and the quench hall have more than one level, and each level has its own enemies. The floor is always enough to finish the game. The other routes are harder and pay in Souls and relics.
 - **Fair routes.** A plain jump is enough for every catwalk, without the double jump. A catwalk keeps enough room under the ceiling for a full jump.
 - **Catwalks.** Light steel with yellow ends, a small warm lamp and thin hangers. They look the same everywhere. Daniel can jump up through them and drop down through them.
-- **Break it.** Three hits break a suspicious thing. It jolts at each hit. Each one has a small clue: a glint in the pizza boxes, a mug in a tank, a boxing glove in a tank. No message explains it.
-- **Office junk.** Old monitors, printers and water cooler bottles. They are small, and a monitor is less than half as tall as Daniel. Each one breaks in its own way: a monitor in glass and sparks, a printer in a cloud of paper, a bottle in a splash.
-  - One punch or slash throws a piece the way Daniel faces. It spins, breaks on the first thing it hits, and does two damage to an awake agent. One hit throws one piece, the nearest. A piece on top falls when the one under it goes.
-  - It teaches itself on the way: two in the office before the first Orchestrator, two at the start of the server hall, and three in front of the broken lift, where nobody is in danger. The service room has no other junk, so Patak runs straight to the pile at the lift.
-  - Daniel can walk past it. It never blocks the way.
+- **Break it.** Three hits break a suspicious thing. It jolts at each hit. Each one has a small clue: a glint in the pizza boxes, a mug in a tank. No message explains it.
+- **Loose packages.** Small "NPM" packages lie in little piles from the server hall on. They are real cardboard boxes next to Daniel: about 80 to 120 centimeters wide. There are no loose monitors, printers or water bottles anywhere.
+  - **The look.** All packages in the game look the same way. `app/game/art/carton/` draws them as solid boxes with a top and a side, and the light stays right while they turn. Their faces are calm and flat, without speckles. Some are clean, with tape and a small shipping label. Others are old: crushed corners, a stain and crooked tape. A few are open. Only big packages show "NPM".
+  - They behave like real boxes. They have weight, they rest on each other, lean, slide and tumble, and a pile falls when Daniel takes a box out of it. `app/game/packagePhysics.ts` moves them.
+  - One punch or slash throws a package the way Daniel faces, and shoves the ones next to it. The thrown one spins, bursts into cardboard on the first thing it hits, and does two damage to an awake agent. One hit throws one package, the nearest.
+  - It teaches itself on the way: three small piles in the server hall, and one in the archive. The service room has none.
+  - Daniel can walk past them. They never block the way.
 - What Daniel broke stays broken, also after a death.
 
 ### Relics
 
-There are four to find. Each one floats in a gold glow and helps for the rest of the game, also after a death and in Game+.
+There are four to find. Three of them float in a gold glow, and Lefthook comes out of its package. Each one helps for the rest of the game, also after a death and in Game+.
 
 | Relic | Where | Effect |
 | --- | --- | --- |
 | Rubber Duck | back yard, in the tower of pizza boxes | one more heal |
 | Coffee Mug | quench hall, in the tank on the high catwalk | one more heart |
-| Git Hooks | archive, in the tank on the last catwalk | the third hit is a Force Push |
-| Red Shoes | the loft, from The Rustacean, only with Patak | Daniel runs a third faster |
+| Lefthook | archive, in the package on the last catwalk | the third hit is a Force Push |
+| Red Shoes | the loft, from Ferris, only with Patak | Daniel runs a third faster |
 
-**Force Push.** Git Hooks is a red boxing glove: a hook is also a punch. It changes the third hit of the combo, with the fists and with The Edge.
+**Force Push.** Lefthook is a red boxing glove: a hook is also a punch. It changes the third hit of the combo, with the fists and with The Edge.
 
+- The third hit looks strong each time, also when it hits nothing. With the fists, a glowing red boxing glove appears on his hand and swings up with red shadows behind it. A curved wave of air flies forward, with sparks, a small shake and a deep whoosh. With The Edge there is no glove, only a bigger wave.
 - The hit launches the enemy in a flat arc, about five tiles far. It takes the damage of the hit when it lands or hits a wall.
 - It crashes into each awake enemy in its way. Each one takes the same damage and is knocked back.
 - An enemy that lands in lava is destroyed at once, but its Souls burn with it.
 - The boss does not move. It takes the normal hit.
-- In its tank, the glove floats under the water. It drifts slowly up, down and sideways, with a light teal tint.
+
+**The lefthook package.** A cardboard box on the last catwalk, close to the launch party. It has exactly the size of a big package on the shelves, 20×13 pixels. It must pass unnoticed: plain old cardboard, as dim as the packages around it, with two ordinary packages next to it. The name is a faded stamp in two lines, "left" and "hook", that the player reads only up close. The catwalk is drawn straight from the side, so these three packages show only their front, closed and open: no top and no side. It does not move or glow, and the "Press E" key cap shows only right in front of it.
+
+- With E, Daniel steps to its side and looks at it. It knocks three times and bursts open. A warm light comes out.
+- A red boxing glove with a white cuff rises out of it, turns and stops in the air for a moment. It stays under the ceiling.
+- Then it swirls around Daniel in circles that get smaller, behind him and in front of him, with a red trail. It gets smaller and goes into his chest: a flash, two rings and a short red glow.
+- Daniel cannot move during the scene. It takes about five seconds. After it, the box stays open, with red paper inside.
+- A saved game that has the glove finds the box open.
 
 **The second chance.** The Backup Duck is not in the level now. A saved game that has it keeps it. It is a rubber duck in a red and white lifebuoy. It saves Daniel from the hit, fall or lava that takes his last heart.
 
@@ -807,7 +867,7 @@ Patak looks like the owner's cat: mostly white, a black cap over both ears and e
 
 - He moves like a real cat: he walks, trots or gallops behind Daniel, with a speed that grows with the distance. He is quick and agile.
 - He plans each jump. He crouches for a moment, leaps in a low, fast arc, tucks his legs and lands with a small squash and paw dust. He keeps some speed after it.
-- He jumps up to 4 tiles high, across gaps and lava, and uses a ledge on the way when one jump is not enough. He never jumps into lava.
+- He jumps up to 4 tiles high, across gaps and lava, and uses a ledge on the way when one jump is not enough. He never jumps into lava. To get down from a thin platform, he can drop through it.
 - **He chills.** When Daniel stops, he sits, grooms, looks away, strolls, lies like a loaf or hops onto a ledge nearby. When Daniel walks away, he waits a moment and follows.
 - **He rides the robot vacuum.** When Daniel is near the vacuum in the office, Patak runs to it, jumps on top and sits down. The vacuum stops its route and turns slowly on the spot, one turn in five seconds, with Patak on it. The player sees him from all sides.
   - The turn has 16 views. His head and body keep the same size in each view, and his tail hangs over the edge when his back is to the player.
@@ -821,9 +881,12 @@ Patak looks like the owner's cat: mostly white, a black cap over both ears and e
 
 - **He scratches.** He pounces on awake agents near Daniel, claws first, for one damage. The agent flinches, which breaks its wind-up. Three claw marks, a flash and a puff of fur show each scratch. Then he rests a little more than a second. He also fights the boss and the horde. His kills count and drop Souls.
 - **He sits on faces.** Half of the pounces, and every pounce on an agent that attacks, end with him on the agent's face. The agent beeps, flails and stumbles, and cannot punch. It never walks off a ledge or into lava. After about two and a half seconds he claws it one last time and jumps off. He never sits on the boss.
-- **He fetches Souls.** He bats dropped Souls near Daniel to him. Agents come first. He never touches the hidden caches. He gives up on a Soul he cannot reach in three seconds.
+- **He fetches Souls.** He bats dropped Souls near Daniel to him. Agents come first. He never touches the hidden caches.
+  - He also gets Souls high above Daniel, like on a catwalk, a shelf or the cable tray. He walks to a stepping stone and climbs from ledge to ledge, up to seven tiles up or down. Each jump keeps the limit of four tiles.
+  - He takes the way with the fewest jumps. Then he comes back down to Daniel.
+  - He skips a Soul that he cannot reach, or that takes more than three seconds, and gets the others. He tries it again about five seconds later. The time in a fight does not count.
 
-- **He plays with things that break.** When it is quiet, he runs to a thing near Daniel that a punch can break or throw, like the pizza boxes, a tank, the low vent when its air flows or the junk in front of the lift. He sits in front of it, pats it with a paw so that it shakes, and looks back at Daniel with a meow. No text explains it.
+- **He plays with things that break.** When it is quiet, he runs to a thing near Daniel that a punch can break or throw, like the pizza boxes, a tank, the low vent when its air flows or a loose package. He sits in front of it, pats it with a paw so that it shakes, and looks back at Daniel with a meow. No text explains it.
   - He never breaks it: that is Daniel's job. When it breaks next to him, he jumps back.
   - He hops up to a high thing, also when Daniel is still below it. If he cannot reach it, he sits under it and jumps at it.
   - It takes about five seconds. Then he comes back and rests for 8 to 14 seconds before he plays again. Agents and dropped Souls always come first.
@@ -831,16 +894,56 @@ Patak looks like the owner's cat: mostly white, a black cap over both ears and e
 
 ### Patak and the tank
 
-When Daniel passes the crab tank in [the loft](#the-loft) with Patak, a scene of about eight seconds plays. Daniel stops and the camera shows both of them.
+When Daniel passes the crab tank in [the loft](#the-loft) with Patak, a scene of about eight seconds plays. Daniel stops and the camera shows both of them. Patak keeps his normal size, shape and markings in each pose, and the player sees him from the side.
 
-1. Patak walks to the glass, sits down and stares at the crab. The crab still smiles.
-2. He stands up on his hind legs and taps the glass with one paw, two or three taps at a time.
-3. The crab opens its eyes, then it looks grumpy, then it gets really mad. The water turns red and boils. Daniel says "Patak, no." and "Patak. Please."
-4. The crab leaps out over the open top of the tank with a big splash and lands in front of it. Patak jumps back to Daniel, and [The Rustacean](#the-rustacean) fights. The glass never breaks. The tank stays behind with its water, its fish and its light.
+1. Patak walks to the glass, sits down and stares at the crab. The crab sleeps.
+2. He stands up on his hind legs, puts his front paws on the glass and taps the glass with one paw, two or three taps at a time.
+3. The crab opens its eyes, then it looks grumpy, then it gets really mad. The water turns red and boils. At each tap the cracks in the glass grow. Daniel says "Patak, no." and "Patak. Please."
+4. The crab breaks the glass, leaps out with a big splash and lands in front of the tank. Patak jumps back to Daniel, and [Ferris](#ferris) fights. Only the lower part of the glass stays, with the tape on it. The fish live on in the water behind it.
 
 - The battle cat does the same, but he is so heavy that each tap is a thud.
 - In a speedrun Daniel stays free. When he leaves the hall, Patak gives up and follows him.
 - After the crab is beaten, Patak ignores the tank.
+
+### The draught
+
+When the last agent in the server hall falls, only the wind points to the admin corner. There is no knock, no light, no line and no arrow.
+
+- After one quiet second, a gust pulls through the hall from right to left. It takes a few faint specks of dust along and blows Daniel's hair to the left, also when he faces right.
+- A weak draught stays, and a new gust comes every nine seconds.
+- Now and then a small, faint twirl of dust rolls through the hall to the left. Twice in each round of 27 seconds, two twirls come close together. They fade out at the bookcase.
+- It starts again when Daniel comes back to the hall. While one agent in the hall is alive, there is no wind.
+- When [the books move](#the-books-move), the wind dies down and never comes back. A speedrun has no wind.
+
+### The books move
+
+The first time Daniel walks past the bookcase in a clear server hall, a scene of about seven seconds plays. While one agent in the hall is alive, the books never move, so an early visit does not use up the scene. It looks like a small earthquake after an electrical fault, so everything has a plain reason. Players who know a certain film about a bookcase see more in it. No text says so. Nothing floats: each thing has a push or a fall. The game takes control: Daniel always walks to the same spot in front of the second bookcase, turns to the left and watches. The camera slides to the left until the whole corner is in view, from the desk to the door. So he never stands in front of the broom, the picture or the pad.
+
+1. A cable shorts out with a crackle and blue sparks. The building starts to shake a little, with a stronger jolt for each shelf. The corner gets darker, and fine dust falls from the whole ceiling, thicker in some spots. A thin layer stays on the floor.
+2. A warm light shines from behind the shelves. It comes only through the cracks between the books and over their tops, and it falls on the floor. More cables spark: at the tray, at the patch panel and at the two lamps over the library. Each time, the light behind the books and the corner dip for a moment.
+3. The books slide forward, shelf after shelf, as if somebody pushes them from behind. All books tremble, and the picture rattles on its nail. The books stay out. Each shelf also nudges the loose book on top.
+4. The loose book goes over the edge and falls against the broom. The light goes out, and the shaking fades.
+5. The broom tips over and hits the picture. The picture drops off its nail, lands on its corner and falls over to the left. The pad is behind it.
+6. Daniel says "Who did that?"
+
+- The book, the broom and the picture are simulated bodies with weight, and one gravity pulls them all. Nobody draws their path by hand. They fall fast, because things that fall at the true speed for their size look slow next to Daniel.
+- With reduced motion, the screen does not shake.
+- The scene plays once. After that, everything stays on the floor, also in a saved game.
+- In a speedrun the picture is already on the floor.
+
+### Patak and the plush crab
+
+When Daniel is in the admin corner and it is quiet, Patak goes to the chair of the administrator and finds the plush crab.
+
+1. He sits and watches, puts his head down and looks under the chair.
+2. He fishes with one paw, three times. The crab slides out next to the desk. It is a soft toy, a little more than half as long as Patak, with raised claws, white eyes and a pale belly, so the player sees it clearly in his paws.
+3. He crouches, wiggles and pounces. He bites the crab, hugs it and kicks it with his back legs.
+4. The crab slips away, and he pounces again. Then he rests with his chin next to it.
+
+- The pauses have different lengths. He plays again later, for a shorter time.
+- He stops when an agent, a dropped Soul or Daniel's way calls him.
+- E near the crab opens the dialogue box. Daniel says "...A crab. Uh!" A speedrun does not have it.
+- The battle cat is too big to play. He smells the crab, pushes it out with his head and lies down.
 
 ### The battle cat
 
@@ -877,12 +980,15 @@ These are the only messages in the play:
 | The "Press E" key cap | near each spot where E works |
 | "Press Enter to continue" | under the dialogue box, until the first Enter |
 | "Hurt? Press Q to heal." | after the first agent is shut down it stays until the first heal; before that, after each hit but the scripted one |
-| "Rubber Duck. One more heal." / "Coffee Mug. One more heart." / "Git Hooks. Your third punch sends agents flying." / "Red Shoes. Blazingly fast." | when Daniel takes a relic |
+| "Rubber Duck. One more heal." / "Coffee Mug. One more heart." / "Lefthook. Your third punch sends agents flying." / "Red Shoes. Blazingly fast." | when Daniel takes a relic |
 | "The Backup Duck saved you!" | when the second chance saves Daniel |
 | "Your Souls wait where you fell." | once, after the first death that drops Souls |
+| "Somewhere, a way has opened." | after the right code at the pad |
+| "Far below, stale air stirs." | when Daniel opens the valve |
 | "N Souls recovered." / "N Souls lost forever." | after a recovery or a second death |
 
 - **Known tips stay away.** "Press Enter to continue", the heal tip and "Your Souls wait where you fell." teach once. The browser remembers them, so they do not come back in a new game or a later visit.
+- **The voice.** Each new message about the world sounds like a Demon's Souls notice: one short, calm line that says what happened and never where to go. The words are original. It fits on one line of the band.
 - **Toasts** look like the notices in Dark Souls: a small band at the bottom center, only as wide as its text, with a dark fill and thin gold lines that fade out at the ends. It moves up above the boss bar. A long toast stays longer.
 - **The "Press E" key cap** is small and floats over the spot. It stays inside the clear part of the screen. It hides in dialogues, climbs and cinematics.
 - **Speech bubbles** are only for the lines of the two bosses. They are 8-bit pixel art: a cream box with a 1-pixel ink border, notched corners, a stepped tail and a hard drop shadow. The boss line shows for about three and a half seconds.
@@ -953,6 +1059,36 @@ Matteo gives a hint, but he never says "agent" or "AI".
 
 When Daniel asks again: "Pull the cord." or, after the cloth is down, "Best route. Trust me."
 
+**James sees Daniel:**
+
+1. James: "What are you doing down here, little one?"
+2. James: "There is only garbage."
+
+**James and Patak** (right after a talk, when he has told everything and Patak is there):
+
+1. James: "Oh. I see you have a cat with you."
+2. Daniel: "This is Patak."
+3. James: "Cats love boxes. There are many more upstairs."
+4. James: "I send every package up there when it is fixed."
+5. James: "Go and see. Use this lift behind me."
+6. James: "I like making packages smaller, and faster. Or making them disappear."
+
+He never says who he is. The name in the dialogue box is "The Performance Giant".
+
+**James and is-even** (the talk with E):
+
+1. If he is busy, James: "One moment, little one. This one is almost done." Then he holds up is-even.
+2. James: "Do you see this one? is-even."
+3. James: "This one just downloads is-odd."
+4. James: "This is a silly dependency."
+5. He makes it disappear.
+
+**Small talk with James** (after is-even, one for each talk):
+
+1. "This one had nine dependencies. Now it has none."
+2. "Smaller. It can always be smaller."
+3. From then on: "Still here, little one? Mind the boxes."
+
 **Waking the cat:**
 
 1. Daniel: "Patak, is that you?"
@@ -1003,7 +1139,7 @@ Daniel says nothing else. He has no catchphrases for pickups, terminals, Nitro, 
 - It stops with the pause and with the sound button (M).
 - Each place has its own quiet bed of air or hum, a few far sounds at random moments and its own echo. A change of place fades from one to the next.
 - **The keyboards.** In the office, the number of keyboards always matches the number of agents at desks on the screen. Each one sounds from the side where its agent sits, and is softer the farther back the row is.
-- **The belt.** The motor is a soft, steady hum and the rollers are a smooth hiss. They never pulse, because a pulse sounds like a train. In the service room, the flap of the hatch claps each time a package rides into the lift shaft. In the archive, the vortex takes each package with a soft whoosh of air that falls and fades away at the moment it falls in. It has no note and no gulp.
+- **The belt.** The motor is a soft, steady hum and the rollers are a smooth hiss. They never pulse, because a pulse sounds like a train. In the service room, the flap of the hatch claps each time a package rides into the chute. In the archive, the vortex takes each package with a soft whoosh of air that falls and fades away at the moment it falls in. It has no note and no gulp.
 - **The vortex.** The crate "NODE MODULES" sounds like wind in deep space: three winds that whistle softly, rise, fall and circle at their own slow speeds, over a dim, floating pad on E and B with a long echo. It gets louder near the crate and comes from its side.
 - **Echo and footsteps.** Only with the ambience, all sound effects echo in the size of the room, and Daniel's steps are heard. They sound different on stone, carpet, metal and rock.
 
@@ -1034,10 +1170,14 @@ Daniel says nothing else. He has no catchphrases for pickups, terminals, Nitro, 
 - **A terminal** lights up with a soft thump and a low hum under a soft organ chord. It is small and never bigger than the music. A rest and a purchase play a short, soft two-note blip.
 - **Agents** warn with a low, wobbly buzz before a lunge, and wake at their posts with a low rising hum.
 - **The recovery** is a low boom under an organ chord, a climbing arpeggio, and a bell when the Souls hit Daniel.
-- **Secrets.** A relic plays a soft organ chord and a low bell, and the Rubber Duck squeaks first. The second chance plays the squeak and the same sounds. Boxes tumble, thrown junk thuds, water splashes, tape rips, the vent booms softly under his hands and knees, glass shatters and an iron door creaks and clanks.
+- **Secrets.** A relic plays a soft organ chord and a low bell, and the Rubber Duck squeaks first. The second chance plays the squeak and the same sounds. Boxes tumble, packages thud and knock against each other, water splashes, the vent booms softly under his hands and knees, glass shatters and an iron door creaks and clanks.
 - **The launch party.** A soft hiss for "pss", a tick and a creak for the cord, and a rush of air with a dull thump for the cloth. The neon sign hums low, and ticks each time the loose R comes on. A mouse squeaks now and then.
+- **The lefthook package.** Three thuds, tumbling cardboard, a rising rush of air, and a swoosh for each circle, a little higher each time. The end has the relic chord with the boom of the Force Push.
 - **Break it.** Each thing that breaks has two sounds, one for a hit and one for the break. Glass rings at a hit, then shatters with falling shards and a splash of water. Boxes thud and tumble. Metal clanks and tears off.
-- **The loft.** The handle clanks and slips back with a dull note. The ladder rattles down and thumps. Patak's paw ticks on the glass, and the crab leaps out with a splash. The claws creak up, whistle down and slam. The valve squeaks at each heave, steam hisses, and the fan starts with a low rising hum and a rush of air.
+- **James.** Each squeeze is a dry crumble, and the tube takes the package with a short suck of air. The package that disappears makes a soft puff. Both get softer when Daniel is far away.
+- **The draught.** A soft, muffled gust of wind from the left speaker.
+- **The books.** A deep rumble and the crackle of cables, with a quiet, warm chord under a hiss of dust. The books scrape on the wood, the broom and the picture knock and slap on the floor, and the chair rolls on small wheels.
+- **The loft.** The keys of the pad beep, a wrong code buzzes and the right one chimes. The ladder clanks down far away. Patak's paw ticks on the glass, and the glass breaks with a splash when the crab leaps out. The claws creak up, whistle down and slam. Its legs rattle up before a sprint, and it snores in a nap. A hit on the hard shell clacks. When the crab ends, the shell cracks, the water wobbles in soft tones, then it falls with a deep boom and a long rush. The wave rolls in with a rush, and three small bells ring for the shoe. The valve squeaks at each heave, steam hisses, and the fan starts with a low rising hum and a rush of air.
 - **The new enemies.** A Scraper hums when it wakes and buzzes down in a dive. A meltdown hisses up, then booms.
 - **The place.** A quiet anvil clink that gets louder near the smiths, a sizzle in the lava, a stone thud on a slab, a click on each ladder rung, a creak and a clank for the trapdoor, and a strain on each tug at the plug. The eruption boom stays low in the mix. The glass door at the HQ entrance sighs softly for Daniel, and a crow gives two rough caws and a flap.
 
@@ -1046,13 +1186,15 @@ Daniel says nothing else. He has no catchphrases for pickups, terminals, Nitro, 
 ### Camera
 
 - Daniel moves freely in the middle of the screen. The camera moves only when he comes near an edge, at 32% and 68% of the width.
+- In the scene with [the books](#the-books-move), the camera slides to a fixed place that shows the whole admin corner.
 - In the scene with the disguised student, the camera slides to a fixed place that shows the HQ.
+- When James talks, the camera slides to a fixed place that shows him and the lift.
 - There is no look-ahead. A turn never swings the camera.
-- The camera locks to the arena while the fight lasts.
+- The camera locks to the arena while the fight with the Hallucinated Sun lasts. In the fight with [Ferris](#ferris) it follows Daniel as usual.
 
 ### Screen
 
-- A 320×180 canvas, scaled up to fill the window at 16:9, with pixel scanlines and a vignette. The game must not look cheap.
+- A 320×180 canvas, scaled up to fill the window at 16:9, but never wider than 1480 pixels. In a bigger window it stays in the center on black. Only the full screen button fills the whole display. It is drawn with pixel scanlines and a vignette. The game must not look cheap.
 - The edges fade into the dark page, with no hard border.
 - The HUD and the menus are Vue on top of the canvas.
 

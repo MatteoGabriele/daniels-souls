@@ -178,12 +178,12 @@ function butt(u: number): WarcatPose {
 }
 
 function rear(u: number): WarcatPose {
-  const push = Math.sin(u * Math.PI) * 4
-  const hip = at(25, 36)
+  const pull = Math.sin(u * Math.PI) * 5
+  const hip = at(23, 33)
   return {
-    hip, shoulder: at(38, 23), head: at(48, 17), jaw: 0.2,
-    nearFront: at(56 - push, 21), farFront: at(59, 24), nearHind: at(23, PAW_Y), farHind: at(30, PAW_Y),
-    tail: floorTail(hip, 0), claws: true, shut: false,
+    hip, shoulder: at(35, 12), head: at(45, 5), jaw: 0.2,
+    nearFront: at(51 - pull, 19 + pull * 0.6), farFront: at(53, 14), nearHind: at(21, PAW_Y), farHind: at(28, PAW_Y),
+    tail: floorTail(hip, 0), claws: false, shut: false,
   }
 }
 

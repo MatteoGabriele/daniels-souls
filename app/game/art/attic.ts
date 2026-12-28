@@ -1,6 +1,7 @@
 import { ROWS, TILE, VIEW_WIDTH } from '../constants'
 import { ATTIC, atticDoor, atticHole } from '../level'
-import { addGlow, drawText, fillEllipse, fillRect, noise } from '../pixel'
+import { addGlow, drawText, fillEllipse, fillRect, noise, seededRandom } from '../pixel'
+import { drawParcel } from './parcels'
 import { drawStairTower, type Masonry } from './stairTower'
 import { drawWeb } from './webs'
 
@@ -57,12 +58,10 @@ function drawPoster(ctx: Ctx, x: number, y: number): void {
 }
 
 function drawBoxes(ctx: Ctx, x: number, count: number): void {
+  const random = seededRandom(count)
   for (let i = 0; i < count; i++) {
-    const width = 26 - i * 2
-    const y = FLOOR - 13 * (i + 1)
-    fillRect(ctx, '#8a6a44', x + i * 2 - (i % 2) * 3, y, width, 13)
-    fillRect(ctx, '#a8845a', x + i * 2 - (i % 2) * 3, y, width, 1)
-    drawText(ctx, 'DEPS', x + i * 2 - (i % 2) * 3 + 3, y + 5, '#3a2a1a')
+    const tilt = i ? (random() - 0.5) * 0.09 : 0
+    drawParcel(ctx, { x: x + i * 2 - (i % 2) * 3, bottom: FLOOR - 13 * i, width: 26 - i * 2, height: 13, tilt, label: { lines: ['DEPS'], isStamp: true } }, random)
   }
 }
 

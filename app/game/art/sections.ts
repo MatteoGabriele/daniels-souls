@@ -17,7 +17,8 @@ const CLIFF_SLOPE = 0.6
 const CABLE_GAP = { top: 86, bottom: 93 }
 
 export function drawSections(ctx: Ctx): void {
-  for (const room of [ARCHIVE, QUENCH, SERVICE, ATTIC, LOFT]) drawRoomCut(ctx, (room.left + 1) * TILE, room.right * TILE)
+  for (const room of [ARCHIVE, QUENCH, ATTIC, LOFT]) drawRoomCut(ctx, (room.left + 1) * TILE, room.right * TILE)
+  drawRoomCut(ctx, (SERVICE.left + 1) * TILE, (SERVICE.right + 1) * TILE)
   drawCutWall(ctx)
   drawRoomWall(ctx, SERVER_WALL_COL, CEILING_Y, FLOOR)
   drawRoomWall(ctx, DATA_CENTER_WALL_COL, DATA_CENTER_TOP, BAY_TOP_ROW * TILE)

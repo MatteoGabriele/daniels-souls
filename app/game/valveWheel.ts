@@ -2,7 +2,7 @@ import { sounds } from './audio/sounds'
 import { ventValve } from './level'
 import { stopDaniel } from './matteoSneak'
 import type { StrikePhase } from './sprites'
-import { burst, type World } from './world'
+import { burst, showToast, type World } from './world'
 
 const REACH = 20
 const HEAVE_TIME = 0.75
@@ -11,6 +11,7 @@ const PUSH_SHARE = 0.35
 const TURN = Math.PI * 0.7
 const STAND_AWAY = 9
 const STEAM = '#cfe6ee'
+const AIR_MESSAGE = 'Far below, stale air stirs.'
 
 export const isNearValve = ({ player, save, valveTime, hud }: World) =>
   !save.ventsOn && valveTime === null && !hud.bossVisible && player.onGround && Math.abs(player.x - ventValve.x) < REACH && Math.abs(player.y - ventValve.y) < 4
@@ -45,4 +46,5 @@ export function updateValve(world: World, dt: number): void {
   world.shake = Math.max(world.shake, 3)
   burst(world, ventValve.x, ventValve.y - 26, STEAM, 16, 60, -40)
   sounds.fanStart()
+  showToast(world, AIR_MESSAGE)
 }

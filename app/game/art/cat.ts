@@ -3,6 +3,7 @@ import { isPawing, isPlayLooking } from '../catPlay'
 import { isPatting } from '../catRide'
 import type { Point } from '../level'
 import { drawSprite, fillEllipse, fillRect, recolor, type Palette, type SpriteRows } from '../pixel'
+import { drawPlushCat } from './crabPlush'
 import { POSE_WIDTH, POSES, type Pose, type PoseName } from './catPoses'
 
 type Ctx = CanvasRenderingContext2D
@@ -32,7 +33,15 @@ const SLEEPING: SpriteRows = [
 ]
 
 export function drawCat(ctx: Ctx, cat: Cat, clock: number, flash = false): void {
-  const pose: Pose = POSES[poseOf(cat, clock)]
+  if (cat.mode === 'plush') {
+    drawPlushCat(ctx, cat, catColors(cat, clock), clock)
+    return
+  }
+  drawCatPose(ctx, cat, poseOf(cat, clock), clock, flash)
+}
+
+export function drawCatPose(ctx: Ctx, cat: Cat, name: PoseName, clock: number, flash = false): void {
+  const pose: Pose = POSES[name]
   const palette = flash ? FLASH_COLORS : catColors(cat, clock)
   const flip = cat.facing < 0
   const left = Math.round(cat.x) - (flip ? 6 : 8)

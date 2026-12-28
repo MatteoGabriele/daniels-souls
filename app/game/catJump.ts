@@ -19,7 +19,7 @@ const PLAN_WAIT = 0.15
 const LEAP_REACH = 6
 
 export function startJump(world: World, cat: Cat, vx: number, vy: number, then: Landing): void {
-  Object.assign(cat, { mode: 'leap', then, crouch: gaitOf(world).crouch, leapVx: vx, leapVy: vy, vx: 0 })
+  Object.assign(cat, { mode: 'leap', then, crouch: gaitOf(world).crouch, leapVx: vx, leapVy: vy, vx: 0, route: null })
   if (vx !== 0) cat.facing = Math.sign(vx)
 }
 
@@ -34,7 +34,7 @@ export function tryLeap(world: World, cat: Cat, goal: Point): boolean {
 
 export function startPounce(world: World, cat: Cat, prey: Enemy): void {
   const speed = pounceSpeed(world, cat, prey)
-  Object.assign(cat, { mode: 'pounce', then: 'follow', crouch: gaitOf(world).pounceCrouch, leapVx: speed.x, leapVy: speed.y, vx: 0, struck: false, facing: Math.sign(speed.x) })
+  Object.assign(cat, { mode: 'pounce', then: 'follow', crouch: gaitOf(world).pounceCrouch, leapVx: speed.x, leapVy: speed.y, vx: 0, struck: false, route: null, facing: Math.sign(speed.x) })
 }
 
 export function updateJump(world: World, cat: Cat, dt: number): void {

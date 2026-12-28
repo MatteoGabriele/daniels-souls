@@ -1,3 +1,4 @@
+import { drawBlownLocks, tuftShift, type Wind } from './blownHair'
 import { armFrame, type ArmPose, type StrikePhase } from './danielArms'
 import { drawSprite, fillRect, mixColor, recolor, type Palette, type SpriteRows } from './pixel'
 
@@ -79,11 +80,19 @@ export interface DanielPose {
   strike?: StrikePhase
   look: Look
   palette: Palette
+  wind?: Wind | null
 }
 
+const TUFT_ROWS = 2
 const DANIEL_WIDTH = 12
 
 const inkColor = (palette: Palette, ink: string) => palette[ink] ?? palette.s ?? '#fff'
+
+function drawWindySprite(ctx: CanvasRenderingContext2D, rows: SpriteRows, palette: Palette, left: number, top: number, flip: boolean, wind: Wind): void {
+  for (let row = 0; row < TUFT_ROWS; row++) drawSprite(ctx, rows.slice(row, row + 1), palette, left - tuftShift(wind, row), top + row, flip)
+  drawSprite(ctx, rows.slice(TUFT_ROWS), palette, left, top + TUFT_ROWS, flip)
+  drawBlownLocks(ctx, palette, left, top, wind)
+}
 
 export function drawDaniel(ctx: CanvasRenderingContext2D, pose: DanielPose): void {
   const left = pose.x - DANIEL_WIDTH / 2
@@ -91,7 +100,9 @@ export function drawDaniel(ctx: CanvasRenderingContext2D, pose: DanielPose): voi
   const flip = pose.facing < 0
   const frame = armFrame(pose.arm, pose.strike ?? 'hit')
   const torso = left + (flip ? -frame.lean : frame.lean)
-  drawSprite(ctx, pose.look === 'hero' ? HERO_TOP : DANIEL_TOP, pose.palette, torso, top, flip)
+  const upper = pose.look === 'hero' ? HERO_TOP : DANIEL_TOP
+  if (pose.wind) drawWindySprite(ctx, upper, pose.palette, torso, top, flip, pose.wind)
+  else drawSprite(ctx, upper, pose.palette, torso, top, flip)
   drawSprite(ctx, DANIEL_LEGS[pose.legs], pose.palette, left, top + DANIEL_TOP.length, flip)
   for (const [col, row, ink] of [...frame.back, ...frame.front]) {
     const x = flip ? torso + DANIEL_WIDTH - 1 - col : torso + col

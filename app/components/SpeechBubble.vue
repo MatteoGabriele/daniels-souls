@@ -5,7 +5,7 @@ defineProps<{ bubble: Bubble; speaker?: string; loud?: boolean }>()
 </script>
 
 <template>
-  <div v-if="bubble.visible" class="bubble" :class="{ loud }" :style="{ left: `${bubble.x}%`, top: `${bubble.y}%` }">
+  <div v-if="bubble.visible" class="bubble" :class="{ loud }" :style="{ left: `${bubble.x}%`, top: `${bubble.y}%`, '--at': `${bubble.x}cqw` }">
     <b v-if="speaker">{{ speaker }}</b>
     <p>{{ bubble.text }}</p>
   </div>
@@ -17,9 +17,10 @@ defineProps<{ bubble: Bubble; speaker?: string; loud?: boolean }>()
   --ink: #1a0f12;
   --paper: #f6eedc;
   --shade: #d8c9a8;
+  --shift: min(max(-50%, 1cqw - var(--at)), 99cqw - var(--at) - 100%);
   position: absolute;
   z-index: 1;
-  transform: translate(-50%, calc(-100% - var(--px) * 4));
+  transform: translate(var(--shift), calc(-100% - var(--px) * 4));
   width: max-content;
   max-width: 46cqw;
   padding: 0.15em 0.55em 0.25em;
@@ -45,7 +46,7 @@ defineProps<{ bubble: Bubble; speaker?: string; loud?: boolean }>()
 }
 
 .bubble::before {
-  left: calc(50% - var(--px) * 2);
+  left: calc(var(--shift) * -1 - var(--px) * 2);
   width: calc(var(--px) * 4);
   height: calc(var(--px) * 4);
   background: var(--ink);
@@ -53,7 +54,7 @@ defineProps<{ bubble: Bubble; speaker?: string; loud?: boolean }>()
 }
 
 .bubble::after {
-  left: calc(50% - var(--px));
+  left: calc(var(--shift) * -1 - var(--px));
   width: calc(var(--px) * 2);
   height: calc(var(--px) * 2);
   background: var(--shade);

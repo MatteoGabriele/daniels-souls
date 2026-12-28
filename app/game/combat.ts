@@ -6,7 +6,7 @@ import { TILE } from './constants'
 import type { Attack, Enemy, Essence, Player, Shockwave } from './entities'
 import { isAmbushed } from './disguise'
 import { healElapsed, POP_AT } from './drink'
-import { canPush, pushEnemy } from './forcePush'
+import { canPush, pushEnemy, swingForce } from './forcePush'
 import { suggestHeal } from './healHint'
 import { arena } from './level'
 import { attackProgress, attackStyle } from './attacks'
@@ -14,12 +14,16 @@ import { boxOf, overlaps, type Box } from './physics'
 import { isAwake } from './agent'
 import { isBossPresenting } from './bossIntro'
 import { strikeBreakables } from './breakables'
-import { strikeJunk } from './junk'
+import { strikePackages } from './loosePackages'
+import { strikeChair } from './adminChair'
+import { isNapping, SHELL_SHARE } from './crabNap'
+import { startCrabEnd } from './crabEnd'
 import { startMeltdown } from './meltdown'
-import { isOrchestrator, isRaw } from './agentModels'
+import { isRaw } from './agentModels'
 import { cutShots } from './shots'
+import { releaseSouls } from './soulSmoke'
 import { splatter } from './splatter'
-import { damageTaken, encoreGoal, punchDamage } from './state'
+import { damageTaken, encoreGoal, hasForcePush, punchDamage } from './state'
 import { startAftermath } from './aftermath'
 import { hitStrength } from './difficulty'
 import { launchSword } from './swordDrop'
@@ -29,7 +33,6 @@ import { SOUL_GLOW_TIME } from './soulGuide'
 import { startRecovery } from './recovery'
 import { losePlayer } from './secondChance'
 import { strikeVent } from './vent'
-import { strikeLatch } from './dropLadder'
 import { strikeSubAgents } from './subAgents'
 import { burst, type World } from './world'
 
@@ -76,16 +79,17 @@ function lunge(world: World, attack: Attack): void {
   const player = world.player
   attack.lunged = true
   if (player.onGround) player.vx = player.facing * attackStyle(world.save).lunge
+  if (attack.combo === 2 && hasForcePush(world.save)) swingForce(world)
 }
 
 function strike(world: World, attack: Attack): void {
   const hitbox = attackStyle(world.save).box(world.player)
   strikeEnemies(world, attack, hitbox)
   strikeVent(world, attack, hitbox)
-  strikeLatch(world, attack, hitbox)
   strikeSubAgents(world, hitbox)
   strikeBreakables(world, attack, hitbox)
-  strikeJunk(world, attack, hitbox)
+  strikePackages(world, attack, hitbox)
+  strikeChair(world, hitbox)
   if (world.save.hasSword) cutShots(world, hitbox)
 }
 
@@ -110,14 +114,18 @@ function strikeEnemies(world: World, attack: Attack, hitbox: Box): void {
 }
 
 export function damageEnemy(world: World, enemy: Enemy, amount: number, direction: number, knockback: number, heavy = true): void {
-  enemy.health -= amount
+  if (enemy.state === 'burst') return
+  const isShelled = enemy.boss === 'crab' && !isNapping(enemy)
+  enemy.health -= isShelled ? amount * SHELL_SHARE : amount
   enemy.flash = 0.12
   if (heavy) {
     world.freeze = Math.max(world.freeze, 0.05)
     world.shake = Math.max(world.shake, 2)
-    sounds.hit()
+    if (isShelled) sounds.shellHit()
+    else sounds.hit()
   }
-  burst(world, enemy.x, enemy.y - enemy.height * 0.6, '#bff4ff', 5, 60, 220)
+  if (isNapping(enemy)) burst(world, enemy.x, enemy.y - enemy.height * 0.6, '#ffd060', 14, 110, 260)
+  burst(world, enemy.x, enemy.y - enemy.height * 0.6, '#bff4ff', isShelled ? 2 : 5, 60, 220)
   if (enemy.health <= 0) {
     defeatEnemy(world, enemy, direction)
     return
@@ -129,19 +137,18 @@ export function damageEnemy(world: World, enemy: Enemy, amount: number, directio
   enemy.vy = -70
 }
 
-const ORCHESTRATOR_SOULS = 3
-
 export function defeatEnemy(world: World, enemy: Enemy, direction: number): void {
   const big = enemy.kind === 'boss'
-  enemy.dead = true
   world.save.kills++
+  if (enemy.boss === 'crab') {
+    bossDefeated(world, enemy)
+    return
+  }
+  enemy.dead = true
   if (big) sounds.slam()
   else sounds.agentDown()
   splatter(world, enemy, direction)
-  world.smokes.push({
-    x: enemy.x, y: enemy.y, time: 0, souls: big ? 8 : isOrchestrator(enemy.model) ? ORCHESTRATOR_SOULS : 1,
-    puffs: Array.from({ length: big ? 26 : 14 }, () => ({ angle: Math.random() * Math.PI * 2, radius: 4 + Math.random() * (big ? 16 : 9), size: 2 + Math.random() * 2 })),
-  })
+  releaseSouls(world, enemy)
   if (isRaw(enemy.model)) startMeltdown(world, enemy)
   if (big) bossDefeated(world, enemy)
 }
@@ -158,10 +165,10 @@ function bossDefeated(world: World, enemy: Enemy): void {
 
 function crabDefeated(world: World, enemy: Enemy): void {
   world.save.crabDefeated = true
-  world.save.shoesX = enemy.x
   world.shots = []
   world.waves = world.waves.filter((wave) => wave.friendly)
   setMusicSection(sceneMusic(world.save))
+  startCrabEnd(world, enemy)
 }
 
 function sunDefeated(world: World, enemy: Enemy): void {

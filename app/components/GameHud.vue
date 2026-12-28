@@ -22,7 +22,7 @@ const LOW_HEALTH = 2
     <SoulCounter :souls="hud.souls" :pulse="hud.soulPulse" />
     <div class="toast" :class="{ on: hud.toastVisible, raised: hud.bossVisible }">{{ hud.toast }}</div>
     <div v-if="hud.prompt && !hud.dialogue.visible" class="prompt">{{ hud.prompt }}</div>
-    <ActionKey :marker="hud.action" :on="hud.mode === 'play' && !hud.cinematic && !hud.dialogue.visible" />
+    <ActionKey :marker="hud.action" :on="hud.mode === 'play' && !hud.cinematic && (!hud.dialogue.visible || hud.dialogue.isPassive)" />
     <div v-if="hud.bossVisible" class="boss">
       {{ hud.bossName }}
       <i :style="{ '--health': `${hud.bossHealth * 100}%` }" />

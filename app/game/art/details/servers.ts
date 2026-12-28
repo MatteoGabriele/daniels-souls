@@ -1,14 +1,17 @@
 import { ROWS, TILE } from '../../constants'
 import { drawText, fillEllipse, fillRect } from '../../pixel'
+import type { World } from '../../world'
+import { drawCornerLife } from '../adminCorner/life'
+import { drawDraught } from '../draught'
 import { drawDrip } from './drip'
 
 type Ctx = CanvasRenderingContext2D
 
 const FLOOR = (ROWS - 2) * TILE
-const TICKER = { x: 2434, y: 113, width: 44, height: 11, speed: 15 }
+const TICKER = { x: 2658, y: 113, width: 44, height: 11, speed: 15 }
 const MESSAGE = 'DAYS WITHOUT NPM SUPPLY CHAIN ATTACK'
 const COUNT_WIDTH = 9
-const LEAK = { x: 2646, from: 60, to: FLOOR, period: 2.7, color: '#7ab4d0' }
+const LEAK = { x: 2870, from: 60, to: FLOOR, period: 2.7, color: '#7ab4d0' }
 
 export function drawServerDetails(ctx: Ctx): void {
   const { x, y, width, height } = TICKER
@@ -20,8 +23,8 @@ export function drawServerDetails(ctx: Ctx): void {
 
 export function drawServerFloor(ctx: Ctx): void {
   fillEllipse(ctx, LEAK.x, FLOOR, 9, 1, '#5a8aa8')
-  drawCableCoil(ctx, 2548)
-  drawToolbox(ctx, 2712)
+  drawCableCoil(ctx, 2772)
+  drawToolbox(ctx, 2936)
 }
 
 function drawCableCoil(ctx: Ctx, x: number): void {
@@ -41,9 +44,12 @@ function drawToolbox(ctx: Ctx, x: number): void {
   fillRect(ctx, '#e8ecf0', x + 6, FLOOR - 5, 2, 2)
 }
 
-export function drawServerLife(ctx: Ctx, clock: number): void {
+export function drawServerLife(ctx: Ctx, world: World): void {
+  const { clock } = world
   drawTicker(ctx, clock)
   drawDrip(ctx, LEAK, clock)
+  drawCornerLife(ctx, world)
+  drawDraught(ctx, world)
 }
 
 function drawTicker(ctx: Ctx, clock: number): void {

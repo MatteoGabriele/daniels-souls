@@ -38,14 +38,21 @@ function attackClips() {
 
 const attacks = Object.entries(attackClips())
 
+const FIGHT_CLIPS = {
+  fightIdle: cycle(8, (time) => rest(time)),
+  walk: cycle(8, (time) => rest(time, { step: time })),
+  fightThreat: cycle(4, threat),
+  leap: [{ ...raised(0), dx: 0, dangle: 6 }],
+  ...Object.fromEntries(attacks.map(([name, poses]) => [`${name}Right`, poses])),
+  ...Object.fromEntries(attacks.map(([name, poses]) => [`${name}Left`, poses.map(mirrored)])),
+}
+const withBareFoot = (clips) => Object.fromEntries(Object.entries(clips).map(([name, poses]) => [name, poses.map((pose) => ({ ...pose, isBare: true }))]))
+
 export const KING_CLIPS = {
   idle: cycle(8, (time) => rest(time)),
   happy: cycle(8, (time) => rest(time, { lid: 1 })),
   wave: cycle(8, wave),
   grumpy: cycle(8, (time) => rest(time, { lid: 0.5 })),
-  walk: cycle(8, (time) => rest(time, { step: time })),
   threat: cycle(4, threat),
-  leap: [{ ...raised(0), dx: 0, dangle: 6 }],
-  ...Object.fromEntries(attacks.map(([name, poses]) => [`${name}Right`, poses])),
-  ...Object.fromEntries(attacks.map(([name, poses]) => [`${name}Left`, poses.map(mirrored)])),
+  ...withBareFoot(FIGHT_CLIPS),
 }

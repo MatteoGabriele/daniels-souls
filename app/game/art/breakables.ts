@@ -1,6 +1,5 @@
 import { BREAKABLES, isBroken, type BreakableId } from '../breakables'
-import { context2d, fillRect } from '../pixel'
-import type { RelicId } from '../state'
+import { fillRect } from '../pixel'
 import type { World } from '../world'
 import { drawCeilingPanel } from './ceilingPanel'
 import { drawDoorLights } from './doorways'
@@ -11,25 +10,12 @@ type Ctx = CanvasRenderingContext2D
 
 const JOLT_TIME = 0.15
 const keepColor = (color: string) => color
-const relicsInWater = new Map<RelicId, HTMLCanvasElement>()
-
-interface RelicTank {
-  id: BreakableId
-  relic: RelicId
-  scale: number
-  drift?: { x: number; y: number }
-  tint?: string
-}
-
-const RELIC_TANKS: RelicTank[] = [
-  { id: 'tank', relic: 'mug', scale: 0.94 },
-  { id: 'gloveTank', relic: 'glove', scale: 0.94, drift: { x: 2, y: 7 }, tint: 'rgba(26,116,132,.22)' },
-]
+let mugInWater: HTMLCanvasElement | undefined
 
 export function drawBreakables(ctx: Ctx, world: World): void {
   drawPizzaTower(ctx, world)
   drawCeilingPanel(ctx, world, joltOf(world, 'ceilingPanel'))
-  for (const tank of RELIC_TANKS) drawRelicTank(ctx, world, tank)
+  drawMugTank(ctx, world)
   drawDoorLights(ctx, world.clock)
 }
 
@@ -56,24 +42,14 @@ function drawPizzaTower(ctx: Ctx, world: World): void {
   if (peeking) fillRect(ctx, '#ffd84a', x - 8, y - 8, 2, 2)
 }
 
-function bakeInWater(relic: RelicId, tint?: string): HTMLCanvasElement {
-  const canvas = bakeRelic(relic)
-  if (!tint) return canvas
-  const ctx = context2d(canvas)
-  ctx.globalCompositeOperation = 'source-atop'
-  fillRect(ctx, tint, 0, 0, canvas.width, canvas.height)
-  return canvas
-}
-
-function drawRelicTank(ctx: Ctx, world: World, { id, relic, scale, drift, tint }: RelicTank): void {
-  const { x, y, height } = BREAKABLES[id]
-  if (isBroken(world, id)) {
+function drawMugTank(ctx: Ctx, world: World): void {
+  const { x, y, height } = BREAKABLES.tank
+  if (isBroken(world, 'tank')) {
     fillRect(ctx, '#5a6a74', x - 10, y - 3, 20, 3)
     for (const dx of [-8, -4, 3, 7]) fillRect(ctx, '#a8d8e0', x + dx, y - 6 + (dx % 3), 1, 4)
     return
   }
-  const content = relicsInWater.get(relic) ?? bakeInWater(relic, tint)
-  relicsInWater.set(relic, content)
-  drawTankWater(ctx, { x: x + joltOf(world, id), floor: y, scale, phase: 2, drift }, content, keepColor, world.clock)
-  for (let i = 0; i < world.cracks[id].hits * 4; i++) fillRect(ctx, '#ffffff', x - 5 + i, y - Math.round(height * 0.65) + ((i * 5) % 7), 1, 2)
+  mugInWater ??= bakeRelic('mug')
+  drawTankWater(ctx, { x: x + joltOf(world, 'tank'), floor: y, scale: 0.94, phase: 2 }, mugInWater, keepColor, world.clock)
+  for (let i = 0; i < world.cracks.tank.hits * 4; i++) fillRect(ctx, '#ffffff', x - 5 + i, y - Math.round(height * 0.65) + ((i * 5) % 7), 1, 2)
 }

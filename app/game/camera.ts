@@ -1,6 +1,9 @@
 import { TILE, VIEW_HEIGHT, VIEW_WIDTH, WORLD_HEIGHT } from './constants'
+import { isWatchingBooks } from './bookcase'
 import { disguiseShot } from './disguise'
 import { crabShot } from './crabTank'
+import { jamesShot } from './james'
+import { cameraEnd } from './jamesReveal'
 import { arena, zoneAt } from './level'
 import { isPartyScene } from './party'
 import type { World } from './world'
@@ -22,13 +25,18 @@ export function cameraRange(x: number): [number, number] {
   return [zone.left, zone.right - VIEW_WIDTH]
 }
 
+function openLimits(world: World): [number, number] {
+  const [min, max] = cameraRange(world.player.x)
+  return [min, Math.min(max, cameraEnd(world))]
+}
+
 function cameraLimits(world: World): [number, number] {
-  if (!world.gatesClosed) return cameraRange(world.player.x)
+  if (!world.gatesClosed) return openLimits(world)
   return [arena.left * TILE, (arena.right + 1) * TILE - VIEW_WIDTH]
 }
 
 export function centerCamera(world: World): void {
-  const [min, max] = cameraRange(world.player.x)
+  const [min, max] = openLimits(world)
   world.cameraX = clamp(world.player.x - VIEW_WIDTH * 0.4, min, max)
 }
 
@@ -38,7 +46,7 @@ export function followPlayer(world: World): void {
   if (screenX < ZONE_LEFT) target = world.player.x - ZONE_LEFT
   if (screenX > ZONE_RIGHT) target = world.player.x - ZONE_RIGHT
   const [min, max] = cameraLimits(world)
-  const shot = isPartyScene(world) ? min : crabShot(world) ?? disguiseShot(world)
+  const shot = isPartyScene(world) || isWatchingBooks(world) ? min : crabShot(world) ?? jamesShot(world) ?? disguiseShot(world)
   world.cameraX += (clamp(shot ?? target, min, max) - world.cameraX) * (shot === null ? CATCH_UP : SLOW_PAN)
 }
 

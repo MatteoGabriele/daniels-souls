@@ -1,3 +1,4 @@
+import type { Wind } from '../blownHair'
 import type { Enemy, Player, Smoke } from '../entities'
 import { drawBoss, drawBossGlow } from './boss'
 import { drawCrabBoss, drawCrabGlow, drawSmashShadow } from './crab'
@@ -24,7 +25,7 @@ const GHOST_COLORS = recolor(LOOK_COLORS.nuxt, '#8a7aff')
 const CHARGED_COLORS = { ...LOOK_COLORS.nuxt, K: '#ffffff', k: '#00a862', Y: '#d8ffe9', s: '#f4e0c8' }
 const STRUCK_TIME = 0.08
 const RAISE_TIME = 0.6
-const WARNING_STATES = new Set<Enemy['state']>(['windup', 'tossWindup', 'slamWindup', 'chargeWindup'])
+const WARNING_STATES = new Set<Enemy['state']>(['windup', 'tossWindup', 'slamWindup', 'chargeWindup', 'sprintWindup'])
 
 const isWarning = (enemy: Enemy) => WARNING_STATES.has(enemy.state)
 
@@ -33,7 +34,7 @@ export function lookOf(save: SaveState): Look {
   return save.hasSword ? 'nuxt' : 'stripes'
 }
 
-export function drawPlayer(ctx: Ctx, player: Player, clock: number, look: Look, aiming: boolean, nitroTime: number | null): void {
+export function drawPlayer(ctx: Ctx, player: Player, clock: number, look: Look, aiming: boolean, nitroTime: number | null, wind: Wind | null): void {
   const armed = look !== 'stripes'
   if (player.dead) {
     drawFallenDaniel(ctx, player, look)
@@ -58,7 +59,7 @@ export function drawPlayer(ctx: Ctx, player: Player, clock: number, look: Look, 
   const lean = armed && !healing ? swordLean(player) * player.facing : 0
   drawDaniel(ctx, {
     x: player.x + lean, y: player.y + bob, facing: player.facing, legs: raising && player.onGround ? 'stance' : legPose(player, walking, step, armed),
-    arm: healing ? 'drink' : armed ? 'grip' : arm, strike, look, palette,
+    arm: healing ? 'drink' : armed ? 'grip' : arm, strike, look, palette, wind,
   })
   if (healing) drawDrink(ctx, { x: player.x, y: player.y + bob, facing: player.facing, elapsed: healElapsed(player), palette })
   else if (armed) drawHeldSword(ctx, player, palette, bob, clock)

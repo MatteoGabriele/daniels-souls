@@ -4,9 +4,9 @@ import { fillRect } from '../../pixel'
 
 type Ctx = CanvasRenderingContext2D
 
-const CAIRNS = [3820]
-const GRASS = [3800, 3834, 3868, 3956, 4024, 4134]
-const WARNING_X = 4039
+const CAIRNS = [4044]
+const GRASS = [4024, 4058, 4092, 4180, 4248, 4358]
+const WARNING_X = 4263
 const floorAt = (x: number) => floorY(Math.floor(x / TILE))
 
 export function drawPeaksDetails(ctx: Ctx): void {

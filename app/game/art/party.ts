@@ -1,5 +1,5 @@
 import { boomboxSpot, denVent } from '../level'
-import { addGlow, drawText, fillEllipse, fillRect } from '../pixel'
+import { addGlow, fillEllipse, fillRect } from '../pixel'
 import { createCanvas } from './backdrop'
 import { drawMirrorBall } from './mirrorBall'
 import { drawTikiBar } from './partyBar'
@@ -7,6 +7,7 @@ import { drawBanner } from './partyBanner'
 import { drawFloorParty, drawLanterns, drawPalm, drawWallParty } from './partyDecor'
 import { drawOfficeFloor, drawOfficeWall, MONITOR } from './partyOffice'
 import { BULB_COLORS, BULBS, lightAt } from './partyLight'
+import { drawSpinner } from './spinner'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -72,8 +73,6 @@ function drawBoomboxLife(ctx: Ctx, clock: number): void {
 
 function drawInstall(ctx: Ctx, clock: number): void {
   const { x, y, width, height } = MONITOR
-  drawText(ctx, '99%', x + 4, y + 1, '#7affc8')
-  fillRect(ctx, '#1e5a48', x + 2, y + 8, width - 4, 2)
-  fillRect(ctx, '#7affc8', x + 2, y + 8, width - 5 - (clock % 1 < 0.5 ? 1 : 0), 2)
+  drawSpinner(ctx, 'dots', MONITOR, '#7affc8', clock)
   addGlow(ctx, 'rgba(90,255,190,.4)', x + width / 2, y + height / 2, 24, 0.7 + Math.sin(clock * 5) * 0.06)
 }

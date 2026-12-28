@@ -5,9 +5,9 @@ import { drawGauge, drawNeedle } from './gauge'
 type Ctx = CanvasRenderingContext2D
 
 const FLOOR = (ROWS - 2) * TILE
-const GAUGES = [{ x: 2897, y: 112 }, { x: 3590, y: 112 }]
-const CART = { x: 3022, width: 18 }
-const BATS = [3662, 3671, 3689]
+const GAUGES = [{ x: 3121, y: 112 }, { x: 3814, y: 112 }]
+const CART = { x: 3246, width: 18 }
+const BATS = [3886, 3895, 3913]
 const TUNNEL_ROOF = 5 * TILE
 
 export function drawForgeDetails(ctx: Ctx): void {

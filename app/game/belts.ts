@@ -7,6 +7,7 @@ export interface Belt {
   y: number
   direction: 1 | -1
   drop: number
+  isFixed: boolean
 }
 
 export const BELT_SPEED = 14
@@ -20,9 +21,9 @@ const DEPOT_LEFT = (DEPOT.left + 1) * TILE
 
 export const NODE_MODULES: Point = { x: DEPOT_LEFT + 177, y: FLOOR }
 
-export const SERVICE_BELT: Belt = { left: SERVICE_LEFT + 12, right: SERVICE_LEFT + 244, y: 76, direction: 1, drop: 0 }
+export const SERVICE_BELT: Belt = { left: SERVICE_LEFT + 12, right: SERVICE_LEFT + 206, y: 76, direction: 1, drop: 0, isFixed: false }
 
-export const ARCHIVE_BELT: Belt = { left: DEPOT_LEFT + 172, right: archiveLift.x - 32, y: 55, direction: -1, drop: FLOOR - CRATE.height - 53 }
+export const ARCHIVE_BELT: Belt = { left: DEPOT_LEFT + 196, right: archiveLift.x - 32, y: 58, direction: -1, drop: FLOOR - CRATE.height - 56, isFixed: true }
 
 export function beltPath({ left, right, drop }: Belt): { length: number; fallTime: number; path: number; count: number } {
   const length = right - left + (drop > 0 ? 0 : PARCEL.width)
