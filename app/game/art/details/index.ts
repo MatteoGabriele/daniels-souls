@@ -8,7 +8,6 @@ import { drawOfficeDetailLife, drawOfficeDetails, drawOfficeFloor } from './offi
 import { drawPeaksDetails, drawPeaksLife } from './peaks'
 import { drawQuenchDetails, drawQuenchFloor, drawQuenchLife } from './quench'
 import { drawServerDetails, drawServerFloor, drawServerLife } from './servers'
-import { drawServiceDetailLife, drawServiceDetails, drawServiceFloor } from './service'
 import { drawSewerLife } from '../sewer/life'
 import { drawWatchRoomLife } from '../watchRoom/life'
 import { drawYardDetails, drawYardLife } from './yard'
@@ -22,7 +21,6 @@ export function drawWallDetails(ctx: Ctx): void {
   drawForgeDetails(ctx)
   drawQuenchDetails(ctx)
   drawDataCenterDetails(ctx)
-  drawServiceDetails(ctx)
   drawArchiveDetails(ctx)
 }
 
@@ -33,7 +31,6 @@ export function drawFloorDetails(ctx: Ctx): void {
   drawQuenchFloor(ctx)
   drawPeaksDetails(ctx)
   drawDataCenterFloor(ctx)
-  drawServiceFloor(ctx)
   drawArchiveFloor(ctx)
 }
 
@@ -49,7 +46,6 @@ export function drawDetailLife(ctx: Ctx, world: World, viewX: number): void {
     peaks: () => drawPeaksLife(ctx, clock),
     quench: () => drawQuenchLife(ctx, clock),
     dataCenter: () => drawDataCenterDetailLife(ctx, clock, unplug),
-    service: () => drawServiceDetailLife(ctx, clock),
     archive: () => drawArchiveDetailLife(ctx, clock),
   }
   for (const area of new Set([areaAt(viewX), areaAt(viewX + VIEW_WIDTH / 2), areaAt(viewX + VIEW_WIDTH)])) life[area]?.()

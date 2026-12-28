@@ -29,7 +29,6 @@ const LOW_HEALTH = 2
     </div>
     <SpeechBubble :bubble="hud.bubble" loud />
     <DialogueBox :dialogue="hud.dialogue" />
-    <ScannerBox :on="hud.scannerBox" />
     <SoulKeys :marker="hud.guide" :on="hud.mode === 'play' && !hud.cinematic && !hud.dialogue.visible" />
     <SpeechBubble :bubble="hud.chatterBubble" />
     <SpeechBubble :bubble="hud.bossBubble" :speaker="hud.bossName" />

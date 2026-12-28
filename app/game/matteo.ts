@@ -6,7 +6,7 @@ import { EXPLANATION, GREETING } from './matteoLines'
 import { arrivesAt, reaches, sneakProgress, stopDaniel, talkSpot, type Hideout, type Stance } from './matteoSneak'
 import { startMonologue } from './monologue'
 import type { SaveState } from './state'
-import type { World } from './world'
+import { burst, showToast, type World } from './world'
 
 type MatteoPhase = 'wait' | 'approach' | 'sneakOut' | 'greet' | 'give' | 'explain' | 'sneakBack' | 'inside'
 
@@ -16,7 +16,9 @@ export interface Matteo {
   rustleRest: number
 }
 
-const BOX_TIME = 0.4
+const GIVE_TIME = 1.4
+const SCANNER_TEXT = 'Scanner. Knows who is human.'
+const GOLD = '#ffe27a'
 const SNEAK = { outTime: 2.4, backTime: 1.7, walkUntil: 0.84, from: 6, to: -33 }
 const HIDEOUT: Hideout = { ...matteoBush, talkDistance: 64 }
 const RUSTLE = { range: 120, height: 60, time: 0.5, every: 1.6, sneakUntil: 0.3 }
@@ -24,8 +26,6 @@ const RUSTLE = { range: 120, height: 60, time: 0.5, every: 1.6, sneakUntil: 0.3 
 export const createMatteo = (save: SaveState): Matteo => ({ phase: save.hasScanner || save.unmaskedAgent ? 'inside' : 'wait', time: 0, rustleRest: 0 })
 
 export const isMeetingMatteo = ({ matteo }: World) => matteo.phase !== 'wait' && matteo.phase !== 'inside'
-
-export const isGettingScanner = ({ matteo }: World) => matteo.phase === 'give'
 
 export const isRustling = ({ matteo }: World) =>
   matteo.phase === 'wait' ? matteo.rustleRest > RUSTLE.every - RUSTLE.time : wayOut(matteo) < RUSTLE.sneakUntil
@@ -52,6 +52,7 @@ export function updateMatteo(world: World, dt: number): void {
   if (matteo.phase === 'wait') waitForDaniel(world, dt)
   else if (matteo.phase === 'approach') approach(world)
   else if (matteo.phase === 'sneakOut' && matteo.time >= SNEAK.outTime) greet(world)
+  else if (matteo.phase === 'give' && matteo.time >= GIVE_TIME) explain(world)
   else if (matteo.phase === 'sneakBack' && matteo.time >= SNEAK.backTime) hide(world)
 }
 
@@ -86,12 +87,12 @@ function greet(world: World): void {
 function giveScanner(world: World): void {
   enter(world, 'give')
   world.save.hasScanner = true
-  sounds.getItem()
+  sounds.relic()
+  burst(world, world.player.x, world.player.y - 12, GOLD, 24, 80)
+  showToast(world, SCANNER_TEXT)
 }
 
-export function closeScannerBox(world: World): void {
-  if (world.matteo.time < BOX_TIME) return
-  sounds.menuMove()
+function explain(world: World): void {
   enter(world, 'explain')
   startMonologue(world, EXPLANATION, () => {
     enter(world, 'sneakBack')

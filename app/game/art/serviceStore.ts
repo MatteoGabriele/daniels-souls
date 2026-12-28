@@ -6,7 +6,7 @@ import { CAGE } from './serviceLayout'
 
 type Ctx = CanvasRenderingContext2D
 
-const MARGIN = 28
+const MARGIN = 48
 const WIDTH = CAGE.right - CAGE.left + MARGIN * 2
 const HEIGHT = CAGE.bottom - CAGE.top
 const CENTER = WIDTH / 2

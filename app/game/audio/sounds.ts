@@ -79,12 +79,6 @@ export const sounds = {
   rustle: () => playNow((t) => {
     for (let i = 0; i < 4; i++) noise(t + i * 0.09, 0.05, 0.03 + (i % 2) * 0.02)
   }),
-  getItem: () => playNow((t) => {
-    playBell(t, [26], undefined, 0.09)
-    for (const [i, pitch] of [38, 50, 57, 62, 65].entries()) {
-      tone('triangle', note(pitch), note(pitch), t + i * 0.09, 3.2, 0.055 - i * 0.006, undefined, { attack: 0.5, hold: 0.35, vibrato: 2, vibratoRate: 4, vibratoDelay: 0.6 })
-    }
-  }),
   aiDetected: () => playNow((t) => {
     beeps(t, [88, 79, 88, 79], 0.12, 0.04)
     noise(t + 0.48, 0.18, 0.1)

@@ -25,8 +25,7 @@ import { HOME_LIGHTS } from './loft/living/layout'
 import { ARCHIVE_LAMPS } from './archive'
 import { CATWALK_LAMPS } from './catwalk'
 import { QUENCH_TANKS } from './quenchHall'
-import { BENCH_LAMP, WALL_LAMP } from './serviceLayout'
-import { SERVICE_BULBS } from './serviceRoom'
+import { ENGINE_DECK_LIGHTS } from './engineDeck/layout'
 import { DEN_GLOWS } from './denLights'
 import { DOORWAYS } from '../doorways'
 import { FORGE_TORCHES } from './underforge'
@@ -95,9 +94,7 @@ const LIGHTS: Light[] = [
   ...CATWALK_LAMPS.map(({ x, y }): Light => ({ x, y, radius: 34, strength: 0.42, tint: [26, 16, 4] })),
   ...ARCHIVE_LAMPS.map((x, i): Light => ({ x, y: 90, radius: 84, strength: 0.18 + i * 0.04, tint: [44, 26, 6] })),
   ...QUENCH_TANKS.map((x): Light => ({ x, y: 120, radius: 70, strength: 0.26, tint: [0, 34, 38] })),
-  ...SERVICE_BULBS.map((x): Light => ({ x, y: 92, radius: 76, strength: 0.34, tint: [38, 24, 8] })),
-  { x: BENCH_LAMP.x + 3, y: BENCH_LAMP.y + 6, radius: 44, strength: 0.4, tint: [30, 20, 6] },
-  { x: WALL_LAMP.x, y: WALL_LAMP.y + 24, radius: 58, strength: 0.44, tint: [34, 20, 6] },
+  ...ENGINE_DECK_LIGHTS,
   ...JAMES_LIGHTS,
   ...GIANT_KITCHEN_LIGHTS,
   ...DEN_GLOWS.map(({ x, y, radius, tint }): Light => ({ x, y, radius, strength: 0.5, tint })),

@@ -92,7 +92,7 @@ import { drawGrilles } from './art/grille'
 import { drawLoosePackages } from './art/loosePackages'
 import { drawAtticLife } from './art/attic'
 import { drawRooftopLife } from './art/rooftop'
-import { drawServiceLife } from './art/serviceRoom'
+import { drawEngineDeckLife } from './art/engineDeck/life'
 import { bakeJamesHeap, type JamesHeap } from './art/jamesHeap'
 import { drawJames } from './art/james'
 import { bakeServiceStore, drawServiceStore, type StoreRow } from './art/serviceStore'
@@ -325,7 +325,7 @@ function drawPropsAndLights(ctx: Ctx, world: World, unplug: UnplugPose | null, v
   drawBreakables(ctx, world)
   drawLift(ctx, world)
   drawGrilles(ctx, world)
-  drawServiceLife(ctx, clock)
+  drawEngineDeckLife(ctx, clock, view.x)
   drawAtticLife(ctx, clock, view.x)
   drawRooftopLife(ctx, clock, view.x)
   drawDropLadder(ctx, world)

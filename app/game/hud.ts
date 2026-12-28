@@ -83,7 +83,6 @@ export interface HudState {
   bossBubble: Bubble
   chatterBubble: Bubble
   dialogue: Dialogue
-  scannerBox: boolean
   pad: PadView
   deathLine: string
   endStats: string
@@ -124,7 +123,6 @@ export function createHudState(): HudState {
     bossBubble: hiddenBubble(BOSSES.sun.line),
     chatterBubble: hiddenBubble(),
     dialogue: { speaker: '', text: '', shown: 0, visible: false, learned: false, isAside: false, isPassive: false },
-    scannerBox: false,
     pad: { visible: false, typed: '', message: '', status: 'typing' },
     deathLine: '',
     endStats: '',

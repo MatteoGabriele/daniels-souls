@@ -29,7 +29,7 @@ import { drawRooftop } from './rooftop'
 import { ROOM } from './loft/layout'
 import { drawLoft, drawLoftHatch } from './loft/room'
 import { drawGiantKitchen } from './giantKitchen'
-import { drawServiceRoom } from './serviceRoom'
+import { drawEngineDeck } from './engineDeck'
 import { drawPeaks } from './peaks'
 import { drawDataCenter } from './dataCenter'
 import { drawApproach } from './approach'
@@ -58,7 +58,7 @@ export function bakeWorld(): { canvas: HTMLCanvasElement; sewerLamps: LitLamp[] 
   drawArchive(ctx)
   drawOldDoor(ctx)
   drawQuenchHall(ctx)
-  drawServiceRoom(ctx)
+  drawEngineDeck(ctx)
   drawAttic(ctx)
   drawRooftop(ctx)
   drawLoft(ctx)

@@ -27,9 +27,11 @@ export function trace(points: readonly Dot[]): Dot[] {
   return [...dots.values()]
 }
 
-const isMortar = (x: number, y: number) => y % 6 === 0 || (x + (Math.floor(y / 6) % 2) * 6) % 12 === 0
+type Seams = (x: number, y: number) => boolean
 
-export function makeTube(dots: readonly Dot[], color: Rgb, power = 1): Tube {
+const isMortar: Seams = (x, y) => y % 6 === 0 || (x + (Math.floor(y / 6) % 2) * 6) % 12 === 0
+
+export function makeTube(dots: readonly Dot[], color: Rgb, power = 1, isSeam = isMortar): Tube {
   const xs = dots.map(([x]) => x)
   const ys = dots.map(([, y]) => y)
   const x = Math.min(...xs) - REACH
@@ -41,7 +43,7 @@ export function makeTube(dots: readonly Dot[], color: Rgb, power = 1): Tube {
     for (let px = 0; px < width; px++) {
       const far = Math.min(...dots.map(([dx, dy]) => Math.hypot(dx - x - px, dy - y - py)))
       if (far > REACH) continue
-      const wall = isMortar(px + x, py + y) ? 0.45 : 1
+      const wall = isSeam(px + x, py + y) ? 0.45 : 1
       const glow = far < 1.5 ? 0.62 : power * wall * (0.34 * Math.exp(-far / 3) + 0.16 * Math.exp(-far / 11))
       const dither = ((BAYER[((py + y) % 4) * 4 + ((px + x) % 4)] ?? 0) / 16 - 0.5) / 26
       const alpha = Math.round((glow + dither) * 26) / 26

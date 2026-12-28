@@ -4,7 +4,6 @@ import { hordeLeft } from './horde'
 import type { Bubble, Marker } from './hud'
 import { actionAnchor } from './interactions'
 import type { Point } from './level'
-import { isGettingScanner } from './matteo'
 import { guideKeys } from './soulGuide'
 import { encoreGoal, hasBackupDuck, maxHealth, UPGRADES, upgradeCost } from './state'
 import { isPadOpen } from './wallPad'
@@ -25,7 +24,6 @@ export function tickHudTimers(world: World, dt: number): void {
 export function syncHud(world: World, view: View): void {
   const { hud, save, player } = world
   hud.dialogue.learned = world.tips.dialogue
-  hud.scannerBox = isGettingScanner(world)
   hud.cycle = save.cycle
   hud.speedrun = save.speedrun
   hud.runTime = save.runTime

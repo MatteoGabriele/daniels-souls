@@ -287,7 +287,7 @@ const HIDDEN_SOULS: Omit<SoulCache, 'id'>[] = [
 export const soulCaches: SoulCache[] = HIDDEN_SOULS.map((cache, id) => ({ ...cache, id }))
 
 export const groundMessages: GroundMessage[] = ([
-  [72, 'Punch with J or X. The third hit in a row is the hardest.'],
+  [72, 'Punch with J or X.'],
   [104, 'Tap a direction twice to dash. A dash goes through attacks.'],
 ] satisfies [number, string][]).map(([col, text]) => ({ ...atColumn(col), text }))
 
