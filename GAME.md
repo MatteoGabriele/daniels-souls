@@ -324,7 +324,7 @@ Each place has a few small things that make it feel used. They are scenery: quie
 
 ### Ground messages
 
-- Two tips teach the moves for a fight: punch, on the plaza between Matteo and the first agent, and dash, in the office. The first Soul teaches walk and jump. There are no signposts or boards.
+- Two tips teach the moves for a fight: punch, on the plaza between the stranger and the first agent, and dash, in the office. The first Soul teaches walk and jump. There are no signposts or boards.
 - Each tip is a small message on the ground: one line of glowing blue scrawl, 16 pixels wide, with a soft glow, a slow pulse and tiny wisps of blue smoke that rise from it. The scrawl itself is not readable. It gets brighter just before Daniel reaches it, and a narrow box shows one short line that says what to do. No key is necessary. The line stays for a moment after he walks past.
 - Each message is at least 6 tiles from any agent on the same floor. An agent wakes at about 5 tiles.
 - The messages are always there, in each game.
@@ -356,7 +356,7 @@ Each place has a few small things that make it feel used. They are scenery: quie
 - **The HQ.** Three floors of glass between white concrete slabs, with fins of warm wood. The windows are real openings: behind them are rooms with desks, screens and dark figures who walk past, and they scroll a little slower than the front.
   - The ground floor is a tall, warm lobby with wood, hanging lamps, a sofa, a tree, a front desk and stairs.
   - The top floor is set back, with a terrace, a railing and a parasol. Solar panels, a cooling unit and a mast with a red lamp stand on the roof.
-- **The plaza.** A walk in three parts: from the gate to Matteo, from Matteo to the first agent, and a short last part to the HQ door. The parts are about 24, 22 and 15 tiles long, counted from the first Soul. The first agent waits at the hack corner, right in front of the HQ. There is no save on the campus: the first one is inside the HQ. The punch tip lies 10 tiles after Matteo and 12 before the first agent, so the player reads it before the first fight. Eight palms with a string of warm bulbs between them and the HQ, and a green "MERGE LANE" street sign. Between the gate and the first agent stands a big clump of bushes, where [Matteo](#matteo-in-the-bushes) hides.
+- **The plaza.** A walk in three parts: from the gate to the stranger, from the stranger to the first agent, and a short last part to the HQ door. The parts are about 24, 22 and 15 tiles long, counted from the first Soul. The first agent waits at the hack corner, right in front of the HQ. There is no save on the campus: the first one is inside the HQ. The punch tip lies 10 tiles after the stranger and 12 before the first agent, so the player reads it before the first fight. Eight palms with a string of warm bulbs between them and the HQ, and a green "MERGE LANE" street sign. Between the gate and the first agent stands a big clump of bushes, where [the stranger](#the-stranger-in-the-bushes) hides.
 - **The Forge sign.** "THE FORGE" glows in molten orange on a near-black board. Its "G" cools to dark red now and then, and small embers drift up.
 - **The sculpture.** A steel Git branch on a stone plinth: grey commits in a line, and two green ones on a branch that merges back.
 - Props: a parked yellow e-scooter near the gate, four benches, one with a forgotten lunch, three planters, a big lit banner on two poles that says "HACKATHON THIS WEEK", bean bags, a whiteboard with a system diagram, a ping-pong table and two recycling bins. The ground in front of the entrance is flat.
@@ -367,34 +367,38 @@ Each place has a few small things that make it feel used. They are scenery: quie
 - Four students cross the campus in both directions, each with their own hair, skin and clothes. Now and then one stops to look at a phone.
 - They look like regular people. They never talk to Daniel and nothing can hit them. They only walk past.
 - They come and go through the gate in the garden wall and through the HQ entrance. The glass door opens for them.
-- **The empty stage.** While Daniel meets [Matteo](#matteo-in-the-bushes), the students near the HQ walk off through its door. One stops in the lobby with a phone and the others are gone. At most two stay behind, between the gate and the bushes. So nobody else is in view at the scan and in the first fight.
+- **The empty stage.** While Daniel meets [the stranger](#the-stranger-in-the-bushes), the students near the HQ walk off through its door. One stops in the lobby with a phone and the others are gone. At most two stay behind, between the gate and the bushes. So nobody else is in view at the scan and in the first fight.
 - **They were agents all along.** After the scan, a student who sees Daniel stops, glitches and turns into an Autocompleter that attacks. This happens when Daniel goes back to the bushes or on into the lobby. A student sees him at about 5 tiles, and each one turns alone.
 - They are normal agents then, and leave Souls. After a death or a rest, no student walks on the campus again, and the agents that they became do not come back. Game+ and a speedrun start after the reveal, so they have no students.
 
-### Matteo in the bushes
+### The stranger in the bushes
 
-Matteo gives Daniel the scanner, before Daniel meets [the disguised agent](#the-disguised-agent).
+A stranger gives Daniel the scanner, before Daniel meets [the disguised agent](#the-disguised-agent).
 
-- **The look.** A regular guy in a cheap plumber costume, with the height and build of Daniel. He has a red cap with a blank white badge, brown hair, a red shirt, blue overalls with gold buttons and white gloves. He wears joke glasses from a party shop, with a pink plastic nose and a brown mustache attached. The costume is original, so the cap has no letter.
+- **The look.** A very fat man in a plumber costume, with a big round belly that hangs over short legs. He is 28 pixels high, so he towers over Daniel and is about twice as big. He scowls. He has a big pink nose, a thick black mustache, heavy eyebrows and an unshaven double chin. He wears a red cap with a blank white badge, a red shirt, blue overalls with gold buttons and white gloves. The costume is original, so the cap has no letter.
+- **The cape.** A yellow cape with a torn edge hangs from his shoulders. It always moves in the wind, in a loop of 1.4 seconds.
+- **The movement.** He moves like a real heavy man. He bends his knees and his hips to squat, and his shoes stay flat on the floor. When he sneaks, he stays in the squat, one foot stays on the floor and his weight goes from side to side. He never slides, and the floor never cuts him off.
+- **The slow reveal.** The player gets to know him step by step. In the bushes, only his cap, his eyes, his nose and the end of his cape show. Behind the trash can, the player sees all of his size for the first time.
+- **The name.** He has no name for now. The dialogue box calls him "Stranger", and Daniel does not know him.
 
 1. The bush rustles now and then when Daniel is near. Nothing else gives it away.
 2. When Daniel reaches it or passes it, also with a jump or a dash, the game takes control. He walks to a spot left of the bush.
-3. Matteo sneaks to the edge of the bush. He never leaves it: he leans out, with his feet behind the leaves.
-4. They talk (see [Dialogue scripts](#dialogue-scripts)). He reaches out of the leaves and puts the scanner in Daniel's hand, with a short jingle.
-5. Matteo sneaks back behind the leaves. From then on, only two blinking eyes show between the leaves.
+3. A piece of the bush gets up and walks to Daniel. The stranger squats behind it and carries it. Only his shoes show under the leaves, and a bit of his cap on top. In front of Daniel he puts the bush down, stands up and looks over it. He never comes out from behind it.
+4. They talk (see [Dialogue scripts](#dialogue-scripts)). Then Daniel gets the scanner in the way of a soulslike: nobody holds it or hands it over. The [item box](#messages) shows it with a [sound](#messages) of its own, and E accepts it. The talk goes on, and Daniel's hands stay empty.
+5. The stranger squats down, picks up his bush and walks backwards into the big one. From then on, only two blinking eyes show between the leaves.
 
-It happens once, and the game saves it. Game+ and a speedrun have no student to scan, so Matteo stays in the bush: only his eyes show.
+It happens once, and the game saves it. Game+ and a speedrun have no student to scan, so the stranger stays in the bush: only his eyes show.
 
-### Matteo in the trash can
+### The stranger behind the trash can
 
-Matteo warns Daniel about the boss, at the entrance of [the data center](#the-data-center).
+The stranger warns Daniel about the boss, at the entrance of [the data center](#the-data-center).
 
-1. A few trash cans stand outside, just before the open bay. Matteo hides in the middle one of the row, at the edge of the smoke. Its lid is shut and nothing gives him away.
+1. A few trash cans stand outside, just before the open bay. The stranger hides behind the first one of the row, at the edge of the smoke. He squats as low as he can, but he is twice as big as the can. His cap, his eyes, his belly and his cape stick out, and the player sees him from far away. That is the joke, so nobody talks about it.
 2. When Daniel reaches that can, also with a jump or a dash, the game takes control. He walks to a spot left of it.
-3. The lid goes up a little and stops. Then Matteo rises out of the can to his chest, with the lid on his head, and says his two lines (see [Dialogue scripts](#dialogue-scripts)).
-4. He sinks back into the can and the lid shuts with a clang. No eyes show this time.
+3. The stranger stands up and bumps the can with a clang. He says his two lines over the lid (see [Dialogue scripts](#dialogue-scripts)).
+4. He bumps the can again and squats back down. He stays there and thinks that nobody sees him.
 
-It happens once, and the game saves it. Game+ and a speedrun do not have it, and it does not come after the boss is dead.
+It happens once, and the game saves it. Game+ and a speedrun do not have the talk, and it does not come after the boss is dead. He still squats behind the can.
 
 ### The agent office
 
@@ -529,7 +533,7 @@ The Performance Giant sits at the right end of the service room, in front of the
   - **The end.** The view ends in the middle of the stove, so the kitchen seems to go on. A potato sack, more than twice as high as Daniel, stands in the way there.
   - **The quilt.** A folded patchwork quilt lies on the heap behind him.
 - **The magic.** He never touches a package. One floats up out of the heap and hovers between his open hands. He squeezes the air three times. Each time the package gets smaller and dependencies crumble off as dust. The small green rest drifts up into a glass tube in the ceiling with the sign "LATEST". Then the next one comes. One package takes seven seconds. He never works faster or backwards, also not when a talk starts. The package always floats between his arms: in front of his legs and the arm at the wall, and behind the arm that is close to the player.
-- **The greeting.** When James sees Daniel for the first time, he calls out and asks what Daniel does down here. He does not mention the lift. First the camera moves to James, and he calls only when it has arrived. The view shows the whole way from the lift to the heap, so Daniel keeps walking while James calls, and the lines go on by themselves.
+- **The greeting.** When James sees Daniel for the first time, he calls out and asks what Daniel does down here. He does not mention the lift. First the camera moves to James, and he calls only when it has arrived. He works on for a short moment, then he says his first line. The view shows the whole way from the lift to the heap, so Daniel keeps walking while James calls, and the lines go on by themselves.
 - **A talk.** For each real talk, Daniel stands still and the camera moves so that James and the lift are in view. The dialogue box appears only when the camera has arrived. He goes on with his work while he talks, and his mouth moves. He holds his hands still only when the package in the air is part of the story. The dialogue box is on the left, so that it never covers his hands or the package. See [Dialogue scripts](#dialogue-scripts).
 - **Patak opens the way.** James always tells his stories first, also when Patak is already there. After the last story he stops for a moment, sees the cat and starts to talk by himself. He tells Daniel to use the lift behind him, because cats love boxes. If Daniel comes back later with Patak, James first says his usual "Still here, little one?" when Daniel talks to him, and sees the cat right after it. He never starts the scene from far away. This happens once in each saved game.
 - **The reveal.** Right after the last line, the box closes and he squeezes the package in his hands once more. It disappears with a flash and a ring of green sparks. He looks over his shoulder, and the camera moves to the right, past his back, and shows his kitchen with the lift. He stays where he is, and no light goes on or off. Then the camera goes back to Daniel, and the way is free for the rest of the game. In a speedrun it is free from the start.
@@ -613,8 +617,8 @@ The administrator of the server room works here, below the server hall, and like
 ### The data center
 
 - **The front.** A tall concrete face in the cliff, with air slats, a "DATA CENTER" sign and a wide open bay under it. There is no door.
-- **The approach.** A quiet stretch of open ground, almost a screen wide, lies between the last terminal and the smoke. It has a cable spool, a wire fence, three low lamps and a bunch of trash cans, and no enemies. [Matteo](#matteo-in-the-trash-can) hides in the can at the edge of the smoke.
-- **The trash.** Three cans stand in a tidy row at the fence and one lies on its side. A can is a round, ribbed metal can with straight sides, seen a little from above: the open ones show the dark inside. It is about as wide as Daniel, and with its lid it reaches his face. The first can is full and a black bag sticks out of it. A pizza box and a slice lie in front of the tipped can. Two rats eat there and a third looks out of the can. When Daniel comes near, they squeak and run into it, and only two eyes show in its dark. They come out again when he is far away.
+- **The approach.** A quiet stretch of open ground, almost a screen wide, lies between the last terminal and the smoke. It has a cable spool, a wire fence, three low lamps and a bunch of trash cans, and no enemies. [The stranger](#the-stranger-behind-the-trash-can) hides behind the can at the edge of the smoke.
+- **The trash.** Three cans stand in a tidy row at the fence and one lies on its side. A can is a round, ribbed metal can with straight sides, seen a little from above: the open ones show the dark inside. It is about as wide as Daniel, and with its lid it reaches his face. The first can is shut, and the stranger squats behind it. It stands a little apart, so that the player sees how much of him sticks out. The second can is full and a black bag sticks out of it. A pizza box and a slice lie in front of the tipped can. Two rats eat there and a third looks out of the can. When Daniel comes near, they squeak and run into it, and only two eyes show in its dark. They come out again when he is far away.
 - **The smoke.** Thick smoke fills the bay and the start of the room, and a little of it spills out along the ground. It pours from a cooling pipe under the ceiling and drifts slowly in two layers. It almost hides Daniel and hides what waits behind it.
   - Daniel walks through it. There is no key to press and no black screen.
   - It clears in about two seconds when he is in the room. Then it is gone for the rest of the game: not in the horde, and not after a death or a rest. The game saves it. Only a new game, Game+ or a speedrun starts with the smoke again.
@@ -687,7 +691,7 @@ The first Autocompleter looks like a college student: messy brown hair, a purple
 
 1. When Daniel reaches it or passes it, also with a jump or a dash, the game takes control. He always walks back to the same spot left of the student. The student stands under the hackathon banner. The camera slides slowly to the right, so the HQ and its Forge sign are in view for the whole scene.
 2. They talk (see [Dialogue scripts](#dialogue-scripts)).
-3. Daniel holds out the scanner that Matteo gave him with his front arm. Four green corner brackets close in on the student and a fan of green light opens. A bright scan line goes from head to feet and back. Where it passes, an X-ray shows what is inside: circuits, a chip in the chest and a red eye. Lines of data type out next to the student, and a readout with a progress bar counts up from "SCAN 0%". The student glitches a little.
+3. Daniel takes out the scanner that the stranger gave him and holds it out with his front arm. Four green corner brackets close in on the student and a fan of green light opens. A bright scan line goes from head to feet and back. Where it passes, an X-ray shows what is inside: circuits, a chip in the chest and a red eye. Lines of data type out next to the student, and a readout with a progress bar counts up from "SCAN 0%". The student glitches a little.
 4. At 1.6 seconds the readout blinks "AI 99%" in red, an alarm beeps, the brackets snap tight and the beam and the X-ray turn red. Two red rings spread, the screen shakes a little and the student glitches hard. The hymn starts on the next bar line (see [Songs](#songs)).
 5. At 2.4 seconds it materializes into the Autocompleter, already awake. Nobody else is near (see [The students](#the-students)).
 6. It punches Daniel at once. The player cannot avoid this hit: it is a part of the scene and costs one heart. Daniel flies back, then the player gets the control back and the fight starts.
@@ -875,7 +879,7 @@ After the ending, "Game+ 1" on the end screen or the title screen starts the gam
 
 - **What Daniel keeps.** The Edge, E-Daniel, Patak or the battle cat, his upgrades, his relics and his Souls. The terminals, the hidden Souls, the trapdoor, the things he broke and the stats start again. The game saves (see [The saved game](#the-saved-game)).
 - **The entrance.** Patak waits in the yard. The narration says: "A new pull request opened. Then nine thousand more. Daniel picks up The Edge. Again."
-- **No old talk.** The first Soul, the scenes with Matteo and the disguised student do not come back. An Autocompleter waits in the place of the student.
+- **No old talk.** The first Soul, the scenes with the stranger and the disguised student do not come back. An Autocompleter waits in the place of the student.
 - **Terminals.** Daniel lights them with a slash of the sword.
 - **The boss.** It drops no sword, because Daniel has it. The horde comes about one and a half seconds after its death. If Patak is with Daniel and is not the battle cat yet, the transformation scene plays first.
 - **A few more enemies.** Each agent of the level, but not a Scraper, brings one more agent. The number is the same in every Game+. This also happens on the campus. An Orchestrator brings Autocompleters. An agent gets no company where four agents already stand close together, so the frame rate stays smooth. The difficulty comes from stronger agents, not from bigger crowds.
@@ -1023,6 +1027,7 @@ These are the only messages in the play:
 | --- | --- |
 | The blue key caps over the first Soul | in a first play, until it flies into Daniel |
 | The two ground messages | while Daniel is at one and for a moment after, in each game |
+| A picture of the scanner, in the item box | when the stranger gives Daniel the scanner, until the player presses E or Enter |
 | The "Press E" key cap | near each spot where E works |
 | "Press Enter to continue" | under the dialogue box, until the first Enter |
 | "Hurt? Press Q to heal." | after the first agent is shut down it stays until the first heal; before that, after each hit but the scripted one |
@@ -1036,6 +1041,7 @@ These are the only messages in the play:
 - **Known tips stay away.** "Press Enter to continue", the heal tip and "Your Souls wait where you fell." teach once. The browser remembers them, so they do not come back in a new game or a later visit.
 - **The voice.** Each new message about the world sounds like a Demon's Souls notice: one short, calm line that says what happened and never where to go. The words are original. It fits on one line of the band.
 - **Toasts** look like the notices in Dark Souls: a small band at the bottom center, only as wide as its text, with a dark fill and thin gold lines that fade out at the ends. It moves up above the boss bar. A long toast stays longer.
+- **The item box** shows the scanner when Daniel gets it, in the way of a soulslike. It lies in front of the scene, in the lower middle of the screen. Right behind the scanner it is darkest, but the scene still shows through a little. Around it, the dark fades into the scene through a very thin, dark grid, which fades out last. It has no frame. It covers neither Daniel nor the stranger. A small, detailed picture of the scanner is in the center. There is no name and no number. Under the scanner stands "E Accept", with the same yellow key as the "Press E" prompt, but it stands still. Enter works too, because the player just used it for the talk. A solemn sound plays when it appears: one deep bell and a low minor chord that swells like a choir and fades for about three seconds. A short tick plays when it closes. It stays until the player presses the key. It ignores the key for a short moment, so that nobody skips it by accident.
 - **The "Press E" key cap** is small, with smaller text than the rest of the HUD, and floats over the spot. It stays inside the clear part of the screen. It hides in dialogues, climbs and cinematics.
 - **Speech bubbles** are only for the lines of the two bosses. They are 8-bit pixel art: a cream box with a 1-pixel ink border, notched corners, a stepped tail and a hard drop shadow. The boss line shows for about three and a half seconds.
 
@@ -1057,24 +1063,24 @@ These are the only messages in the play:
 
 These lines are light. They never mention agents, because the disguised student is a surprise.
 
-**Matteo in the bushes:**
+**The stranger in the bushes:**
 
-1. Matteo: "Psst! Daniel!"
-2. Daniel: "Matteo? Why are you in a bush?"
-3. Matteo: "Remote work. Here, I made you something."
-4. Daniel gets the scanner.
+1. Stranger: "Psst! Daniel!"
+2. Daniel: "Do I know you? Why are you in a bush?"
+3. Stranger: "Remote work. Here, I made you something."
+4. The item box shows the scanner.
 5. Daniel: "A scanner? What does it scan?"
-6. Matteo: "Whoever opens the pull request."
-7. Matteo: "Not everybody out here is who they say they are."
+6. Stranger: "Whoever opens the pull request."
+7. Stranger: "Not everybody out here is who they say they are."
 8. Daniel: "And you?"
-9. Matteo: "I was never here."
+9. Stranger: "I was never here."
 
-Matteo gives a hint, but he never says "agent" or "AI".
+The stranger gives a hint, but he never says "agent" or "AI".
 
-**Matteo in the trash can:**
+**The stranger behind the trash can:**
 
-1. Matteo: "Psst! Watch out in there."
-2. Matteo: "This one is not a regular clanker."
+1. Stranger: "Psst! Watch out in there."
+2. Stranger: "This one is not a regular clanker."
 
 **The disguised agent:**
 

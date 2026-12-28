@@ -80,8 +80,10 @@ export const sounds = {
     for (let i = 0; i < 4; i++) noise(t + i * 0.09, 0.05, 0.03 + (i % 2) * 0.02)
   }),
   getItem: () => playNow((t) => {
-    beeps(t, [67, 71, 74, 79], 0.09, 0.04)
-    organ(t + 0.36, [67, 71, 74], 0.6, undefined, 0.04)
+    playBell(t, [26], undefined, 0.09)
+    for (const [i, pitch] of [38, 50, 57, 62, 65].entries()) {
+      tone('triangle', note(pitch), note(pitch), t + i * 0.09, 3.2, 0.055 - i * 0.006, undefined, { attack: 0.5, hold: 0.35, vibrato: 2, vibratoRate: 4, vibratoDelay: 0.6 })
+    }
   }),
   aiDetected: () => playNow((t) => {
     beeps(t, [88, 79, 88, 79], 0.12, 0.04)
@@ -522,11 +524,7 @@ export const sounds = {
     tone(0.25, 1500, 1050, t, 0.07, 0.016, undefined, { slide: 0.07, vibrato: 60, vibratoRate: 40 })
     for (let i = 1; i < 6; i++) noise(t + 0.06 + i * 0.07, 0.015, 0.025, false)
   }),
-  binLidUp: () => playNow((t) => {
-    noise(t, 0.12, 0.05, false)
-    for (const detune of [0.98, 1.03]) tone(0.125, 480 * detune, 640 * detune, t, 0.14, 0.014, undefined, { slide: 0.12 })
-  }),
-  binLidShut: () => playNow((t) => {
+  canBump: () => playNow((t) => {
     noise(t, 0.05, 0.12, false)
     kick(t, undefined, 0.2)
     for (const pitch of [410, 655, 1010]) tone(0.125, pitch, pitch * 0.97, t, 0.3, 0.014)

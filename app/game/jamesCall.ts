@@ -11,10 +11,13 @@ export interface JamesCall {
 
 const CHAR_TIME = 0.045
 const READ_TIME = 1.8
+const START_DELAY = 0.8
 
-export const createCall = (lines: Line[]): JamesCall => ({ lines, page: 0, shown: 0, wait: 0 })
+export const createCall = (lines: Line[]): JamesCall => ({ lines, page: 0, shown: 0, wait: START_DELAY })
 
 export const isCallTyping = ({ lines, page, shown }: JamesCall) => shown < (lines[page]?.text.length ?? 0)
+
+const isBeforeFirstWord = ({ page, shown }: JamesCall) => page === 0 && shown === 0
 
 export function endCall({ james, hud, monologue }: World): void {
   if (!james.call) return
@@ -30,6 +33,7 @@ export function updateCall(world: World, dt: number): void {
     return
   }
   if ((call.wait -= dt) <= 0) step(call)
+  if (isBeforeFirstWord(call)) return
   const line = call.lines[call.page]
   if (!line) endCall(world)
   else Object.assign(hud.dialogue, { visible: true, isAside: true, isPassive: true, shown: call.shown, ...line })

@@ -1,23 +1,23 @@
 import type { Line } from './monologue'
 
-const matteo = (text: string): Line => ({ speaker: 'Matteo', text })
+const stranger = (text: string): Line => ({ speaker: 'Stranger', text })
 const daniel = (text: string): Line => ({ speaker: 'Daniel', text })
 
 export const GREETING = [
-  matteo('Psst! Daniel!'),
-  daniel('Matteo? Why are you in a bush?'),
-  matteo('Remote work. Here, I made you something.'),
+  stranger('Psst! Daniel!'),
+  daniel('Do I know you? Why are you in a bush?'),
+  stranger('Remote work. Here, I made you something.'),
 ]
 
 export const EXPLANATION = [
   daniel('A scanner? What does it scan?'),
-  matteo('Whoever opens the pull request.'),
-  matteo('Not everybody out here is who they say they are.'),
+  stranger('Whoever opens the pull request.'),
+  stranger('Not everybody out here is who they say they are.'),
   daniel('And you?'),
-  matteo('I was never here.'),
+  stranger('I was never here.'),
 ]
 
 export const WARNING = [
-  matteo('Psst! Watch out in there.'),
-  matteo('This one is not a regular clanker.'),
+  stranger('Psst! Watch out in there.'),
+  stranger('This one is not a regular clanker.'),
 ]

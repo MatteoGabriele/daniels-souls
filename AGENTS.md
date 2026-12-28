@@ -33,6 +33,7 @@ When the owner asks for a change to the game, update `GAME.md` in the same chang
 ## Art
 
 - Sprites are rows of characters with a palette. Keep them small and simple: Daniel is 12×20 pixels.
+- A body moves with its joints. To crouch, bend the hips and the knees and keep the feet on the floor. Never push a sprite below the floor line.
 - Draw limbs that move as separate parts. An attack moves the arm that is already there. It never adds a new limb.
 - One pixel size everywhere. Never draw a character or a thing with finer pixels than the rest.
 - No large surface is flat. Use `app/game/art/materials/` for walls, floors, pipes, rock and wood.
@@ -44,13 +45,14 @@ When the owner asks for a change to the game, update `GAME.md` in the same chang
   - `tools/bosses/style.mjs` holds these numbers. Do not change them for one boss.
   - James is not a boss, but `tools/bosses/james/` models him in the same way.
   - Run `pnpm bosses` after a change to a model. Never scale a baked sheet in the game.
+- The stranger is baked too. `tools/stranger/` models his body and his cape in 3D. `rig.mjs` holds his skeleton and `head.mjs` holds his face as rows of characters. Run `pnpm stranger` after a change.
 
 ## Human scale
 
 Daniel is a regular adult human. He is 20 pixels high, so 11 pixels are about one meter. Every person and every thing keeps its size in proportion to him.
 
 - Before you draw a thing, think of its real size. Compare it with a real person, then with Daniel.
-- Other people have about Daniel's size. James, the performance giant, is the one exception.
+- Other people have about Daniel's size. There are two exceptions: James, the performance giant, and the stranger, who is very fat and 28 pixels high.
 - Furniture can be a little bigger than its real size, so that the player can read it. It never looks made for a giant or for a child.
 - A thing on a wall, like a board, a picture or a screen, has the size of a real one. Do not make it bigger to fit more text or detail. Remove detail.
   - The exceptions are the board and the "DO NOT TAP" sheet in the loft. The player must be able to read them.

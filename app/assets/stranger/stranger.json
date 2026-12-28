@@ -1,0 +1,67 @@
+{
+  "width": 52,
+  "height": 30,
+  "footX": 24,
+  "footY": 30,
+  "columns": 16,
+  "rate": 11.428571428571429,
+  "stepLength": 0.874,
+  "clips": {
+    "duck0": {
+      "first": 0,
+      "count": 16
+    },
+    "duck1": {
+      "first": 16,
+      "count": 16
+    },
+    "duck2": {
+      "first": 32,
+      "count": 16
+    },
+    "duck3": {
+      "first": 48,
+      "count": 16
+    },
+    "duck4": {
+      "first": 64,
+      "count": 16
+    },
+    "duck5": {
+      "first": 80,
+      "count": 16
+    },
+    "sneak0": {
+      "first": 96,
+      "count": 16
+    },
+    "sneak1": {
+      "first": 112,
+      "count": 16
+    },
+    "sneak2": {
+      "first": 128,
+      "count": 16
+    },
+    "sneak3": {
+      "first": 144,
+      "count": 16
+    },
+    "sneak4": {
+      "first": 160,
+      "count": 16
+    },
+    "sneak5": {
+      "first": 176,
+      "count": 16
+    },
+    "sneak6": {
+      "first": 192,
+      "count": 16
+    },
+    "sneak7": {
+      "first": 208,
+      "count": 16
+    }
+  }
+}

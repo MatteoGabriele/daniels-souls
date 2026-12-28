@@ -57,10 +57,9 @@ import { drawGroundMessages } from './art/groundMessages'
 import { drawSoulGlow, drawSoulGuide } from './art/soulGuide'
 import { drawStudent } from './art/student'
 import { drawBushes } from './art/campus/bushes'
-import { drawHandover, drawMatteo } from './art/matteo'
+import { drawMatteo } from './art/matteo'
 import { drawTrash } from './art/trash/trash'
 import { drawPassersby } from './art/passersby'
-import { isHoldingScanner } from './matteo'
 import { drawVent } from './art/vent'
 import { catColors, drawCat } from './art/cat'
 import { drawTappingCat } from './art/catTap'
@@ -207,14 +206,12 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   else if (world.valveTime !== null) drawValvePush(ctx, world.player, world.valveTime, look)
   else if (isCrawling(world.player) || isClimbingOut(world)) drawCrawlingDaniel(ctx, world.player, look)
   else if (world.terminalFx && isLightingTerminal(world) && !world.save.hasSword) drawTerminalPunch(ctx, world.player, world.terminalFx)
-  else if (!isInsideRack(world)) drawPlayer(ctx, world.player, world.clock, look, isScanning(world) || isHoldingScanner(world), world.blast?.time ?? null, windOn(world))
+  else if (!isInsideRack(world)) drawPlayer(ctx, world.player, world.clock, look, isScanning(world), world.blast?.time ?? null, windOn(world))
   if (hasForcePush(world.save)) drawForcePunch(ctx, world.player, world.save.hasSword)
   drawHookGlove(ctx, world, 'front')
   drawStepInShade(ctx, world)
   if (world.guide) drawSoulGuide(ctx, world.guide, world.clock)
   drawSoulGlow(ctx, world.player, world.clock)
-  if (isHoldingScanner(world)) drawScanner(ctx, world.player, world.clock)
-  drawHandover(ctx, world)
   if (world.disguise && isScanning(world)) {
     drawScanner(ctx, world.player, world.clock)
     drawScanBeam(ctx, world.player, world.disguise)

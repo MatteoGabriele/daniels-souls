@@ -23,7 +23,7 @@ import { updatePartySounds } from './partySounds'
 import { updateRackExit } from './rackExit'
 import { isStaged } from './staged'
 import { STAND_STILL } from './approach'
-import { isMeetingMatteo, meetingInput, updateMatteo } from './matteo'
+import { closeScannerBox, isGettingScanner, isMeetingMatteo, meetingInput, updateMatteo } from './matteo'
 import { updateTrashRats } from './trashRats'
 import { isHearingWarning, updateWarning, warningInput } from './matteoWarning'
 import { updatePassersby } from './passersby'
@@ -407,6 +407,10 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     }
     if (hud.cinematic) return
     held.add(action)
+    if (isGettingScanner(world) && hud.mode === 'play') {
+      if (action === 'advance' || action === 'interact') closeScannerBox(world)
+      return
+    }
     if (hud.mode !== 'play' || world.player.dead || world.sink || world.unplug !== null || isRising(world) || isLightingTerminal(world) || isClimbing(world) || isCrossing(world)) return
     const player = world.player
     if (isStaged(world) || isHoldingDaniel(world) || isBossPresenting(world) || isCrawling(player)) return

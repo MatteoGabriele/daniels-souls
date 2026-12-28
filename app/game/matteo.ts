@@ -1,9 +1,9 @@
 import { STAND_STILL, walkTowards } from './approach'
 import { sounds } from './audio/sounds'
 import type { HeldActions } from './input'
-import { matteoBush, type Point } from './level'
+import { matteoBush } from './level'
 import { EXPLANATION, GREETING } from './matteoLines'
-import { arrivesAt, reaches, SNEAK_TIME, sneakSpot, stopDaniel, talkSpot } from './matteoSneak'
+import { arrivesAt, reaches, sneakProgress, stopDaniel, talkSpot, type Hideout, type Stance } from './matteoSneak'
 import { startMonologue } from './monologue'
 import type { SaveState } from './state'
 import type { World } from './world'
@@ -16,28 +16,34 @@ export interface Matteo {
   rustleRest: number
 }
 
-export const GIVE_TIME = 1.7
-export const HANDOVER_TIME = 0.6
-const SNEAK_SIDE = -24
-const RUSTLE = { range: 120, height: 60, time: 0.5, every: 1.6 }
+const BOX_TIME = 0.4
+const SNEAK = { outTime: 2.4, backTime: 1.7, walkUntil: 0.84, from: 6, to: -33 }
+const HIDEOUT: Hideout = { ...matteoBush, talkDistance: 64 }
+const RUSTLE = { range: 120, height: 60, time: 0.5, every: 1.6, sneakUntil: 0.3 }
 
 export const createMatteo = (save: SaveState): Matteo => ({ phase: save.hasScanner || save.unmaskedAgent ? 'inside' : 'wait', time: 0, rustleRest: 0 })
 
 export const isMeetingMatteo = ({ matteo }: World) => matteo.phase !== 'wait' && matteo.phase !== 'inside'
 
-export const isHoldingScanner = ({ matteo }: World) => matteo.phase === 'explain' || (matteo.phase === 'give' && matteo.time >= HANDOVER_TIME)
+export const isGettingScanner = ({ matteo }: World) => matteo.phase === 'give'
 
 export const isRustling = ({ matteo }: World) =>
-  matteo.phase === 'wait' ? matteo.rustleRest > RUSTLE.every - RUSTLE.time : (matteo.phase === 'sneakOut' || matteo.phase === 'sneakBack') && matteo.time < SNEAK_TIME
+  matteo.phase === 'wait' ? matteo.rustleRest > RUSTLE.every - RUSTLE.time : wayOut(matteo) < RUSTLE.sneakUntil
 
-export function matteoSpot({ matteo }: World): Point | null {
-  const { phase, time } = matteo
+const wayOut = ({ phase, time }: Matteo) => sneakProgress(phase, time, phase === 'sneakOut' ? SNEAK.outTime : SNEAK.backTime)
+
+export function matteoStance({ matteo }: World): Stance | null {
+  const { phase } = matteo
   if (phase === 'wait' || phase === 'approach' || phase === 'inside') return null
-  return sneakSpot(matteoBush, SNEAK_SIDE, phase, time)
+  const out = wayOut(matteo)
+  const way = Math.min(1, out / SNEAK.walkUntil)
+  const walked = (SNEAK.from - SNEAK.to) * way
+  const crouch = Math.min(1, (1 - out) / (1 - SNEAK.walkUntil))
+  return { x: matteoBush.x + SNEAK.from - walked, y: matteoBush.y, crouch, walked: way > 0 && way < 1 ? walked : null }
 }
 
 export function meetingInput({ matteo, player }: World): HeldActions {
-  return matteo.phase === 'approach' ? walkTowards(player, talkSpot(matteoBush)) : STAND_STILL
+  return matteo.phase === 'approach' ? walkTowards(player, talkSpot(HIDEOUT)) : STAND_STILL
 }
 
 export function updateMatteo(world: World, dt: number): void {
@@ -45,9 +51,8 @@ export function updateMatteo(world: World, dt: number): void {
   matteo.time += dt
   if (matteo.phase === 'wait') waitForDaniel(world, dt)
   else if (matteo.phase === 'approach') approach(world)
-  else if (matteo.phase === 'sneakOut' && matteo.time >= SNEAK_TIME) greet(world)
-  else if (matteo.phase === 'give') give(world, dt)
-  else if (matteo.phase === 'sneakBack' && matteo.time >= SNEAK_TIME) hide(world)
+  else if (matteo.phase === 'sneakOut' && matteo.time >= SNEAK.outTime) greet(world)
+  else if (matteo.phase === 'sneakBack' && matteo.time >= SNEAK.backTime) hide(world)
 }
 
 function enter({ matteo }: World, phase: MatteoPhase): void {
@@ -62,29 +67,31 @@ function waitForDaniel(world: World, dt: number): void {
     matteo.rustleRest = RUSTLE.every
     sounds.rustle()
   }
-  if (!reaches(world, matteoBush)) return
+  if (!reaches(world, HIDEOUT)) return
   stopDaniel(world)
   enter(world, 'approach')
 }
 
 function approach(world: World): void {
-  if (!arrivesAt(world, matteoBush, world.matteo.time)) return
+  if (!arrivesAt(world, HIDEOUT, world.matteo.time)) return
   enter(world, 'sneakOut')
   sounds.rustle()
 }
 
 function greet(world: World): void {
   enter(world, 'greet')
-  startMonologue(world, GREETING, () => enter(world, 'give'))
+  startMonologue(world, GREETING, () => giveScanner(world))
 }
 
-function give(world: World, dt: number): void {
-  const { matteo, save } = world
-  if (matteo.time >= HANDOVER_TIME && matteo.time - dt < HANDOVER_TIME) {
-    save.hasScanner = true
-    sounds.getItem()
-  }
-  if (matteo.time < GIVE_TIME) return
+function giveScanner(world: World): void {
+  enter(world, 'give')
+  world.save.hasScanner = true
+  sounds.getItem()
+}
+
+export function closeScannerBox(world: World): void {
+  if (world.matteo.time < BOX_TIME) return
+  sounds.menuMove()
   enter(world, 'explain')
   startMonologue(world, EXPLANATION, () => {
     enter(world, 'sneakBack')

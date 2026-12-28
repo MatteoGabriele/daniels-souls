@@ -13,7 +13,7 @@ export function drawScanner(ctx: Ctx, player: Player, clock: number): void {
   drawDevice(ctx, scannerTip(player), player.facing, clock)
 }
 
-export function drawDevice(ctx: Ctx, tip: Point, facing: number, clock: number): void {
+function drawDevice(ctx: Ctx, tip: Point, facing: number, clock: number): void {
   const back = tip.x - (facing > 0 ? 1 : 2)
   fillRect(ctx, '#140c10', back - 1, tip.y - 1, 5, 5)
   fillRect(ctx, '#3a3f4a', back, tip.y, 3, 3)
