@@ -2,7 +2,7 @@ import { fillEllipse, fillRect, noise } from '../../pixel'
 import { drawGauge } from '../details/gauge'
 import { ROOM } from '../serviceLayout'
 import { drawWeb } from '../webs'
-import { BUCKET, CONSOLE, RADIO } from './layout'
+import { CONSOLE, RADIO } from './layout'
 import { drawPlate } from './plating'
 
 type Ctx = CanvasRenderingContext2D
@@ -23,7 +23,6 @@ export function drawSmallThings(ctx: Ctx): void {
   fillRect(ctx, '#7a858e', PIPE_GAUGE.x, 59, 1, 4)
   drawGauge(ctx, PIPE_GAUGE)
   drawFloorMarks(ctx)
-  drawBucket(ctx)
   drawWeb(ctx, { x: LEFT, y: TOP + 16, side: 1, down: 1, size: 20 })
   drawWeb(ctx, { x: LEFT + 268, y: 58, side: -1, down: 1, size: 9 })
 }
@@ -85,20 +84,5 @@ function drawFloorMarks(ctx: Ctx): void {
   fillEllipse(ctx, LEFT + 200, FLOOR - 5, 11, 1, '#15181c')
   fillEllipse(ctx, LEFT + 206, FLOOR - 4, 6, 1, '#1a1f25')
   fillRect(ctx, '#5a7684', LEFT + 196, FLOOR - 5, 6, 1)
-  fillEllipse(ctx, BUCKET.x + 5, FLOOR - 3, 10, 1, '#34454e')
-  fillRect(ctx, '#7a929c', BUCKET.x + 11, FLOOR - 3, 4, 1)
   for (let i = 0; i < 90; i++) fillRect(ctx, i % 4 ? 'rgba(10,12,16,.4)' : 'rgba(120,68,38,.4)', LEFT + noise(i + 930) * 310, FLOOR - 9 + noise(i + 960) * 8, 1 + noise(i) * 5, 1)
-}
-
-function drawBucket(ctx: Ctx): void {
-  const { x, y } = BUCKET
-  for (let i = 0; i < 27; i++) fillRect(ctx, i % 6 ? '#8c6c46' : '#6c5234', x + 3 - i * 0.22, y - i, 1, 1)
-  for (let row = 0; row < 10; row++) {
-    const inset = Math.floor(row / 4)
-    fillRect(ctx, '#8a6c28', x + inset, y + row, 11 - inset * 2, 1)
-    fillRect(ctx, '#b08c3a', x + inset, y + row, 2, 1)
-    fillRect(ctx, '#5a4418', x + 9 - inset, y + row, 2, 1)
-  }
-  fillRect(ctx, '#c4a04c', x - 1, y, 13, 1)
-  fillRect(ctx, '#1c2a30', x + 1, y + 1, 9, 1)
 }

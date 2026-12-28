@@ -1,10 +1,11 @@
 import { areaAt, type Area, type Point } from '../../level'
 import { forgeConsole } from './forgeConsole'
 import { drawScreen, type ScreenColors, type ScreenRect, type Station } from './station'
+import { switchboard } from './switchboard'
 import { vendingMachine } from './vendingMachine'
 import { weatherStation } from './weatherStation'
 
-const STATIONS: Partial<Record<Area, Station>> = { forge: forgeConsole, peaks: weatherStation }
+const STATIONS: Partial<Record<Area, Station>> = { forge: forgeConsole, peaks: weatherStation, service: switchboard }
 
 const stationAt = (x: number): Station => STATIONS[areaAt(x)] ?? vendingMachine
 

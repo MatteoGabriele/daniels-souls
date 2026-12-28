@@ -13,7 +13,6 @@ export const BEACON = { x: LEFT + 125, y: 77 }
 export const NOTICE = { x: LEFT + 287, y: 84, width: 25, height: 16 }
 export const NOTICE_LAMP = { x: NOTICE.x + 12, y: NOTICE.y - 9 }
 export const RADIO = { x: CONSOLE.x + 5, y: CONSOLE.top - 34 }
-export const BUCKET = { x: LEFT + 173, y: 148 }
 
 export const ENGINE_DECK_LIGHTS: Light[] = [
   { x: LEFT + 46, y: 116, radius: 48, strength: 0.6, tint: [8, 26, 26] },

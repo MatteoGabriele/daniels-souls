@@ -244,13 +244,14 @@ Nitro is the super move. Each Soul fills its meter. A death empties it.
 
 ### Terminals
 
-Terminals are the save stations, and they are the checkpoints. There are three: in the HQ just inside the entrance, at the foot of the shaft, and on the mountain path before the data center.
+Terminals are the save stations, and they are the checkpoints. There are four: in the HQ just inside the entrance, at the foot of the shaft, on the mountain path before the data center, and in the service room, on the way to [James](#james).
 
 - **One sign.** Each one has the same small lit sign on top: a floppy disk and the word "SAVE". It tells the player what the machine is for, also from a distance. It pulses amber before Daniel uses it and green after. A pool of light falls on each machine.
 - **One machine for each place.** The machine under the sign belongs to its place, and each one has a small screen:
   - The office has a red vending machine with cans.
   - The forge has an iron control console with a dial, a lever and copper pipes.
   - The mountain path has a weather station with a solar panel and a wind vane.
+  - The service room has an old switchboard: a steel cabinet with a big copper knife switch, three ceramic fuses, rust at the foot and two insulators that carry the sign. It stands between the wire cage and the great fan.
 - A machine is at most about one and a half times Daniel's height, without its sign and its mast.
 - **Saving needs no button.** The screen of a terminal starts dark. When Daniel walks up to it, he steps in and bangs it with his fist. Sparks fly, the lights flicker, and it boots with a flash, a green light streak and a spray of code glyphs ("</>", "{}", "+"). This takes about one second and saves the spot. No message or banner shows, and Daniel says nothing.
 - The screen of a lit terminal glows green, with lines of code and a blinking cursor. A code glyph floats up now and then.
@@ -319,7 +320,7 @@ Each place has a few small things that make it feel used. They are scenery: quie
 - **The quench hall:** drips from the pipe that make rings in puddles, and a gauge.
 - **The mountain path:** cairns, dry grass in the wind, a heat sign before the lava and a crow on a cable pole that flies off when Daniel comes near.
 - **The main power room:** three meters that drop to zero when Daniel pulls the plug, breakers, a "9000 V" warning and a mop bucket.
-- **The service room:** a radio with a moving level meter, one work coat on a beam, a mug, a clipboard on the cage, a fire extinguisher, a gauge with a nervous needle, a mop in a bucket that catches a drip, and paper ribbons that flutter in the fan.
+- **The service room:** a radio with a moving level meter, one work coat on a beam, a mug, a clipboard on the cage, a fire extinguisher, a gauge with a nervous needle, and paper ribbons that flutter in the fan.
 - **The archive:** hanging aisle signs, stacks of floppy disks and a spider on a thread.
 
 ### Ground messages

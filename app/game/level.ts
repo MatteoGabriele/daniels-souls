@@ -216,7 +216,9 @@ export const standY = (col: number, row?: number) => (row === undefined ? floorY
 
 const atColumn = (col: number): Point => ({ x: col * TILE + 8, y: floorY(col) })
 
-export const terminals: Point[] = [102, 218, 293].map(atColumn)
+const serviceStation: Point = { x: (SERVICE.left + 1) * TILE + 178, y: floorY(SERVICE.left + 12) }
+
+export const terminals: Point[] = [...[102, 218, 293].map(atColumn), serviceStation]
 
 export const startSpot: Point = atColumn(YARD.left + 7)
 
