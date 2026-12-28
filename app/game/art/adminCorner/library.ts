@@ -2,7 +2,7 @@ import { SHELF_COUNT } from '../../bookcase'
 import { CASE_TOP } from '../../bookcaseFall'
 import { fillRect, noise } from '../../pixel'
 import { BOOKS } from './books'
-import { FLOOR, TRAY_BOTTOM } from './layout'
+import { FLOOR, TOP } from './layout'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -19,7 +19,7 @@ export function drawLibrary(ctx: Ctx): void {
   for (let i = 0; i < 8; i++) drawBook(ctx, LOW.left + 3 + i * 2, FLOOR - 2, 8 - Number(i % 3 === 1), i + 3)
   drawCatBed(ctx, LOW.left + 2, LOW.top)
   for (const x of [CASE.left + 8, FULL.left + 8]) {
-    fillRect(ctx, '#20242e', x + 7, TRAY_BOTTOM, 1, CASE.top - 9 - TRAY_BOTTOM)
+    fillRect(ctx, '#20242e', x + 7, TOP, 1, CASE.top - 9 - TOP)
     fillRect(ctx, '#d8dce0', x, CASE.top - 9, 14, 2)
     fillRect(ctx, '#ffe8b8', x + 1, CASE.top - 7, 12, 1)
   }

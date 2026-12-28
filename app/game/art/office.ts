@@ -7,6 +7,8 @@ import { drawLightFixtures, drawOfficeLights } from './officeLights'
 import { OFFICE_LEFT as LEFT, OFFICE_RIGHT as RIGHT } from './officeRoom'
 import { drawDoorWall } from './slidingDoor'
 import { DESKS, drawSeatedAgent, drawTyping } from './seatedAgent'
+import { drawHazard } from './materials/hazard'
+import { closeTone, scaleTone } from './materials/tone'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -32,24 +34,36 @@ export function drawOffice(ctx: Ctx): void {
 }
 
 function drawPillar(ctx: Ctx, x: number): void {
-  fillRect(ctx, '#23262e', x, CEILING_Y, 8, FLOOR - CEILING_Y)
-  fillRect(ctx, '#2e323c', x, CEILING_Y, 2, FLOOR - CEILING_Y)
-  fillRect(ctx, '#121419', x + 7, CEILING_Y, 1, FLOOR - CEILING_Y)
+  const height = FLOOR - CEILING_Y
+  fillRect(ctx, 'rgba(4,6,12,.4)', x + 10, CEILING_Y, 3, height)
+  for (let dx = 0; dx < 11; dx++) fillRect(ctx, scaleTone('#2c313c', 1.35 - dx * 0.07), x - 1 + dx, CEILING_Y, 1, height)
+  for (let y = CEILING_Y + 12; y < 118; y += 20) {
+    fillRect(ctx, '#15181f', x - 1, y, 11, 1)
+    fillRect(ctx, 'rgba(200,214,230,.1)', x - 1, y + 1, 11, 1)
+  }
+  drawHazard(ctx, { left: x - 1, top: 126, width: 11, height: 11 }, '#15181f', '#5c4a22')
+  fillRect(ctx, '#1a1d25', x - 2, FLOOR - 4, 13, 4)
+  fillRect(ctx, '#3a404c', x - 2, FLOOR - 4, 13, 1)
 }
 
 function drawPlant(ctx: Ctx, x: number, floor: number): void {
-  fillRect(ctx, '#d8dce4', x, floor - 8, 8, 8)
-  fillRect(ctx, '#a8acb4', x, floor - 8, 8, 1)
-  for (const [dx, dy, h] of [[1, -14, 7], [3, -18, 11], [5, -15, 8], [6, -12, 5]] as const) fillRect(ctx, '#3e8a40', x + dx, floor + dy, 1, h)
+  for (let dx = 0; dx < 8; dx++) fillRect(ctx, scaleTone('#c4c8d0', 1.1 - dx * 0.05), x + dx, floor - 8, 1, 8)
+  fillRect(ctx, '#a8acb4', x - 1, floor - 8, 10, 1)
+  fillRect(ctx, '#8a8e98', x, floor - 1, 8, 1)
+  for (const [dx, dy, h] of [[1, -14, 7], [3, -18, 11], [5, -15, 8], [6, -12, 5]] as const) fillRect(ctx, '#2e6a34', x + dx, floor + dy, 1, h)
+  for (const [dx, dy] of [[-1, -14], [1, -17], [3, -15], [5, -14], [7, -11], [0, -11]] as const) fillRect(ctx, '#38803a', x + dx, floor + dy, 2, 1)
   for (const [dx, dy] of [[0, -15], [2, -19], [4, -17], [6, -16], [7, -13]] as const) fillRect(ctx, '#4aa04a', x + dx, floor + dy, 2, 1)
 }
 
 function drawWaterCooler(ctx: Ctx, x: number, floor: number): void {
-  fillRect(ctx, '#d8dce4', x, floor - 16, 9, 16)
-  fillRect(ctx, '#a8acb4', x + 8, floor - 16, 1, 16)
-  fillRect(ctx, '#7ab0e0', x + 1, floor - 26, 7, 10)
-  fillRect(ctx, '#a8d0f0', x + 2, floor - 25, 2, 7)
-  fillRect(ctx, '#3a3e4a', x + 3, floor - 11, 3, 2)
+  for (let dx = 0; dx < 9; dx++) fillRect(ctx, scaleTone('#c8ccd4', 1.08 - dx * 0.04), x + dx, floor - 16, 1, 16)
+  fillRect(ctx, '#a0a4ae', x, floor - 6, 9, 1)
+  fillRect(ctx, '#7a7e8a', x, floor - 1, 9, 1)
+  for (let dx = 0; dx < 7; dx++) fillRect(ctx, scaleTone('#7ab0e0', dx === 1 ? 1.3 : 1.08 - dx * 0.05), x + 1 + dx, floor - 26, 1, 10)
+  for (const y of [23, 19]) fillRect(ctx, '#5e94c8', x + 1, floor - y, 7, 1)
+  fillRect(ctx, '#3a3e4a', x + 2, floor - 12, 5, 4)
+  fillRect(ctx, '#4a80c0', x + 3, floor - 12, 1, 1)
+  fillRect(ctx, '#c04a3a', x + 5, floor - 12, 1, 1)
 }
 
 export function drawOfficeFurniture(ctx: Ctx): void {
@@ -62,12 +76,17 @@ export function drawOfficeFurniture(ctx: Ctx): void {
 function drawCabinets(ctx: Ctx): void {
   const { left, right, top } = CABINET
   for (let x = left; x < right; x += 16) {
-    fillRect(ctx, '#6a707e', x, top, 15, FLOOR - top)
+    for (let dx = 0; dx < 15; dx++) fillRect(ctx, scaleTone('#6a707e', 1.08 - dx * 0.012), x + dx, top, 1, FLOOR - top)
     fillRect(ctx, '#8a909e', x, top, 15, 1)
+    fillRect(ctx, '#444954', x + 14, top + 1, 1, FLOOR - top - 1)
     for (let y = top + 3; y < FLOOR - 4; y += 10) {
+      fillRect(ctx, '#7c8290', x + 1, y - 1, 13, 1)
       fillRect(ctx, '#4a505c', x + 1, y + 8, 13, 1)
-      fillRect(ctx, '#c8ccd4', x + 5, y + 3, 5, 1)
+      fillRect(ctx, '#d0ccb8', x + 5, y + 1, 4, 2)
+      fillRect(ctx, '#3e434e', x + 5, y + 5, 5, 1)
+      fillRect(ctx, '#c8ccd4', x + 5, y + 4, 5, 1)
     }
+    fillRect(ctx, '#2e323c', x, FLOOR - 2, 15, 2)
   }
 }
 
@@ -77,7 +96,13 @@ function drawShelf(ctx: Ctx): void {
     fillRect(ctx, '#3a3e4a', x, y + 3, 2, 6)
     fillRect(ctx, '#3a3e4a', x - 4, y + 8, 6, 1)
   }
-  for (let x = left + 12; x < right - 14; x += 5) fillRect(ctx, x % 2 ? '#7a3aa8' : '#3a6ac0', x, y - 9, 4, 9)
+  for (let x = left + 12; x < right - 14; x += 5) {
+    const color = closeTone(x % 2 ? '#7a3aa8' : '#3a6ac0', noise(x))
+    const height = 8 + Math.floor(noise(x + 9) * 3)
+    fillRect(ctx, color, x, y - height, 4, height)
+    fillRect(ctx, scaleTone(color, 0.7), x + 3, y - height, 1, height)
+    fillRect(ctx, '#c8ccd4', x + 1, y - height + 2, 2, 1)
+  }
 }
 
 function drawPullRequestStack(ctx: Ctx, x: number, floor: number, sheets: number): void {

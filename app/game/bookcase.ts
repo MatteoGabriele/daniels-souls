@@ -1,8 +1,6 @@
 import { sounds } from './audio/sounds'
 import { FALL } from './bookcaseFall'
-import { ADMIN_CORNER, isServerHallClear } from './level'
-import { hasArrived, walkTowards } from './approach'
-import type { HeldActions } from './input'
+import { ADMIN_CORNER, areaAt } from './level'
 import { stopDaniel } from './matteoSneak'
 import { startMonologue, type Line } from './monologue'
 import { TILE } from './constants'
@@ -16,16 +14,15 @@ export const TIMES = { drop: DROP, bare: DROP + FALL.pictureFlat, end: DROP + FA
 const QUAKE = { rise: 0.8, fade: 1.6, base: 0.9, jolt: 1.2, joltFade: 0.25 }
 const LONG_AGO = 1000
 
-export const BOOKCASE_X = ADMIN_CORNER.left * TILE + 158
-const REACH = 40
-const WATCH_SPOT = ADMIN_CORNER.left * TILE + 190
-const LINES: Line[] = [{ speaker: 'Daniel', text: 'Who did that?' }]
+const LIBRARY_MIDDLE = ADMIN_CORNER.left * TILE + 182
+const LINES: Line[] = [{ speaker: 'Daniel', text: 'Mmm, ok...' }]
 
 export interface Bookcase {
   time: number | null
+  isVisited: boolean
 }
 
-export const createBookcase = (): Bookcase => ({ time: null })
+export const createBookcase = (): Bookcase => ({ time: null, isVisited: false })
 
 export const isPadBare = ({ save }: World) => save.padBare || save.ladderDown || save.speedrun
 
@@ -54,27 +51,26 @@ export function nudgesAt(time: number): number {
 
 export const isWatchingBooks = ({ bookcase }: World) => bookcase.time !== null && bookcase.time < TIMES.end
 
-export const watchInput = ({ player }: World): HeldActions => walkTowards(player, WATCH_SPOT)
-
-function isPassing(world: World): boolean {
-  const { player, enemies, monologue, pad, hud } = world
-  if (monologue || pad || hud.bossVisible || !player.onGround) return false
-  return Math.abs(player.x - BOOKCASE_X) <= REACH && isServerHallClear(enemies)
+export function jamHatch(world: World): boolean {
+  const { bookcase, player } = world
+  if (areaAt(player.x) !== 'watchRoom' || bookcase.time !== null || !bookcase.isVisited || isPadBare(world)) return false
+  stopDaniel(world)
+  player.facing = -1
+  bookcase.time = 0
+  sounds.hatchJams()
+  sounds.shelfGlow()
+  sounds.cornerQuake(DROP + QUAKE.fade)
+  return true
 }
 
 export function updateBookcase(world: World, dt: number): void {
   const { bookcase, player } = world
   if (bookcase.time === null) {
-    if (isPadBare(world) || !isPassing(world)) return
-    stopDaniel(world)
-    bookcase.time = 0
-    sounds.shelfGlow()
-    sounds.cornerQuake(DROP + QUAKE.fade)
+    if (areaAt(player.x) === 'watchRoom' && player.x <= LIBRARY_MIDDLE) bookcase.isVisited = true
     return
   }
   const before = bookcase.time
   bookcase.time += dt
-  if (isWatchingBooks(world) && hasArrived(player, WATCH_SPOT)) player.facing = -1
   world.shake = Math.max(world.shake, quakeAt(bookcase.time))
   playScene(world, before, bookcase.time)
   if (bookcase.time >= TIMES.bare) world.save.padBare = true

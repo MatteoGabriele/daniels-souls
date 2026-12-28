@@ -4,7 +4,7 @@ import { bringCat } from './cat'
 import { MAIN_COLS, TILE } from './constants'
 import { isHoldingDaniel } from './disguise'
 import { createJames } from './james'
-import { ADMIN_CORNER, archiveLift, arena, atticDoor, DEPOT, DUCT, floorY, loftHatch, QUENCH_DOOR_COLS, RETURN_DUCT, roofDoor, SERVICE, SHAFT_COL, startSpot, terminals, type Point } from './level'
+import { archiveLift, areaAt, arena, atticDoor, DEPOT, DUCT, floorY, loftHatch, QUENCH_DOOR_COLS, RETURN_DUCT, roofDoor, SERVICE, sewerHatch, startSpot, terminals, UNDERGROUND_X, watchHatch, type Point } from './level'
 import { stopMonologue } from './monologue'
 import { sceneMusic } from './sceneMusic'
 import { isStaged } from './staged'
@@ -28,12 +28,13 @@ export const DEV_ROOMS: DevRoom[] = [
   { name: 'Back yard', spot: startSpot },
   { name: 'Campus', spot: atColumn(50) },
   { name: 'Agent office', spot: atTerminal(0, 103) },
-  { name: 'Admin corner', spot: atColumn(ADMIN_CORNER.left + 9) },
   { name: 'Server hall', spot: atColumn(168) },
   { name: 'Loft', spot: { x: loftHatch.x + RUNG_ASIDE, y: loftHatch.y } },
-  { name: 'Underground forge', spot: atTerminal(1, 197) },
+  { name: 'Sewer', spot: sewerHatch },
+  { name: 'Watch room', spot: watchHatch },
+  { name: 'Underground forge', spot: atTerminal(1, 219) },
   { name: 'Quench hall', spot: atColumn(QUENCH_DOOR_COLS.left) },
-  { name: 'Mountain path', spot: atTerminal(2, 272) },
+  { name: 'Mountain path', spot: atTerminal(2, 294) },
   { name: 'Data center', spot: atColumn(arena.left + 3) },
   { name: 'Second vent', spot: inDuct(RETURN_DUCT) },
   { name: 'Launch party', spot: atColumn(DEPOT.left + 2) },
@@ -48,8 +49,8 @@ const isFighting = ({ hud, gatesClosed, horde }: World) => hud.bossVisible || ga
 const isInScene = (world: World) => world.monologue !== null || world.crossing !== null || isStaged(world) || isHoldingDaniel(world)
 
 function openWayBack(world: World, { x }: Point): void {
-  if (x >= SHAFT_COL * TILE && x < MAIN_COLS * TILE) world.save.trapdoorOpen = true
-  if (x > loftHatch.x) world.save.ladderDown = true
+  if (areaAt(x) === 'watchRoom' || (x >= UNDERGROUND_X && x < MAIN_COLS * TILE)) world.save.trapdoorOpen = true
+  if (areaAt(x) === 'loft') world.save.ladderDown = true
 }
 
 function leaveScene(world: World): void {

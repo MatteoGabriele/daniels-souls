@@ -9,6 +9,7 @@ import { isOrchestrator, isRaw, standsAtPost } from './agentModels'
 import { pathClear } from './agentMoves'
 import { returnToPost, search, spotPlayer, startReturn, startSearch } from './agentSearch'
 import { alertEnemy, canSee, remembersPlayer, trackPlayer, WAKE } from './agentSenses'
+import { isOutOfSignal, stopAtSewer } from './agentSignal'
 import { crowdPace } from './agentSpacing'
 import { hop, steerInAir, travel } from './agentTravel'
 import { summonSubAgents } from './subAgents'
@@ -78,6 +79,10 @@ export function updateAgent(world: World, enemy: Enemy, dt: number): void {
     case 'search':
       search(world, enemy, dt)
       break
+    case 'offline':
+      enemy.vx = 0
+      if (enemy.timer <= 0) startReturn(enemy)
+      break
     case 'return':
       returnToPost(world, enemy)
       break
@@ -122,6 +127,7 @@ export function updateAgent(world: World, enemy: Enemy, dt: number): void {
   const airborne = !enemy.onGround
   const closing = enemy.state === 'return' || (enemy.state === 'chase' && Math.abs(enemy.lastSeenX - enemy.x) > (remembersPlayer(enemy) ? LUNGE_RANGE : ARRIVE))
   stepBody(enemy, dt, world.blocked)
+  stopAtSewer(enemy, startX, isOutOfSignal(player.x))
   if (airborne && enemy.onGround && Math.abs(dx) < HEARING_RANGE) sounds.agentLand()
   const stalled = closing && enemy.onGround && Math.abs(enemy.x - startX) < 0.05
   enemy.stuckTime = stalled ? enemy.stuckTime + dt : 0

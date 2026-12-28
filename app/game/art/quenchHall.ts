@@ -5,16 +5,17 @@ import { createCanvas } from './backdrop'
 import { drawTankWater } from './foundry/stages'
 import { MODEL_LOOKS } from './agentModels'
 import { drawStairTower, type Masonry } from './stairTower'
+import { drawRun } from './materials/pipes'
 
 type Ctx = CanvasRenderingContext2D
 
 const FLOOR = (ROWS - 2) * TILE
 const TOP = 2 * TILE
 const TANK_SCALE = 1.45
-const PIPE = { body: '#4a6a74', light: '#8ab0ba', dark: '#22343c' }
-const TOWER_STONE: Masonry = { fill: '#34464e', light: '#5a727c', dark: '#1c2a30', joint: '#26363e' }
+const PIPE = '#5a7e88'
+const TOWER_STONE: Masonry = { fill: '#34464e', light: '#5a727c', dark: '#1c2a30' }
 const TOWER_REACH = 26
-const COLS_OF_TANKS = [382, 395, 400, 405]
+const COLS_OF_TANKS = [404, 417, 422, 427]
 export const QUENCH_TANKS = COLS_OF_TANKS.map((col) => col * TILE + 8)
 const SLEEPING_LEGS: SpriteRows = ['...pp.pp..', '...pp.pp..', '...pp.pp..', '....p..p..']
 const SLEEPER_KEYS = { ...MODEL_LOOKS.autocompleter.calm, k: '#2a4a54', g: '#2a4a54' }
@@ -24,14 +25,8 @@ let sleeper: HTMLCanvasElement | undefined
 export function drawQuenchHall(ctx: Ctx): void {
   const left = (QUENCH.left + 1) * TILE
   const right = QUENCH.right * TILE
-  fillRect(ctx, PIPE.body, left, TOP + 6, right - left, 5)
-  fillRect(ctx, PIPE.light, left, TOP + 6, right - left, 1)
-  fillRect(ctx, PIPE.dark, left, TOP + 10, right - left, 1)
-  for (const x of QUENCH_TANKS) {
-    fillRect(ctx, PIPE.body, x - 2, TOP + 11, 4, FLOOR - TOP - 60)
-    fillRect(ctx, PIPE.light, x - 2, TOP + 11, 1, FLOOR - TOP - 60)
-    fillRect(ctx, PIPE.light, x - 4, TOP + 12, 8, 2)
-  }
+  drawRun(ctx, { x: left, y: TOP + 6, length: right - left, size: 5, color: PIPE }, 72)
+  for (const x of QUENCH_TANKS) drawRun(ctx, { x: x - 2, y: TOP + 11, length: FLOOR - TOP - 60, size: 4, color: PIPE, upright: true }, 34)
   const leftDoor = QUENCH_DOOR_COLS.left * TILE + 8
   const rightDoor = QUENCH_DOOR_COLS.right * TILE + 8
   drawStairTower(ctx, { left, right: leftDoor + TOWER_REACH, top: TOP, bottom: FLOOR }, TOWER_STONE)

@@ -1,5 +1,6 @@
 import type { SuitModel } from '../agentModels'
 import { recolor, type Palette, type SpriteRows } from '../pixel'
+import { scaleTone } from './materials/tone'
 
 export type FightStyle = 'jab' | 'flurry' | 'hammer'
 
@@ -18,25 +19,25 @@ const BODY: SpriteRows = [
   '...hhhhhh.',
   '...hhssss.',
   '...eskkgk.',
-  '...ssssss.',
-  '....sss...',
-  '..jjwtwjj.',
-  '..jjwtwjj.',
-  '..jjjtjjj.',
-  '..jjjjljj.',
-  '..jjjjjjj.',
-  '..jjjjljj.',
-  '..jjjjjjj.',
-  '..pppppp..',
+  '...dsssss.',
+  '....dds...',
+  '..DjwtwjD.',
+  '..DjwtwjD.',
+  '..DjjtjjD.',
+  '..DjjjljD.',
+  '..DjjjjjD.',
+  '..DjjjljD.',
+  '..DjjjjjD.',
+  '..Dppppp..',
 ]
 
-const BROAD_BODY: SpriteRows = [...BODY.slice(0, 6), '.jjjwtwjjj', '.jjjwtwjjj', ...BODY.slice(8)]
+const BROAD_BODY: SpriteRows = [...BODY.slice(0, 6), '.DjjwtwjjD', '.DjjwtwjjD', ...BODY.slice(8)]
 
-const SHARED = { h: '#24202a', s: '#d8a888', k: '#0a0a0e', e: '#c8d4dc', w: '#e6edf5', p: '#16181e' }
+const SHARED = { h: '#24202a', s: '#d8a888', k: '#0a0a0e', e: '#c8d4dc', w: '#e6edf5', p: '#16181e', d: '#b4846a' }
 const RED_LENS = { k: '#ff3030', g: '#ffd0d0' }
 
 function modelLook(body: SpriteRows, colors: Palette, style: FightStyle): ModelLook {
-  const calm = { ...SHARED, ...colors }
+  const calm = { ...SHARED, D: scaleTone(colors.j ?? '#2a2e38', 0.76), ...colors }
   return {
     body,
     calm,

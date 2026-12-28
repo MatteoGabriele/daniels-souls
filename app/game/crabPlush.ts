@@ -55,7 +55,7 @@ const isBusy = (world: World, cat: Cat) => world.hud.bossVisible || findPrey(wor
 
 export function wantsPlush(world: World, cat: Cat): boolean {
   const { player } = world
-  if (cat.plushRest > 0 || areaAt(player.x) !== 'servers' || player.x > DANIEL_NEAR) return false
+  if (cat.plushRest > 0 || areaAt(player.x) !== 'watchRoom' || player.x > DANIEL_NEAR) return false
   return Math.abs(cat.y - plushSpot.y) < SAME_LEVEL && !isBusy(world, cat)
 }
 
@@ -91,7 +91,7 @@ function startPlushPlay(world: World, cat: Cat): void {
 export function updatePlushPlay(world: World, cat: Cat, dt: number): void {
   const play = cat.plushPlay
   const beat = beatOf(cat)
-  if (!play || !beat || world.player.x > DANIEL_GONE || areaAt(world.player.x) !== 'servers' || isBusy(world, cat)) {
+  if (!play || !beat || world.player.x > DANIEL_GONE || areaAt(world.player.x) !== 'watchRoom' || isBusy(world, cat)) {
     stopPlushPlay(world, cat, SHORT_REST)
     return
   }

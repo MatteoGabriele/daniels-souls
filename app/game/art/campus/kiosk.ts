@@ -1,15 +1,15 @@
 import { drawText, fillRect } from '../../pixel'
 import { FLOOR, KIOSK } from './layout'
+import { drawPlanks } from '../materials/wood'
 
 type Ctx = CanvasRenderingContext2D
 
-const WOOD = { body: '#8a5c38', dark: '#5e3c22', light: '#b88250' }
+const WOOD = { body: '#8a5c38', light: '#b88250' }
 
 export function drawKiosk(ctx: Ctx): void {
   const { left, right, roof } = KIOSK
   const width = right - left
-  fillRect(ctx, WOOD.body, left + 2, roof + 4, width - 4, FLOOR - roof - 4)
-  for (let y = 147; y < FLOOR; y += 4) fillRect(ctx, WOOD.dark, left + 2, y, width - 4, 1)
+  drawPlanks(ctx, { left: left + 2, top: roof + 4, width: width - 4, height: FLOOR - roof - 4 }, WOOD.body, 5)
   fillRect(ctx, '#e8e4dc', left, roof, width, 4)
   fillRect(ctx, '#ffffff', left, roof, width, 1)
   fillRect(ctx, '#14100e', left + 2, roof + 4, width - 4, 8)

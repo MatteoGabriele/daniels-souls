@@ -78,7 +78,7 @@ function boardPaint(seed: number): Part['paint'] {
 function flaps({ width, height, depth, seed }: Carton): Part[] {
   const paint = ({ v }: Spot): Tone => ({ ramp: boardOf(seed, 2), shift: v < 1 ? 1.2 : 0.4 })
   return [
-    { at: [-width / 2 - 1.2, -height / 2 + 0.2, depth / 2], size: [3, 1, depth - 1], paint },
+    { at: [-width / 2 - 1.2, -height / 2 + 0.2, depth / 2], size: [3, 1, Math.max(1, depth - 1)], paint },
     { at: [0, -height / 2 - 1.2, depth], size: [width - 1, 3, 1], paint },
   ]
 }

@@ -1,5 +1,7 @@
-import { addGlow, fillEllipse, fillRect } from '../../pixel'
+import { addGlow, fillEllipse, fillRect, noise } from '../../pixel'
 import { FLOOR, SCULPTURE_X } from './layout'
+import { layCourses } from '../materials/courses'
+import { closeTone } from '../materials/tone'
 
 type Ctx = CanvasRenderingContext2D
 type Node = readonly [number, number]
@@ -25,7 +27,7 @@ export function drawCourtyard(ctx: Ctx): void {
 function drawSculpture(ctx: Ctx): void {
   const left = SCULPTURE_X - PLINTH.width / 2
   fillRect(ctx, STONE.dark, left - 2, FLOOR - 2, PLINTH.width + 4, 2)
-  fillRect(ctx, STONE.body, left, FLOOR - PLINTH.height, PLINTH.width, PLINTH.height - 2)
+  layCourses(ctx, { left, top: FLOOR - PLINTH.height, width: PLINTH.width, height: PLINTH.height - 2 }, { color: STONE.body, width: 12, height: 4, shift: 6, joint: 0.8 })
   fillRect(ctx, STONE.light, left, FLOOR - PLINTH.height, PLINTH.width, 1)
   fillRect(ctx, '#c8a45a', SCULPTURE_X - 5, FLOOR - 6, 10, 2)
   for (const [from, to] of PIPES) drawPipe(ctx, from, to)
@@ -52,6 +54,10 @@ function drawNode(ctx: Ctx, [dx, dy]: Node, body: string, light: string): void {
 function drawBench(ctx: Ctx, x: number): void {
   for (const dx of [2, 19]) fillRect(ctx, STEEL.dark, x + dx, FLOOR - 13, 2, 13)
   for (const y of [13, 10]) fillRect(ctx, WOOD.body, x, FLOOR - y, 23, 2)
+  for (const y of [13, 10]) {
+    fillRect(ctx, '#9c6a42', x, FLOOR - y, 23, 1)
+    fillRect(ctx, '#74492c', x + (y % 7) + 4, FLOOR - y + 1, 6, 1)
+  }
   fillRect(ctx, WOOD.light, x - 1, FLOOR - 6, 25, 1)
   fillRect(ctx, WOOD.body, x - 1, FLOOR - 5, 25, 1)
 }
@@ -67,7 +73,7 @@ function drawHedge(ctx: Ctx, x: number, width: number): void {
   fillRect(ctx, STONE.light, x, FLOOR - 5, width, 1)
   for (let dx = 0; dx < width; dx++) {
     const height = 6 + ((dx * 5) % 3)
-    fillRect(ctx, LEAF.body, x + dx, FLOOR - 5 - height, 1, height)
+    for (let dy = 0; dy < height; dy++) fillRect(ctx, closeTone(LEAF.body, noise(x + dx * 7 + dy * 3)), x + dx, FLOOR - 6 - dy, 1, 1)
     if (dx % 3 === 0) fillRect(ctx, LEAF.light, x + dx, FLOOR - 4 - height, 1, 2)
   }
 }

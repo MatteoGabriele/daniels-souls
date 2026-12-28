@@ -1,13 +1,18 @@
 import { ROWS, TILE } from '../constants'
 import { BACK_DOOR_X, YARD_END, YARD_LEFT } from '../level'
-import { fillEllipse, fillRect } from '../pixel'
+import { fillEllipse, fillRect, noise } from '../pixel'
 import { drawBunting } from './hackProps'
+import { BRICK, layCourses } from './materials/courses'
+import { drawRun } from './materials/pipes'
+import { closeTone, scaleTone } from './materials/tone'
+import { drawDamp, drawStreaks } from './materials/wear'
 
 type Ctx = CanvasRenderingContext2D
 
 const FLOOR = (ROWS - 2) * TILE
-const WALL = { body: '#6a6258', shade: '#544c44', edge: '#3a342e' }
-const STONE = { body: '#5a5a64', shade: '#44444c', edge: '#1c1a20' }
+const WALL = { light: '#544c44', edge: '#3a342e' }
+const ANNEX = { left: 0, top: 60, width: 96, height: FLOOR - 60 }
+const STONE = { body: '#5a5a64', light: '#6e6e7a', shade: '#44444c', edge: '#1c1a20' }
 const BULB = '#ffd890'
 const CANS = ['#00dc82', '#ff5370', '#7ab0ff', '#ffd84a']
 const DOOR_X = BACK_DOOR_X - YARD_LEFT
@@ -28,9 +33,7 @@ export function drawYard(ctx: Ctx): void {
 }
 
 function drawAnnex(ctx: Ctx): void {
-  fillRect(ctx, WALL.body, 0, 60, 96, FLOOR - 60)
-  fillRect(ctx, WALL.edge, 0, 56, 100, 4)
-  for (let y = 66; y < FLOOR; y += 9) fillRect(ctx, WALL.shade, (y * 7) % 60, y, 22, 1)
+  drawAnnexWall(ctx)
   fillRect(ctx, '#2a1a12', DOOR_X - 9, FLOOR - 30, 18, 30)
   fillRect(ctx, '#ffb860', DOOR_X - 7, FLOOR - 28, 14, 28)
   fillRect(ctx, '#ffe2a0', DOOR_X - 5, FLOOR - 26, 4, 26)
@@ -43,10 +46,28 @@ function drawAnnex(ctx: Ctx): void {
   drawRecyclingBin(ctx, 12, FLOOR)
 }
 
+function drawAnnexWall(ctx: Ctx): void {
+  const { left, top, width, height } = ANNEX
+  layCourses(ctx, ANNEX, { ...BRICK, color: '#6e665b', seed: 17 })
+  for (let dx = 0; dx < width; dx++) {
+    const edge = 118 + Math.round(Math.sin(dx * 0.09) * 3 + noise(dx) * 2)
+    fillRect(ctx, '#665e54', left + dx, edge, 1, FLOOR - edge)
+    fillRect(ctx, '#7a7166', left + dx, edge, 1, 1)
+  }
+  drawStreaks(ctx, { left, top: top + 2, width, height: 80 }, 14, 31, 0.3)
+  drawDamp(ctx, '#48483a', left, FLOOR, width, 2)
+  drawRun(ctx, { x: 90, y: top, length: height, size: 3, color: '#5c3c2c', upright: true })
+  fillRect(ctx, WALL.edge, left, top - 4, 100, 4)
+  fillRect(ctx, WALL.light, left, top - 4, 100, 1)
+}
+
 function drawCanCrates(ctx: Ctx, x: number, floor: number): void {
   for (const [dx, dy] of [[0, 0], [14, 0], [6, -9]] as const) {
     fillRect(ctx, '#2a3a5a', x + dx, floor - 9 + dy, 13, 9)
+    fillRect(ctx, '#3a4c70', x + dx, floor - 9 + dy, 13, 1)
     fillRect(ctx, '#1a2440', x + dx, floor - 5 + dy, 13, 1)
+    for (const post of [0, 12]) fillRect(ctx, '#223050', x + dx + post, floor - 9 + dy, 1, 9)
+    fillRect(ctx, '#141c32', x + dx, floor - 1 + dy, 13, 1)
     for (let k = 0; k < 4; k++) {
       fillRect(ctx, CANS[(k + dx) % CANS.length] ?? '#fff', x + dx + 1 + k * 3, floor - 12 + dy, 2, 3)
       fillRect(ctx, '#c8d0d8', x + dx + 1 + k * 3, floor - 12 + dy, 2, 1)
@@ -55,8 +76,9 @@ function drawCanCrates(ctx: Ctx, x: number, floor: number): void {
 }
 
 function drawRecyclingBin(ctx: Ctx, x: number, floor: number): void {
-  fillRect(ctx, '#2a4a7a', x, floor - 16, 16, 16)
+  for (let dx = 0; dx < 16; dx++) fillRect(ctx, scaleTone('#2a4a7a', 1.12 - dx * 0.022), x + dx, floor - 16, 1, 16)
   fillRect(ctx, '#1a3460', x - 1, floor - 18, 18, 3)
+  fillRect(ctx, '#34588c', x - 1, floor - 18, 18, 1)
   for (let k = 3; k < 16; k += 4) fillRect(ctx, '#1a3460', x + k, floor - 14, 1, 12)
   fillRect(ctx, '#e8e4dc', x + 6, floor - 11, 4, 4)
   for (let k = 0; k < 4; k++) fillRect(ctx, CANS[k] ?? '#fff', x + 2 + k * 4, floor - 21, 2, 3)
@@ -66,7 +88,10 @@ function drawCypress(ctx: Ctx, x: number, floor: number): void {
   fillRect(ctx, '#2a1a12', x - 1, floor - 8, 3, 8)
   for (let i = 0; i < 52; i++) {
     const half = Math.round(Math.sin((i / 52) * Math.PI) * 7 + 1)
-    fillRect(ctx, i % 4 ? '#14281e' : '#1c3426', x - half, floor - 8 - i, half * 2 + 1, 1)
+    for (let dx = -half; dx <= half; dx++) {
+      const pick = noise(i * 13 + dx * 5 + x) - dx * 0.04
+      fillRect(ctx, pick > 0.72 ? '#1c3426' : pick < 0.2 ? '#0f2018' : '#14281e', x + dx, floor - 8 - i, 1, 1)
+    }
   }
 }
 
@@ -76,7 +101,9 @@ function drawOldGrave(ctx: Ctx, x: number, floor: number, lean: number): void {
     const half = row < 3 ? [2, 4, 5][row] ?? 5 : 5
     const shift = Math.round((lean * (12 - row)) / 6)
     fillRect(ctx, STONE.edge, x - half - 1 + shift, floor - 14 + row, half * 2 + 2, 1)
-    fillRect(ctx, row % 5 ? STONE.body : STONE.shade, x - half + shift, floor - 14 + row, half * 2, 1)
+    fillRect(ctx, closeTone(STONE.body, noise(x + row * 3) * 0.6), x - half + shift, floor - 14 + row, half * 2, 1)
+    fillRect(ctx, STONE.light, x - half + shift, floor - 14 + row, 1, 1)
+    if (row === 5 || row === 7) fillRect(ctx, STONE.shade, x - 3 + shift, floor - 14 + row, row === 5 ? 6 : 4, 1)
   }
 }
 
@@ -98,7 +125,7 @@ function drawFence(ctx: Ctx, from: number, to: number): void {
 
 function drawGardenWall(ctx: Ctx): void {
   const left = GATE_X - 14
-  fillRect(ctx, '#c4c8d2', left, FLOOR - 64, YARD_END - left, 64)
+  layCourses(ctx, { left, top: FLOOR - 64, width: YARD_END - left, height: 64 }, { color: '#c8ccd4', width: 10, height: 6, shift: 5, joint: 0.72, seed: 23 })
   fillRect(ctx, '#3a3e4a', left - 2, FLOOR - 67, YARD_END - left + 2, 3)
   fillRect(ctx, '#6a7080', left - 2, FLOOR - 67, YARD_END - left + 2, 1)
   fillRect(ctx, '#0e0810', GATE_X - 9, FLOOR - 40, 18, 40)

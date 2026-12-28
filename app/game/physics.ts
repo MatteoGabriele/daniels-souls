@@ -45,6 +45,14 @@ export function isOnThinPlatform(body: Body, blocked: Blocked): boolean {
   return cols.some((col) => isOneWay(col, row)) && !cols.some((col) => isSolid(col, row, blocked))
 }
 
+export function hasFloorBelow({ x, y }: Pick<Body, 'x' | 'y'>, blocked: Blocked): boolean {
+  const col = Math.floor(x / TILE)
+  for (let row = Math.floor((y + 1) / TILE) + 1; row < ROWS; row++) {
+    if (isFloor(col, row, blocked)) return true
+  }
+  return false
+}
+
 export function stepBody(body: Body, dt: number, blocked: Blocked, gravity = true): void {
   if (gravity) body.vy = Math.min(body.vy + GRAVITY * dt, MAX_FALL_SPEED)
   moveHorizontally(body, dt, blocked)

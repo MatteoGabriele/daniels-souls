@@ -1,5 +1,5 @@
 import { maxHealth } from './state'
-import { showToast, type World } from './world'
+import { hideToast, isShowingToast, showToast, type World } from './world'
 
 const HEAL_TIP = 'Hurt? Press Q to heal.'
 
@@ -13,11 +13,10 @@ export function suggestHeal(world: World): void {
 }
 
 export function updateHealHint(world: World): void {
-  const { hud, save, timers } = world
-  const showing = hud.toastVisible && hud.toast === HEAL_TIP
+  const { hud, save } = world
+  const showing = isShowingToast(world, HEAL_TIP)
   if (showing && !needsHealTip(world)) {
-    hud.toastVisible = false
-    timers.toast = 0
+    hideToast(world, HEAL_TIP)
     return
   }
   if (save.speedrun || save.kills === 0 || (hud.toastVisible && !showing)) return

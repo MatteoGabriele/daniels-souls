@@ -1,5 +1,5 @@
 import { ROWS, TILE } from '../../constants'
-import { fillEllipse, fillRect } from '../../pixel'
+import { fillRect } from '../../pixel'
 import { drawDrip, type Drip } from './drip'
 import { drawGauge, drawNeedle } from './gauge'
 
@@ -7,10 +7,10 @@ type Ctx = CanvasRenderingContext2D
 
 const FLOOR = (ROWS - 2) * TILE
 const PIPE_BOTTOM = 2 * TILE + 11
-const GAUGE = { x: 6200, y: PIPE_BOTTOM + 7 }
+const GAUGE = { x: 6552, y: PIPE_BOTTOM + 7 }
 const DRIPS: Drip[] = [
-  { x: 6513, from: PIPE_BOTTOM, to: FLOOR, period: 2.1, color: '#8ae0ea' },
-  { x: 6318, from: PIPE_BOTTOM, to: FLOOR, period: 3.4, color: '#8ae0ea' },
+  { x: 6865, from: PIPE_BOTTOM, to: FLOOR, period: 2.1, color: '#8ae0ea' },
+  { x: 6670, from: PIPE_BOTTOM, to: FLOOR, period: 3.4, color: '#8ae0ea' },
 ]
 
 export function drawQuenchDetails(ctx: Ctx): void {
@@ -19,7 +19,7 @@ export function drawQuenchDetails(ctx: Ctx): void {
 }
 
 export function drawQuenchFloor(ctx: Ctx): void {
-  for (const { x } of DRIPS) fillEllipse(ctx, x, FLOOR, 10, 1, '#4ab0be')
+  for (const { x } of DRIPS) fillRect(ctx, '#4ab0be', x - 10, FLOOR, 21, 1)
 }
 
 export function drawQuenchLife(ctx: Ctx, clock: number): void {

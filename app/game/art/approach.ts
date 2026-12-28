@@ -29,6 +29,8 @@ function drawFence(ctx: Ctx): void {
 function drawBollard(ctx: Ctx, x: number): void {
   fillRect(ctx, STEEL.body, x - 2, FLOOR - 11, 4, 11)
   fillRect(ctx, STEEL.light, x - 2, FLOOR - 11, 1, 11)
+  fillRect(ctx, STEEL.mesh, x + 1, FLOOR - 11, 1, 11)
+  fillRect(ctx, STEEL.mesh, x - 3, FLOOR - 1, 6, 1)
   fillRect(ctx, '#ffe2a8', x - 2, FLOOR - 9, 4, 2)
 }
 
@@ -36,7 +38,9 @@ function drawSpool(ctx: Ctx): void {
   const { x, radius } = SPOOL
   const y = FLOOR - radius
   fillEllipse(ctx, x, y, radius, radius, '#6a4a30')
+  for (const dx of [-6, -2, 3, 6]) fillRect(ctx, '#553a26', x + dx, y - 5, 1, 11)
   fillEllipse(ctx, x, y, radius - 2, radius - 2, '#4a3424')
   fillEllipse(ctx, x, y, radius - 4, radius - 4, '#14141a')
+  for (const [dx, dy] of [[-3, -2], [2, -3], [3, 2], [-2, 3]] as const) fillRect(ctx, '#2a2a34', x + dx, y + dy, 2, 1)
   fillEllipse(ctx, x, y, 2, 2, '#6a4a30')
 }

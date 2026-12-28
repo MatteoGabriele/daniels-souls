@@ -5,7 +5,7 @@ import { createBoss } from './entities'
 import { BOSSES } from './hud'
 import { startHorde } from './horde'
 import { autoLightTerminal, isLit } from './terminal'
-import { arena, BOSS_X, catSpot, cordSpot, mainPlug, pineappleSpot, rackHatch, socket, terminals, trapdoor, ventValve, wallPad, type Point } from './level'
+import { arena, BOSS_X, cordSpot, mainPlug, pineappleSpot, rackHatch, socket, terminals, trapdoor, ventValve, wallPad, type Point } from './level'
 import { isAwake } from './agent'
 import { readableTip } from './groundMessages'
 import { isNearClosedTrapdoor } from './trapdoor'
@@ -14,16 +14,15 @@ import { isNearCord } from './cordPull'
 import { isNearPineapple } from './party'
 import { isNearRackHatch } from './passages'
 import { nearbyDoorway } from './doorways'
-import { isNearSleepingCat } from './cat'
 import { isNearPlush } from './crabPlush'
 import { isNearJames, jamesTalkSpot } from './james'
-import { isNearPad, standSpot } from './wallPad'
+import { isNearPad } from './wallPad'
 import { isNearValve } from './valveWheel'
 import { hookBox, isNearHookBox } from './hookBox'
 import { isStaged } from './staged'
 import type { World } from './world'
 
-export type Place = 'terminal' | 'plug' | 'trapdoor' | 'ladder' | 'cat' | 'cord' | 'valve' | 'hook' | 'pineapple' | 'rack' | 'door' | 'pad' | 'plush' | 'james' | null
+export type Place = 'terminal' | 'plug' | 'trapdoor' | 'ladder' | 'cord' | 'valve' | 'hook' | 'pineapple' | 'rack' | 'door' | 'pad' | 'plush' | 'james' | null
 
 const REMATCH_PAUSE = 1
 
@@ -37,7 +36,6 @@ export function nearbyPlace(world: World): Place {
   if (world.save.hordeCleared && Math.abs(world.player.x - mainPlug.x) < 18) return 'plug'
   if (isNearClosedTrapdoor(world)) return 'trapdoor'
   if (nearbyLadder(world)) return 'ladder'
-  if (isNearSleepingCat(world)) return 'cat'
   if (isNearCord(world)) return 'cord'
   if (isNearValve(world)) return 'valve'
   if (isNearHookBox(world)) return 'hook'
@@ -60,6 +58,7 @@ const ABOVE_HEAD = 28
 const ABOVE_LEAVES = 38
 const DOOR_LABEL = 38
 const ABOVE_STATION = 54
+const PAD_MIDDLE = 1.5
 
 export function actionAnchor(world: World): Point | null {
   if (world.unplug !== null || world.climb !== null || world.crossing !== null || isStaged(world)) return null
@@ -68,14 +67,13 @@ export function actionAnchor(world: World): Point | null {
   if (place === 'plug') return above(socket, 8)
   if (place === 'trapdoor') return above(trapdoor, ABOVE_HEAD)
   if (place === 'ladder') return above(nearbyLadder(world)?.foot, ABOVE_HEAD)
-  if (place === 'cat') return above(catSpot, 12)
   if (place === 'cord') return above({ x: cordSpot.x + 4, y: cordSpot.floor }, ABOVE_HEAD)
   if (place === 'valve') return above(ventValve, 46)
   if (place === 'hook') return above(hookBox, ABOVE_HEAD)
   if (place === 'pineapple') return above(pineappleSpot, ABOVE_LEAVES)
   if (place === 'rack') return above(rackHatch, ABOVE_HEAD)
   if (place === 'door') return above(nearbyDoorway(world), DOOR_LABEL)
-  if (place === 'pad') return above({ x: standSpot, y: wallPad.floor }, ABOVE_HEAD)
+  if (place === 'pad') return above({ x: wallPad.x + PAD_MIDDLE, y: wallPad.floor }, ABOVE_HEAD)
   if (place === 'plush') return above(world.plush, ABOVE_HEAD)
   if (place === 'james') return above(jamesTalkSpot, ABOVE_HEAD)
   return null

@@ -1,12 +1,12 @@
 import { nudgesAt, pushShare, quakeAt, SHELF_COUNT, smooth, TIMES } from '../../bookcase'
 import { BROOM, FALL, fallAt, LOOSE, PICTURE, type Fall } from '../../bookcaseFall'
-import { VIEW_HEIGHT } from '../../constants'
+import { WORLD_HEIGHT } from '../../constants'
 import { fillRect, noise } from '../../pixel'
 import { drawBacklight, type Box } from './backlight'
 import { drawShelfBook, SHELVES, type Book } from './books'
 import { drawPicture } from './colosseum'
 import { drawCeilingDust, drawPuff } from './dust'
-import { WIDTH } from './layout'
+import { ROOM, TOP } from './layout'
 import { CASE, FULL, fullBookHeight, PLANT } from './library'
 import { drawShaded } from './shaded'
 import { drawShortCircuits, powerDip } from './shortCircuits'
@@ -15,7 +15,7 @@ type Ctx = CanvasRenderingContext2D
 
 const TREMBLE = { rate: 16, chance: 0.2, idleChance: 0.05, last: 0.7 }
 const RATTLE = { angle: 0.07, rate: 23, settle: 0.4 }
-const DIM = { alpha: 0.42, dip: 0.25, fade: 48, step: 4 }
+const DIM = { alpha: 0.42, dip: 0.25 }
 const AT_REST: Fall = {
   book: { x: LOOSE.x, y: LOOSE.y, angle: 0 },
   broom: BROOM.angle,
@@ -32,11 +32,8 @@ export function drawBookScene(ctx: Ctx, time: number | null): void {
 
 function drawDim(ctx: Ctx, strength: number, dip: number): void {
   if (strength <= 0) return
-  const { fade, step } = DIM
   const alpha = DIM.alpha + DIM.dip * dip
-  const edge = WIDTH - fade
-  fillRect(ctx, `rgba(4,5,14,${(strength * alpha).toFixed(3)})`, 0, 0, edge, VIEW_HEIGHT)
-  for (let x = 0; x < fade; x += step) fillRect(ctx, `rgba(4,5,14,${(strength * alpha * (1 - x / fade)).toFixed(3)})`, edge + x, 0, step, VIEW_HEIGHT)
+  fillRect(ctx, `rgba(4,5,14,${(strength * alpha).toFixed(3)})`, ROOM.left, TOP, ROOM.right - ROOM.left, WORLD_HEIGHT - TOP)
 }
 
 const calm = (time: number | null) => (time === null ? 0 : smooth(time) * (1 - smooth((time - TIMES.drop - 0.1) / 0.5)))

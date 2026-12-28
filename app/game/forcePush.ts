@@ -1,3 +1,4 @@
+import { stopAtSewer } from './agentSignal'
 import { isAwake } from './agent'
 import { sounds } from './audio/sounds'
 import { damageEnemy, defeatEnemy } from './combat'
@@ -48,7 +49,9 @@ export function pushEnemy(world: World, enemy: Enemy, damage: number, direction:
 export function updatePush(world: World, enemy: Enemy, push: Push, dt: number): void {
   push.time += dt
   enemy.vx = push.direction * LAUNCH.speed
+  const startX = enemy.x
   stepBody(enemy, dt, world.blocked)
+  stopAtSewer(enemy, startX, false)
   burst(world, enemy.x - push.direction * 5, enemy.y - enemy.height * Math.random(), DUST, 1, 15)
   const overLava = isLava(Math.floor(enemy.x / TILE))
   if (overLava && enemy.y > LAVA_Y) {

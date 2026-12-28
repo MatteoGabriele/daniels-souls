@@ -1,11 +1,14 @@
 import { ROWS, TILE } from '../constants'
-import { ARCHIVE, BACK_DOOR_X, CAVE_MOUTH_COL, floorY, HQ_DOOR_COL, hqEntrance, LAVA_Y, LOFT, SERVER_HALL_COL, SERVICE, startSpot, terminals, UNDERGROUND_X } from '../level'
+import { ARCHIVE, BACK_DOOR_X, CAVE_MOUTH_COL, floorY, HQ_DOOR_COL, hqEntrance, LAVA_Y, LOFT, SERVER_HALL_COL, SERVICE, SHAFT_COL, startSpot, terminals, UNDERGROUND_X, WATCH_ROOM } from '../level'
 import { DC_CENTER, DISPLAY, SOCKET } from './dataCenter'
 import { BOLLARDS } from './approach'
 import { BAY } from './dataCenterFront'
 import { CANOPY_LAMP } from './campus/entrance'
 import { CARPORT, FORGE_BOARD, HACK_BANNER, KIOSK, SCOOTER_X, STREET_SIGN_X } from './campus/layout'
 import { CORNER_LIGHTS } from './adminCorner/layout'
+import { TAPE_ROOM_LIGHTS } from './tapeRoom/layout'
+import { SEWER_LIGHTS } from './sewer/layout'
+import { WATCH_ROOM_LIGHTS } from './watchRoom/layout'
 import { LOBBY_LAMP } from './details/office'
 import { HEARTH } from './forgeShop'
 import { CEILING_Y } from './headquarters'
@@ -29,7 +32,7 @@ import { DOORWAYS } from '../doorways'
 import { FORGE_TORCHES } from './underforge'
 import { GATE_X } from './yard'
 
-interface Light {
+export interface Light {
   x: number
   y: number
   radius: number
@@ -42,6 +45,7 @@ interface Zone {
   to: number
   scale: number
   edge: number
+  farEdge?: number
 }
 
 const FLOOR = (ROWS - 2) * TILE
@@ -52,6 +56,8 @@ const ZONES: Zone[] = [
   { from: SERVER_HALL_COL * TILE, to: UNDERGROUND_X, scale: 0.5, edge: 0 },
   { from: LOFT.left * TILE, to: (LOFT.right + 1) * TILE, scale: 0.6, edge: 0 },
   { from: SERVICE.left * TILE, to: (SERVICE.right + 1) * TILE, scale: 0.5, edge: 0 },
+  { from: WATCH_ROOM.left * TILE, to: (WATCH_ROOM.right + 1) * TILE, scale: 0.52, edge: 0 },
+  { from: UNDERGROUND_X, to: SHAFT_COL * TILE, scale: 0.7, edge: 0, farEdge: 5 * TILE },
   { from: UNDERGROUND_X, to: CAVE_MOUTH_COL * TILE + TILE, scale: 0.7, edge: 2 * TILE },
 ]
 const SOFT_ROOMS = [ARCHIVE, SERVICE]
@@ -80,6 +86,9 @@ const LIGHTS: Light[] = [
   ...STEADY_LIGHTS.map((x): Light => ({ x: x + 9, y: CEILING_Y + 40, radius: 72, strength: 0.36, tint: [5, 8, 18] })),
   ...STEADY_LIGHTS.map((x): Light => ({ x: x + 9, y: FLOOR - 4, radius: 40, strength: 0.3, tint: [5, 8, 18] })),
   ...CORNER_LIGHTS,
+  ...SEWER_LIGHTS,
+  ...WATCH_ROOM_LIGHTS,
+  ...TAPE_ROOM_LIGHTS,
   ...SERVER_POOLS.map((x): Light => ({ x, y: FLOOR, radius: 62, strength: 0.42, tint: [4, 14, 20] })),
   { x: (HEARTH.left + HEARTH.right) / 2, y: HEARTH.top - 6, radius: 64, strength: 0.34, tint: [60, 24, 0] },
   ...FORGE_TORCHES.map((torch): Light => ({ x: torch.x, y: torch.y - 6, radius: 44, strength: 0.26, tint: [56, 22, 0] })),
@@ -108,10 +117,18 @@ const LIGHTS: Light[] = [
 ]
 
 export function applyLighting(ctx: CanvasRenderingContext2D, width: number, height: number): void {
-  const image = ctx.getImageData(0, 0, width, height)
+  ctx.putImageData(lightUp(ctx, 0, width, height, LIGHTS), 0, 0)
+}
+
+export function lightUpWith(ctx: CanvasRenderingContext2D, light: Light, height: number): ImageData {
+  return lightUp(ctx, light.x - light.radius, light.radius * 2, height, [...LIGHTS, light])
+}
+
+function lightUp(ctx: CanvasRenderingContext2D, left: number, width: number, height: number, lights: Light[]): ImageData {
+  const image = ctx.getImageData(left, 0, width, height)
   const light = new Float32Array(width * height)
   const tint = new Float32Array(width * height * 3)
-  const ambient = Array.from({ length: width }, (_, x) => ambientScale(x))
+  const ambient = Array.from({ length: width }, (_, x) => ambientScale(left + x))
   for (let i = 0; i < light.length; i++) {
     const y = Math.floor(i / width)
     const scale = ambient[i % width] ?? 1
@@ -120,17 +137,19 @@ export function applyLighting(ctx: CanvasRenderingContext2D, width: number, heig
     tint[i * 3 + 1] = SUNSET_TINT[1] * scale
     tint[i * 3 + 2] = SUNSET_TINT[2] * scale
   }
-  for (const source of LIGHTS) addLight(source, light, tint, width, height)
-  shade(image.data, light, tint, width)
-  ctx.putImageData(image, 0, 0)
+  for (const source of lights) addLight({ ...source, x: source.x - left }, light, tint, width, height)
+  shade(image.data, light, tint, left, width)
+  return image
 }
+
+const edgeShare = (depth: number, edge: number) => (edge ? Math.min(1, Math.max(0, depth / edge)) : Number(depth >= 0))
 
 function ambientScale(x: number): number {
   let scale = 1
   for (const zone of ZONES) {
-    const depth = Math.min(x - zone.from, zone.to - 1 - x)
-    const inside = zone.edge ? Math.min(1, Math.max(0, depth / zone.edge)) : Number(depth >= 0)
-    scale += (zone.scale - 1) * inside
+    const near = edgeShare(x - zone.from, zone.edge)
+    const far = edgeShare(zone.to - 1 - x, zone.farEdge ?? zone.edge)
+    scale += (zone.scale - 1) * Math.min(near, far)
   }
   return scale
 }
@@ -152,8 +171,8 @@ function addLight(source: Light, light: Float32Array, tint: Float32Array, width:
   }
 }
 
-function shade(pixels: Uint8ClampedArray, light: Float32Array, tint: Float32Array, width: number): void {
-  const grains = Array.from({ length: width }, (_, x) => (SOFT_ROOMS.some(({ left, right }) => x >= left * TILE && x < (right + 1) * TILE) ? GRAIN.soft : GRAIN.rough))
+function shade(pixels: Uint8ClampedArray, light: Float32Array, tint: Float32Array, from: number, width: number): void {
+  const grains = Array.from({ length: width }, (_, x) => (SOFT_ROOMS.some(({ left, right }) => from + x >= left * TILE && from + x < (right + 1) * TILE) ? GRAIN.soft : GRAIN.rough))
   for (let i = 0; i < light.length; i++) {
     const p = i * 4
     if (!pixels[p + 3]) continue

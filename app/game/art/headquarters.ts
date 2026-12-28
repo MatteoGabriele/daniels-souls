@@ -2,6 +2,7 @@ import { TILE } from '../constants'
 import { HQ_DOOR_COL, UNDERGROUND_X } from '../level'
 import { fillRect } from '../pixel'
 import { drawFacade } from './campus/facade'
+import { drawStreaks } from './materials/wear'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -43,6 +44,8 @@ function drawShell(ctx: Ctx): void {
   const width = UNDERGROUND_X - DOOR_X
   fillRect(ctx, CONCRETE.wall, DOOR_X, ROOF_Y, width, CEILING_Y - ROOF_Y - 4)
   fillRect(ctx, CONCRETE.shade, DOOR_X, ROOF_Y, width, 2)
+  for (let x = DOOR_X + 12; x < DOOR_X + width; x += 34) fillRect(ctx, '#82868f', x, ROOF_Y + 2, 1, CEILING_Y - ROOF_Y - 7)
+  drawStreaks(ctx, { left: DOOR_X, top: ROOF_Y + 2, width, height: 7 }, 150, 7, 0.4)
   fillRect(ctx, CONCRETE.line, DOOR_X, CEILING_Y - 5, width, 1)
   fillRect(ctx, '#14161e', DOOR_X, CEILING_Y - 4, width, 4)
   drawFloorAbove(ctx, DOOR_X, width)

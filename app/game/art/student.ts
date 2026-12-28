@@ -1,4 +1,5 @@
 import { drawSprite, fillEllipse, fillRect, recolor, type Palette, type SpriteRows } from '../pixel'
+import { scaleTone } from './materials/tone'
 import { line, reachOut, type Point, type Reach } from './agent'
 
 type Ctx = CanvasRenderingContext2D
@@ -6,16 +7,16 @@ type Ctx = CanvasRenderingContext2D
 const BODY: SpriteRows = [
   '...h.hh...',
   '..hhhhhhh.',
-  '..hhhssss.',
+  '..hhhzsss.',
   '...hsseso.',
-  '...ssssss.',
-  '....sss...',
-  '.bjjjdjj..',
-  '.bjjjdjjj.',
-  '.bbjjjjjj.',
-  '.bbjjjjjj.',
-  '.bbjjjjjj.',
-  '..jjjjjjj.',
+  '...zsssss.',
+  '....zzs...',
+  '.bxjjdjj..',
+  '.bxjjdjjj.',
+  '.Bbxjjjjj.',
+  '.Bbxjjjjj.',
+  '.Bbxjjjjj.',
+  '..xjjjjjj.',
   '..JJJJJJ..',
   '..pppppp..',
 ]
@@ -38,9 +39,22 @@ const ARMS: Record<Arms, [Reach, Reach]> = {
   phone: [{ angle: 1.5, length: 6 }, { angle: 0.3, length: 5 }],
 }
 
-const OUTLINE = recolor(COLORS, '#140c10')
+const OUTLINE = recolor(withShades(COLORS), '#140c10')
 const HEIGHT = BODY.length + LEGS.length
 const GLITCH = ['#3aff7a', '#ff3ad0']
+
+const shaded = new WeakMap<Outfit, Outfit>()
+
+function withShades(outfit: Outfit): Outfit {
+  const { s = '#e0b090', j = '#7a4ab0', b = '#2a5a8a' } = outfit
+  return { ...outfit, z: scaleTone(s, 0.82), x: scaleTone(j, 0.78), B: scaleTone(b, 0.76) }
+}
+
+function shadedOutfit(outfit: Outfit): Outfit {
+  const known = shaded.get(outfit) ?? withShades(outfit)
+  shaded.set(outfit, known)
+  return known
+}
 
 type Step = 'stand' | 'stepA' | 'stepB'
 type Arms = 'still' | 'swing' | 'phone'
@@ -93,7 +107,7 @@ export function drawFigure(ctx: Ctx, look: Figure, outfit: Outfit): void {
   const backShoulder: Point = { x: look.x - look.facing * 2, y: top + 7 }
   const frontShoulder: Point = { x: look.x + look.facing * 2, y: top + 7 }
   drawArm(ctx, backShoulder, look.facing, backArm, outfit.J ?? '#5a3488', skin)
-  drawSprite(ctx, BODY, outfit, left, top, flip)
+  drawSprite(ctx, BODY, shadedOutfit(outfit), left, top, flip)
   drawSprite(ctx, legs, outfit, left, top + BODY.length, flip)
   if (outfit.l) fillRect(ctx, outfit.l, look.facing > 0 ? look.x - 4 : look.x + 2, look.y - 15, 2, 6)
   drawArm(ctx, frontShoulder, look.facing, frontArm, outfit.j ?? '#7a4ab0', skin)

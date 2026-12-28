@@ -1,12 +1,11 @@
 import { TILE } from '../../constants'
-import { ADMIN_CORNER, plushSpot } from '../../level'
-import { CEILING_Y } from '../headquarters'
+import { ADMIN_CORNER, plushSpot, WATCH_ROOM } from '../../level'
 
 export const LEFT = ADMIN_CORNER.left * TILE
 export const WIDTH = ADMIN_CORNER.cols * TILE
-export const TOP = CEILING_Y
+export const TOP = WATCH_ROOM.ceiling * TILE
+export const ROOM = { left: (WATCH_ROOM.left + 1) * TILE - LEFT, right: WATCH_ROOM.right * TILE - LEFT }
 export const FLOOR = plushSpot.y
-export const TRAY_BOTTOM = 67
 
 export const DESK = { left: 20, width: 48, top: 149 }
 export const SCREENS = [{ x: 24, y: 137 }, { x: 42, y: 137 }] as const

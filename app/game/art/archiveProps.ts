@@ -22,12 +22,12 @@ const TOWER: TowerBox[] = [
 export function drawBalancedTower(ctx: Ctx, { x, y }: Point): void {
   const left = x - TOWER_WIDTH / 2
   for (const [dx, rise, width, height, seed, label] of TOWER) {
-    drawParcel(ctx, { x: left + dx, bottom: y - rise, width, height, isDeep: true, wear: 'clean', label }, () => seed)
+    drawParcel(ctx, { x: left + dx, bottom: y - rise, width, height, area: 'archive', wear: 'clean', label }, () => seed)
   }
 }
 
 export function drawLockedPackage(ctx: Ctx, { x, y }: Point): void {
-  drawParcel(ctx, { x, bottom: y, width: 24, height: 17, isDeep: true, label: 'none' }, () => 0.3)
+  drawParcel(ctx, { x, bottom: y, width: 24, height: 17, area: 'archive', label: 'none' }, () => 0.3)
   for (let i = 0; i < 24; i++) {
     for (const dy of [Math.round(i * 0.66), 16 - Math.round(i * 0.66)]) fillRect(ctx, i % 3 ? '#a8aeb8' : '#5a606c', x + i, y - 17 + dy, 1, 1)
   }

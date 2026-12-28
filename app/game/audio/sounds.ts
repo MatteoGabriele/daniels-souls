@@ -68,6 +68,10 @@ export const sounds = {
     tone(0.25, note(45), note(57), t, 0.25, 0.03, undefined, { slide: 0.22, vibrato: 12, vibratoRate: 20 })
     noise(t, 0.08, 0.04)
   }),
+  agentOffline: () => playNow((t) => {
+    tone(0.25, note(57), note(38), t, 0.4, 0.03, undefined, { slide: 0.35, vibrato: 16, vibratoRate: 14 })
+    noise(t + 0.3, 0.12, 0.05)
+  }),
   scan: () => playNow((t) => {
     tone(0.25, note(60), note(84), t, 1.5, 0.02, undefined, { slide: 1.5, vibrato: 10, vibratoRate: 18 })
     beeps(t, [84, 84, 86, 86, 88, 88, 91], 0.2, 0.02)
@@ -550,6 +554,12 @@ export const sounds = {
     tone(0.25, 130, 200, t, 0.3, 0.025, undefined, { slide: 0.28, vibrato: 12, vibratoRate: 20 })
     kick(t + 0.25, undefined, 0.45)
     noise(t + 0.25, 0.1, 0.12, true)
+  }),
+  hatchJams: () => playNow((t) => {
+    for (const at of [0, 0.18]) {
+      kick(t + at, undefined, 0.4)
+      tone('triangle', 150, 95, t + at, 0.16, 0.09)
+    }
   }),
   duckSqueak: () => playNow((t) => tone(0.25, 700, 480, t, 0.16, 0.04, undefined, { slide: 0.14, vibrato: 30, vibratoRate: 22 })),
   relic: () => playNow((t) => {

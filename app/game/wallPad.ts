@@ -1,29 +1,34 @@
+import { hasArrived, STAND_STILL, walkTowards } from './approach'
 import { sounds } from './audio/sounds'
 import { isPadBare } from './bookcase'
+import type { HeldActions } from './input'
 import { stopDaniel } from './matteoSneak'
 import { wallPad } from './level'
 import { showToast, type World } from './world'
 
-export type PadStatus = 'typing' | 'wrong' | 'right'
+export type PadStatus = 'typing' | 'wrong' | 'right' | 'leaving'
 
 export interface PadUse {
   typed: string
+  message: string
   status: PadStatus
   time: number
 }
 
 const CODE = '7878'
 const NUXT = '6898'
-const REACH = 9
+const REACH = 18
 const STAND_AWAY = 9
 const COVER_TIME = 0.35
 const WRONG_TIME = 0.7
-const RIGHT_TIME = 0.8
-const LADDER_AT = 1.1
+const JOKE_TIME = 2.2
+const LADDER_AT = 0.7
 const LADDER_LANDS = LADDER_AT + 0.8
-const LADDER_MESSAGE = 'Somewhere, a way has opened.'
+const WELCOME = 'Welcome back, Ema'
+const NUXT_JOKE = 'NUXT. Nice try, Daniel.'
+const LADDER_MESSAGE = 'Somewhere, a hidden path has opened.'
 
-export const standSpot = wallPad.x + STAND_AWAY
+const standSpot = wallPad.x + STAND_AWAY
 
 export const isNearPad = (world: World) => isPadBare(world) && isAtPad(world)
 
@@ -32,19 +37,30 @@ const isAtPad = ({ player, save, pad }: World) =>
 
 export const isUsingPad = (world: World) => world.pad !== null
 
-export const isPadOpen = ({ pad }: World) => pad !== null && pad.time > COVER_TIME && !(pad.status === 'right' && pad.time > RIGHT_TIME)
+export const isPadOpen = ({ pad }: World) => pad !== null && pad.time > COVER_TIME && pad.status !== 'leaving'
 
 export function openPad(world: World): void {
   stopDaniel(world)
-  world.pad = { typed: '', status: 'typing', time: 0 }
-  Object.assign(world.player, { x: standSpot, vx: 0, facing: -1 })
+  world.pad = { typed: '', message: '', status: 'typing', time: 0 }
+}
+
+const isWalkingToPad = ({ player }: World, pad: PadUse) => pad.time === 0 && !hasArrived(player, standSpot)
+
+export function padInput(world: World): HeldActions {
+  return world.pad && isWalkingToPad(world, world.pad) ? walkTowards(world.player, standSpot) : STAND_STILL
+}
+
+function reachPad({ player }: World): void {
+  Object.assign(player, { vx: 0, facing: -1 })
   sounds.padCover()
 }
 
 export function closePad(world: World): void {
-  if (!world.pad || world.pad.status === 'right') return
-  world.pad = null
+  const { pad } = world
+  if (!pad || !isPadOpen(world)) return
   sounds.padCover()
+  if (pad.status === 'right') Object.assign(pad, { status: 'leaving', time: COVER_TIME })
+  else world.pad = null
 }
 
 export function typeDigit(world: World, digit: string): void {
@@ -64,23 +80,25 @@ export function eraseDigit({ pad }: World): void {
 function checkCode(world: World, pad: PadUse): void {
   pad.time = COVER_TIME
   if (pad.typed !== CODE) {
-    if (pad.typed === NUXT) showToast(world, 'NUXT. Nice try, Daniel.')
+    if (pad.typed === NUXT) pad.message = NUXT_JOKE
     pad.status = 'wrong'
     sounds.padWrong()
     return
   }
   pad.status = 'right'
+  pad.message = WELCOME
   world.save.ladderDown = true
   sounds.padRight()
 }
 
 export function updatePad(world: World, dt: number): void {
   const { pad } = world
-  if (!pad) return
+  if (!pad || isWalkingToPad(world, pad)) return
+  if (pad.time === 0) reachPad(world)
   const before = pad.time
   pad.time += dt
-  if (pad.status === 'wrong' && pad.time > COVER_TIME + WRONG_TIME) Object.assign(pad, { typed: '', status: 'typing' })
-  if (pad.status === 'right') openHiddenWay(world, before, pad.time)
+  if (pad.status === 'wrong' && pad.time > COVER_TIME + (pad.message ? JOKE_TIME : WRONG_TIME)) Object.assign(pad, { typed: '', message: '', status: 'typing' })
+  if (pad.status === 'leaving') openHiddenWay(world, before, pad.time)
 }
 
 function openHiddenWay(world: World, before: number, time: number): void {

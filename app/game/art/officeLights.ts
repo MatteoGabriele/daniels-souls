@@ -1,5 +1,4 @@
 import { ROWS, TILE } from '../constants'
-import { looseWire } from '../level'
 import { addGlow, fillRect, noise } from '../pixel'
 import { CEILING_Y } from './headquarters'
 import { OFFICE_LEFT, OFFICE_RIGHT } from './officeRoom'
@@ -16,7 +15,7 @@ interface OfficeLight {
 
 const FLOOR = (ROWS - 2) * TILE
 const PITCH = 48
-const WIRE_END = 17
+export const WIRE_END = 17
 const PATTERN: LightState[] = ['steady', 'broken', 'flicker', 'broken', 'steady', 'dying', 'broken', 'flicker', 'steady', 'broken', 'dying']
 const CONE = { top: 18, bottom: 64, height: FLOOR - CEILING_Y - 2 }
 const TUBE_ON = '#e8f0ff'
@@ -62,7 +61,7 @@ function drawFixture(ctx: Ctx, x: number, tube: string): void {
   fillRect(ctx, tube, x, CEILING_Y + 4, 18, 1)
 }
 
-function drawBrokenFixture(ctx: Ctx, x: number, dangling: boolean): void {
+export function drawBrokenFixture(ctx: Ctx, x: number, dangling: boolean): void {
   fillRect(ctx, '#3a3e48', x + 2, CEILING_Y, 1, 3)
   if (!dangling) {
     fillRect(ctx, '#3a3e48', x + 15, CEILING_Y, 1, 3)
@@ -92,7 +91,7 @@ export function drawOfficeLights(ctx: Ctx, clock: number): void {
   const cone = coneImage()
   for (const light of LIGHTS) {
     const center = light.x + 9
-    if (light.dangling && light.state === 'broken' && light.x + WIRE_END !== looseWire.x) drawSparks(ctx, light, clock)
+    if (light.dangling && light.state === 'broken') drawSparks(ctx, light, clock)
     if (light.state === 'broken') continue
     if (!isLampOn(light.state, light.seed, clock)) continue
     if (light.state !== 'steady') fillRect(ctx, TUBE_ON, light.x, CEILING_Y + 4, 18, 1)

@@ -3,6 +3,7 @@ import { addGlow, fillRect, noise } from '../pixel'
 import { createCanvas } from './backdrop'
 import type { Carton } from './carton/carton'
 import { drawCarton, renderCarton, shadeCarton } from './carton/render'
+import { boxDepthIn } from './floorView'
 import { drawFixedPackage } from './fixedPackage'
 import { DEN, HOVER } from './jamesLayout'
 
@@ -14,7 +15,6 @@ const { rise: RISE, squeezes: SQUEEZES, squeezeTime: SQUEEZE_TIME, send: SEND, g
 const SIZES = [{ width: 13, height: 9 }, { width: 10, height: 8 }, { width: 8, height: 6 }]
 const TILTS = [-0.24, -0.12, 0, 0.12, 0.24]
 const SEEDS = [31, 12, 7]
-const DEPTH = 8
 const SHADE = 'rgba(20,11,32,.16)'
 const SPRITE_SIZE = 36
 const START_Y = DEN.floor + 4
@@ -28,7 +28,7 @@ const shareOf = (time: number, from: number, to: number) => Math.max(0, Math.min
 
 export function bakeFloating(label: Carton['label'] = 'slip'): FloatingSprites {
   const fixed = bakeFixed()
-  return [...SIZES.map((size, i) => bakeTilts({ ...size, depth: DEPTH, seed: SEEDS[i] ?? 0, wear: 'battered', label: i < 2 ? label : 'none' })), TILTS.map(() => fixed)]
+  return [...SIZES.map((size, i) => bakeTilts({ ...size, depth: boxDepthIn('service'), seed: SEEDS[i] ?? 0, wear: 'battered', label: i < 2 ? label : 'none' })), TILTS.map(() => fixed)]
 }
 
 const bakeTilts = (carton: Carton): HTMLCanvasElement[] => TILTS.map((tilt) => {

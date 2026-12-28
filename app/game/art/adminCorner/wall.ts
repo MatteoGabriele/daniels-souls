@@ -1,6 +1,6 @@
 import { wallPad } from '../../level'
 import { fillRect } from '../../pixel'
-import { FLOOR, LEFT, TOP, TRAY_BOTTOM, WIDTH } from './layout'
+import { LEFT } from './layout'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -13,14 +13,6 @@ const SHELF = { left: 25, top: 129, width: 36 }
 const SHELF_BOOKS = ['#6a4a3c', '#7a3e34', '#8a6a40', '#5a6a50', '#48606a', '#3c5878']
 
 export function drawCornerWall(ctx: Ctx): void {
-  fillRect(ctx, '#343844', 0, TOP, WIDTH, FLOOR - TOP)
-  for (let x = 6; x < WIDTH; x += 36) {
-    fillRect(ctx, '#262a34', x, TOP, 1, FLOOR - TOP)
-    fillRect(ctx, '#424755', x + 1, TOP, 1, FLOOR - TOP)
-  }
-  for (const y of [70, 112]) fillRect(ctx, '#262a34', 0, y, WIDTH, 1)
-  fillRect(ctx, '#4a5060', 0, FLOOR - 5, WIDTH, 1)
-  fillRect(ctx, '#1e212a', 0, FLOOR - 4, WIDTH, 4)
   drawCables(ctx)
   drawPatchPanel(ctx)
   drawPictures(ctx)
@@ -34,8 +26,6 @@ function drawFrame(ctx: Ctx, x: number, y: number, height: number, sky: string):
 }
 
 function drawCables(ctx: Ctx): void {
-  fillRect(ctx, '#2a3040', BUNDLE_X - 1, TRAY_BOTTOM, 4, PANEL.top - TRAY_BOTTOM)
-  fillRect(ctx, '#4a5468', BUNDLE_X - 1, TRAY_BOTTOM, 1, PANEL.top - TRAY_BOTTOM)
   fillRect(ctx, CABLE.dark, BUNDLE_X, PANEL.top + 11, 2, 12)
   fillRect(ctx, '#4a505c', PANEL.left + PANEL.width, CONDUIT_Y, wallPad.x - LEFT - PANEL.left - PANEL.width + 2, 1)
   fillRect(ctx, '#4a505c', wallPad.x - LEFT + 1, CONDUIT_Y, 1, wallPad.y - CONDUIT_Y)

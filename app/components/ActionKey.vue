@@ -54,21 +54,21 @@ const position = computed(() => {
 span {
   display: flex;
   align-items: center;
-  gap: 0.6cqw;
+  gap: 0.45cqw;
   padding: 0.2em 0.5em;
-  font: max(11px, 2.2cqw)/1 VT323, monospace;
+  font: max(11px, 1.6cqw)/1 VT323, monospace;
   color: #f4ead6;
   background: #000b;
   animation: bob 1.2s ease-in-out infinite;
 }
 
 kbd {
-  padding: 0 0.5cqw;
+  padding: 0 0.35cqw;
   font: inherit;
   line-height: 1.1;
   color: #ffe27a;
-  border: max(1px, 0.25cqw) solid #ffe27a;
-  border-radius: 0.4cqw;
+  border: max(1px, 0.18cqw) solid #ffe27a;
+  border-radius: 0.3cqw;
   text-shadow: none;
 }
 

@@ -6,6 +6,7 @@ import { jamesShot } from './james'
 import { cameraEnd } from './jamesReveal'
 import { arena, zoneAt } from './level'
 import { isPartyScene } from './party'
+import { cameraStart, isPastShaft } from './sewerMouth'
 import type { World } from './world'
 
 export interface View {
@@ -17,6 +18,7 @@ const ZONE_LEFT = VIEW_WIDTH * 0.32
 const ZONE_RIGHT = VIEW_WIDTH * 0.68
 const CATCH_UP = 0.25
 const SLOW_PAN = 0.05
+const SEWER_PAN = 0.08
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
 
@@ -27,11 +29,14 @@ export function cameraRange(x: number): [number, number] {
 
 function openLimits(world: World): [number, number] {
   const [min, max] = cameraRange(world.player.x)
-  return [min, Math.min(max, cameraEnd(world))]
+  return [Math.max(min, cameraStart(world.player.x)), Math.min(max, cameraEnd(world))]
 }
 
 function cameraLimits(world: World): [number, number] {
-  if (!world.gatesClosed) return openLimits(world)
+  if (!world.gatesClosed) {
+    const [min, max] = openLimits(world)
+    return [Math.max(cameraRange(world.player.x)[0], Math.min(min, world.cameraX)), max]
+  }
   return [arena.left * TILE, (arena.right + 1) * TILE - VIEW_WIDTH]
 }
 
@@ -47,7 +52,8 @@ export function followPlayer(world: World): void {
   if (screenX > ZONE_RIGHT) target = world.player.x - ZONE_RIGHT
   const [min, max] = cameraLimits(world)
   const shot = isPartyScene(world) || isWatchingBooks(world) ? min : crabShot(world) ?? jamesShot(world) ?? disguiseShot(world)
-  world.cameraX += (clamp(shot ?? target, min, max) - world.cameraX) * (shot === null ? CATCH_UP : SLOW_PAN)
+  const follow = isPastShaft(world.player.x) ? SEWER_PAN : CATCH_UP
+  world.cameraX += (clamp(shot ?? target, min, max) - world.cameraX) * (shot === null ? follow : SLOW_PAN)
 }
 
 export function currentView(world: World, reduceMotion: boolean): View {

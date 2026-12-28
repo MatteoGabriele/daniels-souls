@@ -3,6 +3,8 @@ import { DOORWAYS, isSliding, type Doorway } from '../doorways'
 import { doorOpening, stepInShade } from '../doorSwing'
 import { addGlow, fillRect } from '../pixel'
 import type { World } from '../world'
+import { drawPanels } from './materials/panels'
+import { drawStreaks } from './materials/wear'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -15,8 +17,9 @@ const PANE_HEIGHT = 7
 
 export function drawDoorWall(ctx: Ctx, x: number, top: number): void {
   const left = x - WALL_HALF
-  fillRect(ctx, '#3c404c', left, top, WALL_HALF * 2, FLOOR - top)
-  for (let y = top + 16; y < FLOOR - DOOR.height - 6; y += 18) fillRect(ctx, '#30343e', left, y, WALL_HALF * 2, 1)
+  const width = WALL_HALF * 2
+  drawPanels(ctx, { left, top, width, height: FLOOR - top }, { color: '#3c404c', width: 24, height: 22, seed: x })
+  drawStreaks(ctx, { left, top: top + 4, width, height: 60 }, 5, x)
   fillRect(ctx, '#565c6a', left, top, 1, FLOOR - top)
   fillRect(ctx, '#1c1f26', left + WALL_HALF * 2 - 1, top, 1, FLOOR - top)
   fillRect(ctx, '#23262e', left, FLOOR - 3, WALL_HALF * 2, 3)

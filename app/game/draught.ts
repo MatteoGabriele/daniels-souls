@@ -1,13 +1,16 @@
 import { sounds } from './audio/sounds'
 import { isPadBare } from './bookcase'
-import { VIEW_WIDTH } from './constants'
+import { TILE, VIEW_WIDTH } from './constants'
 import { createTwirls, updateTwirls, type Twirl } from './dustTwirls'
-import { areaAt, isServerHallClear } from './level'
+import { areaAt, SHAFT_COL } from './level'
 import type { World } from './world'
 
 const FIRST_GUST = 1
 const GUST = { every: 9, rise: 0.4, hold: 0.9, fade: 0.8 }
 const BREEZE = 0.4
+const FEELS_WIND = 60
+
+export const DRAUGHT_FROM = (SHAFT_COL + 2) * TILE
 
 export interface Draught {
   time: number
@@ -28,11 +31,13 @@ export function draughtStrength(world: World): number {
   return calmingOf(world) * Math.max(gust, Math.min(BREEZE, blowing))
 }
 
+const isInDraught = (x: number) => areaAt(x) === 'sewer' || (areaAt(x) === 'forge' && x < DRAUGHT_FROM + FEELS_WIND)
+
 export function updateDraught(world: World, dt: number): void {
-  const { draught, bookcase, player, enemies } = world
+  const { draught, bookcase, player } = world
   draught.twirls = updateTwirls(draught.twirls, dt)
   if (isPadBare(world) || bookcase.time !== null) return
-  if (areaAt(player.x) !== 'servers' || !isServerHallClear(enemies)) {
+  if (!isInDraught(player.x)) {
     Object.assign(draught, createDraught())
     return
   }
@@ -40,6 +45,6 @@ export function updateDraught(world: World, dt: number): void {
   const before = gustsAt(draught.time)
   const blownBefore = draught.time - FIRST_GUST
   draught.time += dt
-  draught.twirls.push(...createTwirls(blownBefore, draught.time - FIRST_GUST, world.cameraX + VIEW_WIDTH))
+  draught.twirls.push(...createTwirls(blownBefore, draught.time - FIRST_GUST, Math.min(DRAUGHT_FROM, world.cameraX + VIEW_WIDTH)))
   if (gustsAt(draught.time) > before) sounds.hallGust()
 }

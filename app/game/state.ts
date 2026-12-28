@@ -30,7 +30,7 @@ export interface SwordDrop {
 export const RELIC_IDS = ['duck', 'glove', 'mug', 'shoes', 'backupDuck'] as const
 export type RelicId = (typeof RELIC_IDS)[number]
 
-export const LAYOUT = 12
+export const LAYOUT = 14
 
 export interface SaveState {
   layout: number

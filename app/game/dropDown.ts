@@ -8,6 +8,7 @@ export function dropDown(world: World): boolean {
   if (!player.onGround || player.healTime > 0 || player.dashTime > 0 || player.stunned > 0) return false
   if (!isOnThinPlatform(player, world.blocked)) return false
   dropCat(world)
+  world.tips.drop = true
   Object.assign(player, { y: player.y + DROP_NUDGE, vy: 0, onGround: false, coyoteTime: 0, jumpBuffer: 0 })
   sounds.jump()
   return true

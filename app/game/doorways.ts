@@ -4,12 +4,12 @@ import { centerCamera } from './camera'
 import { bringCat } from './cat'
 import { gatherFollowers } from './followers'
 import { LIFT_CALL, shutLift } from './liftDoors'
-import { archiveLift, atticDoor, atticHole, floorY, liftSpot, mainDoors, QUENCH_DOOR_COLS, roofDoor, ROOFTOP_OPEN, ropeSpot, type Point } from './level'
+import { archiveLift, atticDoor, atticHole, floorY, liftSpot, mainDoors, QUENCH_DOOR_COLS, roofDoor, ROOFTOP_OPEN, ropeSpot, sewerHatch, watchHatch, type Point } from './level'
 import { TILE } from './constants'
 import { OPEN_TIME } from './doorSwing'
 import type { World } from './world'
 
-export type DoorKind = 'lift' | 'iron' | 'rope' | 'steel'
+export type DoorKind = 'lift' | 'iron' | 'rope' | 'steel' | 'hatch'
 
 export type Stairs = 'up' | 'down'
 
@@ -40,9 +40,9 @@ const doorAt = (col: number) => ({ x: col * TILE + 8, y: floorY(col) })
 export const DOORWAYS: Doorway[] = [
   { ...liftSpot, kind: 'lift', leadsTo: 1 },
   { ...archiveLift, kind: 'lift', leadsTo: 0, lock: 'oneWay' },
-  { ...doorAt(214), kind: 'iron', leadsTo: 3, stairs: 'down' },
+  { ...doorAt(236), kind: 'iron', leadsTo: 3, stairs: 'down' },
   { ...doorAt(QUENCH_DOOR_COLS.left), kind: 'iron', leadsTo: 2, stairs: 'up' },
-  { ...doorAt(237), kind: 'iron', leadsTo: 5, stairs: 'down' },
+  { ...doorAt(259), kind: 'iron', leadsTo: 5, stairs: 'down' },
   { ...doorAt(QUENCH_DOOR_COLS.right), kind: 'iron', leadsTo: 4, stairs: 'up' },
   { ...ropeSpot, kind: 'rope', leadsTo: 7, lock: 'panel' },
   { ...atticHole, kind: 'rope', leadsTo: 6 },
@@ -50,6 +50,8 @@ export const DOORWAYS: Doorway[] = [
   { ...roofDoor, kind: 'iron', leadsTo: 8, stairs: 'down' },
   { ...mainDoors.officeEnd, kind: 'steel', leadsTo: 11 },
   { ...mainDoors.servers, kind: 'steel', leadsTo: 10 },
+  { ...sewerHatch, kind: 'hatch', leadsTo: 13 },
+  { ...watchHatch, kind: 'hatch', leadsTo: 12 },
 ]
 
 export const isSliding = (door: Doorway) => door.kind === 'steel'

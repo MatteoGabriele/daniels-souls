@@ -1,9 +1,10 @@
 import { ROWS, TILE } from '../constants'
-import { ARCHIVE, ATTIC, BAY_TOP_ROW, CAVE_MOUTH_COL, DATA_CENTER_WALL_COL, floorY, HALL_WALL_COL, LOFT, QUENCH, SERVER_WALL_COL, SERVICE } from '../level'
+import { ARCHIVE, ATTIC, BAY_TOP_ROW, CAVE_MOUTH_COL, DATA_CENTER_WALL_COL, floorY, HALL_WALL_COL, LOFT, QUENCH, SERVER_WALL_COL, SERVICE, WATCH_ROOM } from '../level'
 import { fillRect } from '../pixel'
 import { drawCutWall } from './campus/entrance'
 import { CEILING_Y } from './headquarters'
 import { mouthEdge } from './underforge'
+import { RISER } from './watchRoom/layout'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -19,6 +20,7 @@ const CABLE_GAP = { top: 86, bottom: 93 }
 export function drawSections(ctx: Ctx): void {
   for (const room of [ARCHIVE, QUENCH, ATTIC, LOFT]) drawRoomCut(ctx, (room.left + 1) * TILE, room.right * TILE)
   drawRoomCut(ctx, (SERVICE.left + 1) * TILE, (SERVICE.right + 1) * TILE)
+  drawWatchRoomCut(ctx)
   drawCutWall(ctx)
   drawRoomWall(ctx, SERVER_WALL_COL, CEILING_Y, FLOOR)
   drawRoomWall(ctx, DATA_CENTER_WALL_COL, DATA_CENTER_TOP, BAY_TOP_ROW * TILE)
@@ -30,6 +32,15 @@ function drawRoomWall(ctx: Ctx, col: number, top: number, bottom: number): void 
   const left = col * TILE
   fillRect(ctx, CUT.ink, left, top, TILE, bottom - top)
   for (const x of [left, left + TILE - 1]) fillRect(ctx, CUT.rim, x, top, 1, bottom - top)
+}
+
+function drawWatchRoomCut(ctx: Ctx): void {
+  const top = WATCH_ROOM.ceiling * TILE
+  const left = (WATCH_ROOM.left + 1) * TILE
+  const right = WATCH_ROOM.right * TILE
+  for (const [from, to] of [[left - INK, RISER.left], [RISER.right, right + INK]] as const) fillRect(ctx, CUT.ink, from, top - INK, to - from, INK)
+  drawWallCut(ctx, left, top, -1)
+  drawWallCut(ctx, right, top, 1)
 }
 
 function drawWallCut(ctx: Ctx, x: number, top: number, side: 1 | -1): void {

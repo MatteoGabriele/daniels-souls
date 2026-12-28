@@ -3,7 +3,7 @@ import { addGlow, fillRect, noise } from '../../pixel'
 import { isPadOpen } from '../../wallPad'
 import type { World } from '../../world'
 import { chairOffset } from '../../adminChair'
-import { bookTime } from '../../bookcase'
+import { bookTime, isPadBare } from '../../bookcase'
 import { drawBookScene } from './bookcase'
 import { drawChair } from './desk'
 import { CHAIR_X, LEFT, RACK, SCREENS } from './layout'
@@ -14,6 +14,7 @@ type Ctx = CanvasRenderingContext2D
 const INSIDE = { width: 14, height: 8 }
 const HOT = '#ffb45a'
 const OPEN = '#5affa0'
+const BLINK = { every: 1, lit: 0.25 }
 
 export function drawCornerLife(ctx: Ctx, world: World): void {
   const { clock } = world
@@ -62,6 +63,7 @@ function drawWallPad(ctx: Ctx, world: World): void {
   if (!isPadOpen(world) && !isDone) {
     fillRect(ctx, '#7a8292', x, y, 3, 4)
     fillRect(ctx, '#98a0b0', x, y, 3, 1)
+    if (isPadBare(world)) drawPadBlink(ctx, world.clock)
     return
   }
   const light = isDone ? OPEN : HOT
@@ -70,4 +72,11 @@ function drawWallPad(ctx: Ctx, world: World): void {
   for (const [dx, dy] of [[0, 2], [2, 2], [1, 3]] as const) fillRect(ctx, '#5a6170', x + dx, y + dy, 1, 1)
   fillRect(ctx, '#8a93a4', x, y - 2, 3, 1)
   addGlow(ctx, isDone ? 'rgba(80,255,160,.3)' : 'rgba(255,170,80,.3)', x + 1, y + 1, 6, 0.8)
+}
+
+function drawPadBlink(ctx: Ctx, clock: number): void {
+  if (clock % BLINK.every > BLINK.lit) return
+  const { x, y } = wallPad
+  fillRect(ctx, HOT, x + 1, y + 1, 1, 1)
+  addGlow(ctx, 'rgba(255,170,80,.2)', x + 1, y + 1, 4, 0.6)
 }

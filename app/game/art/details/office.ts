@@ -3,7 +3,6 @@ import { addGlow, drawSprite, drawText, fillRect, type SpriteRows } from '../../
 import type { World } from '../../world'
 import { CEILING_Y } from '../headquarters'
 import { OFFICE_LEFT } from '../officeRoom'
-import { drawLooseWire } from '../looseWire'
 import { drawVacuum, drawVacuumDock } from '../vacuum'
 
 type Ctx = CanvasRenderingContext2D
@@ -73,7 +72,6 @@ export function drawOfficeDetailLife(ctx: Ctx, world: World): void {
   ctx.globalAlpha = 1
   drawCamera(ctx, clock, player.x)
   drawVacuum(ctx, world)
-  drawLooseWire(ctx, clock)
   fillRect(ctx, '#20242c', CLOCK.x, CLOCK.y - 2, 1, 3)
   const second = Math.floor(clock) * (Math.PI / 30)
   fillRect(ctx, '#c03040', CLOCK.x + Math.sin(second) * 2, CLOCK.y - Math.cos(second) * 2, 1, 1)

@@ -1,57 +1,34 @@
 import { catSpot, vent } from '../level'
 import { fillRect } from '../pixel'
-import { VENT_HITS, VENT_SIZE, type VentState } from '../vent'
+import { VENT_SIZE, type VentState } from '../vent'
 import { drawSleepingCat } from './cat'
+import { drawFallenCover, drawVentCover } from './ventCover'
+import { drawVentMouth } from './ventMouth'
 
 type Ctx = CanvasRenderingContext2D
 
-const JOLT_TIME = 0.2
-const SNORE_PERIOD = 8
-const SNORE_GAP = 1.6
-const SNORE_LIFE = 1.8
-const SNORE_COLOR = '#a8b8d8'
-const SNORE_COUNT = 3
-const SNORE_ALPHA = 0.45
-const { width, height } = VENT_SIZE
+const SNORE = { period: 20, life: 1.8, color: '#a8b8d8', alpha: 0.4, drift: 5, rise: 8 }
+const TOP = vent.y - VENT_SIZE.height
 
 export function drawVent(ctx: Ctx, state: VentState, open: boolean, catAwake: boolean, clock: number): void {
-  const top = vent.y - height
-  fillRect(ctx, '#1a1e26', vent.x, top - 1, width + 1, height + 1)
-  fillRect(ctx, '#05070a', vent.x, top, width, height)
   if (open) {
+    drawVentMouth(ctx, vent, 1)
+    drawFallenCover(ctx, vent)
     if (!catAwake) drawSleepingCat(ctx, catSpot, clock)
-    fillRect(ctx, '#4a505c', vent.x + width, top - 1, 1, height + 1)
-  } else drawGrille(ctx, state, top, clock)
-  if (!catAwake) drawSnores(ctx, top, clock)
+  } else drawVentCover(ctx, vent, state, clock)
+  if (!catAwake) drawSnore(ctx, clock)
 }
 
-function drawGrille(ctx: Ctx, state: VentState, top: number, clock: number): void {
-  const shift = clock - state.joltAt < JOLT_TIME ? 1 : 0
-  for (let y = top + 1; y < vent.y - 1; y += 3) {
-    const dent = state.hits > 0 && y > top + 3 && y < vent.y - 4 ? state.hits : 0
-    fillRect(ctx, '#5a606c', vent.x + shift + dent, y, width - dent, 2)
-    fillRect(ctx, '#8a909e', vent.x + shift + dent, y, width - dent, 1)
-  }
-  if (state.hits >= VENT_HITS - 1) fillRect(ctx, '#05070a', vent.x + width - 3, top + 1, 2, 1)
-  fillRect(ctx, '#c8ccd4', vent.x + width - 2 + shift, top + 1, 1, 1)
-  fillRect(ctx, '#c8ccd4', vent.x + width - 2 + shift, vent.y - 2, 1, 1)
-}
-
-function drawSnores(ctx: Ctx, top: number, clock: number): void {
-  const cycle = clock % SNORE_PERIOD
-  for (let i = 0; i < SNORE_COUNT; i++) {
-    const age = (cycle - i * SNORE_GAP) / SNORE_LIFE
-    if (age < 0 || age > 1) continue
-    const x = vent.x - 2 - age * 10 - i * 2 + Math.sin(age * 6 + i) * 1.5
-    const y = top + 4 - age * 12
-    ctx.globalAlpha = Math.min(1, (1 - age) * 2) * SNORE_ALPHA
-    drawSmallZ(ctx, x, y)
-  }
+function drawSnore(ctx: Ctx, clock: number): void {
+  const age = (clock % SNORE.period) / SNORE.life
+  if (age > 1) return
+  ctx.globalAlpha = Math.min(1, (1 - age) * 2) * SNORE.alpha
+  drawSmallZ(ctx, vent.x - 4 - age * SNORE.drift + Math.sin(age * 6), TOP + 4 - age * SNORE.rise)
   ctx.globalAlpha = 1
 }
 
 function drawSmallZ(ctx: Ctx, x: number, y: number): void {
-  fillRect(ctx, SNORE_COLOR, x, y, 3, 1)
-  fillRect(ctx, SNORE_COLOR, x + 1, y + 1, 1, 1)
-  fillRect(ctx, SNORE_COLOR, x, y + 2, 3, 1)
+  fillRect(ctx, SNORE.color, x, y, 3, 1)
+  fillRect(ctx, SNORE.color, x + 1, y + 1, 1, 1)
+  fillRect(ctx, SNORE.color, x, y + 2, 3, 1)
 }

@@ -1,6 +1,9 @@
 import { ROWS, TILE, VIEW_WIDTH } from '../constants'
 import { ROOF, roofDoor } from '../level'
-import { addGlow, fillEllipse, fillRect } from '../pixel'
+import { addGlow, fillEllipse, fillRect, noise } from '../pixel'
+import { BLOCK, layCourses } from './materials/courses'
+import { closeTone, scaleTone } from './materials/tone'
+import { drawStreaks } from './materials/wear'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -17,9 +20,10 @@ const BAG = { x: (ROOF.left + 17) * TILE + 1, top: FLOOR - 46, length: 22 }
 export const ROOF_LIGHTS = [...FLOODS, HUT_LAMP.x]
 
 export function drawRooftop(ctx: Ctx): void {
-  fillRect(ctx, '#6a6e7a', LEFT, FLOOR - PARAPET, RIGHT - LEFT, PARAPET)
+  layCourses(ctx, { left: LEFT, top: FLOOR - PARAPET, width: RIGHT - LEFT, height: PARAPET }, { ...BLOCK, color: '#6a6e7a', joint: 0.78 })
+  drawStreaks(ctx, { left: LEFT, top: FLOOR - PARAPET, width: RIGHT - LEFT, height: PARAPET }, 40, 3)
   fillRect(ctx, '#9a9eaa', LEFT, FLOOR - PARAPET - 2, RIGHT - LEFT, 3)
-  for (let x = LEFT + 24; x < RIGHT; x += 40) fillRect(ctx, '#555965', x, FLOOR - PARAPET + 1, 1, PARAPET - 1)
+  for (let x = LEFT + 24; x < RIGHT; x += 40) fillRect(ctx, '#6e727e', x, FLOOR - PARAPET - 2, 1, 3)
   for (const x of FANS) drawCooler(ctx, x)
   for (const x of FLOODS) drawFloodlight(ctx, x)
   drawWaterTank(ctx, RIGHT - 34)
@@ -31,10 +35,10 @@ export function drawRooftop(ctx: Ctx): void {
 function drawHut(ctx: Ctx): void {
   const { left, width, height } = HUT
   const top = FLOOR - height
-  fillRect(ctx, '#7e7a80', left, top, width, height)
+  layCourses(ctx, { left, top, width, height }, { ...BLOCK, color: '#7e7a80', joint: 0.8, seed: 9 })
+  drawStreaks(ctx, { left, top: top + 2, width, height: height - 6 }, 7, 40)
   fillRect(ctx, '#9a969a', left, top, 2, height)
-  fillRect(ctx, '#5c5862', left + width - 6, top, 6, height)
-  for (let y = top + 10; y < FLOOR; y += 10) fillRect(ctx, '#6c6870', left + 2, y, width - 8, 1)
+  fillRect(ctx, 'rgba(24,18,34,.3)', left + width - 6, top, 6, height)
   fillRect(ctx, '#4e4a54', left, FLOOR - 4, width, 4)
   fillRect(ctx, '#3a3640', left - 4, top - 5, width + 8, 6)
   fillRect(ctx, '#a8a4a8', left - 4, top - 5, width + 8, 1)
@@ -60,6 +64,10 @@ function drawCooler(ctx: Ctx, x: number): void {
   fillRect(ctx, '#4a4e5a', x - 13, FLOOR - 27, 26, 27)
   fillRect(ctx, '#a8acb8', x - 12, FLOOR - 26, 24, 25)
   fillRect(ctx, '#c8ccd6', x - 12, FLOOR - 26, 24, 1)
+  fillRect(ctx, '#7e828e', x + 11, FLOOR - 25, 1, 24)
+  fillRect(ctx, '#7e828e', x - 12, FLOOR - 2, 24, 1)
+  for (const dx of [-11, 9]) for (const dy of [24, 5]) fillRect(ctx, '#6a6e7a', x + dx, FLOOR - dy, 1, 1)
+  fillEllipse(ctx, x, FLOOR - 14, 10, 10, '#80848f')
   fillEllipse(ctx, x, FLOOR - 14, 9, 9, '#2a2e38')
 }
 
@@ -72,8 +80,11 @@ function drawFloodlight(ctx: Ctx, x: number): void {
 
 function drawWaterTank(ctx: Ctx, x: number): void {
   for (const dx of [-14, 12]) fillRect(ctx, '#3a2e28', x + dx, FLOOR - 40, 3, 40)
-  fillRect(ctx, '#6a4e3a', x - 17, FLOOR - 74, 34, 36)
-  for (let dx = -17; dx < 17; dx += 6) fillRect(ctx, '#553c2c', x + dx, FLOOR - 74, 1, 36)
+  for (let dx = -17; dx < 17; dx++) {
+    const stave = Math.floor((dx + 17) / 5)
+    const tone = scaleTone(closeTone('#6a4e3a', noise(stave * 7)), 1.08 - Math.abs(dx + 6) * 0.018)
+    fillRect(ctx, (dx + 17) % 5 ? tone : '#4c3627', x + dx, FLOOR - 74, 1, 36)
+  }
   for (const y of [FLOOR - 68, FLOOR - 46]) fillRect(ctx, '#2e2620', x - 18, y, 36, 2)
   for (let row = 0; row < 9; row++) fillRect(ctx, '#4a3a30', x - 18 + row * 2, FLOOR - 75 - row, 36 - row * 4, 1)
 }

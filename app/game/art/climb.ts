@@ -19,21 +19,21 @@ const BACK_TOP: SpriteRows = [
   '.hHhHHHHhHh.',
   '.hhHHHHHHhh.',
   '..hhhhhhhh..',
-  '....ssss....',
+  '....dsss....',
   '..kkkkkkkk..',
-  '..KKKKKKKK..',
+  '..rKKKKKKr..',
   '..kkkkkkkk..',
-  '..KKKKKKKK..',
+  '..rKKKKKKr..',
   '..kkkkkkkk..',
-  '..KKKKKKKK..',
+  '..rKKKKKKr..',
 ]
 
 const BACK_LEGS: SpriteRows = [
-  '...jjjjjj...',
-  '...jj..jj...',
-  '...oo..jj...',
-  '.......jj...',
-  '.......oo...',
+  '...JjjjjJ...',
+  '...Jj..jJ...',
+  '...Oo..jJ...',
+  '.......jJ...',
+  '.......oO...',
 ]
 
 export function drawClimbingDaniel(ctx: Ctx, player: Player, { ladder }: Climb, palette: Palette): void {

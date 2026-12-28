@@ -2,6 +2,11 @@ import { ROWS, TILE } from '../constants'
 import { HQ_DOOR_COL, SERVER_HALL_COL } from '../level'
 import { fillRect, mixColor, seededRandom } from '../pixel'
 import { CEILING_Y } from './headquarters'
+import { drawHazard } from './materials/hazard'
+import { drawPanels } from './materials/panels'
+import { drawRun } from './materials/pipes'
+import { scaleTone } from './materials/tone'
+import { drawStreaks } from './materials/wear'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -12,6 +17,7 @@ export const BACK_WALL = { top: CEILING_Y + 9, bottom: 112 }
 const FLOOR = (ROWS - 2) * TILE
 const WIDTH = OFFICE_RIGHT - OFFICE_LEFT
 const WINDOW = { top: BACK_WALL.top + 7, height: 38, width: 20, pitch: 34 }
+const DADO = 12
 const FLOOR_FAR = '#06070a'
 const FLOOR_NEAR = '#14161d'
 
@@ -25,23 +31,39 @@ export function drawRoomPlanes(ctx: Ctx): void {
 
 export function drawBackWall(ctx: Ctx, left: number, right: number): void {
   const { top, bottom } = BACK_WALL
-  fillRect(ctx, '#0b0d13', left, top, right - left, bottom - top)
-  fillRect(ctx, '#050609', left, top, right - left, 1)
+  const width = right - left
+  drawPanels(ctx, { left, top, width, height: bottom - top }, { color: '#0f121a', width: 34, height: 20, seed: 5 })
+  fillRect(ctx, '#17110f', left, bottom - DADO, width, DADO)
+  fillRect(ctx, '#261b17', left, bottom - DADO, width, 1)
+  drawStreaks(ctx, { left, top: top + 6, width, height: bottom - top - 8 }, 70, 90, 0.4)
   const random = seededRandom(23)
   let index = 0
   for (let x = left + 8; x + WINDOW.width <= right - 4; x += WINDOW.pitch) {
     if (index % 4 === 3) drawBackPillar(ctx, x + 2)
-    else drawWindow(ctx, x, random, index)
+    else {
+      drawWindow(ctx, x, random, index)
+      drawWindowFrame(ctx, x)
+    }
     index++
   }
-  fillRect(ctx, '#040507', left, bottom - 2, right - left, 2)
+  drawRun(ctx, { x: left, y: top + 1, length: width, size: 4, color: '#2c1a14' }, 62)
+  fillRect(ctx, '#040507', left, bottom - 2, width, 2)
 }
 
 function drawBackPillar(ctx: Ctx, x: number): void {
   const { top, bottom } = BACK_WALL
-  fillRect(ctx, '#11141c', x, top, 14, bottom - top)
-  fillRect(ctx, '#171b25', x, top, 1, bottom - top)
-  fillRect(ctx, '#080a0f', x + 13, top, 1, bottom - top)
+  for (let dx = 0; dx < 14; dx++) fillRect(ctx, scaleTone('#141821', 1.3 - dx * 0.05), x + dx, top, 1, bottom - top)
+  for (let y = top + 10; y < bottom - DADO; y += 15) fillRect(ctx, '#0a0c12', x, y, 14, 1)
+  drawHazard(ctx, { left: x, top: bottom - 13, width: 14, height: 8 }, '#0a0c10', '#2c2414')
+}
+
+function drawWindowFrame(ctx: Ctx, x: number): void {
+  const { top, height, width } = WINDOW
+  fillRect(ctx, '#1a1f2a', x - 2, top - 2, width + 4, 1)
+  fillRect(ctx, '#161a24', x - 2, top - 1, 1, height + 2)
+  fillRect(ctx, '#06070b', x + width + 1, top - 1, 1, height + 2)
+  fillRect(ctx, '#202634', x - 3, top + height + 1, width + 6, 1)
+  fillRect(ctx, '#0a0c12', x - 2, top + height + 2, width + 4, 1)
 }
 
 function drawWindow(ctx: Ctx, x: number, random: () => number, index: number): void {

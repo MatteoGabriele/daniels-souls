@@ -20,6 +20,7 @@ export interface Bubble {
 export interface PadView {
   visible: boolean
   typed: string
+  message: string
   status: PadStatus
 }
 
@@ -122,7 +123,7 @@ export function createHudState(): HudState {
     bossBubble: hiddenBubble(BOSSES.sun.line),
     chatterBubble: hiddenBubble(),
     dialogue: { speaker: '', text: '', shown: 0, visible: false, learned: false, isAside: false, isPassive: false },
-    pad: { visible: false, typed: '', status: 'typing' },
+    pad: { visible: false, typed: '', message: '', status: 'typing' },
     deathLine: '',
     endStats: '',
     upgrades: [],

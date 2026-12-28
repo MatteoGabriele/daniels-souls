@@ -141,7 +141,7 @@ const usesPad = computed(() => hud.mode === 'play' && hud.pad.visible)
 function handlePadKey(event: KeyboardEvent): boolean {
   if (!usesPad.value || event.metaKey || event.ctrlKey || event.altKey) return false
   const digit = /^(?:Digit|Numpad)(\d)$/.exec(event.code)?.[1]
-  const leaves = event.code === 'Escape' || event.code === 'KeyE'
+  const leaves = event.code === 'Escape' || event.code === 'KeyE' || (isEnter(event) && hud.pad.status === 'right')
   if (!digit && !leaves && event.code !== 'Backspace') return false
   if (event.repeat) return true
   if (digit) game.value?.padDigit(digit)

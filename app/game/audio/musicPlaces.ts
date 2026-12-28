@@ -1,5 +1,5 @@
 import { TILE, VIEW_WIDTH } from '../constants'
-import { areaAt, boomboxSpot, DUCTS, RETURN_DUCT } from '../level'
+import { areaAt, boomboxSpot, DUCTS, RETURN_DUCT, sewerHatch, SHAFT_COL } from '../level'
 import type { BoomboxSound } from './boombox'
 
 export interface SoundMix {
@@ -19,9 +19,15 @@ const share = (x: number, from: number, to: number) => Math.round(Math.max(0, Ma
 export function soundMixAt(x: number): SoundMix {
   const area = areaAt(x)
   if (area === 'duct') return ductMix(x)
-  if (area === 'service') return AMBIENCE_ONLY
+  if (area === 'sewer') return sewerMix(x)
+  if (area === 'service' || area === 'watchRoom') return AMBIENCE_ONLY
   if (area === 'archive') return { ...AMBIENCE_ONLY, party: partyAt(x) }
   return MUSIC_ONLY
+}
+
+function sewerMix(x: number): SoundMix {
+  const music = share(x, sewerHatch.x + 30, SHAFT_COL * TILE)
+  return { music, ambience: 1 - music }
 }
 
 function partyAt(x: number): BoomboxSound {

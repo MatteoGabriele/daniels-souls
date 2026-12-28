@@ -43,7 +43,7 @@ function bakeLayer({ base, seed, light, slope, hasQuilt }: Layer, bulbs?: Point[
   const random = seededRandom(seed)
   const { boxes, surface } = dropBoxes(slope, base - CEILING - 1, random)
   surface.forEach((height, x) => fillRect(ctx, GAP, x, base - Math.max(0, height - 5), 1, Math.max(0, height - 5)))
-  for (const { x, rise, width, height, tilt } of boxes) drawParcel(ctx, { x, bottom: base - rise, width, height, tilt, isDeep: true }, random)
+  for (const { x, rise, width, height, tilt } of boxes) drawParcel(ctx, { x, bottom: base - rise, width, height, tilt, area: 'service' }, random)
   if (hasQuilt) drawQuilt(ctx, DEN.left, surface, base)
   lightHeap(ctx, light, bulbs)
   ctx.clearRect(0, 0, WIDTH, CEILING)

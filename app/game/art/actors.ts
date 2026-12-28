@@ -22,8 +22,9 @@ import { healElapsed } from '../drink'
 type Ctx = CanvasRenderingContext2D
 
 const GHOST_COLORS = recolor(LOOK_COLORS.nuxt, '#8a7aff')
-const CHARGED_COLORS = { ...LOOK_COLORS.nuxt, K: '#ffffff', k: '#00a862', Y: '#d8ffe9', s: '#f4e0c8' }
+const CHARGED_COLORS = { ...LOOK_COLORS.nuxt, K: '#ffffff', k: '#00a862', Y: '#d8ffe9', s: '#f4e0c8', d: '#dcc0a4', r: '#d0e8dc' }
 const STRUCK_TIME = 0.08
+const NO_SIGNAL = 'NO SIGNAL'
 const RAISE_TIME = 0.6
 const WARNING_STATES = new Set<Enemy['state']>(['windup', 'tossWindup', 'slamWindup', 'chargeWindup', 'sprintWindup'])
 
@@ -76,7 +77,7 @@ function glowPalette({ soulGlow }: Player): Palette | null {
 function nitroPalette(time: number | null): Palette | null {
   if (time === null) return null
   if (time < STRUCK_TIME) return FLASH_COLORS
-  if (time < RAISE_TIME) return { ...CHARGED_COLORS, o: LOOK_COLORS.nuxt.o ?? '#8a5430' }
+  if (time < RAISE_TIME) return { ...CHARGED_COLORS, o: LOOK_COLORS.nuxt.o ?? '#8a5430', O: LOOK_COLORS.nuxt.O ?? '#6a3e22' }
   return null
 }
 
@@ -133,7 +134,7 @@ export function drawEnemy(ctx: Ctx, enemy: Enemy, clock: number): void {
     facing: enemy.facing,
     stepping: moving && Math.floor(enemy.animTime * (enemy.state === 'charge' ? 14 : 5)) % 2 === 1,
     pose: agentPose(enemy),
-    angry: warning,
+    angry: warning || (enemy.state === 'offline' && Math.floor(enemy.animTime * 4) % 2 === 0),
     flash: enemy.flash > 0,
     rise: atPost ? 1 : enemy.state === 'dormant' ? 0 : enemy.state === 'rise' ? Math.min(1, 1 - enemy.timer / BOOT_TIME) : 1,
     strikeT: enemy.state === 'charge' ? Math.min(1, (0.28 - enemy.timer) / 0.18) : 1,
@@ -142,6 +143,14 @@ export function drawEnemy(ctx: Ctx, enemy: Enemy, clock: number): void {
   if (enemy.model === 'orchestrator') drawOrchestrator(ctx, look)
   else if (enemy.model === 'raw') drawRawModel(ctx, look)
   else drawAgent(ctx, { ...look, model: enemy.model })
+  if (enemy.state === 'offline') drawNoSignal(ctx, enemy)
+}
+
+function drawNoSignal(ctx: Ctx, { x, y, height }: Enemy): void {
+  const left = Math.round(x) - NO_SIGNAL.length * 2
+  const top = Math.round(y - height) - 14
+  fillRect(ctx, '#000000', left - 2, top - 2, NO_SIGNAL.length * 4 + 3, 9)
+  drawText(ctx, NO_SIGNAL, left, top, '#ff6a5a')
 }
 
 function agentPose(enemy: Enemy): AgentPose {
@@ -149,7 +158,7 @@ function agentPose(enemy: Enemy): AgentPose {
   if (enemy.state === 'windup') return 'raise'
   if (enemy.state === 'charge') return 'strike'
   if (enemy.state === 'recover' || enemy.state === 'hurt' || enemy.state === 'search') return 'low'
-  if (enemy.state === 'walk' || enemy.state === 'return' || enemy.state === 'dormant') return 'calm'
+  if (enemy.state === 'walk' || enemy.state === 'return' || enemy.state === 'dormant' || enemy.state === 'offline') return 'calm'
   return 'guard'
 }
 

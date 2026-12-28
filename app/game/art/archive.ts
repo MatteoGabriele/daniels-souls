@@ -9,6 +9,8 @@ import { drawArchiveBack, drawArchiveStacks, drawShelfRow } from './archiveStock
 import { drawFixedPipe } from './fixedPipe'
 import { drawSwallowed } from './swallowed'
 import { drawSpinner, type SpinnerKind } from './spinner'
+import { BRICK, layCourses } from './materials/courses'
+import { drawStreaks } from './materials/wear'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -36,8 +38,8 @@ const BALANCED = { x: LEFT + 312, y: FLOOR }
 export const ARCHIVE_LAMPS = [LEFT + 74, LEFT + 220, LEFT + 380, LEFT + 456]
 
 export function drawArchive(ctx: Ctx): void {
-  fillRect(ctx, '#1e1c24', ROOM_LEFT, TOP, RIGHT - ROOM_LEFT, FLOOR - TOP)
-  for (let y = TOP; y < FLOOR; y += 8) fillRect(ctx, '#18161e', ROOM_LEFT + ((y / 8) % 2) * 10, y, RIGHT - ROOM_LEFT - 10, 1)
+  layCourses(ctx, { left: ROOM_LEFT, top: TOP, width: RIGHT - ROOM_LEFT, height: FLOOR - TOP }, { ...BRICK, color: '#1e1c24', joint: 0.76 })
+  drawStreaks(ctx, { left: ROOM_LEFT, top: TOP, width: RIGHT - ROOM_LEFT, height: 90 }, 40, 18)
   drawArchiveBack(ctx)
   SHELVES.forEach((x, i) => drawShelves(ctx, x, i))
   for (const lamp of ARCHIVE_LAMPS) {
@@ -65,6 +67,11 @@ function drawOldMachine(ctx: Ctx, { x, y }: Machine): void {
   fillRect(ctx, BEIGE.dark, x - 11, y - 8, 22, 8)
   fillRect(ctx, BEIGE.body, x - 11, y - 8, 22, 2)
   fillRect(ctx, BEIGE.body, x - 9, y - 24, 18, 15)
+  fillRect(ctx, '#bcb198', x - 9, y - 24, 18, 1)
+  fillRect(ctx, '#857a64', x + 8, y - 23, 1, 14)
+  for (let dx = -8; dx < 0; dx += 2) fillRect(ctx, '#3e3a30', x + dx, y - 5, 1, 3)
+  fillRect(ctx, '#2a2720', x + 2, y - 5, 7, 1)
+  fillRect(ctx, '#4e483a', x - 11, y - 1, 22, 1)
   fillRect(ctx, BEIGE.screen, x - 7, y - 22, 14, 10)
 }
 

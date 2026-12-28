@@ -4,6 +4,10 @@ import { addGlow, drawText, fillEllipse, fillRect, noise, seededRandom } from '.
 import { drawParcel } from './parcels'
 import { drawStairTower, type Masonry } from './stairTower'
 import { drawWeb } from './webs'
+import { drawGrain } from './giantKitchen/shapes'
+import { scaleTone } from './materials/tone'
+import { drawStreaks } from './materials/wear'
+import { drawPlanks } from './materials/wood'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -12,13 +16,13 @@ const TOP = 2 * TILE
 const LEFT = (ATTIC.left + 1) * TILE
 const RIGHT = ATTIC.right * TILE
 const BEAM_PITCH = 56
-const TOWER_STONE: Masonry = { fill: '#66626a', light: '#827e84', dark: '#3e3a44', joint: '#545058' }
+const TOWER_STONE: Masonry = { fill: '#66626a', light: '#827e84', dark: '#3e3a44' }
 const CRACKS = [LEFT + 70, LEFT + 188, LEFT + 300]
 export const ATTIC_LIGHTS = CRACKS
 
 export function drawAttic(ctx: Ctx): void {
-  fillRect(ctx, '#3a3438', LEFT, TOP, RIGHT - LEFT, FLOOR - TOP)
-  for (let y = TOP; y < FLOOR; y += 12) fillRect(ctx, '#2e292d', LEFT, y, RIGHT - LEFT, 1)
+  drawPlanks(ctx, { left: LEFT, top: TOP, width: RIGHT - LEFT, height: FLOOR - TOP }, '#3a3438', 12)
+  drawStreaks(ctx, { left: LEFT, top: TOP + 14, width: RIGHT - LEFT, height: 90 }, 30, 12, 0.3)
   drawInsulation(ctx)
   drawBeams(ctx)
   drawPoster(ctx, LEFT + 196, 118)
@@ -39,12 +43,22 @@ function drawInsulation(ctx: Ctx): void {
 
 function drawBeams(ctx: Ctx): void {
   for (let x = LEFT + 20; x < RIGHT; x += BEAM_PITCH) {
-    fillRect(ctx, '#5a4636', x, TOP, 6, FLOOR - TOP)
-    fillRect(ctx, '#7a6048', x, TOP, 1, FLOOR - TOP)
+    drawPost(ctx, x)
     for (let step = 0; step < 22; step++) fillRect(ctx, '#4a3a2c', x + 6 + step, TOP + 28 - step, 3, 2)
   }
   fillRect(ctx, '#6a5240', LEFT, TOP + 8, RIGHT - LEFT, 5)
+  drawGrain(ctx, '#6a5240', LEFT, TOP + 8, RIGHT - LEFT, 5)
+  fillRect(ctx, '#46362a', LEFT, TOP + 12, RIGHT - LEFT, 1)
   fillRect(ctx, '#8a6c50', LEFT, TOP + 8, RIGHT - LEFT, 1)
+}
+
+function drawPost(ctx: Ctx, x: number): void {
+  for (let dx = 0; dx < 6; dx++) {
+    const color = scaleTone('#5a4636', dx ? 1.12 - dx * 0.07 : 1.35)
+    fillRect(ctx, color, x + dx, TOP, 1, FLOOR - TOP)
+    for (let y = TOP + 4; y < FLOOR; y += 11) if (dx && noise(x + dx * 9 + y) > 0.55) fillRect(ctx, scaleTone(color, 0.8), x + dx, y, 1, 4 + noise(y) * 6)
+  }
+  for (const y of [TOP + 15, TOP + 24]) fillRect(ctx, '#2a2422', x + 2, y, 2, 1)
 }
 
 function drawPoster(ctx: Ctx, x: number, y: number): void {
@@ -61,7 +75,7 @@ function drawBoxes(ctx: Ctx, x: number, count: number): void {
   const random = seededRandom(count)
   for (let i = 0; i < count; i++) {
     const tilt = i ? (random() - 0.5) * 0.09 : 0
-    drawParcel(ctx, { x: x + i * 2 - (i % 2) * 3, bottom: FLOOR - 13 * i, width: 26 - i * 2, height: 13, tilt, label: { lines: ['DEPS'], isStamp: true } }, random)
+    drawParcel(ctx, { x: x + i * 2 - (i % 2) * 3, bottom: FLOOR - 13 * i, width: 26 - i * 2, height: 13, tilt, area: 'attic', label: { lines: ['DEPS'], isStamp: true } }, random)
   }
 }
 

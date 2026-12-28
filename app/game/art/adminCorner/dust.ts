@@ -1,14 +1,16 @@
-import { VIEW_WIDTH } from '../../constants'
 import { fillRect, noise } from '../../pixel'
-import { FLOOR, TOP } from './layout'
+import { FLOOR, ROOM, TOP } from './layout'
 
-const SPECKS = 3800
+const SPECKS = 4600
 const STRAY_SHARE = 0.5
 const STRAY_TIME = 6.5
 const SETTLED_PHASE = 1.6
 const LAMP = { x: 172, y: 126, reach: 70 }
 
 const POCKETS = [
+  { x: -66, spread: 13, start: 0.4, length: 2.2, speed: 21, share: 0.12 },
+  { x: -34, spread: 14, start: 1.4, length: 2, speed: 19, share: 0.12 },
+  { x: -4, spread: 12, start: 0.3, length: 2.6, speed: 23, share: 0.11 },
   { x: 24, spread: 14, start: 1, length: 1.6, speed: 22, share: 0.12 },
   { x: 66, spread: 9, start: 0.2, length: 2.4, speed: 18, share: 0.11 },
   { x: 104, spread: 12, start: 2.6, length: 1.4, speed: 24, share: 0.12 },
@@ -16,16 +18,17 @@ const POCKETS = [
   { x: 172, spread: 16, start: 1.8, length: 2.6, speed: 21, share: 0.15 },
   { x: 206, spread: 10, start: 3.4, length: 1.2, speed: 25, share: 0.11 },
   { x: 246, spread: 14, start: 0.6, length: 2, speed: 20, share: 0.13 },
-  { x: 292, spread: 16, start: 1.8, length: 2.4, speed: 22, share: 0.13 },
 ]
 
 interface Speck { x: number; start: number; speed: number; sway: number; phase: number; alpha: number }
+
+const POCKET_TOTAL = POCKETS.reduce((sum, { share }) => sum + share, 0)
 
 const bell = (seed: number) => noise(seed) + noise(seed + 0.31) + noise(seed + 0.67) - 1.5
 
 function pocketFor(share: number): (typeof POCKETS)[number] | undefined {
   let sum = 0
-  return POCKETS.find((pocket) => (sum += pocket.share) >= share)
+  return POCKETS.find((pocket) => (sum += pocket.share) >= share * POCKET_TOTAL)
 }
 
 const DUST: Speck[] = Array.from({ length: SPECKS }, (_, i) => {
@@ -33,7 +36,7 @@ const DUST: Speck[] = Array.from({ length: SPECKS }, (_, i) => {
   const pocket = noise(seed + 900) < STRAY_SHARE ? undefined : pocketFor(noise(seed + 1700))
   const early = noise(seed + 2600)
   return {
-    x: pocket ? pocket.x + bell(seed + 3100) * pocket.spread * 1.6 : noise(seed + 3900) * VIEW_WIDTH,
+    x: pocket ? pocket.x + bell(seed + 3100) * pocket.spread * 1.6 : ROOM.left + noise(seed + 3900) * (ROOM.right - ROOM.left),
     start: pocket ? pocket.start + early * early * pocket.length : early * STRAY_TIME,
     speed: (pocket?.speed ?? 20) * (0.72 + noise(seed + 4700) * 0.56),
     sway: 0.6 + noise(seed + 5300) * 2.6,
@@ -52,6 +55,7 @@ export function drawCeilingDust(ctx: CanvasRenderingContext2D, time: number): vo
     if (isDown && speck.phase > SETTLED_PHASE) continue
     const fallen = Math.min(age, (FLOOR - TOP) / speck.speed)
     const x = speck.x + Math.sin(fallen * 0.8 + speck.phase) * speck.sway + Math.sin(fallen * 0.27 + speck.x * 0.05) * 4
+    if (x < ROOM.left || x >= ROOM.right) continue
     const light = 0.7 + Math.max(0, 1 - Math.hypot(x - LAMP.x, y - LAMP.y) / LAMP.reach) * 0.7
     ctx.globalAlpha = Math.min(0.4, isDown ? speck.alpha * 0.6 : speck.alpha * light)
     fillRect(ctx, '#f0dcb4', x, isDown ? FLOOR + Math.floor(speck.phase * 2.4) : y, 1, 1)

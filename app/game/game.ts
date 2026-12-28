@@ -16,6 +16,7 @@ import { checkHazards } from './hazards'
 import { checkHeadStomp } from './headStomp'
 import { isCrawling } from './crawl'
 import { dropDown } from './dropDown'
+import { updateDropHint } from './dropHint'
 import { isPullingCord, pullCord, updateCordPull } from './cordPull'
 import { askPineapple, updateApproval, updateParty } from './party'
 import { updatePartySounds } from './partySounds'
@@ -64,10 +65,10 @@ import { rideSlabs, updateSlabs } from './slabs'
 import { openTrapdoor } from './trapdoor'
 import { climbNearbyLadder, isClimbing, updateClimb } from './climb'
 import { updateLooseWire } from './looseWire'
-import { closePad, eraseDigit, openPad, typeDigit, updatePad } from './wallPad'
+import { closePad, eraseDigit, openPad, padInput, typeDigit, updatePad } from './wallPad'
 import { lookAtPlush } from './crabPlush'
 import { askJames, updateJames } from './james'
-import { isWatchingBooks, updateBookcase, watchInput } from './bookcase'
+import { isWatchingBooks, jamHatch, updateBookcase } from './bookcase'
 import { updateDraught } from './draught'
 import { updateAdminChair } from './adminChair'
 import { updateChatter } from './chatter'
@@ -84,7 +85,8 @@ import { isRising, skipRise, startRise, updateRise } from './rise'
 import { updateSink } from './sink'
 import { updateHeroScene } from './heroScene'
 import { startUnplug, updateUnplug } from './unplug'
-import { restAtGrave, updateCat, wakeCat } from './cat'
+import { restAtGrave, updateCat } from './cat'
+import { updateCatWake } from './catWake'
 import { bakeScenery, renderFx, renderWorld } from './render'
 import { createFxLayer } from './fx/layer'
 import { sceneMusic } from './sceneMusic'
@@ -101,8 +103,9 @@ const isFirstPlay = () => loadSave() === null && loadFinished() === null
 function sceneInput(world: World): HeldActions {
   if (world.monologue) return STAND_STILL
   if (isHearingWarning(world)) return warningInput(world)
-  if (isWatchingBooks(world)) return watchInput(world)
+  if (isWatchingBooks(world)) return STAND_STILL
   if (world.hookScene) return hookInput(world)
+  if (world.pad) return padInput(world)
   return isMeetingMatteo(world) ? meetingInput(world) : approachInput(world)
 }
 
@@ -269,7 +272,9 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     updateRecovery(world, dt)
     updateSwordDrop(world, dt)
     updateInteractions(world)
+    updateDropHint(world, dt)
     stepThroughPassage(world)
+    updateCatWake(world, dt)
     updateDuctLife(world, dt)
     updateLiftShut(world, dt)
     updateLooseWire(world, dt)
@@ -429,13 +434,12 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     if (place === 'plug') startUnplug(world)
     if (place === 'trapdoor') openTrapdoor(world)
     if (place === 'ladder') climbNearbyLadder(world)
-    if (place === 'cat') wakeCat(world)
     if (place === 'cord') pullCord(world)
     if (place === 'valve') startValve(world)
     if (place === 'hook') openHookBox(world)
     if (place === 'pineapple') askPineapple(world)
     if (place === 'rack') enterRackHatch(world)
-    if (place === 'door') enterDoorway(world)
+    if (place === 'door' && !jamHatch(world)) enterDoorway(world)
     if (place === 'pad') openPad(world)
     if (place === 'plush') lookAtPlush(world)
     if (place === 'james') askJames(world)

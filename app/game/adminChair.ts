@@ -37,6 +37,6 @@ export function updateAdminChair(world: World, dt: number): void {
   chair.time += dt
   if (!chair.freesPlush) return
   rollOutPlush(world, before, chair.time)
-  const isNear = areaAt(player.x) === 'servers' && Math.abs(player.x - world.plush.x) < NEAR
+  const isNear = areaAt(player.x) === 'watchRoom' && Math.abs(player.x - world.plush.x) < NEAR
   if (before < LOOK_AT && chair.time >= LOOK_AT && isNear && player.onGround && !world.monologue) lookAtPlush(world)
 }

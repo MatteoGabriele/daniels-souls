@@ -8,8 +8,8 @@ export interface Crow extends Point {
 }
 
 const PERCHES: Point[] = [
-  { x: YARD_LEFT + 166, y: floorY(YARD.left + 10) - 18 },
-  { x: 4253, y: floorY(265) - 69 },
+  { x: YARD_LEFT + 152, y: floorY(YARD.left + 10) - 18 },
+  { x: 4605, y: floorY(287) - 69 },
 ]
 const SCARE = { range: 34, height: 90 }
 const SPEED = { x: 74, y: 52 }

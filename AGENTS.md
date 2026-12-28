@@ -34,6 +34,10 @@ When the owner asks for a change to the game, update `GAME.md` in the same chang
 
 - Sprites are rows of characters with a palette. Keep them small and simple: Daniel is 12×20 pixels.
 - Draw limbs that move as separate parts. An attack moves the arm that is already there. It never adds a new limb.
+- One pixel size everywhere. Never draw a character or a thing with finer pixels than the rest.
+- No large surface is flat. Use `app/game/art/materials/` for walls, floors, pipes, rock and wood.
+  - Keep the tones close to the main color of the surface. Do not make a room brighter or give it more contrast.
+  - Far things, like the mountains and the far terraces, keep less detail.
 
 - Bosses are the exception. `tools/bosses/` models them in 3D and bakes them to sheets in `app/assets/bosses/`.
   - A main boss has size 100%. A sub-boss has size 80%. Both have detail level 4 and no border.
@@ -59,10 +63,23 @@ The world is invented, but every place must make sense. This applies to each cha
 - Give each structure a support, a wall behind it and enough room for its use.
 - Give each door, stair, lift and tunnel a destination, and draw it in the direction of that destination.
 - Give each thing that moves an origin and a destination. It never appears or vanishes in the open.
+- Match each thing to the view of its floor. A floor that is one line has no depth.
+  - On a flat floor, draw only the front of a thing. Do not draw a top, a receding side or an ellipse.
+  - Put the lowest row of pixels on the row above the floor line. Leave no gap.
+  - `app/game/art/floorView.ts` lists the rooms with a deep floor. Add a room there only if its floor runs back to a wall.
 - Make each space a closed room with its own camera zone. A door and a short black screen connect two spaces. There are two exceptions: Daniel walks through the HQ entrance, and through the open bay into the data center. `app/game/art/sections.ts` draws the edges.
 - Make each thing that Daniel uses fit his body: a wheel, a lever or a button has the size of his hands and is in his reach.
 - Make a door about 1.3 times Daniel's height, in a wall that is wide enough for it.
 - Look at the change in the browser from more than one camera position. Make sure that no edge or gap breaks the effect.
+
+## Things on the floor
+
+Each thing on a floor, a shelf or a belt rests properly on its surface. Check this for each new or changed thing.
+
+- The whole bottom edge touches the surface. No corner hangs in the air, and nothing goes below the line.
+- Most floors show no depth. There, the bottom of a side face is flat. Use `isGrounded` for a package.
+- Only a floor that runs back to the wall can have a side face with a slanted bottom.
+- Zoom in on the contact line in the browser. Check the thing upright, fallen and stacked.
 
 ## Content
 

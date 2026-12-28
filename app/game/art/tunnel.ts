@@ -13,7 +13,7 @@ const COLD = { body: '#2c2a3c', seam: '#171622', light: '#4c4a62' }
 const WOOD = { body: '#5a4030', light: '#7e5c42', dark: '#2e2018' }
 const BLOCK = { width: 22, height: 13 }
 
-export const TUNNEL_FRAMES = [3848, 3904, 3960]
+export const TUNNEL_FRAMES = [4200, 4256, 4312]
 
 export function drawTunnel(ctx: Ctx): void {
   drawRock(ctx)

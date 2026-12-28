@@ -3,6 +3,8 @@ import { arena, DATA_CENTER_WALL_COL, socket } from '../level'
 import { drawText, fillRect } from '../pixel'
 import { HALL } from './dataHall/view'
 import { FOG_CENTER } from './fog'
+import { drawPanels } from './materials/panels'
+import { scaleTone } from './materials/tone'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -13,7 +15,7 @@ const CEILING = 20
 const TRAY_Y = 30
 const PANE = 92
 const COLUMN = 8
-const WALL = { body: '#141820', seam: '#1c212a', base: '#0e1118' }
+const WALL = { body: '#141820', base: '#0e1118' }
 const METAL = { cap: '#3a3e4a', light: '#6a7080', dark: '#24262e' }
 
 export const DC_CENTER = Math.round((arena.left + arena.right + 1) * TILE * 0.5)
@@ -33,8 +35,7 @@ export function drawDataCenter(ctx: Ctx): void {
 
 function drawShell(ctx: Ctx): void {
   const width = RIGHT - HALL.left
-  fillRect(ctx, WALL.body, HALL.right, CEILING, RIGHT - HALL.right, FLOOR - CEILING)
-  for (let x = HALL.right + 40; x < RIGHT; x += 40) fillRect(ctx, WALL.seam, x, CEILING, 1, FLOOR - CEILING)
+  drawPanels(ctx, { left: HALL.right, top: CEILING, width: RIGHT - HALL.right, height: FLOOR - CEILING }, { color: WALL.body, width: 40, height: 24, seed: 2 })
   fillRect(ctx, WALL.base, HALL.right, FLOOR - 6, RIGHT - HALL.right, 6)
   fillRect(ctx, '#0a0c12', HALL.left, CEILING, width, 10)
   fillRect(ctx, METAL.cap, LEFT - 2, CEILING - 4, RIGHT - LEFT + 2, 4)
@@ -55,10 +56,15 @@ function drawGlassWall(ctx: Ctx): void {
 
 function drawColumn(ctx: Ctx, x: number): void {
   const top = CEILING + 10
-  fillRect(ctx, '#2a303c', x, top, COLUMN, FLOOR - top)
+  for (let dx = 0; dx < COLUMN; dx++) fillRect(ctx, scaleTone('#2a303c', 1.12 - dx * 0.05), x + dx, top, 1, FLOOR - top)
+  for (let y = top + 22; y < FLOOR - 10; y += 26) {
+    fillRect(ctx, '#181c24', x, y, COLUMN, 1)
+    for (const dx of [2, 5]) fillRect(ctx, '#4a505c', x + dx, y + 2, 1, 1)
+  }
   fillRect(ctx, METAL.light, x, top, 1, FLOOR - top)
   fillRect(ctx, '#12151c', x + COLUMN - 2, top, 2, FLOOR - top)
   fillRect(ctx, METAL.cap, x - 2, FLOOR - 8, COLUMN + 4, 8)
+  fillRect(ctx, '#4c5160', x - 2, FLOOR - 8, COLUMN + 4, 1)
   fillRect(ctx, METAL.cap, x - 2, TRAY_Y + 4, COLUMN + 4, 5)
 }
 
@@ -91,7 +97,7 @@ function drawDisplayFrame(ctx: Ctx): void {
 function drawPowerRoom(ctx: Ctx): void {
   const left = HALL.right + 10
   const width = RIGHT - TILE - left
-  fillRect(ctx, '#1c2029', left, CEILING + 40, width, FLOOR - CEILING - 46)
+  drawPanels(ctx, { left, top: CEILING + 40, width, height: FLOOR - CEILING - 46 }, { color: '#1c2029', width: 32, height: 26, seed: 7 })
   fillRect(ctx, '#2a2f3a', left, CEILING + 40, width, 1)
   drawText(ctx, 'MAIN POWER', SOCKET.x + 22, SOCKET.y - 2, '#e8c02a')
   for (let x = left; x < left + width; x += 8) {

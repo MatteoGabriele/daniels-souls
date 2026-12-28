@@ -1,107 +1,177 @@
 <script setup lang="ts">
+import { drawKeyPad } from '~/game/art/keyPad/index'
+import { DISPLAY, FACE, PAD_KEYS, type Box } from '~/game/art/keyPad/layout'
 import type { PadView } from '~/game/hud'
 
 const props = defineProps<{ pad: PadView }>()
 const emit = defineEmits<{ digit: [digit: string]; erase: []; close: [] }>()
 
-const DIGITS = [
-  { digit: '1', letters: '' }, { digit: '2', letters: 'ABC' }, { digit: '3', letters: 'DEF' },
-  { digit: '4', letters: 'GHI' }, { digit: '5', letters: 'JKL' }, { digit: '6', letters: 'MNO' },
-  { digit: '7', letters: 'PQRS' }, { digit: '8', letters: 'TUV' }, { digit: '9', letters: 'WXYZ' },
-]
 const PLACES = 4
+const LABELS: Record<string, string> = { X: 'Close the pad', '<': 'Erase' }
 
-const shown = computed(() => props.pad.typed.padEnd(PLACES, '_'))
+const face = ref<HTMLCanvasElement | null>(null)
+const shown = computed(() => props.pad.message || props.pad.typed.padEnd(PLACES, '_'))
+
+const share = (part: number, whole: number) => `${(part / whole) * 100}%`
+const placeOf = ({ x, y, width, height }: Box) => ({
+  left: share(x, FACE.width),
+  top: share(y, FACE.height),
+  width: share(width, FACE.width),
+  height: share(height, FACE.height),
+})
+
+function pressKey(id: string): void {
+  if (id === 'X') emit('close')
+  else if (id === '<') emit('erase')
+  else emit('digit', id)
+}
+
+onMounted(() => {
+  const ctx = face.value?.getContext('2d')
+  if (ctx) drawKeyPad(ctx)
+})
 </script>
 
 <template>
-  <div class="pad" role="group" aria-label="Wall pad" @pointerdown.prevent.stop>
-    <output :class="pad.status">{{ shown }}</output>
-    <div class="keys">
-      <button v-for="{ digit, letters } in DIGITS" :key="digit" type="button" tabindex="-1" data-quiet @click="emit('digit', digit)">
-        {{ digit }}<small>{{ letters }}</small>
-      </button>
-      <button type="button" tabindex="-1" data-quiet aria-label="Close the pad" @click="emit('close')">X</button>
-      <button type="button" tabindex="-1" data-quiet @click="emit('digit', '0')">0</button>
-      <button type="button" tabindex="-1" data-quiet aria-label="Erase" @click="emit('erase')">&lt;</button>
+  <div class="backdrop" @pointerdown.prevent.stop>
+    <div class="pad" :class="pad.status" role="group" aria-label="Wall pad">
+      <canvas ref="face" :width="FACE.width" :height="FACE.height" aria-hidden="true" />
+      <output :class="{ message: pad.message }" :style="placeOf(DISPLAY)">{{ shown }}</output>
+      <button
+        v-for="key in PAD_KEYS"
+        :key="key.id"
+        type="button"
+        tabindex="-1"
+        data-quiet
+        :aria-label="LABELS[key.id] ?? key.id"
+        :style="placeOf(key)"
+        @click="pressKey(key.id)"
+      />
     </div>
+    <p class="hint"><kbd>E</kbd> Close</p>
   </div>
 </template>
 
 <style scoped>
-.pad {
+.backdrop {
   --px: 0.3125cqw;
   position: absolute;
   z-index: 2;
-  left: 62%;
-  top: 19%;
-  width: calc(var(--px) * 66);
-  padding: calc(var(--px) * 4);
-  box-sizing: border-box;
-  background: #b8beca;
-  box-shadow:
-    inset 0 var(--px) 0 #d8dde6,
-    inset 0 calc(var(--px) * -1) 0 #7a8292,
-    0 0 0 var(--px) #0e1016,
-    0 0 0 100cqw #02030673;
-  font-family: VT323, monospace;
-}
-
-output {
-  display: block;
-  margin-bottom: calc(var(--px) * 3);
-  padding-left: 0.3em;
-  background: #0a1410;
-  color: #ffb45a;
-  font-size: calc(var(--px) * 14);
-  line-height: 1;
-  letter-spacing: 0.3em;
-  text-align: center;
-}
-
-output.right {
-  color: #5affa0;
-}
-
-output.wrong {
-  color: #ff6a50;
-}
-
-.keys {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: calc(var(--px) * 2);
-}
-
-button {
+  inset: 0;
   display: grid;
   align-content: center;
   justify-items: center;
-  height: calc(var(--px) * 14);
+  gap: calc(var(--px) * 5);
+  background: radial-gradient(#020306d9, #020306f7 65%);
+  font-family: VT323, monospace;
+  animation: dim 0.2s ease-out;
+}
+
+.pad {
+  position: relative;
+  width: calc(var(--px) * 104);
+  box-shadow: 0 0 calc(var(--px) * 30) #ffb45a26;
+  animation: rise 0.25s ease-out;
+}
+
+.pad.right {
+  box-shadow: 0 0 calc(var(--px) * 40) #5affa059;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+
+output {
+  position: absolute;
+  display: grid;
+  place-content: center;
+  padding-left: 0.3em;
+  box-sizing: border-box;
+  color: #ffb45a;
+  font-size: calc(var(--px) * 18);
+  line-height: 1;
+  letter-spacing: 0.3em;
+  white-space: nowrap;
+  text-shadow: 0 0 calc(var(--px) * 3) currentcolor;
+}
+
+output.message {
+  padding: 0;
+  font-size: calc(var(--px) * 9);
+  letter-spacing: 0;
+}
+
+.right output {
+  color: #5affa0;
+}
+
+.wrong output {
+  color: #ff6a50;
+  animation: shake 0.3s linear;
+}
+
+.hint {
+  margin: 0;
+  color: #c8ccd6;
+  font-size: max(11px, calc(var(--px) * 6));
+  line-height: 1;
+}
+
+kbd {
+  padding: 0 0.3em;
+  font: inherit;
+  color: #ffe27a;
+  border: max(1px, calc(var(--px) * 0.6)) solid #ffe27a;
+  border-radius: var(--px);
+}
+
+button {
+  position: absolute;
   padding: 0;
   border: 0;
-  background: #e4e8ee;
-  box-shadow: inset 0 calc(var(--px) * -1) 0 #7a8292;
-  color: #14161c;
-  font: calc(var(--px) * 9) / 0.75 VT323, monospace;
+  background: none;
   cursor: pointer;
 }
 
-small {
-  font-size: calc(var(--px) * 5.5);
-  line-height: 0.8;
-  color: #5a6272;
-}
-
-small:empty {
-  display: none;
-}
-
 button:hover {
-  background: #fff;
+  background: #fff3;
 }
 
 button:active {
-  background: #ffb45a;
+  background: #0004;
+}
+
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(calc(var(--px) * 12));
+  }
+}
+
+@keyframes shake {
+  25%,
+  75% {
+    transform: translateX(calc(var(--px) * -2));
+  }
+
+  50% {
+    transform: translateX(calc(var(--px) * 2));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .pad,
+  .wrong output {
+    animation: none;
+  }
 }
 </style>

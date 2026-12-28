@@ -7,18 +7,18 @@ export type { ArmPose, StrikePhase } from './danielArms'
 const DANIEL_TOP: SpriteRows = [
   '...H.HH.H...',
   '..HHYHHYHH..',
-  '.HHYHHHHYHH.',
-  '.HHHHYHHHHH.',
-  '.hHHHHssHH..',
-  '.hHhssssss..',
-  '.hhsssgssg..',
-  '.hssssssss..',
-  '..sbbsbbs...',
-  '..sbbbbMb...',
-  '..kksskk....',
-  '..KKKKKKK...',
+  '.HHYHhHHYHH.',
+  '.hHHHYHHHHH.',
+  '.hHhHHssHh..',
+  '.hHhdddsss..',
+  '.hhdssgssg..',
+  '.hdsssssds..',
+  '..dbbsbbs...',
+  '..dnbbbMb...',
+  '..kkddsk....',
+  '..rKKKKKK...',
   '..kkkkkkk...',
-  '..KKKKKKK...',
+  '..rKKKKKK...',
   '..kkkkkkk...',
 ]
 
@@ -34,11 +34,11 @@ const HERO_TOP: SpriteRows = [
 ]
 
 const DANIEL_LEGS = {
-  stand: ['...jjjjj....', '...jjjJj....', '...jj.jj....', '...jj.jj....', '..ooo.ooo...'],
-  stepA: ['...jjjjj....', '..jjj.jjj...', '..jj...jj...', '.jj.....jj..', '.oo.....ooo.'],
-  stepB: ['...jjjjj....', '...jjjjj....', '...jjjj.....', '...jjjj.....', '...oooo.....'],
-  air: ['...jjjjj....', '..jjjjjjj...', '.jjj...jjj..', '.oo.....oo..', '............'],
-  stance: ['...jjjjj....', '..jjjJjjj...', '..jj...jj...', '.jj.....jj..', '.ooo....ooo.'],
+  stand: ['...Jjjjj....', '...JjjJj....', '...Jj.jj....', '...Jj.jj....', '..Ooo.Ooo...'],
+  stepA: ['...Jjjjj....', '..Jjj.jjj...', '..Jj...jj...', '.Jj.....jj..', '.Oo.....Ooo.'],
+  stepB: ['...Jjjjj....', '...Jjjjj....', '...Jjjj.....', '...Jjjj.....', '...Oooo.....'],
+  air: ['...Jjjjj....', '..Jjjjjjj...', '.Jjj...jjj..', '.Oo.....oo..', '............'],
+  stance: ['...Jjjjj....', '..JjjJjjj...', '..Jj...jj...', '.Jj.....jj..', '.Ooo....Ooo.'],
 } satisfies Record<string, SpriteRows>
 
 export type LegPose = keyof typeof DANIEL_LEGS
@@ -48,18 +48,20 @@ const STRIPES_COLORS: Palette = {
   Y: '#a07450', H: '#7a5236', h: '#4e3220', s: '#ecb896', g: '#1a1420', b: '#b88a6c', M: '#a65a48',
   k: '#1c2238', K: '#c8362e', j: '#4a6ea8', J: '#2e4a78', o: '#8a5430',
   G: '#f2b632', D: '#a8701c', B: '#d8ffe9',
+  d: '#d09a7a', n: '#9a7058', r: '#a02a28', O: '#6a3e22',
 }
 
-const NUXT_COLORS: Palette = { ...STRIPES_COLORS, K: '#00dc82' }
+const NUXT_COLORS: Palette = { ...STRIPES_COLORS, K: '#00dc82', r: '#00a866' }
 
-const HERO_COLORS: Palette = { ...NUXT_COLORS, Y: '#ffd86a', H: '#b87a34', h: '#6e4420', k: '#0a5a3c', j: '#3c5a90', o: '#f2b632' }
+const HERO_COLORS: Palette = { ...NUXT_COLORS, Y: '#ffd86a', H: '#b87a34', h: '#6e4420', k: '#0a5a3c', j: '#3c5a90', o: '#f2b632', O: '#a8701c' }
 
 export const LOOK_COLORS: Record<Look, Palette> = { stripes: STRIPES_COLORS, nuxt: NUXT_COLORS, hero: HERO_COLORS }
-const RED_SHOE = '#e0303a'
-const OWN_SHOES = { stripes: STRIPES_COLORS.o, nuxt: NUXT_COLORS.o, hero: HERO_COLORS.o }
+const RED_SHOES = { o: '#e0303a', O: '#a8202a' }
+const ownShoes = ({ o = '#8a5430', O = '#6a3e22' }: Palette) => ({ o, O })
+const OWN_SHOES = { stripes: ownShoes(STRIPES_COLORS), nuxt: ownShoes(NUXT_COLORS), hero: ownShoes(HERO_COLORS) }
 
 export function wearShoes(red: boolean): void {
-  for (const look of ['stripes', 'nuxt', 'hero'] as const) LOOK_COLORS[look].o = red ? RED_SHOE : OWN_SHOES[look] ?? RED_SHOE
+  for (const look of ['stripes', 'nuxt', 'hero'] as const) Object.assign(LOOK_COLORS[look], red ? RED_SHOES : OWN_SHOES[look])
 }
 
 const SOUL_SHADES = 6

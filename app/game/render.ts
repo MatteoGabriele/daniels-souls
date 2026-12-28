@@ -74,14 +74,15 @@ import { BOOT_TIME } from './agent'
 import { DETECT_TIME, isAmbushed, isScanning } from './disguise'
 import { isLightingTerminal, isLit } from './terminal'
 import { bakeWorld } from './art/world'
+import { drawSewerLamps, type LitLamp } from './art/sewer/lamps'
 import { bakeDataHall, drawDataHall, type DataHall } from './art/dataHall/depth'
 import { drawGates } from './art/gates'
 import { bakeFog, drawFog, type FogArt } from './art/fog'
 import { drawSlidingDoors, drawStepInShade } from './art/slidingDoor'
 import type { View } from './camera'
 import { isBigCat } from './catGait'
-import { TILE, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
-import { ADMIN_CORNER, areaAt, RETURN_DUCT, terminals } from './level'
+import { LATE_COLS, TILE, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
+import { areaAt, RETURN_DUCT, terminals, UNDERGROUND_X } from './level'
 import { drawText, fillRect } from './pixel'
 import { isRising } from './rise'
 import { darkness, PLUGGED, unplugPose, type UnplugPose } from './unplug'
@@ -120,6 +121,7 @@ export interface Scenery {
   volcano: HTMLCanvasElement
   coast: HTMLCanvasElement
   world: HTMLCanvasElement
+  sewerLamps: LitLamp[]
   fog: FogArt
   campus: CampusDepth
   office: OfficeDepth
@@ -132,7 +134,8 @@ export interface Scenery {
 }
 
 export function bakeScenery(): Scenery {
-  return { sky: bakeSky(), volcano: bakeVolcano(), coast: bakeCoast(), world: bakeWorld(), fog: bakeFog(), campus: bakeCampusDepth(), office: bakeOfficeDepth(), servers: bakeServerDepth(), foundry: bakeFoundry(), dataHall: bakeDataHall(), serviceStore: bakeServiceStore(), jamesHeap: bakeJamesHeap(), warcat: bakeWarcat() }
+  const { canvas, sewerLamps } = bakeWorld()
+  return { sky: bakeSky(), volcano: bakeVolcano(), coast: bakeCoast(), world: canvas, sewerLamps, fog: bakeFog(), campus: bakeCampusDepth(), office: bakeOfficeDepth(), servers: bakeServerDepth(), foundry: bakeFoundry(), dataHall: bakeDataHall(), serviceStore: bakeServiceStore(), jamesHeap: bakeJamesHeap(), warcat: bakeWarcat() }
 }
 
 export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View): void {
@@ -146,6 +149,7 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   drawDataHall(ctx, scenery.dataHall, world, view.x)
   drawServiceStore(ctx, scenery.serviceStore, view.x)
   ctx.drawImage(scenery.world, view.x, view.y, VIEW_WIDTH, VIEW_HEIGHT, view.x, view.y, VIEW_WIDTH, VIEW_HEIGHT)
+  drawSewerLamps(ctx, scenery.sewerLamps, world.clock, view.x)
   const unplug = world.unplug === null ? null : unplugPose(world.unplug, world.save.hasSword)
   drawPropsAndLights(ctx, world, unplug, view)
   if (areaAt(world.player.x) === 'service') drawJames(ctx, world, scenery.jamesHeap)
@@ -183,9 +187,9 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   if (drop) drawDroppedSword(ctx, drop, world.clock)
   drawGrave(ctx, world.rise)
   const hugged = isHuggingPlush(world.cat)
-  if (area === 'servers' && !hugged) drawCrabPlush(ctx, world.plush, world.save.foundPlush)
+  if (area === 'watchRoom' && !hugged) drawCrabPlush(ctx, world.plush, world.save.foundPlush)
   if (!world.heroScene) drawCompanion(ctx, scenery, world)
-  if (area === 'servers' && world.cat && hugged) {
+  if (area === 'watchRoom' && world.cat && hugged) {
     drawCrabPlush(ctx, world.plush, world.save.foundPlush)
     drawHugPaws(ctx, world.cat, catColors(world.cat, world.clock))
   }
@@ -299,7 +303,7 @@ function drawBlack(ctx: Ctx, amount: number): void {
 }
 
 function drawBackdrop(ctx: Ctx, scenery: Scenery, view: View, world: World): void {
-  const skyX = view.x < ADMIN_CORNER.left * TILE ? view.x : view.x - ADMIN_CORNER.cols * TILE
+  const skyX = view.x < UNDERGROUND_X ? view.x : view.x - LATE_COLS * TILE
   ctx.drawImage(scenery.sky, 0, view.y, VIEW_WIDTH, VIEW_HEIGHT, 0, 0, VIEW_WIDTH, VIEW_HEIGHT)
   drawVolcano(ctx, scenery.volcano, skyX, view.y, world.clock, eruptionAge(world))
   const offset = Math.round(skyX * 0.25 + COAST_START) % COAST_WIDTH

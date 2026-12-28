@@ -42,7 +42,7 @@ export function syncHud(world: World, view: View): void {
   placeMarker(hud.action, actionAnchor(world), view)
   placeGuide(world, view)
   hud.pad.visible = isPadOpen(world)
-  if (world.pad) Object.assign(hud.pad, { typed: world.pad.typed, status: world.pad.status })
+  if (world.pad) Object.assign(hud.pad, { typed: world.pad.typed, message: world.pad.message, status: world.pad.status })
   if (world.horde) hud.bossHealth = hordeLeft(world)
   const boss = world.enemies.find((enemy) => enemy.kind === 'boss')
   if (!boss) return

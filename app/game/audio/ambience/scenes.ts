@@ -100,6 +100,16 @@ export const SCENES: Record<Area, Scene> = {
     beds: [air(300, 0.8, 0.035, 0.05, 0.2), hum(45, 0.012, 'triangle', 0.4, 0.2)],
     events: [on(diskChatter, 4, [9, 16], 0.5), on(metalTick, 2, [6, 11], 0.6), on(tubeFlicker, 8, [16, 26], 0.7)],
   },
+  sewer: {
+    tail: 3.4, damping: 0.3, effectsEcho: 0.55,
+    beds: [air(210, 1.4, 0.07, 0.1, 0.5), air(760, 1.6, 0.02, 0.14, 0.4)],
+    events: [on(drip, 0.8, [1.5, 4], 0.5), on(tubeFlicker, 2, [4, 9], 0.45), on(metalTick, 5, [9, 16], 0.75), on(hammer, 9, [18, 28], 0.98)],
+  },
+  watchRoom: {
+    tail: 1.4, damping: 0.45, effectsEcho: 0.28,
+    beds: [air(200, 0.8, 0.03, 0.05, 0.2), hum(50, 0.012, 'sawtooth', 0.3, 0.1)],
+    events: [on(drip, 1.5, [3.5, 7], 0.6), on(diskChatter, 4, [8, 15], 0.5), on(tubeFlicker, 7, [14, 24], 0.7)],
+  },
   roof: {
     tail: 1.6, damping: 0.35, effectsEcho: 0.18,
     beds: [air(320, 1, 0.06, 0.08, 0.5), air(210, 1.2, 0.03, 4.5, 0.3)],

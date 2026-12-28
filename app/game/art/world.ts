@@ -6,7 +6,13 @@ import { drawDoorFloor, drawPorch } from './campus/entrance'
 import { drawPlaza } from './campus/plaza'
 import { drawWallDetails, drawFloorDetails } from './details/index'
 import { drawForgeShop } from './forgeShop'
+import { drawGround, drawScorchedRock, GROUND } from './ground'
+import { rockTone } from './materials/rock'
+import { scaleTone } from './materials/tone'
 import { applyLighting } from './lighting'
+import { drawSewer } from './sewer'
+import { bakeSewerLamps, type LitLamp } from './sewer/lamps'
+import { drawWatchRoom } from './watchRoom'
 import { drawHeadquarters } from './headquarters'
 import { drawOffice, drawOfficeFurniture } from './office'
 import { drawServerHall, drawServerFurniture } from './serverHall'
@@ -37,30 +43,7 @@ import { CAMPUS_LAMPS, drawLamp } from './lamps'
 
 type Ctx = CanvasRenderingContext2D
 
-interface Stone {
-  fill: string
-  shade: string
-  edge: string
-}
-
-const STONES: Record<Area, Stone> = {
-  yard: { fill: '#4a3424', shade: '#3e2c1e', edge: '#2e2016' },
-  campus: { fill: '#9a9eaa', shade: '#8a8e9a', edge: '#6e727e' },
-  office: { fill: '#5a5e6a', shade: '#4e525e', edge: '#3a3e48' },
-  servers: { fill: '#3a3e48', shade: '#33363f', edge: '#24262e' },
-  forge: { fill: '#3e2c2e', shade: '#35262a', edge: '#22171a' },
-  peaks: { fill: '#3a2e34', shade: '#32282e', edge: '#221a20' },
-  dataCenter: { fill: '#2a2e38', shade: '#262a33', edge: '#1a1d24' },
-  archive: { fill: '#4a4440', shade: '#423c38', edge: '#2a2624' },
-  quench: { fill: '#2e424a', shade: '#283a42', edge: '#1a282e' },
-  duct: { fill: '#08090c', shade: '#08090c', edge: '#08090c' },
-  service: { fill: '#3e4046', shade: '#383a40', edge: '#26282c' },
-  attic: { fill: '#4a3c34', shade: '#42352e', edge: '#2c221c' },
-  roof: { fill: '#7a7e8a', shade: '#6e727e', edge: '#50545e' },
-  loft: { fill: '#2a3440', shade: '#242d38', edge: '#161d26' },
-}
-
-export function bakeWorld(): HTMLCanvasElement {
+export function bakeWorld(): { canvas: HTMLCanvasElement; sewerLamps: LitLamp[] } {
   const [canvas, ctx] = createCanvas(WORLD_WIDTH, WORLD_HEIGHT)
   const random = seededRandom(7)
   drawYard(ctx)
@@ -89,10 +72,13 @@ export function bakeWorld(): HTMLCanvasElement {
   drawDuct(ctx)
   drawReturnDuct(ctx)
   drawLoftHatch(ctx)
+  drawSewer(ctx)
+  drawWatchRoom(ctx)
   drawProps(ctx)
+  const sewerLamps = bakeSewerLamps(ctx)
   applyLighting(ctx, WORLD_WIDTH, WORLD_HEIGHT)
   drawSections(ctx)
-  return canvas
+  return { canvas, sewerLamps }
 }
 
 function drawTile(ctx: Ctx, col: number, row: number, random: () => number): void {
@@ -104,15 +90,11 @@ function drawTile(ctx: Ctx, col: number, row: number, random: () => number): voi
   if (area === 'loft' && row * TILE >= ROOM.floor && x >= ROOM.left && x < ROOM.right) return
   const hanging = row < ROWS - 1 && tileAt(col, row + 1) === '.'
   if (tile === '#' && (isLava(col - 1) || isLava(col + 1))) {
-    drawScorchedStone(ctx, x, y, exposed, row, random)
+    drawScorchedStone(ctx, x, y, exposed, row)
   } else if (tile === '#') {
-    const stone = STONES[area]
-    fillRect(ctx, stone.fill, x, y, TILE, TILE)
-    if ((row + col) % 2) fillRect(ctx, stone.shade, x + 1, y + 1, 7, 7)
-    fillRect(ctx, stone.edge, x, y + 15, TILE, 1)
+    drawGround(ctx, area, col, row)
     if (exposed) drawSurface(ctx, area, col, x, y, random)
     if (hanging && area === 'forge') drawStalactites(ctx, x, y + TILE, random)
-    if (area === 'forge' || area === 'peaks') drawGrit(ctx, stone, x, y, random)
   } else if (tile === '=' && area !== 'servers' && area !== 'campus') {
     drawPlatform(ctx, area, col, row)
   } else if (tile === '~') {
@@ -120,19 +102,11 @@ function drawTile(ctx: Ctx, col: number, row: number, random: () => number): voi
   }
 }
 
-function drawScorchedStone(ctx: Ctx, x: number, y: number, exposed: boolean, row: number, random: () => number): void {
-  fillRect(ctx, '#2a2024', x, y, TILE, TILE)
-  fillRect(ctx, '#1a1418', x, y + 15, TILE, 1)
-  if (exposed) {
-    fillRect(ctx, '#4a3a3a', x, y, TILE, 2)
-    fillRect(ctx, '#6a5654', x, y, TILE, 1)
-  }
-  const glow = row >= ROWS - 2 ? '#ff7a2a' : '#8a2a1a'
-  for (let k = 0; k < 3; k++) fillRect(ctx, glow, x + 2 + random() * 11, y + 4 + random() * 9, 1 + Math.round(random() * 2), 1)
-}
-
-function drawGrit(ctx: Ctx, stone: Stone, x: number, y: number, random: () => number): void {
-  for (let k = 0; k < 4; k++) fillRect(ctx, stone.edge, x + random() * 15, y + random() * 15, 1 + Math.round(random()), 1)
+function drawScorchedStone(ctx: Ctx, x: number, y: number, exposed: boolean, row: number): void {
+  drawScorchedRock(ctx, x, y, row >= ROWS - 2)
+  if (!exposed) return
+  fillRect(ctx, '#4a3a3a', x, y, TILE, 2)
+  fillRect(ctx, '#6a5654', x, y, TILE, 1)
 }
 
 function drawStalactites(ctx: Ctx, x: number, bottom: number, random: () => number): void {
@@ -185,7 +159,7 @@ function drawSurface(ctx: Ctx, area: Area, col: number, x: number, y: number, ra
     for (let k = 0; k < 3; k++) fillRect(ctx, '#7a6a6a', x + random() * 15, y - 1, 2, 1)
   }
   if (area === 'campus' || area === 'yard') {
-    for (let k = 0; k < 3; k++) fillRect(ctx, STONES[area].edge, x + random() * 15, y + 6 + random() * 8, 1, 1)
+    for (let k = 0; k < 3; k++) fillRect(ctx, scaleTone(GROUND[area].color, 0.7), x + random() * 15, y + 6 + random() * 8, 1, 1)
   }
 }
 
@@ -202,6 +176,8 @@ function drawPlatform(ctx: Ctx, area: Area, col: number, row: number): void {
     fillRect(ctx, '#d8dce4', x, y, TILE, 4)
     fillRect(ctx, '#ffffff', x, y, TILE, 1)
     fillRect(ctx, '#3a3e4a', x, y + 4, TILE, WORLD_HEIGHT - 2 * TILE - y - 4)
+    if (col % 2) fillRect(ctx, '#2c303a', x, y + 4, 1, WORLD_HEIGHT - 2 * TILE - y - 4)
+    fillRect(ctx, '#262a33', x, WORLD_HEIGHT - 2 * TILE - 3, TILE, 3)
     fillRect(ctx, '#00dc82', x, y + 6, TILE, 1)
   } else if (area === 'office') {
     fillRect(ctx, '#8a6a4a', x, y, TILE, 3)
@@ -218,9 +194,8 @@ function drawRockStack(ctx: Ctx, center: number, top: number, bottom: number): v
   for (let y = top; y < bottom; y++) {
     const spread = Math.max(0, 14 - (y - top)) + Math.max(0, 16 - (bottom - y)) * 0.6
     const half = Math.round(8 + spread + Math.sin(y * 0.35) * 1.5)
-    fillRect(ctx, y % 9 === 0 ? '#1e161c' : '#2a2026', center - half, y, half * 2, 1)
-    fillRect(ctx, '#4a3e44', center - half, y, 2, 1)
-    fillRect(ctx, '#1e161c', center + half - 3, y, 3, 1)
+    for (let x = center - half; x < center + half; x++) fillRect(ctx, rockTone(x, y, x < center + half - 3 ? '#30262c' : '#20181e'), x, y, 1, 1)
+    fillRect(ctx, '#4a3e44', center - half, y, 1, 1)
   }
 }
 

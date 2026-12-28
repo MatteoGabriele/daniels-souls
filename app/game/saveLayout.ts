@@ -18,6 +18,10 @@ const SPACE_CHANGES: SpaceChange[] = [
   { layout: 10, from: 7520, width: 192 },
   { layout: 11, from: 7712, width: 192 },
   { layout: 12, from: 7904, width: -160 },
+  { layout: 13, from: 3072, width: 128 },
+  { layout: 13, from: 2432, to: 2656, width: 8352 },
+  { layout: 13, from: 2656, to: 3072, width: -224 },
+  { layout: 14, from: 2432, width: 224 },
 ]
 
 const LAST_WITH_CAMPUS_TERMINAL = 4

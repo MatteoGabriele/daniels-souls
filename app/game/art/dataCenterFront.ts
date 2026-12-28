@@ -1,6 +1,8 @@
 import { ROWS, TILE } from '../constants'
 import { BAY_TOP_ROW, CLIFF_COL, DATA_CENTER_WALL_COL } from '../level'
 import { drawText, fillRect } from '../pixel'
+import { drawPanels } from './materials/panels'
+import { drawStreaks } from './materials/wear'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -9,14 +11,14 @@ export const BAY = { left: DC_FRONT.left + 6, right: (DATA_CENTER_WALL_COL + 1) 
 
 const FLOOR = (ROWS - 2) * TILE
 const RIGHT = CLIFF_COL * TILE
-const WALL = { body: '#6a7080', seam: '#565c6a', light: '#8a92a4', dark: '#30343e' }
+const WALL = { body: '#6a7080', light: '#8a92a4', dark: '#30343e' }
 const SIGN = { y: 98, height: 11 }
 
 export function drawDataCenterFront(ctx: Ctx): void {
   const { left, top } = DC_FRONT
   const width = RIGHT - left
-  fillRect(ctx, WALL.body, left, top, width, FLOOR - top)
-  for (let y = top + 16; y < FLOOR - 34; y += 16) fillRect(ctx, WALL.seam, left, y, width, 1)
+  drawPanels(ctx, { left, top, width, height: FLOOR - top }, { color: WALL.body, width: 26, height: 22, seed: 8 })
+  drawStreaks(ctx, { left, top: top + 2, width, height: 60 }, 8, 60)
   fillRect(ctx, WALL.light, left, top, 1, FLOOR - top)
   fillRect(ctx, WALL.dark, left - 2, top - 4, width + 2, 4)
   fillRect(ctx, WALL.light, left - 2, top - 4, width + 2, 1)

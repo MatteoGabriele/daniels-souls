@@ -1,6 +1,6 @@
 import { sounds } from './audio/sounds'
 import type { Attack } from './entities'
-import { vent } from './level'
+import { vent, type Point } from './level'
 import { overlaps, type Box } from './physics'
 import { burst, type World } from './world'
 
@@ -8,20 +8,25 @@ export interface VentState {
   hits: number
   struck: Attack | null
   joltAt: number
+  openTime: number
 }
 
 export const VENT_SIZE = { width: 11, height: 13 }
-export const VENT_HITS = 3
+const VENT_HITS = 3
 
-const GRILLE = ['#8a909e', '#5a606c', '#3a3e48']
+const GRILLE = ['#646e7e', '#3e4552', '#242932']
+
+const REACH = { x: 48, y: 40 }
 
 const ventBox: Box = { left: vent.x - 2, top: vent.y - VENT_SIZE.height - 1, right: vent.x + VENT_SIZE.width, bottom: vent.y }
 
-export const createVentState = (): VentState => ({ hits: 0, struck: null, joltAt: -Infinity })
+export const createVentState = (): VentState => ({ hits: 0, struck: null, joltAt: -Infinity, openTime: 0 })
+
+export const isAtVent = ({ x, y }: Point) => Math.abs(x - vent.x) < REACH.x && y <= vent.y && y > vent.y - REACH.y
 
 export function strikeVent(world: World, attack: Attack, hitbox: Box): void {
   const state = world.vent
-  if (world.save.ventOpen || state.struck === attack || !overlaps(hitbox, ventBox)) return
+  if (world.save.ventOpen || !isAtVent(world.player) || state.struck === attack || !overlaps(hitbox, ventBox)) return
   state.struck = attack
   state.hits++
   state.joltAt = world.clock

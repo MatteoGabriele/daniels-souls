@@ -1,8 +1,8 @@
 import { ROWS, TILE } from '../../constants'
-import { drawText, fillEllipse, fillRect } from '../../pixel'
-import type { World } from '../../world'
-import { drawCornerLife } from '../adminCorner/life'
-import { drawDraught } from '../draught'
+import { drawText, fillRect } from '../../pixel'
+import { drawLooseWire } from '../looseWire'
+import { drawTapeRoomFurniture } from '../tapeRoom/furniture'
+import { drawTapeRoomLife } from '../tapeRoom/life'
 import { drawDrip } from './drip'
 
 type Ctx = CanvasRenderingContext2D
@@ -11,6 +11,13 @@ const FLOOR = (ROWS - 2) * TILE
 const TICKER = { x: 2658, y: 113, width: 44, height: 11, speed: 15 }
 const MESSAGE = 'DAYS WITHOUT NPM SUPPLY CHAIN ATTACK'
 const COUNT_WIDTH = 9
+const COIL = [
+  { left: -5, width: 11, color: '#6aa0f4' },
+  { left: -6, width: 13, color: '#1c3f86' },
+  { left: -6, width: 13, color: '#4a86e8' },
+  { left: -6, width: 13, color: '#1c3f86' },
+  { left: -6, width: 25, color: '#3a7ae0' },
+]
 const LEAK = { x: 2870, from: 60, to: FLOOR, period: 2.7, color: '#7ab4d0' }
 
 export function drawServerDetails(ctx: Ctx): void {
@@ -22,17 +29,17 @@ export function drawServerDetails(ctx: Ctx): void {
 }
 
 export function drawServerFloor(ctx: Ctx): void {
-  fillEllipse(ctx, LEAK.x, FLOOR, 9, 1, '#5a8aa8')
+  drawTapeRoomFurniture(ctx)
+  fillRect(ctx, '#5a8aa8', LEAK.x - 9, FLOOR, 19, 1)
   drawCableCoil(ctx, 2772)
   drawToolbox(ctx, 2936)
 }
 
 function drawCableCoil(ctx: Ctx, x: number): void {
-  for (const [half, height] of [[6, 5], [4, 3]] as const) {
-    fillEllipse(ctx, x, FLOOR - height, half, 2, '#3a7ae0')
-    fillEllipse(ctx, x, FLOOR - height, half - 2, 1, '#14202e')
-  }
-  fillRect(ctx, '#3a7ae0', x + 5, FLOOR - 1, 14, 1)
+  const top = FLOOR - COIL.length
+  fillRect(ctx, 'rgba(8,4,12,.5)', x - 7, FLOOR, 30, 1)
+  COIL.forEach(({ left, width, color }, row) => fillRect(ctx, color, x + left, top + row, width, 1))
+  fillRect(ctx, '#14202e', x - 1, top, 2, COIL.length)
   fillRect(ctx, '#e8ecf0', x + 19, FLOOR - 2, 3, 2)
 }
 
@@ -44,12 +51,11 @@ function drawToolbox(ctx: Ctx, x: number): void {
   fillRect(ctx, '#e8ecf0', x + 6, FLOOR - 5, 2, 2)
 }
 
-export function drawServerLife(ctx: Ctx, world: World): void {
-  const { clock } = world
+export function drawServerLife(ctx: Ctx, clock: number): void {
   drawTicker(ctx, clock)
   drawDrip(ctx, LEAK, clock)
-  drawCornerLife(ctx, world)
-  drawDraught(ctx, world)
+  drawTapeRoomLife(ctx, clock)
+  drawLooseWire(ctx, clock)
 }
 
 function drawTicker(ctx: Ctx, clock: number): void {

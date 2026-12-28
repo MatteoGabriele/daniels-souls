@@ -1,7 +1,8 @@
 import { ROWS, TILE, WORLD_HEIGHT } from '../constants'
-import { CAVE_MOUTH_COL, SHAFT_COL, UNDERGROUND_X } from '../level'
+import { CAVE_MOUTH_COL, SHAFT_COL } from '../level'
 import { drawTunnel, TUNNEL_FRAMES } from './tunnel'
-import { addGlow, fillRect, seededRandom } from '../pixel'
+import { addGlow, fillRect } from '../pixel'
+import { rockTone } from './materials/rock'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -19,24 +20,24 @@ interface Pillar {
 const FLOOR = (ROWS - 2) * TILE
 const MOUTH = CAVE_MOUTH_COL * TILE
 const SHAFT = { left: SHAFT_COL * TILE, right: (SHAFT_COL + 2) * TILE }
-const ROCK = { body: '#2a1a1e', light: '#4a3030', seam: '#1c1014', vein: '#8a3016' }
+const ROCK = { light: '#4a3030', seam: '#1c1014' }
 const FLAME = ['#fff0b0', '#ff9a2a', '#e8561a']
 const LOW_ROOF = 4 * TILE
 const HALL_ROOF = 2 * TILE
 const TUNNEL_ROOF = 5 * TILE
 const MOUTH_WALL = 14
 const FLARE = 16
-export const FORGE_TORCHES: Point[] = [{ x: 3272, y: 100 }, ...TUNNEL_FRAMES.map((x) => ({ x, y: 112 }))]
+export const FORGE_TORCHES: Point[] = [{ x: 3624, y: 100 }, ...TUNNEL_FRAMES.map((x) => ({ x, y: 112 }))]
 
 const PILLARS: Pillar[] = [
   { x: SHAFT.right, half: 9, top: LOW_ROOF },
-  { x: 3272, half: 9, top: LOW_ROOF },
-  { x: 214 * TILE + 12, half: 28, top: HALL_ROOF },
-  { x: 237 * TILE + 8, half: 24, top: HALL_ROOF },
+  { x: 3624, half: 9, top: LOW_ROOF },
+  { x: 236 * TILE + 12, half: 28, top: HALL_ROOF },
+  { x: 259 * TILE + 8, half: 24, top: HALL_ROOF },
 ]
 
 export function drawUnderforge(ctx: Ctx): void {
-  fillRect(ctx, ROCK.seam, UNDERGROUND_X, 0, SHAFT.right - UNDERGROUND_X, WORLD_HEIGHT)
+  fillRect(ctx, ROCK.seam, SHAFT.left - TILE, 0, SHAFT.right - SHAFT.left + TILE, WORLD_HEIGHT)
   drawShaft(ctx)
   for (const [i, pillar] of PILLARS.entries()) drawPillar(ctx, pillar, 61 + i)
   drawMouth(ctx)
@@ -53,23 +54,18 @@ function drawMouth(ctx: Ctx): void {
   for (let y = 0; y < WORLD_HEIGHT; y++) {
     const edge = mouthEdge(y)
     const left = MOUTH - MOUTH_WALL - 8 - Math.round(Math.abs(Math.sin(y * 0.13)) * 5)
-    fillRect(ctx, y % 9 === 0 ? ROCK.seam : ROCK.body, left, y, edge - left, 1)
+    for (let x = left; x < edge; x++) fillRect(ctx, rockTone(x, y, '#2f1e20'), x, y, 1, 1)
   }
 }
 
 function drawPillar(ctx: Ctx, { x, half, top }: Pillar, seed: number): void {
-  const random = seededRandom(seed)
   for (let y = top; y < FLOOR; y++) {
     const spread = Math.max(0, FLARE - (y - top)) ** 2 / 20 + Math.max(0, FLARE - (FLOOR - y)) ** 2 / 28
     const wobble = Math.sin(y * 0.3 + seed) * 1.5
     const left = Math.round(x - half - spread - wobble)
     const width = Math.round((half + spread) * 2 + wobble)
-    fillRect(ctx, y % 9 === 0 ? ROCK.seam : ROCK.body, left, y, width, 1)
-    fillRect(ctx, ROCK.light, left, y, 2, 1)
-    fillRect(ctx, ROCK.seam, left + width - 3, y, 3, 1)
-  }
-  for (let i = 0; i < 22; i++) {
-    fillRect(ctx, random() > 0.8 ? ROCK.vein : ROCK.light, x - half + random() * (half * 2 - 4), top + random() * (FLOOR - top), 1 + Math.round(random() * 3), 1)
+    for (let dx = 0; dx < width; dx++) fillRect(ctx, rockTone(left + dx, y, dx > width - 5 ? '#1f1317' : '#33211f'), left + dx, y, 1, 1)
+    fillRect(ctx, ROCK.light, left, y, 1, 1)
   }
 }
 
@@ -80,7 +76,7 @@ function drawShaft(ctx: Ctx): void {
 }
 
 function drawChains(ctx: Ctx): void {
-  for (const [x, length, top] of [[3346, 10, LOW_ROOF], [3488, 24, HALL_ROOF], [3592, 30, HALL_ROOF], [3704, 18, HALL_ROOF], [3910, 12, TUNNEL_ROOF]] as const) {
+  for (const [x, length, top] of [[3698, 10, LOW_ROOF], [3840, 24, HALL_ROOF], [3944, 30, HALL_ROOF], [4056, 18, HALL_ROOF], [4262, 12, TUNNEL_ROOF]] as const) {
     for (let y = 0; y < length; y += 3) fillRect(ctx, y % 6 ? '#4a4044' : '#2e2629', x, top + y, 1, 2)
     fillRect(ctx, '#5a5054', x - 1, top + length, 3, 2)
   }

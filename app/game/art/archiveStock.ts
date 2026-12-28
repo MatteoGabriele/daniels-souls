@@ -4,13 +4,13 @@ import { fillRect } from '../pixel'
 import type { Carton } from './carton/carton'
 import { NPM } from './carton/label'
 import { drawCarton, renderCarton, shadeCarton, type CartonImage } from './carton/render'
+import { boxDepthIn } from './floorView'
 
 type Ctx = CanvasRenderingContext2D
 type Size = keyof typeof SIZES
 type Box = [size: Size, x: number, rise: number, look: number, tilt?: number]
 
 const SIZES = { large: { width: 20, height: 13 }, medium: { width: 15, height: 10 }, small: { width: 10, height: 8 } }
-const DEPTH = 8
 const LOOKS: Pick<Carton, 'seed' | 'wear' | 'label'>[] = [
   { seed: 12, wear: 'clean', label: 'slip' },
   { seed: 12, wear: 'clean', label: NPM },
@@ -41,7 +41,7 @@ function spriteOf([size, , , look, tilt = 0]: Box, shade = ''): CartonImage {
   const key = [size, look, tilt, shade].join()
   const known = sprites.get(key)
   if (known) return known
-  const carton = { ...SIZES[size], ...(LOOKS[look] ?? { seed: 0 }), depth: DEPTH }
+  const carton = { ...SIZES[size], ...(LOOKS[look] ?? { seed: 0 }), depth: boxDepthIn('archive') }
   const sprite = renderCarton(size === 'small' && carton.label === NPM ? { ...carton, label: 'slip' } : carton, -tilt)
   if (shade) shadeCarton(sprite, shade)
   sprites.set(key, sprite)

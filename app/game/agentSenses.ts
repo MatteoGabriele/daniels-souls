@@ -1,4 +1,5 @@
 import { TILE } from './constants'
+import { isOutOfSignal } from './agentSignal'
 import type { Enemy } from './entities'
 import { isSolid, type Blocked, type Body } from './physics'
 import type { World } from './world'
@@ -31,6 +32,7 @@ export function hasLineOfSight(from: Body, to: Body, blocked: Blocked): boolean 
 }
 
 export function canSee({ player, blocked }: World, enemy: Enemy, reach: Reach): boolean {
+  if (isOutOfSignal(player.x)) return false
   const dy = player.y - enemy.y
   if (Math.abs(player.x - enemy.x) > reach.range || dy < -reach.up || dy > reach.down) return false
   return hasLineOfSight(enemy, player, blocked)

@@ -47,7 +47,7 @@ export interface Player extends Body {
 }
 
 export type EnemyState =
-  | 'dormant' | 'rise' | 'walk' | 'chase' | 'search' | 'return' | 'windup' | 'charge' | 'tossWindup' | 'toss' | 'recover' | 'hurt' | 'blind'
+  | 'dormant' | 'rise' | 'walk' | 'chase' | 'search' | 'offline' | 'return' | 'windup' | 'charge' | 'tossWindup' | 'toss' | 'recover' | 'hurt' | 'blind'
   | 'drop' | 'speak' | 'slamWindup' | 'hop' | 'chargeWindup' | 'stunned' | 'burst' | 'sprintWindup' | 'sprint' | 'nap'
 
 export type BossId = 'sun' | 'crab'

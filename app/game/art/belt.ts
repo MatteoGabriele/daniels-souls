@@ -7,7 +7,6 @@ type Ctx = CanvasRenderingContext2D
 
 const HATCH = { width: 12, rise: 14, drop: 5 }
 const SEEDS = [2, 3, 1]
-const DEPTH = 6
 const SHADE = 'rgba(20,11,32,.5)'
 const HANGER_GAP = 64
 const DOT_GAP = 6
@@ -52,7 +51,7 @@ function drawMovingParcel(ctx: Ctx, x: number, bottom: number, kind: number | 'f
     drawFixedPackage(ctx, x + PARCEL.width / 2, bottom - FIXED.height / 2)
     return
   }
-  sprites ??= SEEDS.map((seed) => shadeCarton(renderCarton({ ...PARCEL, depth: DEPTH, seed, wear: 'clean', label: 'slip' }), SHADE))
+  sprites ??= SEEDS.map((seed) => shadeCarton(renderCarton({ ...PARCEL, depth: 0, seed, wear: 'clean', label: 'slip' }), SHADE))
   const sprite = sprites[kind % sprites.length]
   if (sprite) drawCarton(ctx, sprite, x + PARCEL.width / 2, bottom - PARCEL.height / 2)
 }

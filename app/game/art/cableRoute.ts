@@ -26,7 +26,7 @@ export const CABLE_START = { x: 2844, y: FLOOR - 2 }
 export const HATCH_EDGE = { x: trapdoor.x - 4, y: FLOOR - 2 }
 
 const poleAt = (x: number, height: number): Point => ({ x, y: floorY(Math.floor(x / TILE)) - height })
-export const POLES: Point[] = [poleAt(4072, 66), poleAt(4248, 70), poleAt(4326, 104), poleAt(4448, 110)]
+export const POLES: Point[] = [poleAt(4424, 66), poleAt(4600, 70), poleAt(4678, 104), poleAt(4800, 110)]
 
 const shaftX = (SHAFT_COL + 2) * TILE - 4
 const run = (points: Point[], sag = 0): Segment[] =>
@@ -34,9 +34,9 @@ const run = (points: Point[], sag = 0): Segment[] =>
 
 const SEGMENTS: Segment[] = [
   ...run([CABLE_START, HATCH_EDGE]),
-  ...run([{ x: shaftX, y: 0 }, { x: shaftX, y: 72 }, { x: 216 * TILE, y: 72 }]),
-  ...run([{ x: 216 * TILE, y: 72 }, { x: 3624, y: 76 }, { x: 237 * TILE, y: 88 }], 10),
-  ...run([{ x: 237 * TILE, y: 88 }, MOUTH]),
+  ...run([{ x: shaftX, y: 0 }, { x: shaftX, y: 72 }, { x: 238 * TILE, y: 72 }]),
+  ...run([{ x: 238 * TILE, y: 72 }, { x: 3976, y: 76 }, { x: 259 * TILE, y: 88 }], 10),
+  ...run([{ x: 259 * TILE, y: 88 }, MOUTH]),
   ...run([MOUTH, ...POLES.map((pole) => ({ x: pole.x, y: pole.y + 3 })), DC_WALL], 10),
 ]
 

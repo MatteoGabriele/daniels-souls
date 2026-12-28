@@ -24,14 +24,17 @@ export const renderCarton = (carton: Carton, angle = 0): CartonImage => renderPa
 
 export function renderParts(parts: Part[], { width, height, depth }: Pick<Carton, 'width' | 'height' | 'depth'>, angle = 0): CartonImage {
   const half = Math.ceil(Math.hypot(width, height) / 2 + depth * SHEAR) + PAD
-  const origin = { originX: half + (width % 2) / 2, originY: half + (height % 2) / 2 }
+  const isOnEnd = Math.abs(Math.cos(angle)) < 0.001
+  const [across, up] = isOnEnd ? [height, width] : [width, height]
+  const origin = { originX: half + (across % 2) / 2, originY: half + (up % 2) / 2 }
+  const ground = (width * Math.abs(Math.sin(angle)) + height * Math.abs(Math.cos(angle))) / 2 + 0.01
   const [canvas, ctx] = createCanvas(half * 2, half * 2)
   const pixels = ctx.createImageData(half * 2, half * 2)
   const isSolid = (x: number, y: number) => (pixels.data[(y * half * 2 + x) * 4 + 3] ?? 0) > 0
   for (let y = 0; y < half * 2; y++) {
     for (let x = 0; x < half * 2; x++) {
       const dither = ((BAYER[(y & 3) * 4 + (x & 3)] ?? 0) / 16 - 0.5) * 0.12
-      const color = colorAt(parts, x + 0.5 - origin.originX, y + 0.5 - origin.originY, angle, dither)
+      const color = colorAt(parts, x + 0.5 - origin.originX, y + 0.5 - origin.originY, angle, ground, dither)
       if (color) pixels.data.set([...rgbOf(color), 255], (y * half * 2 + x) * 4)
     }
   }
@@ -56,7 +59,7 @@ export function drawCarton(ctx: CanvasRenderingContext2D, { image, originX, orig
 
 const rgbOf = (color: string) => [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16))
 
-function colorAt(parts: Part[], x: number, y: number, angle: number, dither: number): string | undefined {
+function colorAt(parts: Part[], x: number, y: number, angle: number, ground: number, dither: number): string | undefined {
   const [sin, cos] = [Math.sin(angle), Math.cos(angle)]
   const from: Vector = [x * cos + y * sin, -x * sin + y * cos, 0]
   const path: Vector = [SHEAR * (sin - cos), SHEAR * (sin + cos), 1]
@@ -64,7 +67,7 @@ function colorAt(parts: Part[], x: number, y: number, angle: number, dither: num
   let color: string | undefined
   for (const part of parts) {
     const hit = enter(part, from, path)
-    if (!hit || hit.distance >= nearest) continue
+    if (!hit || hit.distance >= nearest || y + SHEAR * hit.distance > ground) continue
     nearest = hit.distance
     const { ramp, shift } = part.paint(hit.spot)
     const [nx, ny, nz] = hit.normal

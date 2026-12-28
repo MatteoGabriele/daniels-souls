@@ -34,7 +34,7 @@ export function drawDuct(ctx: Ctx): void {
   drawTube(ctx, DUCT)
   fillRect(ctx, '#9aa4b2', BRANCH - 1, TOP + 4, 15, 14)
   fillRect(ctx, '#030406', BRANCH, TOP + 5, 13, 12)
-  drawParcel(ctx, { x: LEFT + 110, bottom: FLOOR, width: 17, height: 10 }, seededRandom(3))
+  drawParcel(ctx, { x: LEFT + 110, bottom: FLOOR, width: 17, height: 10, area: 'duct' }, seededRandom(3))
   for (let slit = 0; slit < DUCT_GRATE.width; slit += 3) fillRect(ctx, '#ff9a4a', DUCT_GRATE.x + slit, FLOOR, 2, 4)
   for (let i = 0; i < 26; i++) fillRect(ctx, '#6a6250', LEFT + noise(i) * (RIGHT - LEFT), FLOOR - 1 - Math.round(noise(i + 9)), 1 + Math.round(noise(i + 20) * 2), 1)
 }
