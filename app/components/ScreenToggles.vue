@@ -37,7 +37,7 @@ function toggleFullscreen(): void {
     <button type="button" :class="{ off: !soundOn }" :aria-pressed="soundOn" aria-label="Sound" title="Sound (M)" @pointerdown.prevent @click="emit('sound')">
       <svg viewBox="0 0 8 8" aria-hidden="true"><path d="M0 3h2l2-2h1v6H4L2 5H0zM6 2h1v1H6zM7 3h1v2H7zM6 5h1v1H6z" /></svg>
     </button>
-    <button v-if="canFullscreen && !touch" type="button" :aria-pressed="fullscreen" aria-label="Full screen" title="Full screen" @pointerdown.prevent @click="toggleFullscreen">
+    <button v-if="canFullscreen" type="button" class="fullscreen" :aria-pressed="fullscreen" aria-label="Full screen" title="Full screen" @pointerdown.prevent @click="toggleFullscreen">
       <svg viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h3v1H1v2H0zM5 0h3v3H7V1H5zM0 5h1v2h2v1H0zM7 5h1v3H5V7h2z" /></svg>
     </button>
   </div>
@@ -69,7 +69,7 @@ function toggleFullscreen(): void {
   height: 40px;
 }
 
-.compact button:not(:first-child) {
+.compact button:not(:first-child, .fullscreen) {
   display: none;
 }
 

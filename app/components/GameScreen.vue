@@ -367,6 +367,7 @@ function onPointerDown(event: PointerEvent): void {
   --safe-left: max(0px, env(safe-area-inset-left) - var(--band));
   --safe-right: max(0px, env(safe-area-inset-right) - var(--band));
   --safe-bottom: env(safe-area-inset-bottom);
+  --toggles-width: 40px;
   position: fixed;
   inset: 0;
   height: 100dvh;
@@ -386,6 +387,10 @@ function onPointerDown(event: PointerEvent): void {
   background: #000;
   overflow: hidden;
   outline: none;
+}
+
+.frame.touch:has(:deep(.fullscreen)) {
+  --toggles-width: 88px;
 }
 
 .touch .screen {

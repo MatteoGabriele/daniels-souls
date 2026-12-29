@@ -46,7 +46,7 @@ watch(
 
 .touch {
   top: 12px;
-  right: calc(64px + var(--safe-right));
+  right: calc(var(--toggles-width) + 24px + var(--safe-right));
   bottom: auto;
 }
 

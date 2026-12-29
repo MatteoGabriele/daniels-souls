@@ -140,7 +140,7 @@ The buttons are "Game+ N", "Speedrun" and "New game". The gold one is Game+. Aft
 
 - A device without a fine pointer and hover gets the touch version. It is the same game, with [touch controls](#touch-controls).
 - **Only horizontal.** Held upright, the device shows the logo, a phone that turns and "Turn your phone to play". The play pauses. After the turn, "Keep going" resumes it.
-- **The whole screen.** The game reaches all the edges of a phone, without black bars and without the fade at the edges. It never switches the browser to full screen, and the full screen button does not show. See [Screen](#screen).
+- **The whole screen.** The game reaches all the edges of a phone, without black bars and without the fade at the edges. It never switches the browser to full screen by itself. The full screen button does this, in the browsers that allow it. In the others the button does not show. See [Screen](#screen).
 - The hearts and the buttons stay clear of the notch and the round corners.
 - The game also pauses when the player leaves the tab or the browser.
 - The share description is "An 8-bit action game where Daniel Roe takes the soul of open source back from the AI agents." The share text never says "soulslike parody".
@@ -180,7 +180,7 @@ The buttons are dark and half transparent, with pixel icons. They sit on the gro
 | A tap anywhere | next line in the dialogue box |
 
 - The buttons hide in dialogues, cinematics and menus.
-- During the play, only the pause button shows at the top right, next to the Souls. The controls, music and sound buttons show in the other screens.
+- During the play, only the pause and full screen buttons show at the top right, next to the Souls. The controls, music and sound buttons show in the other screens.
 - The texts name the buttons and not the keys: "Tap to start", "Tap to continue", "Tap here to skip", "Hurt? Tap the flask to heal." and "Tap ▼ to drop down." The first Soul shows ► and ▲. A small hand replaces the "Press E" key cap.
 - The controls page lists the touch buttons.
 
