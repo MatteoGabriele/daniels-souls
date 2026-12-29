@@ -1,8 +1,9 @@
-import { ROWS, TILE, VIEW_WIDTH } from '../constants'
+import { ROWS, TILE } from '../constants'
 import { CAVE_MOUTH_COL, floorY, SHAFT_COL, trapdoor } from '../level'
 import { addGlow, fillRect } from '../pixel'
 import { drawCable } from './cable'
 import { DC_FRONT } from './dataCenterFront'
+import { viewport } from '../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -59,7 +60,7 @@ export function drawCablePulses(ctx: Ctx, clock: number, viewX: number): void {
   const offset = (clock * PULSE_SPEED) % PULSE_GAP
   for (let i = offset; i < PATH.length; i += PULSE_GAP) {
     const point = PATH[Math.floor(i)]
-    if (!point || point.x < viewX - 8 || point.x > viewX + VIEW_WIDTH + 8) continue
+    if (!point || point.x < viewX - 8 || point.x > viewX + viewport.width + 8) continue
     const trail = PATH[Math.max(0, Math.floor(i) - 3)] ?? point
     fillRect(ctx, '#1a8a4a', trail.x, trail.y, 1, 1)
     fillRect(ctx, '#7affb0', point.x, point.y, 1, 1)

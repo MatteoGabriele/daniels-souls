@@ -1,4 +1,3 @@
-import { VIEW_WIDTH } from '../constants'
 import { waterAt } from '../flood'
 import { loftHatch } from '../level'
 import { fillRect } from '../pixel'
@@ -6,6 +5,7 @@ import type { World } from '../world'
 import { drawCrabPieces } from './crabWater'
 import { ROOM } from './loft/layout'
 import { drawFlyingShoe } from './relics'
+import { viewport } from '../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -20,7 +20,7 @@ export function drawCrabEnd(ctx: Ctx, world: World, left: number): void {
   drawCrabPieces(ctx, end)
   if (end.shoe && end.landedAt === null) drawFlyingShoe(ctx, end.shoe)
   const from = Math.max(ROOM.left, left - (left % STEP))
-  const to = Math.min(ROOM.right, left + VIEW_WIDTH + STEP)
+  const to = Math.min(ROOM.right, left + viewport.width + STEP)
   for (let x = from; x < to; x += STEP) drawColumn(ctx, x, waterAt(end.flood, x), end.time)
 }
 

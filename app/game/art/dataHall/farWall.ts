@@ -1,13 +1,14 @@
-import { VIEW_WIDTH } from '../../constants'
+import { MAX_VIEW_WIDTH, VIEW_WIDTH } from '../../constants'
 import { addGlow, fillEllipse, fillRect, mixColor, noise, seededRandom } from '../../pixel'
 import { createCanvas } from '../backdrop'
 import { DEPTH, floorAt, HALL, type HallScene, HORIZON, isInView, isPowered, machineClock, projectX } from './view'
+import { viewport } from '../../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
 const MARGIN = 60
 const LEFT = HALL.left - VIEW_WIDTH
-const WIDTH = Math.round((HALL.right - LEFT + VIEW_WIDTH) / DEPTH.wall) + VIEW_WIDTH + MARGIN
+const WIDTH = Math.round((HALL.right - LEFT + MAX_VIEW_WIDTH) / DEPTH.wall) + MAX_VIEW_WIDTH + MARGIN
 const HEIGHT = HALL.bottom - HALL.top
 const FLOOR = floorAt(DEPTH.wall)
 const CELL = { width: 5, height: 6 }
@@ -38,7 +39,7 @@ export function bakeFarWall(): HTMLCanvasElement {
 }
 
 export function drawFarWall(ctx: Ctx, wall: HTMLCanvasElement, scene: HallScene): void {
-  const left = projectX(scene.eye, LEFT, DEPTH.wall) - Math.round((VIEW_WIDTH / 2) * (1 - 1 / DEPTH.wall))
+  const left = projectX(scene.eye, LEFT, DEPTH.wall) - Math.round((viewport.width / 2) * (1 - 1 / DEPTH.wall))
   ctx.drawImage(wall, left, HALL.top)
   if (isPowered(scene, HALL.left)) drawTwinkles(ctx, left, scene)
   for (const x of FANS) drawFan(ctx, x, scene)
@@ -76,8 +77,8 @@ function drawFan(ctx: Ctx, worldX: number, scene: HallScene): void {
 
 function drawFloorLanes(ctx: Ctx, { eye }: HallScene): void {
   ctx.fillStyle = 'rgba(90,170,200,.13)'
-  const first = Math.ceil((eye - (VIEW_WIDTH / 2) * DEPTH.wall) / LANE_GAP) * LANE_GAP
-  for (let x = first; x < eye + (VIEW_WIDTH / 2) * DEPTH.wall; x += LANE_GAP) {
+  const first = Math.ceil((eye - (viewport.width / 2) * DEPTH.wall) / LANE_GAP) * LANE_GAP
+  for (let x = first; x < eye + (viewport.width / 2) * DEPTH.wall; x += LANE_GAP) {
     for (let y = FLOOR; y < HALL.bottom; y++) {
       const share = (y - HORIZON) / (HALL.bottom - HORIZON)
       ctx.fillRect(Math.round(eye + (x - eye) * share), y, 1, 1)

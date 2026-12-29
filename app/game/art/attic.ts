@@ -1,4 +1,4 @@
-import { ROWS, TILE, VIEW_WIDTH } from '../constants'
+import { ROWS, TILE } from '../constants'
 import { ATTIC, atticDoor, atticHole } from '../level'
 import { addGlow, drawText, fillEllipse, fillRect, noise, seededRandom } from '../pixel'
 import { drawParcel } from './parcels'
@@ -8,6 +8,7 @@ import { drawGrain } from './giantKitchen/shapes'
 import { scaleTone } from './materials/tone'
 import { drawStreaks } from './materials/wear'
 import { drawPlanks } from './materials/wood'
+import { viewport } from '../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -87,7 +88,7 @@ function drawHole(ctx: Ctx): void {
 }
 
 export function drawAtticLife(ctx: Ctx, clock: number, viewX: number): void {
-  if (viewX + VIEW_WIDTH < LEFT || viewX > RIGHT) return
+  if (viewX + viewport.width < LEFT || viewX > RIGHT) return
   for (const [i, x] of CRACKS.entries()) {
     for (let step = 0; step < 70; step++) {
       ctx.globalAlpha = 0.13 * (1 - step / 70)

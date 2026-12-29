@@ -1,5 +1,5 @@
 import type { View } from './camera'
-import { VIEW_WIDTH } from './constants'
+import { VIEW_HEIGHT } from './constants'
 import { hordeLeft } from './horde'
 import type { Bubble, Marker } from './hud'
 import { actionAnchor, nearbyDeed } from './interactions'
@@ -8,6 +8,7 @@ import { guideKeys } from './soulGuide'
 import { encoreGoal, hasBackupDuck, maxHealth, UPGRADES, upgradeCost } from './state'
 import { isPadOpen } from './wallPad'
 import type { World } from './world'
+import { viewport } from './viewport'
 
 const ABOVE_SOUL = 10
 const MIN_BUBBLE_Y = 24
@@ -54,8 +55,8 @@ export function syncHud(world: World, view: View): void {
 
 function placeBubble(bubble: Bubble, anchor: Point, view: View): void {
   if (!bubble.visible) return
-  bubble.x = ((anchor.x - view.x) / VIEW_WIDTH) * 100
-  bubble.y = (Math.max(MIN_BUBBLE_Y, anchor.y - view.y) / view.height) * 100
+  bubble.x = ((anchor.x - view.x) / viewport.width) * 100
+  bubble.y = (Math.max(MIN_BUBBLE_Y, anchor.y - view.y) / VIEW_HEIGHT) * 100
 }
 
 function placeGuide({ hud, guide }: World, view: View): void {
@@ -67,8 +68,8 @@ function placeGuide({ hud, guide }: World, view: View): void {
 function placeMarker(marker: Marker, anchor: Point | null, view: View): void {
   marker.visible = anchor !== null
   if (!anchor) return
-  marker.x = ((anchor.x - view.x) / VIEW_WIDTH) * 100
-  marker.y = ((anchor.y - view.y) / view.height) * 100
+  marker.x = ((anchor.x - view.x) / viewport.width) * 100
+  marker.y = ((anchor.y - view.y) / VIEW_HEIGHT) * 100
 }
 
 export function refreshUpgrades(world: World): void {

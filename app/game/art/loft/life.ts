@@ -8,16 +8,16 @@ import { drawHomeLife } from './living/life'
 import { drawTankLife } from './tankLife'
 import { drawValveLife } from './valveLife'
 import { TAPS } from '../../catTap'
-import { VIEW_WIDTH } from '../../constants'
 import { isTankEmpty } from '../../crabTank'
 import type { World } from '../../world'
+import { viewport } from '../../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
 export function drawLoftLife(ctx: Ctx, world: World): void {
   const { clock, tankGlass } = world
   const left = world.cameraX - 40
-  const right = world.cameraX + VIEW_WIDTH + 40
+  const right = world.cameraX + viewport.width + 40
   const anger = isTankEmpty(world) ? 0 : tankGlass.taps / TAPS
   drawFans(ctx, world, left, right)
   if (left < LIVING.right && right > LIVING.left) drawHomeLife(ctx, clock)

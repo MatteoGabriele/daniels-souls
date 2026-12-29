@@ -1,8 +1,8 @@
-import { VIEW_WIDTH } from '../../constants'
 import { bakeCavern, drawCavern, type Cavern } from './cavern'
 import { bakeTerrace, type TerraceArt } from './bake'
 import { CAVE, QUENCH_HALL, shiftOf, windowOf, type Region } from './layout'
 import { DRAW_STAGE } from './stages'
+import { viewport } from '../../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -19,7 +19,7 @@ export const bakeFoundry = (): FoundryDepth[] => [CAVE, QUENCH_HALL].map(bakeDep
 export function drawFoundry(ctx: Ctx, depths: FoundryDepth[], viewX: number, clock: number): void {
   for (const depth of depths) {
     const { left, right } = depth.region
-    if (viewX + VIEW_WIDTH > left && viewX < right) drawDepth(ctx, depth, viewX, clock)
+    if (viewX + viewport.width > left && viewX < right) drawDepth(ctx, depth, viewX, clock)
   }
 }
 

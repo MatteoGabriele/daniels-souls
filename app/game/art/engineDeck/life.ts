@@ -1,4 +1,3 @@
-import { VIEW_WIDTH } from '../../constants'
 import { SERVICE_BELT } from '../../belts'
 import { addGlow, fillEllipse, fillRect, mixColor, noise } from '../../pixel'
 import { createCanvas } from '../backdrop'
@@ -11,6 +10,7 @@ import { BEACON, FAN, NOTICE_LAMP, TUBE_LAMP } from './layout'
 import { drawNoticeLamp } from './notice'
 import { drawSmallThingsLife } from './smallThingsLife'
 import { bakeSoftBeam, drawSoftBeam } from './softBeam'
+import { viewport } from '../../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -38,7 +38,7 @@ function bakeBracket(): HTMLCanvasElement {
 }
 
 export function drawEngineDeckLife(ctx: Ctx, clock: number, viewX: number): void {
-  if (viewX + VIEW_WIDTH < ROOM.left || viewX > ROOM.right) return
+  if (viewX + viewport.width < ROOM.left || viewX > ROOM.right) return
   assets ??= bakeAssets()
   const { frames, bracket, shaft, tube, notice } = assets
   const pass = (clock / BLADE_TIME) % 1

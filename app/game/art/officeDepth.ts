@@ -1,10 +1,11 @@
-import { ROWS, TILE, VIEW_WIDTH } from '../constants'
+import { ROWS, TILE } from '../constants'
 import { createCanvas } from './backdrop'
 import { bakeRow, type RowArt } from './backRowArt'
 import { BACK_ROWS, marginFor, parallaxShift, WALL_FACTOR } from './backRowLayout'
 import { drawRowLife } from './backRowLife'
 import { CEILING_Y } from './headquarters'
 import { BACK_WALL, drawBackWall, drawRoomPlanes, OFFICE_LEFT, OFFICE_RIGHT } from './officeRoom'
+import { viewport } from '../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -30,7 +31,7 @@ export function bakeOfficeDepth(): OfficeDepth {
 }
 
 export function drawOfficeDepth(ctx: Ctx, depth: OfficeDepth, viewX: number, clock: number): void {
-  if (viewX + VIEW_WIDTH < OFFICE_LEFT || viewX > OFFICE_RIGHT) return
+  if (viewX + viewport.width < OFFICE_LEFT || viewX > OFFICE_RIGHT) return
   ctx.save()
   ctx.beginPath()
   ctx.rect(OFFICE_LEFT, CEILING_Y, OFFICE_RIGHT - OFFICE_LEFT, FLOOR - CEILING_Y)
@@ -44,7 +45,7 @@ export function drawOfficeDepth(ctx: Ctx, depth: OfficeDepth, viewX: number, clo
     const shift = parallaxShift(row.factor, viewX)
     ctx.translate(shift, 0)
     ctx.drawImage(art.dark, row.left, art.top)
-    drawRowLife(ctx, row, art, clock, { from: viewX - shift - CULL, to: viewX - shift + VIEW_WIDTH + CULL })
+    drawRowLife(ctx, row, art, clock, { from: viewX - shift - CULL, to: viewX - shift + viewport.width + CULL })
     ctx.translate(-shift, 0)
   }
   ctx.restore()

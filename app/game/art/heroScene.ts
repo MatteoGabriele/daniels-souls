@@ -1,6 +1,6 @@
 import type { View } from '../camera'
 import type { Cat } from '../cat'
-import { VIEW_HEIGHT, VIEW_WIDTH } from '../constants'
+import { VIEW_HEIGHT } from '../constants'
 import type { Player } from '../entities'
 import { HERO, STRIKES, type HeroScene } from '../heroScene'
 import type { Point } from '../level'
@@ -11,6 +11,7 @@ import { drawRoaringWarcat, drawWarcat, drawWarcatSilhouette } from './warcat/dr
 import type { WarcatFrames } from './warcat/frames'
 import { drawBolt } from './lightning'
 import { drawPosedSword, posedSwordTip, type SwordPose } from './sword'
+import { viewport } from '../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -49,7 +50,7 @@ function swordPose(time: number): SwordPose {
 
 function drawVeil(ctx: Ctx, time: number, view: View): void {
   ctx.globalAlpha = VEIL * Math.min(progress(time, 0, VEIL_IN), 1 - progress(time, HERO.end - VEIL_OUT, HERO.end))
-  fillRect(ctx, '#020a0c', view.x, view.y, VIEW_WIDTH, VIEW_HEIGHT)
+  fillRect(ctx, '#020a0c', view.x, view.y, viewport.width, VIEW_HEIGHT)
   ctx.globalAlpha = 1
 }
 
@@ -108,6 +109,6 @@ function drawFlash(ctx: Ctx, time: number, view: View): void {
   const flash = Math.max(0, ...[HERO.hero, HERO.battleCat].map((at) => (time < at ? 0 : 1 - (time - at) / FLASH_TIME)))
   if (flash <= 0) return
   ctx.globalAlpha = flash * 0.85
-  fillRect(ctx, '#f0fff8', view.x, view.y, VIEW_WIDTH, VIEW_HEIGHT)
+  fillRect(ctx, '#f0fff8', view.x, view.y, viewport.width, VIEW_HEIGHT)
   ctx.globalAlpha = 1
 }

@@ -1,9 +1,10 @@
-import { ROWS, TILE, VIEW_WIDTH } from '../constants'
+import { ROWS, TILE } from '../constants'
 import { BAY_TOP_ROW, DATA_CENTER_WALL_COL } from '../level'
 import { BAY } from './dataCenterFront'
 import { noise } from '../pixel'
 import type { World } from '../world'
 import { createCanvas } from './backdrop'
+import { viewport } from '../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -112,7 +113,7 @@ export function bakeFog(): FogArt {
 }
 
 export function drawFog(ctx: Ctx, art: FogArt, world: World, viewX: number, place: 'back' | 'front'): void {
-  if (world.fog <= 0 || viewX > LEFT + WIDTH || viewX + VIEW_WIDTH < LEFT) return
+  if (world.fog <= 0 || viewX > LEFT + WIDTH || viewX + viewport.width < LEFT) return
   const layer = art[place]
   const drift = Math.round((((world.clock * layer.speed) % TILE_SIZE) + TILE_SIZE) % TILE_SIZE)
   art.ctx.globalCompositeOperation = 'copy'

@@ -1,4 +1,3 @@
-import { VIEW_WIDTH } from '../../constants'
 import { areaAt, type Area } from '../../level'
 import type { World } from '../../world'
 import { drawArchiveDetailLife, drawArchiveDetails, drawArchiveFloor } from './archive'
@@ -11,6 +10,7 @@ import { drawServerDetails, drawServerFloor, drawServerLife } from './servers'
 import { drawSewerLife } from '../sewer/life'
 import { drawWatchRoomLife } from '../watchRoom/life'
 import { drawYardDetails, drawYardLife } from './yard'
+import { viewport } from '../../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -48,5 +48,5 @@ export function drawDetailLife(ctx: Ctx, world: World, viewX: number): void {
     dataCenter: () => drawDataCenterDetailLife(ctx, clock, unplug),
     archive: () => drawArchiveDetailLife(ctx, clock),
   }
-  for (const area of new Set([areaAt(viewX), areaAt(viewX + VIEW_WIDTH / 2), areaAt(viewX + VIEW_WIDTH)])) life[area]?.()
+  for (const area of new Set([areaAt(viewX), areaAt(viewX + viewport.width / 2), areaAt(viewX + viewport.width)])) life[area]?.()
 }

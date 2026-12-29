@@ -1,7 +1,7 @@
 import { BACK_ROWS, parallaxShift } from './art/backRowLayout'
 import { OFFICE_LEFT, OFFICE_RIGHT } from './art/officeRoom'
 import { DESKS } from './art/seatedAgent'
-import { VIEW_WIDTH } from './constants'
+import { viewport } from './viewport'
 
 export interface OfficeWorker {
   id: string
@@ -11,13 +11,13 @@ export interface OfficeWorker {
 
 export function visibleWorkers(viewX: number): OfficeWorker[] {
   const left = Math.max(viewX, OFFICE_LEFT)
-  const right = Math.min(viewX + VIEW_WIDTH, OFFICE_RIGHT)
+  const right = Math.min(viewX + viewport.width, OFFICE_RIGHT)
   const rows = [
     { desks: DESKS, scale: 1, shift: 0 },
     ...BACK_ROWS.map(({ desks, scale, factor }) => ({ desks, scale, shift: parallaxShift(factor, viewX) })),
   ]
   return rows.flatMap(({ desks, scale, shift }) => desks.flatMap((desk) => {
     const x = desk.x + shift
-    return x < left || x > right ? [] : [{ id: `${scale}/${desk.x}`, screenX: (x - viewX) / VIEW_WIDTH, scale }]
+    return x < left || x > right ? [] : [{ id: `${scale}/${desk.x}`, screenX: (x - viewX) / viewport.width, scale }]
   }))
 }

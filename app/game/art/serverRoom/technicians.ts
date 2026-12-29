@@ -1,7 +1,7 @@
-import { VIEW_WIDTH } from '../../constants'
 import { addGlow, fillRect } from '../../pixel'
 import { BODY, HAZE_STEPS, type Pose, type TechnicianArt } from './technicianArt'
 import { aisleCenter, type Eye, FLOOR, FOCAL, haze, projectX, projectY } from './view'
+import { viewport } from '../../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -92,7 +92,7 @@ export function drawFigure(ctx: Ctx, art: TechnicianArt, eye: Eye, walls: Float3
 }
 
 function glowTablet(ctx: Ctx, eye: Eye, walls: Float32Array, x: number, y: number, depth: number): void {
-  const column = Math.max(0, Math.min(VIEW_WIDTH - 1, x - eye.left))
+  const column = Math.max(0, Math.min(viewport.width - 1, x - eye.left))
   if ((walls[column] ?? 0) >= depth) addGlow(ctx, 'rgba(130,190,210,.35)', x, y, 10 / depth, 0.7)
 }
 

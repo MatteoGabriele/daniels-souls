@@ -1,8 +1,8 @@
-import { VIEW_WIDTH } from '../constants'
 import { zoneAt } from '../level'
 import { fillRect, mixColor, noise } from '../pixel'
 import { createCanvas } from './backdrop'
 import { CAGE } from './serviceLayout'
+import { viewport } from '../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -82,9 +82,9 @@ function drawStock(ctx: Ctx, spot: { inner: number; side: number; bottom: number
 }
 
 export function drawServiceStore(ctx: Ctx, rows: StoreRow[], viewX: number): void {
-  if (viewX + VIEW_WIDTH < CAGE.left || viewX > CAGE.right) return
+  if (viewX + viewport.width < CAGE.left || viewX > CAGE.right) return
   const zone = zoneAt((CAGE.left + CAGE.right) / 2)
-  const travel = viewX - (zone.left + zone.right - VIEW_WIDTH) / 2
+  const travel = viewX - (zone.left + zone.right - viewport.width) / 2
   ctx.save()
   ctx.beginPath()
   ctx.rect(CAGE.left, CAGE.top, CAGE.right - CAGE.left, HEIGHT)

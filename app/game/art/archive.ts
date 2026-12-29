@@ -1,5 +1,5 @@
 import { ARCHIVE_BELT, NODE_MODULES, PARCEL } from '../belts'
-import { ROWS, TILE, VIEW_WIDTH } from '../constants'
+import { ROWS, TILE } from '../constants'
 import { ARCHIVE, DEPOT } from '../level'
 import { addGlow, fillRect, noise } from '../pixel'
 import { drawBalancedTower, drawLockedPackage } from './archiveProps'
@@ -12,6 +12,7 @@ import { drawSwallowed } from './swallowed'
 import { drawSpinner, type SpinnerKind } from './spinner'
 import { BRICK, layCourses } from './materials/courses'
 import { drawStreaks } from './materials/wear'
+import { viewport } from '../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -79,7 +80,7 @@ function drawOldMachine(ctx: Ctx, { x, y }: Machine): void {
 }
 
 export function drawArchiveLife(ctx: Ctx, clock: number, viewX: number): void {
-  if (viewX + VIEW_WIDTH < LEFT || viewX > RIGHT) return
+  if (viewX + viewport.width < LEFT || viewX > RIGHT) return
   MACHINES.forEach(({ x, y, spinner }, i) => {
     if (noise(Math.floor(clock * 6) + i * 40) > 0.97) return
     drawSpinner(ctx, spinner, { x: x - 7, y: y - 22, width: 14, height: 10 }, '#ffb040', clock + i * 0.37)

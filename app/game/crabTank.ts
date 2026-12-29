@@ -1,11 +1,11 @@
 import { setMusicSection } from './audio/music'
 import { sounds } from './audio/sounds'
-import { VIEW_WIDTH } from './constants'
 import type { CrabEnd } from './crabEnd'
 import { createCrabBoss, type Enemy } from './entities'
 import { BOSSES } from './hud'
 import { crabHall, crabPerch } from './level'
 import { burst, type World } from './world'
+import { viewport } from './viewport'
 
 export interface TapScene {
   phase: 'approach' | 'tap'
@@ -36,7 +36,7 @@ export const isInCrabHall = ({ player }: World) => player.x >= crabHall.left && 
 
 export function crabShot(world: World): number | null {
   const { player, tankGlass } = world
-  return tankGlass.scene && !world.save.speedrun ? (crabPerch.x + player.x - VIEW_WIDTH) / 2 : null
+  return tankGlass.scene && !world.save.speedrun ? (crabPerch.x + player.x - viewport.width) / 2 : null
 }
 
 export function releaseCrab(world: World): void {

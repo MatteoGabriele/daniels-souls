@@ -1,11 +1,12 @@
 import { sounds } from './audio/sounds'
-import { TILE, VIEW_WIDTH } from './constants'
+import { TILE } from './constants'
 import { areaAt, jamesSpot, SERVICE, type Point } from './level'
 import { CAT_TALK, GREETING, IS_EVEN, JAMES, NOTHING_LEFT, ONE_MOMENT, SMALL_TALK } from './jamesLines'
 import { createFindTrick, createTrick, isJamesTrick, updateTrick, type JamesTrick } from './jamesTrick'
 import { isShowingHome, updateReveal } from './jamesReveal'
 import { startMonologue, type Line } from './monologue'
 import type { World } from './world'
+import { viewport } from './viewport'
 
 export interface James {
   work: number
@@ -27,9 +28,7 @@ const WORK_TIME = JAMES_WORK.frames / JAMES_WORK.rate
 
 const GREETING_X = jamesSpot.x - 238
 const TALK = { from: jamesSpot.x - 154, to: jamesSpot.x - 30 }
-const SHOT_X = jamesSpot.x - 293
-const REVEAL_SHOT_X = jamesSpot.x - 181
-const HOME_SHOT_X = (SERVICE.right + 1) * TILE - VIEW_WIDTH
+const SHOT_END = { talk: jamesSpot.x + 27, reveal: jamesSpot.x + 139, home: (SERVICE.right + 1) * TILE }
 const HEARING_RANGE = 260
 const CAMERA_NEAR = 12
 const NOTICE_TIME = 0.9
@@ -49,8 +48,8 @@ export const isJamesListening = ({ monologue, james }: World) =>
   james.nextTalk !== null || (monologue !== null && monologue.lines.some(({ speaker }) => speaker === JAMES))
 
 function shotX(world: World): number {
-  if (isShowingHome(world)) return HOME_SHOT_X
-  return world.james.reveal === null ? SHOT_X : REVEAL_SHOT_X
+  if (isShowingHome(world)) return SHOT_END.home - viewport.width
+  return (world.james.reveal === null ? SHOT_END.talk : SHOT_END.reveal) - viewport.width
 }
 
 const isCameraOnJames = (world: World) => Math.abs(world.cameraX - shotX(world)) < CAMERA_NEAR

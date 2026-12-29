@@ -1,6 +1,7 @@
-import { ROWS, TILE, VIEW_WIDTH } from '../../constants'
+import { ROWS, TILE } from '../../constants'
 import { SERVER_HALL_COL, UNDERGROUND_X } from '../../level'
 import { CEILING_Y } from '../headquarters'
+import { viewport } from '../../viewport'
 
 export const FLOOR = (ROWS - 2) * TILE
 export const HALL = { left: SERVER_HALL_COL * TILE, right: UNDERGROUND_X - TILE, top: CEILING_Y, bottom: FLOOR }
@@ -15,7 +16,7 @@ export interface Eye {
   left: number
 }
 
-export const eyeAt = (viewX: number): Eye => ({ x: viewX + VIEW_WIDTH / 2, left: viewX })
+export const eyeAt = (viewX: number): Eye => ({ x: viewX + viewport.width / 2, left: viewX })
 export const projectX = (eye: Eye, x: number, depth: number) => eye.x + (x - eye.x) / depth
 export const projectY = (y: number, depth: number) => HORIZON + (y - HORIZON) / depth
 export const rowLeft = (index: number) => ROW.first + index * ROW.pitch

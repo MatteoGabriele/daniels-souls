@@ -1,9 +1,9 @@
-import { VIEW_WIDTH } from '../../constants'
 import { matteoBush } from '../../level'
 import { isRustling, matteoStance } from '../../matteo'
 import { fillRect } from '../../pixel'
 import type { World } from '../../world'
 import { FLOOR } from './layout'
+import { viewport } from '../../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -21,7 +21,7 @@ const CARRY = { lift: 2, bob: 3 }
 const BLINK = { every: 4.2, time: 0.16, away: 1.3 }
 const MARGIN = 60
 
-const isInView = (viewX: number) => HIDEOUT.x > viewX - MARGIN && HIDEOUT.x < viewX + VIEW_WIDTH + MARGIN
+const isInView = (viewX: number) => HIDEOUT.x > viewX - MARGIN && HIDEOUT.x < viewX + viewport.width + MARGIN
 
 export function drawBushes(ctx: Ctx, world: World, viewX: number): void {
   if (!isInView(viewX)) return
