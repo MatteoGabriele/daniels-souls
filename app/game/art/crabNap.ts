@@ -4,12 +4,12 @@ import { drawText, fillRect } from '../pixel'
 
 type Ctx = CanvasRenderingContext2D
 
-const LABEL = 'COMPILING'
+const LABEL = 'CARGO CLEAN'
 const LETTER = 4
 const BAR = { width: 40, height: 4, above: 62 }
 const SNORE_TIME = 1.2
 
-export function drawCompileBar(ctx: Ctx, enemy: Enemy): void {
+export function drawCleanBar(ctx: Ctx, enemy: Enemy): void {
   const left = Math.round(enemy.x) - BAR.width / 2
   const top = Math.round(enemy.y) - BAR.above
   drawText(ctx, LABEL, left + (BAR.width - LABEL.length * LETTER + 1) / 2, top - 7, '#ffe2c0')

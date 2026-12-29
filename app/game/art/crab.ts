@@ -5,7 +5,7 @@ import { isHoldingSlab, isTearing, slabPlace } from '../crabThrow'
 import { SHELL_AT } from '../crabEnd'
 import type { Enemy } from '../entities'
 import { addGlow, fillEllipse } from '../pixel'
-import { drawCompileBar, drawSnore } from './crabNap'
+import { drawCleanBar, drawSnore } from './crabNap'
 import { drawWaterCrab } from './crabWater'
 import { drawHeldSlab } from './slab'
 import { copySheetFrame, drawSheetFrame, loadSheet, type BossSheet } from './bossSheet'
@@ -72,7 +72,7 @@ function drawNappingCrab(ctx: Ctx, enemy: Enemy): void {
   drawCrab(ctx, x, y, { clip: 'happy', frame }, flash > 0)
   ctx.restore()
   drawSnore(ctx, enemy)
-  drawCompileBar(ctx, enemy)
+  drawCleanBar(ctx, enemy)
 }
 
 function drawSpeedGhosts(ctx: Ctx, enemy: Enemy): void {

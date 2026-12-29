@@ -87,5 +87,4 @@ function showPage(world: World): void {
   dialogue.text = textOf(talk)
   dialogue.shown = talk.shown
   dialogue.isAside = talk.isAside
-  dialogue.isPassive = false
 }

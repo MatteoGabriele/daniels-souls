@@ -41,7 +41,6 @@ export interface Dialogue {
   visible: boolean
   learned: boolean
   isAside: boolean
-  isPassive: boolean
 }
 
 export interface UpgradeOption {
@@ -122,7 +121,7 @@ export function createHudState(): HudState {
     bubble: hiddenBubble(),
     bossBubble: hiddenBubble(BOSSES.sun.line),
     chatterBubble: hiddenBubble(),
-    dialogue: { speaker: '', text: '', shown: 0, visible: false, learned: false, isAside: false, isPassive: false },
+    dialogue: { speaker: '', text: '', shown: 0, visible: false, learned: false, isAside: false },
     pad: { visible: false, typed: '', message: '', status: 'typing' },
     deathLine: '',
     endStats: '',

@@ -1,7 +1,6 @@
 import { sounds } from './audio/sounds'
 import { TILE, VIEW_WIDTH } from './constants'
 import { areaAt, jamesSpot, SERVICE, type Point } from './level'
-import { createCall, endCall, isCallTyping, updateCall, type JamesCall } from './jamesCall'
 import { CAT_TALK, GREETING, IS_EVEN, JAMES, NOTHING_LEFT, ONE_MOMENT, SMALL_TALK } from './jamesLines'
 import { createFindTrick, createTrick, isJamesTrick, updateTrick, type JamesTrick } from './jamesTrick'
 import { isShowingHome, updateReveal } from './jamesReveal'
@@ -13,7 +12,6 @@ export interface James {
   clock: number
   cargo: 'package' | 'isEven' | 'none'
   trick: JamesTrick | null
-  call: JamesCall | null
   nextTalk: Talk | null
   reveal: number | null
 }
@@ -34,12 +32,12 @@ const REVEAL_SHOT_X = jamesSpot.x - 181
 const HOME_SHOT_X = (SERVICE.right + 1) * TILE - VIEW_WIDTH
 const HEARING_RANGE = 260
 const CAMERA_NEAR = 12
-const VIEW_EDGE = 8
 const NOTICE_TIME = 0.9
+const GREETING_DELAY = 0.8
 
 export const jamesTalkSpot: Point = { x: jamesSpot.x - 86, y: jamesSpot.y }
 
-export const createJames = (): James => ({ work: 0, clock: 0, cargo: 'package', trick: null, call: null, nextTalk: null, reveal: null })
+export const createJames = (): James => ({ work: 0, clock: 0, cargo: 'package', trick: null, nextTalk: null, reveal: null })
 
 export const workFrame = ({ work }: James) => Math.floor(work * JAMES_WORK.rate) % JAMES_WORK.frames
 
@@ -48,7 +46,7 @@ export const isHoldingStill = (james: James) => workFrame(james) === JAMES_WORK.
 export const isHandsFree = ({ trick }: James) => trick !== null && trick.goneFor !== null
 
 export const isJamesListening = ({ monologue, james }: World) =>
-  james.call !== null || james.nextTalk !== null || (monologue !== null && monologue.lines.some(({ speaker }) => speaker === JAMES))
+  james.nextTalk !== null || (monologue !== null && monologue.lines.some(({ speaker }) => speaker === JAMES))
 
 function shotX(world: World): number {
   if (isShowingHome(world)) return HOME_SHOT_X
@@ -57,8 +55,7 @@ function shotX(world: World): number {
 
 const isCameraOnJames = (world: World) => Math.abs(world.cameraX - shotX(world)) < CAMERA_NEAR
 
-export function isJamesTalking({ monologue, james: { call } }: World): boolean {
-  if (call) return isCallTyping(call)
+export function isJamesTalking({ monologue }: World): boolean {
   const line = monologue?.lines[monologue.page]
   return line?.speaker === JAMES && monologue !== null && monologue.shown < line.text.length
 }
@@ -103,13 +100,8 @@ function findIsEven(james: James): void {
 
 export function updateJames(world: World, dt: number): void {
   const { player, save } = world
-  if (areaAt(player.x) !== 'service') {
-    endCall(world)
-    return
-  }
-  if (player.x < shotX(world) + VIEW_EDGE) endCall(world)
+  if (areaAt(player.x) !== 'service') return
   if (isCameraOnJames(world) && !isStillFinding(world.james)) startNextTalk(world, dt)
-  if (isCameraOnJames(world) || world.hud.dialogue.isPassive) updateCall(world, dt)
   work(world, dt)
   updateReveal(world, dt)
   if (save.speedrun || world.monologue || isJamesListening(world) || isJamesTrick(world) || !player.onGround) return
@@ -124,9 +116,9 @@ function noticeCat(world: World): void {
   if (isCatHere && !save.liftOpen && save.jamesTalks > SMALL_TALK.length) showLift(world)
 }
 
-function greet({ james, save }: World): void {
-  save.metJames = true
-  james.call = createCall(GREETING)
+function greet(world: World): void {
+  world.save.metJames = true
+  talk(world, GREETING, null, GREETING_DELAY)
 }
 
 function showLift(world: World): void {
