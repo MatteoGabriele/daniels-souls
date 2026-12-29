@@ -2,7 +2,7 @@ import type { View } from './camera'
 import { VIEW_WIDTH } from './constants'
 import { hordeLeft } from './horde'
 import type { Bubble, Marker } from './hud'
-import { actionAnchor } from './interactions'
+import { actionAnchor, nearbyDeed } from './interactions'
 import type { Point } from './level'
 import { guideKeys } from './soulGuide'
 import { encoreGoal, hasBackupDuck, maxHealth, UPGRADES, upgradeCost } from './state'
@@ -41,6 +41,7 @@ export function syncHud(world: World, view: View): void {
   const { speaker } = world.chatter
   if (speaker) placeBubble(hud.chatterBubble, { x: speaker.x, y: speaker.y - speaker.height - 9 }, view)
   placeMarker(hud.action, actionAnchor(world), view)
+  hud.action.deed = nearbyDeed(world) ?? hud.action.deed
   placeGuide(world, view)
   hud.pad.visible = isPadOpen(world)
   if (world.pad) Object.assign(hud.pad, { typed: world.pad.typed, message: world.pad.message, status: world.pad.status })

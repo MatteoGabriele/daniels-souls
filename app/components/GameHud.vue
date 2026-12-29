@@ -99,7 +99,7 @@ const toast = computed(() => (touch.value ? touchTip(props.hud.toast) : props.hu
 }
 
 .touch .toast {
-  max-width: calc(100cqw - 2 * (236px + var(--safe-left)));
+  max-width: calc(100cqw - 2 * (262px + var(--safe-left)));
   padding: 0.5em 2.2em;
   bottom: calc(4 * var(--unit));
 }

@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import type { HudState } from '~/game/hud'
 import type { Action } from '~/game/input'
+import type { Deed } from '~/game/interactions'
+
+const DEED_NAMES: Record<Deed, string> = {
+  rest: 'Rest', open: 'Open', climb: 'Climb', look: 'Look', talk: 'Talk', plug: 'Pull the plug', wheel: 'Turn the valve',
+}
 
 const props = defineProps<{ hud: HudState }>()
 const emit = defineEmits<{ press: [action: Action]; release: [action: Action] }>()
@@ -31,13 +36,13 @@ const nitroReady = computed(() => props.hud.encore >= props.hud.encoreGoal)
       <button type="button" tabindex="-1" data-quiet data-action="down" class="down" aria-label="Drop down" :class="{ held: held.has('down') }"><PixelIcon name="down" /></button>
     </div>
     <div class="act">
-      <button v-if="hud.action.visible" type="button" tabindex="-1" data-quiet data-action="interact" class="small interact" aria-label="Interact" :class="{ held: held.has('interact') }"><PixelIcon name="hand" /></button>
-      <button type="button" tabindex="-1" data-quiet data-action="heal" class="small heal" :aria-label="`Heal, ${hud.hotfixes} left`" :class="{ held: held.has('heal'), ready: hud.canHeal, empty: hud.hotfixes === 0 }">
+      <button v-if="hud.action.visible" type="button" tabindex="-1" data-quiet data-action="interact" class="interact" :aria-label="DEED_NAMES[hud.action.deed]" :class="{ held: held.has('interact') }"><TouchIcon :name="hud.action.deed" /></button>
+      <button type="button" tabindex="-1" data-quiet data-action="heal" class="heal" :aria-label="`Heal, ${hud.hotfixes} left`" :class="{ held: held.has('heal'), ready: hud.canHeal, empty: hud.hotfixes === 0 }">
         <FlaskIcon /><b>{{ hud.hotfixes }}</b>
       </button>
-      <button v-if="nitroReady" type="button" tabindex="-1" data-quiet data-action="nitro" class="small nitro" aria-label="Nitro" :class="{ held: held.has('nitro') }"><PixelIcon name="bolt" /></button>
-      <button type="button" tabindex="-1" data-quiet data-action="punch" class="punch" aria-label="Punch" :class="{ held: held.has('punch') }"><PixelIcon name="fist" /></button>
-      <button type="button" tabindex="-1" data-quiet data-action="jump" class="jump" aria-label="Jump" :class="{ held: held.has('jump') }"><PixelIcon name="jump" /></button>
+      <button v-if="nitroReady" type="button" tabindex="-1" data-quiet data-action="nitro" class="nitro" aria-label="Nitro" :class="{ held: held.has('nitro') }"><TouchIcon name="bolt" /></button>
+      <button type="button" tabindex="-1" data-quiet data-action="punch" class="punch" aria-label="Punch" :class="{ held: held.has('punch') }"><TouchIcon name="fist" /></button>
+      <button type="button" tabindex="-1" data-quiet data-action="jump" class="jump" aria-label="Jump" :class="{ held: held.has('jump') }"><TouchIcon name="jump" /></button>
     </div>
   </div>
 </template>
@@ -46,6 +51,7 @@ const nitroReady = computed(() => props.hud.encore >= props.hud.encoreGoal)
 .touch-controls {
   --big: clamp(56px, 17cqh, 84px);
   --small: clamp(46px, 13cqh, 64px);
+  --step: clamp(0.86px, 0.2564cqh, 1.2px);
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -57,24 +63,23 @@ const nitroReady = computed(() => props.hud.encore >= props.hud.encoreGoal)
   opacity: 0;
 }
 
-.walk,
-.act {
+.walk {
   position: absolute;
   bottom: calc(10px + var(--safe-bottom));
   display: grid;
+  align-items: end;
   gap: 8px;
-}
-
-.walk {
   left: calc(14px + var(--safe-left));
   grid-template-columns: repeat(2, calc(var(--big) * 1.1)) var(--small);
 }
 
-.act {
-  right: calc(14px + var(--safe-right));
-  grid-template-columns: var(--small) repeat(2, calc(var(--big) * 1.1));
-  justify-items: center;
-  align-items: end;
+.act button {
+  position: absolute;
+  right: calc(var(--right) * var(--step) + var(--safe-right));
+  bottom: calc(var(--bottom) * var(--step) + var(--safe-bottom));
+  width: calc(var(--size) * var(--step));
+  height: calc(var(--size) * var(--step));
+  border-radius: 50%;
 }
 
 button {
@@ -97,39 +102,42 @@ button {
   pointer-events: none;
 }
 
-.walk {
-  align-items: end;
-}
-
-.down,
-.small {
+.down {
   width: var(--small);
   height: var(--small);
 }
 
 .interact {
-  grid-area: 1 / 2;
+  --size: 56;
+  --right: 200;
+  --bottom: 14;
   border-color: #ffe27a;
-  color: #ffe27a;
 }
 
 .heal {
-  grid-area: 2 / 1;
+  --size: 56;
+  --right: 106;
+  --bottom: 96;
 }
 
 .nitro {
-  grid-area: 1 / 3;
+  --size: 60;
+  --right: 30;
+  --bottom: 120;
   border-color: #00dc82;
-  color: #b8ffd9;
   box-shadow: 0 0 14px #00dc82aa;
 }
 
 .punch {
-  grid-area: 2 / 2;
+  --size: 92;
+  --right: 18;
+  --bottom: 16;
 }
 
 .jump {
-  grid-area: 2 / 3;
+  --size: 70;
+  --right: 122;
+  --bottom: 14;
 }
 
 svg {
@@ -137,20 +145,24 @@ svg {
   height: 32px;
 }
 
-.down svg,
-.small svg {
+.punch canvas {
+  width: 48px;
+  height: 48px;
+}
+
+.down svg {
   width: 24px;
   height: 24px;
 }
 
 .flask {
-  height: 60%;
+  height: 55%;
 }
 
 b {
   position: absolute;
-  right: 4px;
-  bottom: 1px;
+  right: 8px;
+  bottom: 4px;
   font-weight: normal;
   color: #fff;
 }

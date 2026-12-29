@@ -166,7 +166,7 @@ The buttons are "Game+ N", "Speedrun" and "New game". The gold one is Game+. Aft
 
 ### Touch controls
 
-The buttons are dark and half transparent, with pixel icons. They sit on the ground under Daniel's feet, so they do not cover him.
+The buttons are dark and half transparent, with pixel icons. The left buttons sit in a row on the ground under Daniel's feet, so they do not cover him. The right buttons are round and follow the curve of the thumb: punch is the biggest, in the corner, with jump to its left, heal at its upper left and Nitro above it.
 
 | Button | Action |
 | --- | --- |
@@ -175,13 +175,13 @@ The buttons are dark and half transparent, with pixel icons. They sit on the gro
 | ▲ at the bottom right | jump |
 | Fist | punch, towards the side that Daniel faces |
 | Flask with a count | heal. It glows green when Daniel can heal. |
-| Hand | interact. It shows only near a spot where it works. |
+| Yellow button | interact. It shows only near a spot where it works, to the left of jump. Its icon says what it does: a campfire to rest, a door to open, a ladder to climb, a magnifier to look, a speech bubble to talk, a plug and a valve wheel. |
 | Bolt | Nitro. It shows only when the meter is full. |
 | A tap anywhere | next line in the dialogue box |
 
 - The buttons hide in dialogues, cinematics and menus.
 - During the play, only the pause and full screen buttons show at the top right, next to the Souls. The controls, music and sound buttons show in the other screens.
-- The texts name the buttons and not the keys: "Tap to start", "Tap to continue", "Tap here to skip", "Hurt? Tap the flask to heal." and "Tap ▼ to drop down." The first Soul shows ► and ▲. A small hand replaces the "Press E" key cap.
+- The texts name the buttons and not the keys: "Tap to start", "Tap to continue", "Tap here to skip", "Hurt? Tap the flask to heal." and "Tap ▼ to drop down." The first Soul shows ► and ▲. The icon of the yellow button replaces the "Press E" key cap.
 - The controls page lists the touch buttons.
 
 ### Rules of the controls

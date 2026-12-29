@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { Marker } from '~/game/hud'
+import type { ActionMarker } from '~/game/hud'
 import { fitLabel, type Size } from '~/utils/fitLabel'
 
-const props = defineProps<{ marker: Marker; on: boolean }>()
+const props = defineProps<{ marker: ActionMarker; on: boolean }>()
 
 const touch = useTouch()
 const label = ref<HTMLElement | null>(null)
@@ -40,7 +40,7 @@ const position = computed(() => {
 <template>
   <Transition name="fade">
     <div v-if="on && marker.visible" ref="label" class="action" :style="position">
-      <span v-if="touch"><PixelIcon name="hand" class="hand" /></span>
+      <span v-if="touch"><TouchIcon :name="marker.deed" /></span>
       <span v-else>Press <kbd>E</kbd></span>
     </div>
   </Transition>
@@ -62,12 +62,6 @@ span {
   color: #f4ead6;
   background: #000b;
   animation: bob 1.2s ease-in-out infinite;
-}
-
-.hand {
-  width: 18px;
-  height: 18px;
-  color: #ffe27a;
 }
 
 kbd {

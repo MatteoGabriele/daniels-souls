@@ -1,5 +1,6 @@
 import { MAX_HOTFIXES } from './constants'
 import type { BossId } from './entities'
+import type { Deed } from './interactions'
 import type { PadStatus } from './wallPad'
 import type { UpgradeId } from './state'
 
@@ -33,6 +34,10 @@ export interface Marker {
 
 export interface KeyMarker extends Marker {
   keys: string[]
+}
+
+export interface ActionMarker extends Marker {
+  deed: Deed
 }
 
 export interface Dialogue {
@@ -74,7 +79,7 @@ export interface HudState {
   cinematic: boolean
   skippable: boolean
   prompt: string
-  action: Marker
+  action: ActionMarker
   guide: KeyMarker
   bossVisible: boolean
   bossName: string
@@ -114,7 +119,7 @@ export function createHudState(): HudState {
     cinematic: false,
     skippable: false,
     prompt: '',
-    action: { x: 0, y: 0, visible: false },
+    action: { x: 0, y: 0, visible: false, deed: 'open' },
     guide: { x: 0, y: 0, visible: false, keys: [] },
     bossVisible: false,
     bossName: '',

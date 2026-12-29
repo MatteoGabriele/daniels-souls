@@ -21,7 +21,7 @@ export const TOUCH_MOVES: Record<Move, { keys: string[]; note?: string; hint?: s
 }
 
 export const TOUCH_SYSTEM = [
-  { label: 'Interact', keys: ['Hand'] },
+  { label: 'Interact', keys: ['Yellow button'] },
   { label: 'Next line', keys: ['Tap'] },
 ]
 
