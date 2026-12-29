@@ -296,6 +296,47 @@ export const sounds = {
     kick(t, undefined, 0.25)
     noise(t, 0.06, 0.12, true)
   }),
+  boxNudge: (volume: number) => playNow((t) => {
+    if (volume <= 0) return
+    tone('triangle', 150, 90, t, 0.05, 0.05 * volume)
+    noise(t, 0.04, 0.05 * volume, true)
+  }),
+  paperHit: () => playNow((t) => {
+    noise(t, 0.05, 0.14, true)
+    noise(t + 0.015, 0.05, 0.06)
+    kick(t, undefined, 0.28)
+  }),
+  paperSpit: () => playNow((t) => {
+    gust(t, 0.18, 380, 1900, 0.16)
+    noise(t, 0.05, 0.08)
+    tone(0.25, 170, 90, t, 0.12, 0.03, undefined, { slide: 0.1 })
+  }),
+  hookSpring: () => playNow((t) => {
+    noise(t, 0.05, 0.16)
+    gust(t + 0.02, 0.2, 420, 2200, 0.2)
+    tone('triangle', 180, 640, t + 0.04, 0.4, 0.07, undefined, { slide: 0.12, vibrato: 60, vibratoRate: 22 })
+    kick(t + 0.11, undefined, 0.45)
+  }),
+  pileCreak: () => playNow((t) => {
+    for (let i = 0; i < 9; i++) tone('triangle', 120 + (i % 3) * 26 + i * 6, 104 + i * 6, t + i * 0.08, 0.07, 0.05)
+    for (let i = 0; i < 6; i++) noise(t + 0.1 + i * 0.13, 0.03, 0.03 + i * 0.01, true)
+  }),
+  pileCrash: () => playNow((t) => {
+    for (let i = 0; i < 9; i++) noise(t + 0.04 + i * 0.07, 0.05, 0.13 - i * 0.012, i % 3 > 0)
+    tone(0.125, 900, 340, t + 0.1, 0.16, 0.03, undefined, { slide: 0.14 })
+  }),
+  bundleWake: () => playNow((t) => {
+    for (let i = 0; i < 14; i++) noise(t + i * 0.1 - (i * i) / 500, 0.05, 0.03 + i * 0.007, i % 3 > 0)
+    gust(t, 1.4, 200, 1200, 0.1, undefined, 1.2, 0.8)
+    tone('triangle', 48, 96, t, 1.4, 0.1, undefined, { slide: 1.3, vibrato: 7, vibratoRate: 15 })
+  }),
+  bundleFalls: () => playNow((t) => {
+    tone('triangle', 170, 44, t, 0.9, 0.1, undefined, { slide: 0.8, vibrato: 12, vibratoRate: 13 })
+    for (let i = 0; i < 16; i++) noise(t + 0.45 + i * 0.05, 0.05, 0.13 - i * 0.007, i % 3 > 0)
+    kick(t + 0.85, undefined, 0.7)
+    kick(t + 1.02, undefined, 0.4)
+    for (let i = 0; i < 4; i++) tone('triangle', 1500 - i * 130, 1300 - i * 120, t + 0.9 + i * 0.1, 0.1, 0.03)
+  }),
   hatchFlap: (volume: number) => playNow((t) => {
     noise(t, 0.05, 0.05 * volume, true)
     tone('triangle', 210, 130, t, 0.09, 0.12 * volume)

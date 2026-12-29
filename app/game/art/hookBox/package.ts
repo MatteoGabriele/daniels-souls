@@ -1,43 +1,33 @@
-import type { Carton } from '../carton/carton'
-import { BOARDS, edgeOf, isWithin, speck, TAPE, type Part, type Spot, type Tone } from '../carton/faces'
-import { drawCarton, renderCarton, renderParts, shadeCarton, type CartonImage } from '../carton/render'
+import type { Point } from '../../level'
+import { HOOK_BOX } from '../../restlessBox'
+import { BOARDS, edgeOf, speck, type Part, type Spot, type Tone } from '../carton/faces'
+import { drawCarton, renderParts, shadeCarton, type CartonImage } from '../carton/render'
 import { printWord } from './print'
 
 type Ctx = CanvasRenderingContext2D
 
-const SIZE = { width: 20, height: 13, depth: 0 }
-const NAME = ['left', 'hook'].map(printWord)
-const BOARD = BOARDS[2] ?? []
+const SIZE = { ...HOOK_BOX, depth: 0 }
+const NAME = ['LEFT', 'HOOK'].map(printWord)
+const BOARD = BOARDS[0] ?? []
 const TISSUE = ['#5a0c18', '#7c1420', '#a02830', '#c8483c', '#e8705a']
-const SHADE = 'rgba(38,14,34,.48)'
+const SHADE = 'rgba(38,14,34,.06)'
 const STAMP = ['#38261c']
 
-let closed: CartonImage | undefined
+const TILTS = { step: Math.PI / 120, most: 16 }
+
+const tilts = Array.from({ length: TILTS.most * 2 + 1 }, (_, i) => (i - TILTS.most) * TILTS.step)
+let closed: CartonImage[] | undefined
 let open: CartonImage | undefined
 
-interface Neighbour {
-  carton: Carton
-  left: number
-  rise: number
+export function drawPackage(ctx: Ctx, { x, y }: Point, angle: number): void {
+  closed ??= tilts.map((tilt) => shadeCarton(renderParts([body(boxPaint)], SIZE, tilt), SHADE))
+  const image = closed[Math.max(0, Math.min(TILTS.most * 2, Math.round(angle / TILTS.step) + TILTS.most))]
+  if (image) drawCarton(ctx, image, x, y)
 }
 
-const NEIGHBOURS: Neighbour[] = [
-  { carton: { width: 15, height: 10, depth: 0, seed: 31, wear: 'battered', label: 'slip' }, left: 22, rise: 0 },
-  { carton: { width: 10, height: 8, depth: 0, seed: 7, wear: 'clean', label: 'none' }, left: 24, rise: 10 },
-]
-let neighbours: CartonImage[] | undefined
-
-export const HOOK_BOX = SIZE
-
-export function drawPackage(ctx: Ctx, x: number, bottom: number, isOpen: boolean, jolt: number): void {
-  closed ??= shadeCarton(renderParts([body(closedPaint)], SIZE), SHADE)
-  open ??= shadeCarton(renderParts([body(openPaint), ...PAPER, ...FLAPS], SIZE), SHADE)
-  neighbours ??= NEIGHBOURS.map(({ carton }) => shadeCarton(renderCarton(carton), SHADE))
-  neighbours.forEach((image, i) => {
-    const place = NEIGHBOURS[i]
-    if (place) drawCarton(ctx, image, x - SIZE.width / 2 + place.left + place.carton.width / 2, bottom - place.rise - place.carton.height / 2)
-  })
-  drawCarton(ctx, isOpen ? open : closed, x + jolt, bottom - jolt - SIZE.height / 2)
+export function drawOpenPackage(ctx: Ctx, { x, y }: Point): void {
+  open ??= shadeCarton(renderParts([body(boxPaint), ...PAPER, ...FLAPS], SIZE), SHADE)
+  drawCarton(ctx, open, x, y)
 }
 
 const body = (paint: Part['paint']): Part => ({ at: [0, 0, SIZE.depth / 2], size: [SIZE.width, SIZE.height, SIZE.depth], paint })
@@ -48,14 +38,11 @@ function boardTone(spot: Spot): Tone {
   return { ramp: BOARD, shift: edgeOf(spot) + (speck(spot, 3) > 0.955 ? -0.45 : 0) + (isCorner ? -0.7 : 0) }
 }
 
-const isName = (spot: Spot) => NAME.some((word, line) => word.isInk(spot, 2, 1 + line * 6))
+const isName = (spot: Spot) => NAME.some((word, line) => word.isInk(spot, 3, 1 + line * 6))
 
 const stampTone = (spot: Spot): Tone | null => (isName(spot) ? { ramp: STAMP, shift: 0 } : null)
 
-const tapeTone = (spot: Spot): Tone | null => (isWithin(spot, Math.floor(spot.width / 2) - 1, 0, 3, 1) ? { ramp: TAPE, shift: -0.3 } : null)
-
-const openPaint: Part['paint'] = (spot) => stampTone(spot) ?? boardTone(spot)
-const closedPaint: Part['paint'] = (spot) => tapeTone(spot) ?? openPaint(spot)
+const boxPaint: Part['paint'] = (spot) => stampTone(spot) ?? boardTone(spot)
 const flapPaint: Part['paint'] = (spot) => ({ ramp: BOARD, shift: spot.v < 1 ? 1 : -0.4 })
 const paperPaint: Part['paint'] = (spot) => ({ ramp: TISSUE, shift: speck(spot, 5) * 1.6 - 2 })
 

@@ -22,13 +22,14 @@ const SPACE_CHANGES: SpaceChange[] = [
   { layout: 13, from: 2432, to: 2656, width: 8352 },
   { layout: 13, from: 2656, to: 3072, width: -224 },
   { layout: 14, from: 2432, width: 224 },
+  { layout: 15, from: 9280, width: 640 },
 ]
 
 const LAST_WITH_CAMPUS_TERMINAL = 4
 
 export function moveOldSpots(save: SaveState, layout: number): SaveState {
   const added = SPACE_CHANGES.filter((space) => space.layout > layout)
-  const spots = { stash: moved(save.stash, added), swordDrop: moved(save.swordDrop, added) }
+  const spots = { stash: moved(save.stash, added), swordDrop: moved(save.swordDrop, added), bundleHeap: moved(save.bundleHeap, added) }
   return { ...save, ...spots, ...(layout <= LAST_WITH_CAMPUS_TERMINAL ? withoutCampusTerminal(save) : {}) }
 }
 

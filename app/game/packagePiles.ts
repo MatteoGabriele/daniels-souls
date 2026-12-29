@@ -1,5 +1,6 @@
 import type { Wear } from './art/carton/carton'
 import { ROWS, TILE } from './constants'
+import { DEPOT } from './level'
 
 export interface PackageSpot {
   id: number
@@ -29,7 +30,7 @@ const PILES: Pile[] = [
   { firstId: 20, x: 2724, drops: [[-7, 0], [6, 2], [-2, 3]] },
   { firstId: 30, x: 2880, drops: [[0, 2], [13, 1]] },
   { firstId: 40, x: 2946, drops: [[-7, 0], [6, 2], [1, 5]] },
-  { firstId: 60, x: 9524, drops: [[-7, 2], [6, 0], [0, 4]] },
+  { firstId: 60, x: (DEPOT.left + 17) * TILE + 4, drops: [[-7, 2], [6, 0], [0, 4]] },
 ]
 
 export const PACKAGE_SPOTS: PackageSpot[] = PILES.flatMap(({ firstId, x, drops }) =>

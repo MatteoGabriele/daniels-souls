@@ -11,7 +11,7 @@ export interface SoundMix {
 const PARTY_RANGE = 860
 const PARTY_IN_DUCT = 0.4
 const PARTY_FADES_AT = 0.7
-const MUSIC_ONLY: SoundMix = { music: 1, ambience: 0 }
+export const MUSIC_ONLY: SoundMix = { music: 1, ambience: 0 }
 const AMBIENCE_ONLY: SoundMix = { music: 0, ambience: 1 }
 
 const share = (x: number, from: number, to: number) => Math.round(Math.max(0, Math.min(1, (x - from) / (to - from))) * 100) / 100

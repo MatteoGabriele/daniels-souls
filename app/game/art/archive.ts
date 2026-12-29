@@ -5,8 +5,9 @@ import { addGlow, fillRect, noise } from '../pixel'
 import { drawBalancedTower, drawLockedPackage } from './archiveProps'
 import { drawBelt, drawBeltLife } from './belt'
 import { drawCrate, drawCrateLife } from './nodeModules'
-import { drawArchiveBack, drawArchiveStacks, drawShelfRow } from './archiveStock'
+import { drawArchiveBack, drawArchiveStacks, drawCatwalkBoxes, drawShelfRow } from './archiveStock'
 import { drawFixedPipe } from './fixedPipe'
+import { drawPit } from './pit/room'
 import { drawSwallowed } from './swallowed'
 import { drawSpinner, type SpinnerKind } from './spinner'
 import { BRICK, layCourses } from './materials/courses'
@@ -39,7 +40,7 @@ export const ARCHIVE_LAMPS = [LEFT + 74, LEFT + 220, LEFT + 380, LEFT + 456]
 
 export function drawArchive(ctx: Ctx): void {
   layCourses(ctx, { left: ROOM_LEFT, top: TOP, width: RIGHT - ROOM_LEFT, height: FLOOR - TOP }, { ...BRICK, color: '#1e1c24', joint: 0.76 })
-  drawStreaks(ctx, { left: ROOM_LEFT, top: TOP, width: RIGHT - ROOM_LEFT, height: 90 }, 40, 18)
+  drawStreaks(ctx, { left: ROOM_LEFT, top: TOP, width: RIGHT - ROOM_LEFT, height: 90 }, 70, 18)
   drawArchiveBack(ctx)
   SHELVES.forEach((x, i) => drawShelves(ctx, x, i))
   for (const lamp of ARCHIVE_LAMPS) {
@@ -49,9 +50,11 @@ export function drawArchive(ctx: Ctx): void {
   }
   for (const machine of MACHINES) drawOldMachine(ctx, machine)
   drawArchiveStacks(ctx)
+  drawCatwalkBoxes(ctx)
   drawLockedPackage(ctx, { x: LEFT + 453, y: FLOOR })
   drawCrate(ctx, NODE_MODULES)
   drawBalancedTower(ctx, BALANCED)
+  drawPit(ctx)
   drawBelt(ctx, { ...ARCHIVE_BELT, right: ARCHIVE_BELT.right + PARCEL.width + 2 }, TOP)
 }
 

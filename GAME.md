@@ -496,7 +496,7 @@ The low vent, the service room, the hidden lift, the archive and a second vent m
   - **The look.** An old service lift: dark green double doors with brass trim and wire glass, a timber frame with brass nails, a brass dial over the doors, a small green lamp and a brass panel with two buttons. The lamp and the windows are warm and the button is green. The lift in the archive looks the same, but it is dark and its button is red.
   - With E the doors slide open on a small wooden cabin, and Daniel and Patak ride up to the archive. This takes less than a second. The lift works for the rest of the game. In a speedrun it works from the start, because James does not talk.
 - **The archive.** The place for everything that is deprecated: cardboard packages with an "NPM" label everywhere, packed on old shelves and piled on the floor, beige computers with amber text that still run, warm lamps and dust in the air.
-  - It is quiet and empty: no agents and no Souls. The lift arrives at the right end, and catwalks lead up and down to the left. The only prize is the "lefthook" package, on the last catwalk (see [Relics](#relics)). Nothing points to it.
+  - It is quiet and empty: no agents and no Souls. The lift arrives at the right end, and catwalks lead up and down to the left. The last catwalk holds a few plain packages and looks down on [the bundling floor](#the-secret-shortcut), where [The Bundle](#the-bundle) waits.
   - **The fixed packages.** Everything that James sends up arrives here. A glass pipe with brass rings comes out of the floor next to the lift, runs up the wall and over the lift, and drops the small green packages on the belt. It works with air pressure, like the old message tubes: a blast from below shoots a package up with white streaks of air, it slows down into the corner, a weaker push moves it over the lift, and it drops out. Each blast makes a soft whoosh near the pipe. The belt carries them to the left under the ceiling. They fall into a bulging crate, "NODE MODULES", with a violet black hole in it. Each package lands inside the rim, swirls around with the hole two times, gets smaller and darker, and sinks in the middle. The front rim covers it, so it never seems to fall behind the crate. The crate cracks the floor and never fills up.
   - **The stock.** Straight stacks of packages fill the back wall behind the shelves, in the dark, and a few more stand in front. There are more packages here than around [James](#james). All of them come in three sizes with the same cardboard, tape and labels, and each one stands flat on a shelf or on another package. They are old: here and there one has crushed corners or stands open and empty. The light on them is smooth, without a checkered pattern.
   - **The balanced tower.** A wide, high pile of packages in many different sizes, all straight and close together. At the bottom, one tiny package at the right holds up the whole pile. It shows the old joke that everything depends on one small package. No text explains it.
@@ -505,7 +505,12 @@ The low vent, the service room, the hidden lift, the archive and a second vent m
   - All of this is scenery. It stays behind Daniel, never blocks him and never needs a message.
   - **No way back.** The lift doors stay open for a moment after Daniel arrives. Then they slam shut and the lamp turns red. They never open from this side. The only way is forward, to the left.
   - The lamps get a little weaker to the left.
-- **The launch party.** The archive does not end at the "lefthook" package. It continues to the left, in the same room, without a door. The shelves stop, and Daniel walks into the launch party of NPM. It stopped all of a sudden many years ago, and nobody cleaned up.
+- **The bundling floor.** The shelves stop, and the same room goes on to the left for 32 tiles of flat floor. This is where the packages became one big file. [The Bundle](#the-bundle) lives here, and the way to the launch party goes through it.
+  - **The bundler.** An old green press stands in the middle, with a hopper full of scraps, two steel rams and a mouth full of flat paper. A cable connects it to a small panel on the wall. A heap of rubbish lies in front of it: this is the boss, and the "LEFT HOOK" box lies next to it.
+  - **The stock.** Strapped bales of old paper, paper rolls, a pallet truck, a broom that nobody used, a full bin and scraps on the floor.
+  - **The jokes.** A board shows the "SIZE" in KB, and the number only goes up. A sign says "BUILD FAILED" in red with a loose contact. After the fight the board shows "0 KB" and the sign says "BUILD PASSED" in green. An old poster says "SHIP LESS".
+  - **The shutters.** A steel roll shutter hangs in a frame at each end of the floor. Both are open, and they close only during the fight.
+- **The launch party.** The archive does not end at the bundling floor. It continues to the left, in the same room, behind the open shutter. Daniel walks into the launch party of NPM. It stopped all of a sudden many years ago, and nobody cleaned up.
   - **The room.** A banner says "NPM LAUNCH PARTY". There are pennants, lanterns, warm bulbs, streamers, balloons, palms, an umbrella, a surfboard, cups and confetti. A mirror ball still turns and its light moves over the walls. Between the party things stands the old office: partitions with sticky notes, cabinets, a chair, a water cooler, a whiteboard with a "USERS" line, a camera on a tripod and a bricked-up door with a "404" sign.
   - **The jokes.** A chalkboard on the tiki bar says "BRB / NPM INSTALL". The computer on the desk still installs the first package, with a spinner that never ends. Everything has cobwebs, but one piña colada on the bar is fresh.
   - **The mice.** They run between holes in the wall, nibble and run back. One lives on the bar.
@@ -724,7 +729,7 @@ All bosses look like one family, and the size tells the player who is the main o
 
 | | Main boss | Sub-boss |
 | --- | --- | --- |
-| Example | the Hallucinated Sun | Ferris |
+| Example | the Hallucinated Sun | Ferris, The Bundle |
 | Size | 100% | 80% |
 | Detail | level 4 | level 4 |
 | Border | none | none |
@@ -773,6 +778,21 @@ The optional boss of [the loft](#the-loft): a king crab in dark red with spines 
   5. The wave leaves the shoe about three steps from him and runs on. Three small bells ring, and the shoe stands in a column of gold light with a ring on the floor. Daniel turns to it.
 - The shoe keeps its light until Daniel takes it. It is the relic Red Shoes. If he dies, rests or closes the game first, the shoe waits in front of the tank.
 - After Daniel's death the glass is whole again and the crab is back in its tank, asleep. When Daniel passes with Patak, the scene plays again.
+
+### The Bundle
+
+The boss of [the bundling floor](#the-secret-shortcut): the application bundle of a bad library. It is a messy pile of old packages, crumpled paper, sheets of code, bags and crates with "VENDOR", "JS", "CSS", "D.TS" and "TODO" on them, with an old monitor on top. It has orange eyes, a mouth with torn teeth and a long lock file as a tongue. It stands on four legs that do not match: stacked boxes, a bunch of cables, a rolled poster and a desk lamp. Its left arm is a bunch of cables that holds the "LEFT HOOK" box. It is about four times as high as Daniel, always wobbles and looks ready to fall over. It is a sub-boss, so it has [the sub-boss size](#boss-style). `tools/bosses/bundle/` models it. Both directions are baked, so its labels are never mirrored.
+
+- Daniel must beat it to reach the launch party, also in a speedrun and in Game+.
+- **The start.** It lies on the floor as a heap of rubbish. When Daniel comes near, both shutters fall and the things fly together into the monster. This takes 1.5 seconds. Then it turns to Daniel and says: "One more dependency. You." It stays in its place until the line is over, about three seconds, and then it fights. Until then Daniel stands still, the keys do nothing and nobody can hurt anybody. In a speedrun it does not wait and Daniel stays free.
+- **The pattern.** It walks slowly to Daniel. It takes its moves in turn: left hook, bad dependencies, left hook, stack overflow. When Daniel keeps his distance for about two and a half seconds, it spits. When he stands right under it, it falls on him. Its eyes glow red before each move.
+- **Left hook.** It lifts the box over its head, and something knocks on the inside three times. Then the side of the box tears open and a boxing glove on a spring shoots out. It takes one heart. Daniel jumps over it, dashes through it or keeps away.
+- **Bad dependencies.** It takes a deep breath and spits three times. Each time a paper ball and a blue page with "ANY" fly in an arc. They lie on the floor for a moment and then fall apart. Each one takes one heart, in the air and on the floor. The Edge cuts them.
+- **Stack overflow.** It rocks back and forth, leans far back and crashes down on its face. This takes two hearts. Daniel runs away or steps behind it. Then it lies on the floor for more than a second.
+- **The padding.** Most of it is code that nobody uses. While it stands, a hit does only half the damage, with a dull paper sound. While it lies on the floor, a hit does all of it. This is the time to attack.
+- **Below half health** it is faster, throws two hooks in a row and spits three things each time.
+- **The end.** It falls apart into the heap again, the shutters open and the Souls come out. Only the "LEFT HOOK" box stays whole (see [Relics](#relics)). The heap stays where the monster died, also after a death. When Daniel dies first, the boss lies in front of the bundler again.
+- The music plays during the fight, and the ambience of the archive comes back after it.
 
 ### The Edge
 
@@ -834,7 +854,7 @@ There are four to find. Three of them float in a gold glow, and Lefthook comes o
 | --- | --- | --- |
 | Rubber Duck | back yard, in the tower of pizza boxes | one more heal |
 | Coffee Mug | quench hall, in the tank on the high catwalk | one more heart |
-| Lefthook | archive, in the package on the last catwalk | the third hit is a Force Push |
+| Lefthook | archive, in the box that The Bundle leaves | the third hit is a Force Push |
 | Red Shoes | the loft, from Ferris, only with Patak | Daniel runs a third faster |
 
 **Force Push.** Lefthook is a red boxing glove: a hook is also a punch. It changes the third hit of the combo, with the fists and with The Edge.
@@ -845,10 +865,11 @@ There are four to find. Three of them float in a gold glow, and Lefthook comes o
 - An enemy that lands in lava is destroyed at once, but its Souls burn with it.
 - The boss does not move. It takes the normal hit.
 
-**The lefthook package.** A cardboard box on the last catwalk, close to the launch party. It has exactly the size of a big package on the shelves, 20×13 pixels. It must pass unnoticed: plain old cardboard, as dim as the packages around it, with two ordinary packages next to it. The name is a faded stamp in two lines, "left" and "hook", that the player reads only up close. The catwalk is drawn straight from the side, so these three packages show only their front, closed and open: no top and no side. It does not move or glow, and the "Press E" key cap shows only right in front of it.
+**The lefthook package.** The cardboard box in the left hand of [The Bundle](#the-bundle). It is 20×13 pixels, with "LEFT" and "HOOK" as a dark stamp in two lines. It shows only its front, closed and open. After the fight it lies on the floor next to the heap, and the "Press E" key cap shows right in front of it.
 
-- With E, Daniel steps to its side and looks at it. It knocks three times and bursts open. A warm light comes out.
-- A red boxing glove with a white cuff rises out of it, turns and stops in the air for a moment. It stays under the ceiling.
+- **The restless box.** The glove wants to come out. Every two to four seconds it knocks on the inside, once or twice. The box tips over one bottom corner by a few degrees, falls back, rocks a little and lies still. This is a real simulation, the same as for the loose packages: a knock is only a push, and weight and friction do the rest. It is subtle, and each knock has a soft thud that gets louder when Daniel comes near. The box never moves far from its place.
+- With E, Daniel steps to its side and looks at it. It knocks three times, harder than before, and bursts open. A warm light comes out.
+- A red boxing glove with a white cuff rises out of it, turns and stops in the air for a moment.
 - Then it swirls around Daniel in circles that get smaller, behind him and in front of him, with a red trail. It gets smaller and goes into his chest: a flash, two rings and a short red glow.
 - Daniel cannot move during the scene. It takes about five seconds. After it, the box stays open, with red paper inside.
 - A saved game that has the glove finds the box open.
@@ -1171,7 +1192,7 @@ Daniel says nothing else. He has no catchphrases for pickups, terminals, Nitro, 
 | Organ intro | story screen, back yard, the way to the disguised student, Reforge, after the horde, the end | 102 BPM | Em C G D Am Em B E |
 | The hymn | from the reveal of the disguised student on, and in the horde | 132 BPM | Em F Em D C F B B, Am Em Am Em C D F B7 |
 | Party song | the archive, from the boombox at the launch party | 108 BPM | C F C G C F Dm C, Am G F C Dm F G G |
-| Boss music | the two boss fights | 148 BPM | Em F Em F C B Am B7 |
+| Boss music | the three boss fights | 148 BPM | Em F Em F C B Am B7 |
 
 - **The organ intro.** An original church organ chorale, dark but hopeful. The last bar turns to E major. It has a pedal bass, a soft arpeggio, a tenor melody through a hall echo, and a bell on bars 1 and 5.
 - **The hymn.** "Hacktoberfest of the Bots", an original choral battle hymn in the style of a Demon's Souls boss fight: dark, driving and easy to remember.
@@ -1229,6 +1250,7 @@ Daniel says nothing else. He has no catchphrases for pickups, terminals, Nitro, 
 - **The recovery** is a low boom under an organ chord, a climbing arpeggio, and a bell when the Souls hit Daniel.
 - **Secrets.** A relic plays a soft organ chord and a low bell, and the Rubber Duck squeaks first. The second chance plays the squeak and the same sounds. Boxes tumble, packages thud and knock against each other, water splashes, the vent booms softly under his hands and knees, glass shatters and an iron door creaks and clanks.
 - **The launch party.** A soft hiss for "pss", a tick and a creak for the cord, and a rush of air with a dull thump for the cloth. The neon sign hums low, and ticks each time the loose R comes on. A mouse squeaks now and then.
+- **The Bundle.** It wakes with a rustle that gets faster over a low growl. The hook has three thuds, a tear and a springy twang. The spit is a puff of air. Before it falls it creaks, and then boxes tumble. At the end everything tumbles down, slower and slower. The knocks in the restless box are soft and near.
 - **The lefthook package.** Three thuds, tumbling cardboard, a rising rush of air, and a swoosh for each circle, a little higher each time. The end has the relic chord with the boom of the Force Push.
 - **Break it.** Each thing that breaks has two sounds, one for a hit and one for the break. Glass rings at a hit, then shatters with falling shards and a splash of water. Boxes thud and tumble. Metal clanks and tears off.
 - **James.** Each squeeze is a dry crumble, and the tube takes the package with a short suck of air. The package that disappears makes a soft puff. Both get softer when Daniel is far away.
@@ -1249,7 +1271,7 @@ Daniel says nothing else. He has no catchphrases for pickups, terminals, Nitro, 
 - When James talks, the camera slides to a fixed place that shows him and the lift.
 - At the foot of the shaft, the camera stops at the rock wall and hides [the sewer](#the-sewer). It never moves back to the left while Daniel is in the forge.
 - There is no look-ahead. A turn never swings the camera.
-- The camera locks to the arena while the fight with the Hallucinated Sun lasts. In the fight with [Ferris](#ferris) it follows Daniel as usual.
+- The camera locks to the arena while the fight with the Hallucinated Sun lasts. In the fight with [The Bundle](#the-bundle) it stays between the two shutters. In the fight with [Ferris](#ferris) it follows Daniel as usual.
 
 ### Screen
 

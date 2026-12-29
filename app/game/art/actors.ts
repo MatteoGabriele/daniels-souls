@@ -1,6 +1,7 @@
 import type { Wind } from '../blownHair'
 import type { Enemy, Player, Smoke } from '../entities'
 import { drawBoss, drawBossGlow } from './boss'
+import { drawBundleBoss, drawBundleGlow } from './bundle'
 import { drawCrabBoss, drawCrabGlow, drawSmashShadow } from './crab'
 import { isLeavingTank } from '../crabTank'
 import { drawHeldSword, swordLean } from './sword'
@@ -120,7 +121,8 @@ export function drawEnemy(ctx: Ctx, enemy: Enemy, clock: number): void {
     if (enemy.boss === 'crab') {
       drawSmashShadow(ctx, enemy)
       drawCrabBoss(ctx, enemy)
-    } else drawBoss(ctx, enemy, warning)
+    } else if (enemy.boss === 'bundle') drawBundleBoss(ctx, enemy)
+    else drawBoss(ctx, enemy, warning)
     if (enemy.state === 'stunned') drawDizzyStars(ctx, enemy, clock)
     return
   }
@@ -171,6 +173,7 @@ function drawDizzyStars(ctx: Ctx, enemy: Enemy, clock: number): void {
 
 export function drawWarningGlow(ctx: Ctx, enemy: Enemy): void {
   if (enemy.boss === 'crab') drawCrabGlow(ctx, enemy, isWarning(enemy))
+  else if (enemy.boss === 'bundle') drawBundleGlow(ctx, enemy)
   else if (enemy.kind === 'boss') drawBossGlow(ctx, enemy, isWarning(enemy))
   else if (isWarning(enemy) && isScraper(enemy.model)) scraperEyeGlow(ctx, enemy)
   else if (isWarning(enemy) && !isRaw(enemy.model)) (isOrchestrator(enemy.model) ? orchestratorEyeGlow : agentEyeGlow)(ctx, enemy)

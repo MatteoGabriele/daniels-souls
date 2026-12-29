@@ -1,4 +1,5 @@
 import { isAwake } from './agent'
+import { hitBoxOf } from './bundleBody'
 import { sounds } from './audio/sounds'
 import { damageEnemy } from './combat'
 import { TILE, WORLD_HEIGHT } from './constants'
@@ -6,7 +7,7 @@ import type { Attack } from './entities'
 import { burstPackage } from './packageBurst'
 import { isAsleep, packageBody, stepPackages, type PackageBody } from './packagePhysics'
 import { PACKAGE_SIZES, PACKAGE_SPOTS } from './packagePiles'
-import { boxOf, isFloor, isSolid, overlaps, type Box } from './physics'
+import { isFloor, isSolid, overlaps, type Box } from './physics'
 import type { SaveState } from './state'
 import type { World } from './world'
 
@@ -88,7 +89,7 @@ function fly(loose: LoosePackage, dt: number): void {
 }
 
 function hitsEnemy(world: World, loose: LoosePackage): boolean {
-  const enemy = world.enemies.find((target) => !target.dead && isAwake(target) && overlaps(boxAround(loose), boxOf(target)))
+  const enemy = world.enemies.find((target) => !target.dead && isAwake(target) && overlaps(boxAround(loose), hitBoxOf(target)))
   if (enemy) damageEnemy(world, enemy, THROW.damage, Math.sign(loose.vx), THROW.knockback)
   return enemy !== undefined
 }

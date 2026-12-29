@@ -31,6 +31,7 @@ function restore<T extends object>(stored: Shape, defaults: T, examples: Shape =
 const NULLABLE_EXAMPLES = {
   stash: { x: 0, y: 0, amount: 0 },
   swordDrop: { x: 0, y: 0, vx: 0, vy: 0, spin: 0, floor: 0, landed: false, age: 0 },
+  bundleHeap: { x: 0, facing: 1 },
   eruptedAt: 0,
 }
 

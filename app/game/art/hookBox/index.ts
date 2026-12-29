@@ -1,27 +1,42 @@
-import { gloveAt, HOOK, hookBox, isHookBoxOpen } from '../../hookBox'
+import { boxSpot, heapOf, PIT_FLOOR } from '../../bundleFight'
+import { gloveAt, HOOK, isHookBoxOpen } from '../../hookBox'
+import type { Point } from '../../level'
+import { HOOK_BOX } from '../../restlessBox'
+import { LEFT, RIGHT } from '../pit/layout'
 import { addGlow, drawRing, fillRect, noise } from '../../pixel'
 import type { World } from '../../world'
 import { drawGlove, drawSparkle } from './glove'
-import { drawPackage, HOOK_BOX } from './package'
+import { drawOpenPackage, drawPackage } from './package'
 
 type Ctx = CanvasRenderingContext2D
 
-const KNOCK_TIME = 0.07
 const TRAIL = { count: 12, step: 0.022, ghosts: 3 }
 const AURA = { count: 26, height: 34 }
 const RED_GLOW = 'rgba(255,70,50,.5)'
 
-const isKnocking = (time: number) => HOOK.knocks.some((start) => time >= start && time < start + KNOCK_TIME)
-
 export function drawHookBox(ctx: Ctx, world: World): void {
-  const { x, y } = hookBox
-  const isOpen = isHookBoxOpen(world)
-  const time = world.hookScene?.time ?? null
-  const jolt = time !== null && isKnocking(time) ? 1 : 0
-  fillRect(ctx, 'rgba(6,4,12,.5)', x - HOOK_BOX.width / 2 - 1, y - 1, HOOK_BOX.width + 19, 1)
-  drawPackage(ctx, x, y, isOpen, jolt)
-  if (time !== null && time >= HOOK.open) drawBeam(ctx, x, y - HOOK_BOX.height, time - HOOK.open)
+  const { restlessBox, hookScene, save } = world
+  const heap = heapOf(world)
+  if (!heap) return
+  const spot = restlessBox ? restlessBox.body : middleOfBox(boxSpot(heap))
+  const lift = Math.abs(Math.sin(restlessBox?.body.angle ?? 0)) * 4
+  fillRect(ctx, 'rgba(6,4,12,.5)', spot.x - HOOK_BOX.width / 2 - 1 + lift, PIT_FLOOR, HOOK_BOX.width + 2 - lift * 2, 1)
+  if (save.bundleHeap && isHookBoxOpen(world)) drawOpenPackage(ctx, middleOfBox({ x: spot.x, y: PIT_FLOOR }))
+  else drawAboveFloor(ctx, () => drawPackage(ctx, spot, restlessBox?.body.angle ?? 0))
+  const time = hookScene?.time ?? null
+  if (hookScene && time !== null && time >= HOOK.open) drawBeam(ctx, spot.x, PIT_FLOOR - HOOK_BOX.height, time - HOOK.open)
 }
+
+function drawAboveFloor(ctx: Ctx, draw: () => void): void {
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(LEFT, 0, RIGHT - LEFT, PIT_FLOOR)
+  ctx.clip()
+  draw()
+  ctx.restore()
+}
+
+const middleOfBox = ({ x, y }: Point): Point => ({ x, y: y - HOOK_BOX.height / 2 })
 
 function drawBeam(ctx: Ctx, x: number, y: number, age: number): void {
   const strength = Math.min(1, age * 8) * Math.max(0, 1 - age / (HOOK.swirl - HOOK.open))
@@ -53,16 +68,16 @@ export function drawHookGlove(ctx: Ctx, world: World, layer: 'back' | 'front'): 
   if (glove) {
     addGlow(ctx, RED_GLOW, glove.x, glove.y, 16, 0.7)
     ctx.save()
-    if (time < HOOK.top) clipToOpening(ctx)
+    if (time < HOOK.top && world.hookScene) clipToOpening(ctx, world.hookScene.box)
     drawGlove(ctx, glove.x, glove.y, glove.angle, glove.scale)
     ctx.restore()
   }
   if (time >= HOOK.hit) drawPower(ctx, world, time - HOOK.hit, layer)
 }
 
-function clipToOpening(ctx: Ctx): void {
+function clipToOpening(ctx: Ctx, { x, y }: Point): void {
   ctx.beginPath()
-  ctx.rect(hookBox.x - 40, 0, 80, hookBox.y - HOOK_BOX.height)
+  ctx.rect(x - 40, 0, 80, y - HOOK_BOX.height)
   ctx.clip()
 }
 

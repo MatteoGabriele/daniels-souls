@@ -1,11 +1,11 @@
 import { TILE, WORLD_HEIGHT } from '../constants'
-import { ARCHIVE, DEPOT } from '../level'
+import { ARCHIVE, PARTY_END_COL } from '../level'
 import { createCanvas } from './backdrop'
 import { DEN_GLOWS } from './denLights'
 
 const LEFT = (ARCHIVE.left + 1) * TILE
 const EDGE = 150
-const WIDTH = (DEPOT.left + 1) * TILE - LEFT + EDGE
+const WIDTH = (PARTY_END_COL + 1) * TILE - LEFT + EDGE
 const MOST = 0.74
 const FADE = 170
 const SHADES = 14

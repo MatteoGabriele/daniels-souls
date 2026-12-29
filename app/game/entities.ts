@@ -1,3 +1,4 @@
+import type { BundleMove } from './bundleMoves'
 import type { Smash } from './crabSmash'
 import type { CrabMove } from './crabBoss'
 import type { Sprint } from './crabSprint'
@@ -48,14 +49,13 @@ export interface Player extends Body {
 
 export type EnemyState =
   | 'dormant' | 'rise' | 'walk' | 'chase' | 'search' | 'offline' | 'return' | 'windup' | 'charge' | 'tossWindup' | 'toss' | 'recover' | 'hurt' | 'blind'
-  | 'drop' | 'speak' | 'slamWindup' | 'hop' | 'chargeWindup' | 'stunned' | 'burst' | 'sprintWindup' | 'sprint' | 'nap'
+  | 'drop' | 'speak' | 'slamWindup' | 'hop' | 'chargeWindup' | 'stunned' | 'burst' | 'sprintWindup' | 'sprint' | 'nap' | 'act'
 
-export type BossId = 'sun' | 'crab'
+export type BossId = 'sun' | 'crab' | 'bundle'
 
 export interface Enemy extends Body {
   kind: 'agent' | 'boss'
   boss?: BossId
-  turnsLeft?: number
   model: AgentModel
   facing: number
   spin: number
@@ -81,6 +81,8 @@ export interface Enemy extends Body {
   sprint?: Sprint
   napHealth?: number
   nextMove?: CrabMove
+  bundle?: BundleMove
+  moves?: number
   dead: boolean
 }
 
@@ -135,6 +137,8 @@ export interface Shot extends Point {
   gravity: number
   time: number
   landing?: Point
+  paper?: 'wad' | 'page'
+  liesUntil?: number
 }
 
 export interface FloatingText extends Point {
@@ -202,4 +206,9 @@ export function createBoss(x: number, cycle: number): Enemy {
 export function createCrabBoss({ x, y }: Point, cycle: number): Enemy {
   const health = enemyHealth(36, cycle)
   return { ...createBoss(x, cycle), boss: 'crab', y, width: 46, height: 36, health, maxHealth: health }
+}
+
+export function createBundleBoss({ x, y }: Point, facing: number, cycle: number, wakeTime: number): Enemy {
+  const health = enemyHealth(28, cycle)
+  return { ...createBoss(x, cycle), boss: 'bundle', y, facing, width: 62, height: 70, health, maxHealth: health, timer: wakeTime }
 }

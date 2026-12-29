@@ -1,10 +1,11 @@
 import { TILE, VIEW_HEIGHT, VIEW_WIDTH, WORLD_HEIGHT } from './constants'
 import { isWatchingBooks } from './bookcase'
+import { isBundleFight } from './bundleFight'
 import { disguiseShot } from './disguise'
 import { crabShot } from './crabTank'
 import { jamesShot } from './james'
 import { cameraEnd } from './jamesReveal'
-import { arena, zoneAt } from './level'
+import { arena, PIT, zoneAt } from './level'
 import { isPartyScene } from './party'
 import { cameraStart, isPastShaft } from './sewerMouth'
 import type { World } from './world'
@@ -33,6 +34,7 @@ function openLimits(world: World): [number, number] {
 }
 
 function cameraLimits(world: World): [number, number] {
+  if (isBundleFight(world)) return [PIT.left * TILE, (PIT.right + 1) * TILE - VIEW_WIDTH]
   if (!world.gatesClosed) {
     const [min, max] = openLimits(world)
     return [Math.max(cameraRange(world.player.x)[0], Math.min(min, world.cameraX)), max]

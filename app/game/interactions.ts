@@ -18,7 +18,7 @@ import { isNearPlush } from './crabPlush'
 import { isNearJames, jamesTalkSpot } from './james'
 import { isNearPad } from './wallPad'
 import { isNearValve } from './valveWheel'
-import { hookBox, isNearHookBox } from './hookBox'
+import { hookBoxAt, isNearHookBox } from './hookBox'
 import { isStaged } from './staged'
 import type { World } from './world'
 
@@ -69,7 +69,7 @@ export function actionAnchor(world: World): Point | null {
   if (place === 'ladder') return above(nearbyLadder(world)?.foot, ABOVE_HEAD)
   if (place === 'cord') return above({ x: cordSpot.x + 4, y: cordSpot.floor }, ABOVE_HEAD)
   if (place === 'valve') return above(ventValve, 46)
-  if (place === 'hook') return above(hookBox, ABOVE_HEAD)
+  if (place === 'hook') return above(hookBoxAt(world) ?? undefined, ABOVE_HEAD)
   if (place === 'pineapple') return above(pineappleSpot, ABOVE_LEAVES)
   if (place === 'rack') return above(rackHatch, ABOVE_HEAD)
   if (place === 'door') return above(nearbyDoorway(world), DOOR_LABEL)

@@ -23,6 +23,7 @@ import { GIANT_KITCHEN_LIGHTS } from './giantKitchen/life'
 import { LOFT_LIGHTS } from './loft/layout'
 import { HOME_LIGHTS } from './loft/living/layout'
 import { ARCHIVE_LAMPS } from './archive'
+import { PIT_LAMPS } from './pit/layout'
 import { CATWALK_LAMPS } from './catwalk'
 import { QUENCH_TANKS } from './quenchHall'
 import { ENGINE_DECK_LIGHTS } from './engineDeck/layout'
@@ -93,6 +94,7 @@ const LIGHTS: Light[] = [
   ...FORGE_TORCHES.map((torch): Light => ({ x: torch.x, y: torch.y - 6, radius: 44, strength: 0.26, tint: [56, 22, 0] })),
   ...CATWALK_LAMPS.map(({ x, y }): Light => ({ x, y, radius: 34, strength: 0.42, tint: [26, 16, 4] })),
   ...ARCHIVE_LAMPS.map((x, i): Light => ({ x, y: 90, radius: 84, strength: 0.18 + i * 0.04, tint: [44, 26, 6] })),
+  ...PIT_LAMPS.map((x): Light => ({ x, y: 92, radius: 96, strength: 0.24, tint: [40, 24, 6] })),
   ...QUENCH_TANKS.map((x): Light => ({ x, y: 120, radius: 70, strength: 0.26, tint: [0, 34, 38] })),
   ...ENGINE_DECK_LIGHTS,
   ...JAMES_LIGHTS,

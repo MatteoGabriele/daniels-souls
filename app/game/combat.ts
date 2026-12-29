@@ -10,13 +10,15 @@ import { canPush, pushEnemy, swingForce } from './forcePush'
 import { suggestHeal } from './healHint'
 import { arena } from './level'
 import { attackProgress, attackStyle } from './attacks'
-import { boxOf, overlaps, type Box } from './physics'
+import { overlaps, type Box } from './physics'
 import { isAwake } from './agent'
-import { isBossPresenting } from './bossIntro'
+import { isBossPresenting, isIntroState } from './bossIntro'
 import { strikeBreakables } from './breakables'
 import { strikePackages } from './loosePackages'
 import { strikeChair } from './adminChair'
 import { isNapping, SHELL_SHARE } from './crabNap'
+import { hitBoxOf, isPadded, PADDING_SHARE } from './bundleBody'
+import { startBundleEnd } from './bundleFight'
 import { startCrabEnd } from './crabEnd'
 import { startMeltdown } from './meltdown'
 import { isRaw } from './agentModels'
@@ -104,7 +106,7 @@ function strikeEnemies(world: World, attack: Attack, hitbox: Box): void {
   const player = world.player
   const style = attackStyle(world.save)
   for (const enemy of world.enemies) {
-    if (enemy.dead || !isAwake(enemy) || attack.struck.has(enemy) || !overlaps(hitbox, boxOf(enemy))) continue
+    if (enemy.dead || !isAwake(enemy) || attack.struck.has(enemy) || !overlaps(hitbox, hitBoxOf(enemy))) continue
     attack.struck.add(enemy)
     if (world.save.hasSword) slashMark(world, enemy, attack.combo)
     const finisher = attack.combo === 2
@@ -114,18 +116,20 @@ function strikeEnemies(world: World, attack: Attack, hitbox: Box): void {
 }
 
 export function damageEnemy(world: World, enemy: Enemy, amount: number, direction: number, knockback: number, heavy = true): void {
-  if (enemy.state === 'burst') return
+  if (enemy.state === 'burst' || (enemy.boss === 'bundle' && isIntroState(enemy.state))) return
   const isShelled = enemy.boss === 'crab' && !isNapping(enemy)
-  enemy.health -= isShelled ? amount * SHELL_SHARE : amount
+  enemy.health -= amount * (isShelled ? SHELL_SHARE : isPadded(enemy) ? PADDING_SHARE : 1)
   enemy.flash = 0.12
   if (heavy) {
     world.freeze = Math.max(world.freeze, 0.05)
     world.shake = Math.max(world.shake, 2)
     if (isShelled) sounds.shellHit()
+    else if (isPadded(enemy)) sounds.paperHit()
     else sounds.hit()
   }
   if (isNapping(enemy)) burst(world, enemy.x, enemy.y - enemy.height * 0.6, '#ffd060', 14, 110, 260)
-  burst(world, enemy.x, enemy.y - enemy.height * 0.6, '#bff4ff', isShelled ? 2 : 5, 60, 220)
+  const { left, right } = hitBoxOf(enemy)
+  burst(world, (left + right) / 2, enemy.y - enemy.height * 0.6, enemy.boss === 'bundle' ? '#e6d4b4' : '#bff4ff', isShelled ? 2 : 5, 60, 220)
   if (enemy.health <= 0) {
     defeatEnemy(world, enemy, direction)
     return
@@ -140,7 +144,7 @@ export function damageEnemy(world: World, enemy: Enemy, amount: number, directio
 export function defeatEnemy(world: World, enemy: Enemy, direction: number): void {
   const big = enemy.kind === 'boss'
   world.save.kills++
-  if (enemy.boss === 'crab') {
+  if (enemy.boss === 'crab' || enemy.boss === 'bundle') {
     bossDefeated(world, enemy)
     return
   }
@@ -155,6 +159,7 @@ export function defeatEnemy(world: World, enemy: Enemy, direction: number): void
 
 function bossDefeated(world: World, enemy: Enemy): void {
   if (enemy.boss === 'crab') crabDefeated(world, enemy)
+  else if (enemy.boss === 'bundle') bundleDefeated(world, enemy)
   else sunDefeated(world, enemy)
   world.freeze = 0.25
   world.shake = 10
@@ -169,6 +174,12 @@ function crabDefeated(world: World, enemy: Enemy): void {
   world.waves = world.waves.filter((wave) => wave.friendly)
   setMusicSection(sceneMusic(world.save))
   startCrabEnd(world, enemy)
+}
+
+function bundleDefeated(world: World, enemy: Enemy): void {
+  world.shots = []
+  setMusicSection(sceneMusic(world.save))
+  startBundleEnd(world, enemy)
 }
 
 function sunDefeated(world: World, enemy: Enemy): void {

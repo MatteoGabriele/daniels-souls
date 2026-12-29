@@ -1,0 +1,65 @@
+{
+  "width": 264,
+  "height": 118,
+  "footX": 132,
+  "footY": 118,
+  "columns": 8,
+  "clips": {
+    "idleLeft": {
+      "first": 0,
+      "count": 8
+    },
+    "walkLeft": {
+      "first": 8,
+      "count": 8
+    },
+    "hookLeft": {
+      "first": 16,
+      "count": 9
+    },
+    "toppleLeft": {
+      "first": 25,
+      "count": 12
+    },
+    "spitLeft": {
+      "first": 37,
+      "count": 7
+    },
+    "fallLeft": {
+      "first": 44,
+      "count": 9
+    },
+    "heapLeft": {
+      "first": 53,
+      "count": 1
+    },
+    "idleRight": {
+      "first": 54,
+      "count": 8
+    },
+    "walkRight": {
+      "first": 62,
+      "count": 8
+    },
+    "hookRight": {
+      "first": 70,
+      "count": 9
+    },
+    "toppleRight": {
+      "first": 79,
+      "count": 12
+    },
+    "spitRight": {
+      "first": 91,
+      "count": 7
+    },
+    "fallRight": {
+      "first": 98,
+      "count": 9
+    },
+    "heapRight": {
+      "first": 107,
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "width": 24,
+  "height": 24,
+  "footX": 12,
+  "footY": 20,
+  "columns": 8,
+  "clips": {
+    "wad": {
+      "first": 0,
+      "count": 4
+    },
+    "page": {
+      "first": 4,
+      "count": 4
+    }
+  }
+}

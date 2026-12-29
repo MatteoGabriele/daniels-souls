@@ -1,6 +1,6 @@
 import { setAmbiencePlace } from './audio/ambience/ambience'
 import { MUSIC_VOLUME, musicBeat, queueHymn, setMusicEnabled, setMusicPaused, setMusicSection, setMusicVolume, setSoundMix, setVoiceLevel, startMusic, stopMusic } from './audio/music'
-import { soundMixAt } from './audio/musicPlaces'
+import { MUSIC_ONLY, soundMixAt } from './audio/musicPlaces'
 import { sounds } from './audio/sounds'
 import { initAudio, setMuted } from './audio/synth'
 import { BEAT } from './audio/tempo'
@@ -75,6 +75,8 @@ import { updateChatter } from './chatter'
 import { updateSubAgents } from './subAgents'
 import { startValve, updateValve } from './valveWheel'
 import { hookInput, openHookBox, updateHookBox } from './hookBox'
+import { updateRestlessBox } from './restlessBox'
+import { isBundleFight, updateBundleFight, wakeBundle } from './bundleFight'
 import { updateVentilation } from './ventilation'
 import { isLightingTerminal, updateTerminalFx } from './terminal'
 import { enterDoorway, isCrossing, updateCrossing } from './doorways'
@@ -241,6 +243,8 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     updateCrabEnd(world, dt)
     updateValve(world, dt)
     updateHookBox(world, dt)
+    updateRestlessBox(world, dt)
+    updateBundleFight(world, dt)
     updatePad(world, dt)
     updateBookcase(world, dt)
     updateDraught(world, dt)
@@ -272,6 +276,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     updateRecovery(world, dt)
     updateSwordDrop(world, dt)
     updateInteractions(world)
+    wakeBundle(world)
     updateDropHint(world, dt)
     stepThroughPassage(world)
     updateCatWake(world, dt)
@@ -318,7 +323,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     world.beat = musicBeat() ?? world.clock / BEAT
     followPlayer(world)
     const area = areaAt(world.player.x)
-    setSoundMix(soundMixAt(world.player.x))
+    setSoundMix(isBundleFight(world) ? MUSIC_ONLY : soundMixAt(world.player.x))
     setAmbiencePlace(area, world.cameraX)
     const view = currentView(world, reduceMotion.matches)
     renderWorld(ctx, scenery, world, view)

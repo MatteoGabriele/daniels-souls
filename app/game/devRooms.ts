@@ -4,7 +4,7 @@ import { bringCat } from './cat'
 import { MAIN_COLS, TILE } from './constants'
 import { isHoldingDaniel } from './disguise'
 import { createJames } from './james'
-import { archiveLift, areaAt, arena, atticDoor, DEPOT, DUCT, floorY, loftHatch, QUENCH_DOOR_COLS, RETURN_DUCT, roofDoor, SERVICE, sewerHatch, startSpot, terminals, UNDERGROUND_X, watchHatch, type Point } from './level'
+import { archiveLift, areaAt, arena, atticDoor, DUCT, floorY, loftHatch, PARTY_END_COL, PIT, QUENCH_DOOR_COLS, RETURN_DUCT, roofDoor, SERVICE, sewerHatch, startSpot, terminals, UNDERGROUND_X, watchHatch, type Point } from './level'
 import { stopMonologue } from './monologue'
 import { sceneMusic } from './sceneMusic'
 import { isStaged } from './staged'
@@ -37,7 +37,8 @@ export const DEV_ROOMS: DevRoom[] = [
   { name: 'Mountain path', spot: atTerminal(2, 294) },
   { name: 'Data center', spot: atColumn(arena.left + 3) },
   { name: 'Second vent', spot: inDuct(RETURN_DUCT) },
-  { name: 'Launch party', spot: atColumn(DEPOT.left + 2) },
+  { name: 'Launch party', spot: atColumn(PARTY_END_COL + 2) },
+  { name: 'Bundle', spot: atColumn(PIT.right - 2) },
   { name: 'Archive', spot: archiveLift },
   { name: 'Low vent', spot: inDuct(DUCT) },
   { name: 'Service room', spot: atColumn(SERVICE.left + 3) },

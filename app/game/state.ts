@@ -27,10 +27,15 @@ export interface SwordDrop {
   age: number
 }
 
+export interface BundleHeap {
+  x: number
+  facing: number
+}
+
 export const RELIC_IDS = ['duck', 'glove', 'mug', 'shoes', 'backupDuck'] as const
 export type RelicId = (typeof RELIC_IDS)[number]
 
-export const LAYOUT = 14
+export const LAYOUT = 15
 
 export interface SaveState {
   layout: number
@@ -72,6 +77,7 @@ export interface SaveState {
   padBare: boolean
   ladderDown: boolean
   crabDefeated: boolean
+  bundleHeap: BundleHeap | null
   ventsOn: boolean
   relics: RelicId[]
 }
@@ -124,6 +130,7 @@ export function createSaveState(): SaveState {
     padBare: false,
     ladderDown: false,
     crabDefeated: false,
+    bundleHeap: null,
     ventsOn: false,
     relics: [],
   }

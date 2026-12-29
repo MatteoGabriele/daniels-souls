@@ -102,6 +102,8 @@ import { drawReturnDuctFront } from './art/returnDuct'
 import { drawCordPull } from './art/cordPull'
 import { drawValvePush } from './art/valvePush'
 import { drawFrontRacks } from './art/frontRacks'
+import { drawBundleHeap } from './art/bundle'
+import { drawPitLife } from './art/pit/life'
 import { drawLaunchParty } from './art/launchParty'
 import { isStandingAtCord } from './cordPull'
 import { isClimbingOut, isInsideRack, panelTime } from './rackExit'
@@ -176,6 +178,8 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   const area = areaAt(world.player.x)
   if (area === 'archive') {
     drawLaunchParty(ctx, world)
+    drawPitLife(ctx, world)
+    drawBundleHeap(ctx, world)
     drawHookBox(ctx, world)
   }
   if (area === 'servers') drawFrontRacks(ctx, world.clock, panelTime(world))

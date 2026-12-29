@@ -6,6 +6,7 @@ import type { UpgradeId } from './state'
 export const BOSSES = {
   sun: { name: 'The Hallucinated Sun', line: 'I am absolutely right — Daniel' },
   crab: { name: 'Ferris' },
+  bundle: { name: 'The Bundle', line: 'One more dependency. You.' },
 } satisfies Record<BossId, { name: string; line?: string }>
 
 export type GameMode = 'start' | 'play' | 'pause' | 'dead' | 'rest' | 'menu' | 'end'

@@ -44,7 +44,7 @@ When the owner asks for a change to the game, update `GAME.md` in the same chang
   - A main boss has size 100%. A sub-boss has size 80%. Both have detail level 4 and no border.
   - `tools/bosses/style.mjs` holds these numbers. Do not change them for one boss.
   - James is not a boss, but `tools/bosses/james/` models him in the same way.
-  - Run `pnpm bosses` after a change to a model. Never scale a baked sheet in the game.
+  - Run `pnpm bosses` after a change to a model. Give the names to bake only these, like `pnpm bosses king`. The bundle takes some minutes. Never scale a baked sheet in the game.
 - The stranger is baked too. `tools/stranger/` models his body and his cape in 3D. `rig.mjs` holds his skeleton and `head.mjs` holds his face as rows of characters. Run `pnpm stranger` after a change.
 
 ## Human scale

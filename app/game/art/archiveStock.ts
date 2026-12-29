@@ -20,6 +20,7 @@ const LOOKS: Pick<Carton, 'seed' | 'wear' | 'label'>[] = [
 ]
 const FLOOR = (ROWS - 2) * TILE
 const LEFT = (DEPOT.left + 1) * TILE
+const CATWALK_Y = 5 * TILE
 const SHELF_LAYOUTS: Box[][] = [
   [['large', 0, 0, 1], ['large', 21, 0, 0], ['small', 42, 0, 3]],
   [['medium', 1, 0, 0], ['medium', 17, 0, 3], ['medium', 33, 0, 0], ['medium', 9, 10, 2], ['medium', 25, 10, 0]],
@@ -28,6 +29,7 @@ const SHELF_LAYOUTS: Box[][] = [
   [['small', 0, 0, 0], ['small', 11, 0, 3], ['small', 5, 8, 0], ['large', 30, 0, 0]],
   [['large', 1, 0, 0], ['medium', 24, 0, 2], ['medium', 25, 10, 0]],
 ]
+const CATWALK_BOXES: Box[] = [['medium', 0, 0, 2], ['small', 2, 10, 3], ['large', 22, 0, 0]]
 const STACKS: { x: number; boxes: Box[] }[] = [
   { x: LEFT + 238, boxes: [['large', 0, 0, 1], ['large', 21, 0, 2], ['small', 43, 0, 4], ['large', 1, 13, 0], ['medium', 23, 13, 0], ['medium', 4, 26, 2, 0.05]] },
   { x: LEFT + 385, boxes: [['medium', 0, 0, 0], ['medium', 1, 10, 2], ['small', 3, 20, 0]] },
@@ -73,6 +75,10 @@ export function drawArchiveStacks(ctx: Ctx): void {
     fillRect(ctx, 'rgba(6,4,12,.5)', x - 1, FLOOR - 1, 46, 1)
     for (const box of boxes) drawBox(ctx, x, FLOOR, box)
   }
+}
+
+export function drawCatwalkBoxes(ctx: Ctx): void {
+  for (const box of CATWALK_BOXES) drawBox(ctx, LEFT + 32, CATWALK_Y, box)
 }
 
 export function drawShelfRow(ctx: Ctx, left: number, bottom: number, turn: number): void {

@@ -3,6 +3,7 @@ import { hurtPlayer } from './combat'
 import { TILE, WORLD_HEIGHT } from './constants'
 import type { Enemy, Shot } from './entities'
 import { isFloor, overlaps, type Box } from './physics'
+import { isPaper, layPaper, tearPaper } from './bundlePaper'
 import { crumble, isSlab, SLAB_REACH } from './slab'
 import { burst, type World } from './world'
 
@@ -40,7 +41,13 @@ export function updateShots(world: World, dt: number): void {
       tearShot(world, shot)
       return false
     }
+    if (shot.liesUntil !== undefined) {
+      if (shot.time < shot.liesUntil) return true
+      tearShot(world, shot)
+      return false
+    }
     const landed = shot.vy > 0 && isFloor(Math.floor(shot.x / TILE), Math.floor(shot.y / TILE), world.blocked)
+    if (landed && isPaper(shot) && layPaper(shot, world.blocked)) return true
     if (landed) tearShot(world, shot)
     return !landed && shot.time < MAX_AGE && shot.y < WORLD_HEIGHT
   })
@@ -58,6 +65,10 @@ export function cutShots(world: World, hitbox: Box): void {
 function tearShot(world: World, shot: Shot): void {
   if (isSlab(shot)) {
     crumble(world, shot)
+    return
+  }
+  if (isPaper(shot)) {
+    tearPaper(world, shot)
     return
   }
   burst(world, shot.x, shot.y - 3, PAPER, 8, 70, 300)

@@ -1,3 +1,4 @@
+import { hitBoxOf } from './bundleBody'
 import { sounds } from './audio/sounds'
 import { damageEnemy, hurtPlayer } from './combat'
 import type { Enemy } from './entities'
@@ -15,9 +16,9 @@ const BURN_PUSH = 160
 
 function landsOnHead(world: World, enemy: Enemy, previousY: number): boolean {
   const player = world.player
-  const head = enemy.y - enemy.height
-  const reach = (player.width + enemy.width) / 2
-  return !enemy.dead && isAwake(enemy) && Math.abs(player.x - enemy.x) < reach && previousY <= head + HEAD_MARGIN && player.y >= head
+  const { left, right, top: head } = hitBoxOf(enemy)
+  const reach = player.width / 2
+  return !enemy.dead && isAwake(enemy) && player.x > left - reach && player.x < right + reach && previousY <= head + HEAD_MARGIN && player.y >= head
 }
 
 export function checkHeadStomp(world: World, held: HeldActions, previousY: number): void {
@@ -25,7 +26,7 @@ export function checkHeadStomp(world: World, held: HeldActions, previousY: numbe
   if (player.vy <= 0 || player.dead || player.knockedBack) return
   const enemy = world.enemies.find((candidate) => landsOnHead(world, candidate, previousY))
   if (!enemy) return
-  player.y = enemy.y - enemy.height
+  player.y = hitBoxOf(enemy).top
   if (enemy.stompGuard > 0 || isRaw(enemy.model)) {
     burnOff(world, enemy)
     return
