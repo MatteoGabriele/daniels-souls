@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import type { KeyMarker } from '~/game/hud'
 
-defineProps<{ marker: KeyMarker; on: boolean }>()
+const props = defineProps<{ marker: KeyMarker; on: boolean }>()
+
+const touch = useTouch()
+const keys = computed(() => (touch.value ? touchGuideKeys(props.marker.keys) : props.marker.keys))
 </script>
 
 <template>
   <Transition name="fade">
     <div v-if="on && marker.visible" class="keys" :style="{ left: `${marker.x}%`, top: `${marker.y}%` }">
       <span>
-        <kbd v-for="key in marker.keys" :key="key">{{ key }}</kbd>
+        <kbd v-for="key in keys" :key="key">{{ key }}</kbd>
       </span>
     </div>
   </Transition>

@@ -4,6 +4,7 @@ import { fitLabel, type Size } from '~/utils/fitLabel'
 
 const props = defineProps<{ marker: Marker; on: boolean }>()
 
+const touch = useTouch()
 const label = ref<HTMLElement | null>(null)
 const labelSize = ref<Size>({ width: 0, height: 0 })
 const areaSize = ref<Size>({ width: 0, height: 0 })
@@ -39,7 +40,8 @@ const position = computed(() => {
 <template>
   <Transition name="fade">
     <div v-if="on && marker.visible" ref="label" class="action" :style="position">
-      <span>Press <kbd>E</kbd></span>
+      <span v-if="touch"><PixelIcon name="hand" class="hand" /></span>
+      <span v-else>Press <kbd>E</kbd></span>
     </div>
   </Transition>
 </template>
@@ -60,6 +62,12 @@ span {
   color: #f4ead6;
   background: #000b;
   animation: bob 1.2s ease-in-out infinite;
+}
+
+.hand {
+  width: 18px;
+  height: 18px;
+  color: #ffe27a;
 }
 
 kbd {

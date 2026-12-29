@@ -1,16 +1,21 @@
 <script setup lang="ts">
 import type { HudState } from '~/game/hud'
 
-defineProps<{ hud: HudState }>()
+const props = defineProps<{ hud: HudState }>()
+defineEmits<{ skip: [] }>()
 
 const LOW_HEALTH = 2
+
+const touch = useTouch()
+const toast = computed(() => (touch.value ? touchTip(props.hud.toast) : props.hud.toast))
 </script>
 
 <template>
-  <div class="hud" :class="{ cinematic: hud.cinematic, title: hud.mode === 'start' }">
+  <div class="hud" :class="{ cinematic: hud.cinematic, title: hud.mode === 'start', touch }">
     <i class="bar top" aria-hidden="true" />
     <i class="bar bottom" aria-hidden="true" />
-    <small class="skip" :class="{ on: hud.skippable }">Press S to skip</small>
+    <button v-if="touch" type="button" class="skip" :class="{ on: hud.skippable }" @click="$emit('skip')">Tap here to skip</button>
+    <small v-else class="skip" :class="{ on: hud.skippable }">Press S to skip</small>
     <div class="hearts" :aria-label="`${hud.health} of ${hud.maxHealth} hearts`">
       <span v-for="i in hud.maxHealth" :key="i" :class="{ empty: i > hud.health, half: i - hud.health === 0.5 }">♥</span>
       <BackupDuck v-if="hud.duckReady" />
@@ -18,9 +23,9 @@ const LOW_HEALTH = 2
     <RunClock v-if="hud.speedrun && hud.mode !== 'end'" :hud="hud" />
     <small v-if="hud.cycle > 0" class="cycle">Game+ {{ hud.cycle }}</small>
     <NitroMeter :value="hud.encore" :goal="hud.encoreGoal" />
-    <HealSlot :count="hud.hotfixes" :ready="hud.canHeal" :urgent="hud.health <= LOW_HEALTH" />
+    <HealSlot v-if="!touch" :count="hud.hotfixes" :ready="hud.canHeal" :urgent="hud.health <= LOW_HEALTH" />
     <SoulCounter :souls="hud.souls" :pulse="hud.soulPulse" />
-    <div class="toast" :class="{ on: hud.toastVisible, raised: hud.bossVisible }">{{ hud.toast }}</div>
+    <div class="toast" :class="{ on: hud.toastVisible, raised: hud.bossVisible }">{{ toast }}</div>
     <div v-if="hud.prompt && !hud.dialogue.visible" class="prompt">{{ hud.prompt }}</div>
     <ActionKey :marker="hud.action" :on="hud.mode === 'play' && !hud.cinematic && !hud.dialogue.visible" />
     <div v-if="hud.bossVisible" class="boss">
@@ -47,7 +52,7 @@ const LOW_HEALTH = 2
 
 .hearts {
   position: absolute;
-  left: 3cqw;
+  left: calc(3cqw + var(--safe-left, 0px));
   top: 2.6cqw;
   font-size: max(14px, 3.6cqw);
   letter-spacing: 0.1em;
@@ -88,6 +93,27 @@ const LOW_HEALTH = 2
   bottom: 0;
 }
 
+.touch :is(.cycle, .clock) {
+  top: 62px;
+  right: calc(14px + var(--safe-right));
+}
+
+.touch .toast {
+  max-width: calc(100cqw - 2 * (236px + var(--safe-left)));
+  padding-inline: 1.5em;
+  bottom: 4cqw;
+}
+
+.touch .toast.raised {
+  bottom: 13cqw;
+}
+
+.touch .boss {
+  left: calc(250px + var(--safe-left));
+  right: calc(250px + var(--safe-right));
+  bottom: 3cqw;
+}
+
 .cinematic .bar {
   height: 11%;
 }
@@ -123,6 +149,21 @@ const LOW_HEALTH = 2
 
 .cinematic .skip.on {
   opacity: 0.6;
+}
+
+button.skip {
+  left: calc(3cqw + var(--safe-left));
+  bottom: 0;
+  height: 48px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  visibility: hidden;
+}
+
+.cinematic button.skip.on {
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .toast {

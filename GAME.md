@@ -37,7 +37,7 @@ These rules apply to every change.
 - **Easy to read.** Characters, Souls and lights stand out against a dark level. A danger is clear from its shape alone.
 - **Fair.** Walking off a ledge never starts a chain of falls, tips lie in safe places, and healing works near enemies.
 - **Original.** All art, music, sound and text is original. All sound comes from the synth in code. There are no recorded sounds.
-- **Desktop only.** The game has no touch controls.
+- **Desktop and touch.** The game plays with a keyboard, and with buttons on the screen of a phone or a tablet. Touch play is only horizontal.
 
 ## Story and tone
 
@@ -138,7 +138,11 @@ The buttons are "Game+ N", "Speedrun" and "New game". The gold one is Game+. Aft
 
 ### Phones, tablets and sharing
 
-- A device without a fine pointer and hover does not load the game, the music or the sound. It shows one page: the logo, the subtitle and "Desktop-only experience".
+- A device without a fine pointer and hover gets the touch version. It is the same game, with [touch controls](#touch-controls).
+- **Only horizontal.** Held upright, the device shows the logo, a phone that turns and "Turn your phone to play". The play pauses. After the turn, "Keep going" resumes it.
+- **The whole screen.** The game reaches all the edges of a phone, without black bars and without the fade at the edges. It never switches the browser to full screen, and the full screen button does not show. See [Screen](#screen).
+- The hearts and the buttons stay clear of the notch and the round corners.
+- The game also pauses when the player leaves the tab or the browser.
 - The share description is "An 8-bit action game where Daniel Roe takes the soul of open source back from the AI agents." The share text never says "soulslike parody".
 - The share image is the title screen with the tagline "An 8-bit action game · Play in your browser".
 
@@ -159,6 +163,28 @@ The buttons are "Game+ N", "Speedrun" and "New game". The gold one is Game+. Aft
 | P / Esc | pause or resume |
 | M | sound on or off |
 | H | show or hide the controls page |
+
+### Touch controls
+
+The buttons are dark and half transparent, with pixel icons. They sit on the ground under Daniel's feet, so they do not cover him.
+
+| Button | Action |
+| --- | --- |
+| ◄ ► at the bottom left | walk. A thumb can slide from one to the other. Two quick taps dash. |
+| ▼ next to them | drop down through a thin platform |
+| ▲ at the bottom right | jump |
+| Fist | punch, towards the side that Daniel faces |
+| Flask with a count | heal. It glows green when Daniel can heal. |
+| Hand | interact. It shows only near a spot where it works. |
+| Bolt | Nitro. It shows only when the meter is full. |
+| A tap anywhere | next line in the dialogue box |
+
+- The buttons hide in dialogues, cinematics and menus.
+- During the play, only the pause button shows at the top right, next to the Souls. The controls, music and sound buttons show in the other screens.
+- The texts name the buttons and not the keys: "Tap to start", "Tap to continue", "Tap here to skip", "Hurt? Tap the flask to heal." and "Tap ▼ to drop down." The first Soul shows ► and ▲. A small hand replaces the "Press E" key cap.
+- The controls page lists the touch buttons.
+
+### Rules of the controls
 
 - **No extra buttons.** The dash is a double tap, the stomp is a landing on a head, and a terminal saves without a key.
 - **Controls page.** "Controls" in the title menu opens it. H or the pixel "i" button opens it at any time and pauses the play. H, Esc, Enter or Back closes it and resumes the play.
@@ -1270,13 +1296,15 @@ Daniel says nothing else. He has no catchphrases for pickups, terminals, Nitro, 
 - In the scene with the disguised student, the camera slides to a fixed place that shows the HQ.
 - When James talks, the camera slides to a fixed place that shows him and the lift.
 - At the foot of the shaft, the camera stops at the rock wall and hides [the sewer](#the-sewer). It never moves back to the left while Daniel is in the forge.
+- On a phone, the view is less high. It rests on the ground and moves up when Daniel comes near the top.
 - There is no look-ahead. A turn never swings the camera.
 - The camera locks to the arena while the fight with the Hallucinated Sun lasts. In the fight with [The Bundle](#the-bundle) it stays between the two shutters. In the fight with [Ferris](#ferris) it follows Daniel as usual.
 
 ### Screen
 
 - A 320×180 canvas, scaled up to fill the window at 16:9, but never wider than 1480 pixels. In a bigger window it stays in the center on black. Only the full screen button fills the whole display. It is drawn with pixel scanlines and a vignette. The game must not look cheap.
-- The edges fade into the dark page, with no hard border.
+- On a touch device, the picture is always 320 pixels wide and 124 to 180 pixels high, so it fills a wide phone without stretching. A tablet shows the full 180 pixels, with black above and below.
+- The edges fade into the dark page, with no hard border. On a touch device they do not fade.
 - The HUD and the menus are Vue on top of the canvas.
 
 ### Logo

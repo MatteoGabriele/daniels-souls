@@ -2,18 +2,22 @@
 import { sounds } from '~/game/audio/sounds'
 import { MOVE_CONTROLS, SYSTEM_CONTROLS, type MoveControl } from '~/game/controls'
 
+const touch = useTouch()
+const moves = computed<MoveControl[]>(() => (touch.value ? MOVE_CONTROLS.map((control) => ({ ...control, ...TOUCH_MOVES[control.move] })) : MOVE_CONTROLS))
+const system = computed(() => (touch.value ? TOUCH_SYSTEM : SYSTEM_CONTROLS))
+
 const emit = defineEmits<{ close: [] }>()
 
 const BACK = MOVE_CONTROLS.length
 const STOPS = MOVE_CONTROLS.length + 1
 
 const cursor = ref(0)
-const shown = shallowRef<MoveControl | undefined>(MOVE_CONTROLS[0])
+const shown = shallowRef<MoveControl | undefined>(moves.value[0])
 
 function select(index: number): void {
   if (index === cursor.value) return
   cursor.value = index
-  shown.value = MOVE_CONTROLS[index] ?? shown.value
+  shown.value = moves.value[index] ?? shown.value
   sounds.menuMove()
 }
 
@@ -31,7 +35,7 @@ defineExpose({ handleKey })
 </script>
 
 <template>
-  <div class="controls" role="dialog" aria-label="Controls">
+  <div class="controls" :class="{ touch }" role="dialog" aria-label="Controls">
     <h2>Controls</h2>
     <div class="columns">
       <div v-if="shown" aria-live="polite">
@@ -42,7 +46,7 @@ defineExpose({ handleKey })
       <div>
         <ul class="moves">
           <li
-            v-for="(control, index) in MOVE_CONTROLS"
+            v-for="(control, index) in moves"
             :key="control.move"
             :class="{ selected: index === cursor }"
             :aria-current="index === cursor"
@@ -56,7 +60,7 @@ defineExpose({ handleKey })
           </li>
         </ul>
         <ul class="system">
-          <li v-for="{ label, keys } in SYSTEM_CONTROLS" :key="label">
+          <li v-for="{ label, keys } in system" :key="label">
             {{ label }} <KeyCaps :keys="keys" quiet />
           </li>
         </ul>
@@ -84,6 +88,10 @@ defineExpose({ handleKey })
   color: var(--ink);
 }
 
+.touch {
+  padding-top: 2cqw;
+}
+
 h2 {
   margin: 0;
   text-align: center;
@@ -98,6 +106,10 @@ h2 {
   align-items: start;
   gap: 5cqw;
   margin-top: 2.4cqw;
+}
+
+.touch .columns {
+  grid-template-columns: min(36cqw, 68cqh) 1fr;
 }
 
 p,
@@ -129,7 +141,7 @@ li {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 3.35cqw;
+  height: min(3.35cqw, 7.2cqh);
   padding: 0 0.8cqw 0 2.4cqw;
 }
 
@@ -159,7 +171,7 @@ li.selected::before {
 }
 
 .system li {
-  height: 2.5cqw;
+  height: min(2.5cqw, 5.2cqh);
 }
 
 button {

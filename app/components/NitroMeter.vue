@@ -11,6 +11,7 @@ const EMBERS = [
   { left: 94, delay: 1, color: '#fff' },
 ]
 
+const touch = useTouch()
 const ready = computed(() => props.value >= props.goal)
 const fillPercent = computed(() => Math.min(100, Math.max(0, (props.value / props.goal) * 100)))
 const draining = ref(false)
@@ -45,14 +46,14 @@ onBeforeUnmount(() => clearTimeout(drainTimer))
         />
       </template>
     </div>
-    <kbd>F</kbd>
+    <kbd v-if="!touch">F</kbd>
   </div>
 </template>
 
 <style scoped>
 .nitro {
   position: absolute;
-  left: 3cqw;
+  left: calc(3cqw + var(--safe-left, 0px));
   top: 7cqw;
   display: flex;
   align-items: center;

@@ -8,6 +8,10 @@ import { createHudState } from '~/game/hud'
 import { KEY_ACTIONS } from '~/game/input'
 import type { RunKind } from '~/game/runs'
 
+const props = defineProps<{ touch: boolean }>()
+
+provideTouch(toRef(props, 'touch'))
+
 const hud = reactive(createHudState())
 const frame = ref<HTMLElement | null>(null)
 const screen = ref<HTMLElement | null>(null)
@@ -25,6 +29,9 @@ const newBest = ref(false)
 const canContinue = ref(false)
 const nextCycle = ref<number | null>(null)
 const canPause = computed(() => hud.mode === 'play' || hud.mode === 'pause')
+const isPortrait = useMediaQuery('(orientation: portrait)')
+const mustTurn = computed(() => props.touch && isPortrait.value === true)
+const sizeObserver = new ResizeObserver(fitView)
 let resumeAfterControls = false
 const DevMenu = import.meta.dev ? defineAsyncComponent(() => import('~/components/DevMenu.vue')) : null
 
@@ -33,17 +40,34 @@ onMounted(() => {
   canContinue.value = game.value?.canContinue() ?? false
   nextCycle.value = game.value?.nextCycle() ?? null
   window.addEventListener('keydown', onPageKeyDown)
+  document.addEventListener('visibilitychange', pauseWhenHidden)
+  if (screen.value) sizeObserver.observe(screen.value)
   focusScreen()
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onPageKeyDown)
+  document.removeEventListener('visibilitychange', pauseWhenHidden)
+  sizeObserver.disconnect()
   game.value?.destroy()
 })
 
 watch(() => hud.mode, (mode) => {
   if (mode === 'end') newBest.value = hud.speedrun && recordTime(hud.runTime)
 })
+
+watch(mustTurn, (turn) => {
+  if (turn) game.value?.pause()
+})
+
+function fitView(): void {
+  const element = screen.value
+  if (element?.clientHeight) game.value?.resize(element.clientWidth / element.clientHeight)
+}
+
+function pauseWhenHidden(): void {
+  if (document.hidden) game.value?.pause()
+}
 
 function focusScreen(): void {
   screen.value?.focus()
@@ -220,7 +244,7 @@ function onKeyUp(event: KeyboardEvent): void {
 }
 
 function onBlur(): void {
-  game.value?.pause()
+  if (!props.touch) game.value?.pause()
 }
 
 function onButtonClick(event: MouseEvent): void {
@@ -230,22 +254,32 @@ function onButtonClick(event: MouseEvent): void {
   if (!button.hasAttribute('data-quiet')) sounds.confirm()
 }
 
+function tapDialogue(): void {
+  if (!hud.dialogue.visible) return
+  game.value?.press('advance')
+  game.value?.release('advance')
+}
+
 function onPointerDown(event: PointerEvent): void {
   if (hud.mode !== 'play' || !canvas.value) return
   event.preventDefault()
   focusScreen()
+  if (event.pointerType !== 'mouse') {
+    tapDialogue()
+    return
+  }
   const bounds = canvas.value.getBoundingClientRect()
   game.value?.pointerPunch((event.clientX - bounds.left) / bounds.width)
 }
 </script>
 
 <template>
-  <div ref="frame" class="frame">
+  <div ref="frame" class="frame" :class="{ touch }">
     <div
       ref="screen"
       class="screen"
       tabindex="0"
-      aria-label="Daniel's Souls. Click to focus, then use the keyboard."
+      :aria-label="touch ? `Daniel's Souls` : `Daniel's Souls. Click to focus, then use the keyboard.`"
       @keydown="onKeyDown"
       @keyup="onKeyUp"
       @click.capture="onButtonClick"
@@ -253,7 +287,8 @@ function onPointerDown(event: PointerEvent): void {
     >
       <canvas ref="canvas" @pointerdown="onPointerDown" />
       <canvas ref="fxCanvas" class="fx" aria-hidden="true" />
-      <GameHud :hud="hud" />
+      <GameHud :hud="hud" @skip="game?.skipIntro()" />
+      <TouchControls v-if="touch && hud.mode === 'play' && !usesPad" :hud="hud" @press="game?.press($event)" @release="game?.release($event)" />
 
       <KeyPad v-if="usesPad" :pad="hud.pad" @digit="game?.padDigit($event)" @erase="game?.padErase()" @close="game?.padClose()" />
 
@@ -292,7 +327,7 @@ function onPointerDown(event: PointerEvent): void {
 
       <EndScreen v-else-if="hud.mode === 'end'" ref="ending" :hud="hud" :best="best" :new-best="newBest" @run="startRun" />
 
-      <div class="edge-fade" aria-hidden="true" />
+      <div v-if="!touch" class="edge-fade" aria-hidden="true" />
 
       <ControlsPanel v-if="controlsOpen" ref="controls" @close="closeControls" />
 
@@ -304,12 +339,14 @@ function onPointerDown(event: PointerEvent): void {
         :music-on="hud.musicOn"
         :sound-on="hud.soundOn"
         :target="frame"
+        :compact="touch && hud.mode === 'play'"
         @pause="togglePause"
         @music="game?.toggleMusic()"
         @sound="game?.toggleSound()"
         @controls="toggleControls"
       />
     </div>
+    <RotatePrompt v-if="mustTurn" />
   </div>
 </template>
 
@@ -325,14 +362,36 @@ function onPointerDown(event: PointerEvent): void {
   --widest: 100vw;
 }
 
+.frame.touch {
+  --band: max(0px, (100vw - 100dvh * 320 / 124) / 2);
+  --safe-left: max(0px, env(safe-area-inset-left) - var(--band));
+  --safe-right: max(0px, env(safe-area-inset-right) - var(--band));
+  --safe-bottom: env(safe-area-inset-bottom);
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .screen {
   position: relative;
   width: min(100vw, calc(100vh * 16 / 9), var(--widest, 1480px));
   aspect-ratio: 16 / 9;
-  container-type: inline-size;
+  container-type: size;
   background: #000;
   overflow: hidden;
   outline: none;
+}
+
+.touch .screen {
+  width: min(100vw, 100dvh * 320 / 124);
+  height: min(100dvh, 100vw * 9 / 16);
+  aspect-ratio: auto;
 }
 
 .edge-fade {
@@ -345,7 +404,7 @@ function onPointerDown(event: PointerEvent): void {
   pointer-events: none;
 }
 
-.screen:focus-visible {
+.frame:not(.touch) .screen:focus-visible {
   box-shadow: inset 0 0 0 3px var(--gold);
 }
 

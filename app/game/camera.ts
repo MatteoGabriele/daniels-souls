@@ -13,6 +13,7 @@ import type { World } from './world'
 export interface View {
   x: number
   y: number
+  height: number
 }
 
 const ZONE_LEFT = VIEW_WIDTH * 0.32
@@ -20,6 +21,8 @@ const ZONE_RIGHT = VIEW_WIDTH * 0.68
 const CATCH_UP = 0.25
 const SLOW_PAN = 0.05
 const SEWER_PAN = 0.08
+const HEADROOM = 120
+const SHORT_HEADROOM = 60
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
 
@@ -58,13 +61,15 @@ export function followPlayer(world: World): void {
   world.cameraX += (clamp(shot ?? target, min, max) - world.cameraX) * (shot === null ? follow : SLOW_PAN)
 }
 
-export function currentView(world: World, reduceMotion: boolean): View {
+export function currentView(world: World, height: number, reduceMotion: boolean): View {
   const shake = reduceMotion ? 0 : world.shake
   const jitter = () => (shake ? (Math.random() * 2 - 1) * shake : 0)
   const [min, max] = cameraRange(world.player.x)
   const x = world.cameraX
+  const headroom = height < VIEW_HEIGHT ? SHORT_HEADROOM : HEADROOM
   return {
     x: Math.round(clamp(x + jitter(), Math.min(min, x), Math.max(max, x))),
-    y: Math.round(clamp(world.player.y - 120, 0, WORLD_HEIGHT - VIEW_HEIGHT) + jitter() * 0.5),
+    y: Math.round(clamp(world.player.y - headroom, 0, WORLD_HEIGHT - height) + jitter() * 0.5),
+    height,
   }
 }

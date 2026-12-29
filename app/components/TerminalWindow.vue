@@ -1,6 +1,7 @@
 <script setup lang="ts">
 defineProps<{ title: string }>()
 
+const touch = useTouch()
 const body = ref<HTMLElement | null>(null)
 
 function buttons(): HTMLButtonElement[] {
@@ -22,7 +23,7 @@ onMounted(() => buttons()[0]?.focus())
 
 <template>
   <ScreenOverlay>
-    <div class="terminal">
+    <div class="terminal" :class="{ touch }">
       <div class="bar">{{ title }}</div>
       <div
         ref="body"
@@ -98,6 +99,19 @@ onMounted(() => buttons()[0]?.focus())
   font: inherit;
   text-align: left;
   text-shadow: inherit;
+}
+
+.terminal.touch .body {
+  min-height: 0;
+}
+
+.terminal.terminal.touch :deep(button) {
+  min-width: 100%;
+  padding-block: 0.3em;
+}
+
+.terminal.terminal.touch :deep(button:focus)::after {
+  content: none;
 }
 
 .terminal.terminal :deep(button:focus) {

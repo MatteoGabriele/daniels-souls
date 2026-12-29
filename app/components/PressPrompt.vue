@@ -1,6 +1,11 @@
+<script setup lang="ts">
+const touch = useTouch()
+</script>
+
 <template>
   <div class="press">
-    <span class="keys">Press Enter<small>or any key</small></span>
+    <span v-if="touch">Tap to start</span>
+    <span v-else class="keys">Press Enter<small>or any key</small></span>
   </div>
 </template>
 

@@ -81,7 +81,7 @@ onMounted(() => {
 
 .credit {
   position: absolute;
-  left: 4cqw;
+  left: calc(4cqw + var(--safe-left, 0px));
   bottom: 1.4cqw;
   display: flex;
   align-items: center;

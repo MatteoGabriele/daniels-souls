@@ -20,7 +20,7 @@ pnpm install
 pnpm dev
 ```
 
-Press <kbd>H</kbd> in the game to see the controls. Desktop only.
+Press <kbd>H</kbd> in the game to see the controls. On a phone or a tablet, hold it horizontally and play with the buttons on the screen.
 
 Built with [Nuxt](https://nuxt.com)
 

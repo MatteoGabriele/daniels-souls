@@ -9,6 +9,7 @@ const emit = defineEmits<{ digit: [digit: string]; erase: []; close: [] }>()
 const PLACES = 4
 const LABELS: Record<string, string> = { X: 'Close the pad', '<': 'Erase' }
 
+const touch = useTouch()
 const face = ref<HTMLCanvasElement | null>(null)
 const shown = computed(() => props.pad.message || props.pad.typed.padEnd(PLACES, '_'))
 
@@ -48,7 +49,7 @@ onMounted(() => {
         @click="pressKey(key.id)"
       />
     </div>
-    <p class="hint"><kbd>E</kbd> Close</p>
+    <p v-if="!touch" class="hint"><kbd>E</kbd> Close</p>
   </div>
 </template>
 
@@ -69,7 +70,7 @@ onMounted(() => {
 
 .pad {
   position: relative;
-  width: calc(var(--px) * 104);
+  width: min(var(--px) * 104, 70cqh);
   box-shadow: 0 0 calc(var(--px) * 30) #ffb45a26;
   animation: rise 0.25s ease-out;
 }

@@ -3,6 +3,7 @@ import type { Dialogue } from '~/game/hud'
 
 const props = defineProps<{ dialogue: Dialogue }>()
 
+const touch = useTouch()
 const done = computed(() => props.dialogue.shown >= props.dialogue.text.length)
 </script>
 
@@ -10,8 +11,8 @@ const done = computed(() => props.dialogue.shown >= props.dialogue.text.length)
   <div v-if="dialogue.visible" class="dialogue" :class="{ aside: dialogue.isAside }" aria-live="polite">
     <b v-if="dialogue.speaker">{{ dialogue.speaker }}</b>
     <p>{{ dialogue.text.slice(0, dialogue.shown) }}<span class="rest">{{ dialogue.text.slice(dialogue.shown) }}</span></p>
-    <i v-if="done" class="more" aria-hidden="true">Enter ▼</i>
-    <span v-if="!dialogue.learned" class="hint">Press Enter to continue</span>
+    <i v-if="done" class="more" aria-hidden="true">{{ touch ? '▼' : 'Enter ▼' }}</i>
+    <span v-if="!dialogue.learned" class="hint">{{ touch ? 'Tap to continue' : 'Press Enter to continue' }}</span>
   </div>
 </template>
 

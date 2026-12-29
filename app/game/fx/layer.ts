@@ -15,6 +15,10 @@ export function createFxLayer(canvas: HTMLCanvasElement): FxLayer {
   return { ctx: context2d(canvas), dirty: false }
 }
 
+export function resizeFx({ ctx }: FxLayer, height: number): void {
+  ctx.canvas.height = height * FX_SCALE
+}
+
 export function beginFx(layer: FxLayer, view: View): void {
   const ctx = layer.ctx
   ctx.setTransform(1, 0, 0, 1, 0, 0)

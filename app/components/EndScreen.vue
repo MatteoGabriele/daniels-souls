@@ -46,10 +46,15 @@ defineExpose({ advance })
   background: #030102;
 }
 
+.ending.ending {
+  gap: min(2.4cqw, 4.3cqh);
+  padding-block: min(4cqw, 4cqh);
+}
+
 .after {
   display: grid;
   justify-items: center;
-  gap: 1.6cqw;
+  gap: min(1.6cqw, 2.9cqh);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.8s, visibility 0.8s;
@@ -88,6 +93,7 @@ defineExpose({ advance })
 
 .ending .buttons :deep(button) {
   font-size: max(14px, 2.2cqw);
+  min-height: min(44px, 11cqh);
 }
 
 .ending .buttons .quiet {

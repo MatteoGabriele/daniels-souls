@@ -3,6 +3,7 @@ import { drawSoulIcon } from '~/game/art/soul'
 
 const props = defineProps<{ souls: number; pulse: number }>()
 
+const touch = useTouch()
 const counter = ref<HTMLElement | null>(null)
 const icon = ref<HTMLCanvasElement | null>(null)
 
@@ -23,7 +24,7 @@ watch(
 </script>
 
 <template>
-  <div ref="counter" class="souls" :aria-label="`${souls} Souls`">
+  <div ref="counter" class="souls" :class="{ touch }" :aria-label="`${souls} Souls`">
     <canvas ref="icon" aria-hidden="true" />
     <b>{{ souls }}</b>
     <small>Souls</small>
@@ -41,6 +42,12 @@ watch(
   padding: 0.3cqw 1cqw;
   background: linear-gradient(90deg, #0000, #000b 30%);
   border-bottom: max(1px, 0.25cqw) solid #8a7a5a88;
+}
+
+.touch {
+  top: 12px;
+  right: calc(64px + var(--safe-right));
+  bottom: auto;
 }
 
 canvas {

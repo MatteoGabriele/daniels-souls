@@ -19,7 +19,7 @@ defineProps<{ title: string; parts: TypedParagraph[] }>()
 .typed {
   display: grid;
   justify-items: center;
-  gap: 2.4cqw;
+  gap: min(2.4cqw, 4.3cqh);
 }
 
 .typed .chapter {
@@ -33,7 +33,7 @@ defineProps<{ title: string; parts: TypedParagraph[] }>()
 
 .lines {
   display: grid;
-  gap: 1.6cqw;
+  gap: min(1.6cqw, 2.9cqh);
   max-width: 60cqw;
 }
 
