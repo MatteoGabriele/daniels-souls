@@ -1,7 +1,7 @@
 import { maxHealth } from './state'
 import { hideToast, isShowingToast, showToast, type World } from './world'
 
-const HEAL_TIP = 'Hurt? Press Q to heal.'
+export const HEAL_TIP = 'Hurt? Press Q to heal.'
 
 function needsHealTip(world: World): boolean {
   const { player, save, tips } = world

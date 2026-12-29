@@ -1,12 +1,17 @@
+<script setup lang="ts">
+const touch = useTouch()
+</script>
+
 <template>
   <div class="press">
-    <span class="keys">Press Enter<small>or any key</small></span>
+    <span v-if="touch">Tap to start</span>
+    <span v-else class="keys">Press Enter<small>or any key</small></span>
   </div>
 </template>
 
 <style scoped>
 .press {
-  font: max(14px, 2.4cqw) VT323, monospace;
+  font: max(14px, calc(2.4 * var(--unit))) VT323, monospace;
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: #e9d7b7;
@@ -15,11 +20,11 @@
 
 .keys {
   display: grid;
-  gap: 0.4cqw;
+  gap: calc(0.4 * var(--unit));
 }
 
 small {
-  font-size: max(10px, 1.5cqw);
+  font-size: max(10px, calc(1.5 * var(--unit)));
   letter-spacing: 0.25em;
   color: #c9b48f;
   opacity: 0.7;

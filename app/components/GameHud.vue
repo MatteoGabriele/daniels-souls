@@ -1,16 +1,21 @@
 <script setup lang="ts">
 import type { HudState } from '~/game/hud'
 
-defineProps<{ hud: HudState }>()
+const props = defineProps<{ hud: HudState }>()
+defineEmits<{ skip: [] }>()
 
 const LOW_HEALTH = 2
+
+const touch = useTouch()
+const toast = computed(() => (touch.value ? touchTip(props.hud.toast) : props.hud.toast))
 </script>
 
 <template>
-  <div class="hud" :class="{ cinematic: hud.cinematic, title: hud.mode === 'start' }">
+  <div class="hud" :class="{ cinematic: hud.cinematic, title: hud.mode === 'start', touch }">
     <i class="bar top" aria-hidden="true" />
     <i class="bar bottom" aria-hidden="true" />
-    <small class="skip" :class="{ on: hud.skippable }">Press S to skip</small>
+    <button v-if="touch" type="button" class="skip" :class="{ on: hud.skippable }" @click="$emit('skip')">Tap here to skip</button>
+    <small v-else class="skip" :class="{ on: hud.skippable }">Press S to skip</small>
     <div class="hearts" :aria-label="`${hud.health} of ${hud.maxHealth} hearts`">
       <span v-for="i in hud.maxHealth" :key="i" :class="{ empty: i > hud.health, half: i - hud.health === 0.5 }">♥</span>
       <BackupDuck v-if="hud.duckReady" />
@@ -18,9 +23,9 @@ const LOW_HEALTH = 2
     <RunClock v-if="hud.speedrun && hud.mode !== 'end'" :hud="hud" />
     <small v-if="hud.cycle > 0" class="cycle">Game+ {{ hud.cycle }}</small>
     <NitroMeter :value="hud.encore" :goal="hud.encoreGoal" />
-    <HealSlot :count="hud.hotfixes" :ready="hud.canHeal" :urgent="hud.health <= LOW_HEALTH" />
+    <HealSlot v-if="!touch" :count="hud.hotfixes" :ready="hud.canHeal" :urgent="hud.health <= LOW_HEALTH" />
     <SoulCounter :souls="hud.souls" :pulse="hud.soulPulse" />
-    <div class="toast" :class="{ on: hud.toastVisible, raised: hud.bossVisible }">{{ hud.toast }}</div>
+    <div class="toast" :class="{ on: hud.toastVisible, raised: hud.bossVisible }">{{ toast }}</div>
     <div v-if="hud.prompt && !hud.dialogue.visible" class="prompt">{{ hud.prompt }}</div>
     <ActionKey :marker="hud.action" :on="hud.mode === 'play' && !hud.cinematic && !hud.dialogue.visible" />
     <div v-if="hud.bossVisible" class="boss">
@@ -40,16 +45,16 @@ const LOW_HEALTH = 2
   position: absolute;
   inset: 0;
   pointer-events: none;
-  font: max(11px, 2.4cqw)/1 VT323, monospace;
+  font: max(11px, calc(2.4 * var(--unit)))/1 VT323, monospace;
   color: var(--ink);
-  text-shadow: 0.3cqw 0.3cqw 0 #000;
+  text-shadow: calc(0.3 * var(--unit)) calc(0.3 * var(--unit)) 0 #000;
 }
 
 .hearts {
   position: absolute;
-  left: 3cqw;
-  top: 2.6cqw;
-  font-size: max(14px, 3.6cqw);
+  left: calc(calc(3 * var(--unit)) + var(--safe-left, 0px));
+  top: calc(2.6 * var(--unit));
+  font-size: max(14px, calc(3.6 * var(--unit)));
   letter-spacing: 0.1em;
   color: var(--blood);
 }
@@ -88,15 +93,37 @@ const LOW_HEALTH = 2
   bottom: 0;
 }
 
+.touch :is(.cycle, .clock) {
+  top: 62px;
+  right: calc(14px + var(--safe-right));
+}
+
+.touch .toast {
+  left: calc((100cqw + var(--left-row) - var(--right-row)) / 2);
+  max-width: calc(100cqw - var(--left-row) - var(--right-row));
+  padding: 0.4em 1.4em;
+  bottom: calc(4 * var(--unit));
+}
+
+.touch .toast.raised {
+  bottom: calc(13 * var(--unit));
+}
+
+.touch .boss {
+  left: var(--left-row);
+  right: var(--right-row);
+  bottom: calc(3 * var(--unit));
+}
+
 .cinematic .bar {
   height: 11%;
 }
 
 .cycle {
   position: absolute;
-  right: 4cqw;
-  top: 3cqw;
-  font: max(11px, 2cqw)/1 VT323, monospace;
+  right: calc(4 * var(--unit));
+  top: calc(3 * var(--unit));
+  font: max(11px, calc(2 * var(--unit)))/1 VT323, monospace;
   color: #c9b48f;
 }
 
@@ -111,9 +138,9 @@ const LOW_HEALTH = 2
 
 .skip {
   position: absolute;
-  left: 6cqw;
+  left: calc(6 * var(--unit));
   bottom: 3.6%;
-  font: max(10px, 1.6cqw) VT323, monospace;
+  font: max(10px, calc(1.6 * var(--unit))) VT323, monospace;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: #c9b48f;
@@ -125,30 +152,45 @@ const LOW_HEALTH = 2
   opacity: 0.6;
 }
 
+button.skip {
+  left: calc(calc(3 * var(--unit)) + var(--safe-left));
+  bottom: 0;
+  height: 48px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  visibility: hidden;
+}
+
+.cinematic button.skip.on {
+  visibility: visible;
+  pointer-events: auto;
+}
+
 .toast {
   position: absolute;
   left: 50%;
-  bottom: 6cqw;
+  bottom: calc(6 * var(--unit));
   width: max-content;
-  max-width: 40cqw;
+  max-width: calc(40 * var(--unit));
   padding: 0.35em 3em;
   box-sizing: border-box;
   text-align: center;
-  font: max(11px, 2.2cqw)/1.2 VT323, monospace;
+  font: max(11px, calc(2.2 * var(--unit)))/1.2 VT323, monospace;
   color: #f4ead6;
   background:
-    linear-gradient(90deg, #0000, #c9b48a99, #0000) top / 100% max(1px, 0.2cqw) no-repeat,
-    linear-gradient(90deg, #0000, #c9b48a99, #0000) bottom / 100% max(1px, 0.2cqw) no-repeat,
+    linear-gradient(90deg, #0000, #c9b48a99, #0000) top / 100% max(1px, calc(0.2 * var(--unit))) no-repeat,
+    linear-gradient(90deg, #0000, #c9b48a99, #0000) bottom / 100% max(1px, calc(0.2 * var(--unit))) no-repeat,
     linear-gradient(90deg, #0000, #000d 22%, #000d 78%, #0000);
   opacity: 0;
-  transform: translate(-50%, 0.6cqw);
+  transform: translate(-50%, calc(0.6 * var(--unit)));
   transition:
     opacity 0.3s,
     transform 0.3s;
 }
 
 .toast.raised {
-  bottom: 12cqw;
+  bottom: calc(12 * var(--unit));
 }
 
 .toast.on {
@@ -161,30 +203,30 @@ const LOW_HEALTH = 2
   left: 50%;
   top: 24%;
   width: max-content;
-  max-width: 52cqw;
+  max-width: calc(52 * var(--unit));
   transform: translateX(-50%);
   text-align: center;
   padding: 0.4em 0.7em;
   background: #000b;
-  border: max(1px, 0.25cqw) solid #c9b48a88;
+  border: max(1px, calc(0.25 * var(--unit))) solid #c9b48a88;
 }
 
 .boss {
   position: absolute;
-  left: 18cqw;
-  right: 18cqw;
-  bottom: 5cqw;
-  font: max(12px, 2.6cqw)/1.2 Cinzel, serif;
+  left: calc(18 * var(--unit));
+  right: calc(18 * var(--unit));
+  bottom: calc(5 * var(--unit));
+  font: max(12px, calc(2.6 * var(--unit)))/1.2 Cinzel, serif;
   color: #efe4cf;
 }
 
 .boss i {
   position: relative;
   display: block;
-  height: 1.2cqw;
-  margin-top: 0.6cqw;
+  height: calc(1.2 * var(--unit));
+  margin-top: calc(0.6 * var(--unit));
   background: #000a;
-  border: max(1px, 0.25cqw) solid #5a4a3a;
+  border: max(1px, calc(0.25 * var(--unit))) solid #5a4a3a;
 }
 
 .boss i::before {

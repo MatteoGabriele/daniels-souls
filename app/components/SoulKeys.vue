@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import type { KeyMarker } from '~/game/hud'
 
-defineProps<{ marker: KeyMarker; on: boolean }>()
+const props = defineProps<{ marker: KeyMarker; on: boolean }>()
+
+const touch = useTouch()
+const keys = computed(() => (touch.value ? touchGuideKeys(props.marker.keys) : props.marker.keys))
 </script>
 
 <template>
   <Transition name="fade">
     <div v-if="on && marker.visible" class="keys" :style="{ left: `${marker.x}%`, top: `${marker.y}%` }">
       <span>
-        <kbd v-for="key in marker.keys" :key="key">{{ key }}</kbd>
+        <kbd v-for="key in keys" :key="key">{{ key }}</kbd>
       </span>
     </div>
   </Transition>
@@ -22,24 +25,24 @@ defineProps<{ marker: KeyMarker; on: boolean }>()
 
 span {
   display: flex;
-  gap: 0.6cqw;
+  gap: calc(0.6 * var(--unit));
   animation: bob 1.2s ease-in-out infinite;
 }
 
 kbd {
   padding: 0.1em 0.45em;
-  font: max(11px, 2.4cqw)/1 VT323, monospace;
+  font: max(11px, calc(2.4 * var(--unit)))/1 VT323, monospace;
   color: #d8f6ff;
   text-shadow: none;
   background: #06122e;
-  border: max(1px, 0.25cqw) solid #7cd0ff;
-  border-radius: 0.4cqw;
-  box-shadow: 0 max(2px, 0.4cqw) 0 #2448c8;
+  border: max(1px, calc(0.25 * var(--unit))) solid #7cd0ff;
+  border-radius: calc(0.4 * var(--unit));
+  box-shadow: 0 max(2px, calc(0.4 * var(--unit))) 0 #2448c8;
 }
 
 @keyframes bob {
   50% {
-    transform: translateY(-0.6cqw);
+    transform: translateY(calc(-0.6 * var(--unit)));
   }
 }
 

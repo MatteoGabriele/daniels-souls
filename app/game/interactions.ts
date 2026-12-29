@@ -24,6 +24,13 @@ import type { World } from './world'
 
 export type Place = 'terminal' | 'plug' | 'trapdoor' | 'ladder' | 'cord' | 'valve' | 'hook' | 'pineapple' | 'rack' | 'door' | 'pad' | 'plush' | 'james' | null
 
+export type Deed = 'rest' | 'open' | 'climb' | 'look' | 'talk' | 'plug' | 'wheel'
+
+const DEEDS: Record<NonNullable<Place>, Deed> = {
+  terminal: 'rest', plug: 'plug', trapdoor: 'open', ladder: 'climb', cord: 'climb', valve: 'wheel', hook: 'open',
+  pineapple: 'talk', rack: 'open', door: 'open', pad: 'look', plush: 'look', james: 'talk',
+}
+
 const REMATCH_PAUSE = 1
 
 export function nearbyTerminal(world: World): number {
@@ -46,6 +53,11 @@ export function nearbyPlace(world: World): Place {
   if (isNearPlush(world)) return 'plush'
   if (isNearJames(world)) return 'james'
   return null
+}
+
+export function nearbyDeed(world: World): Deed | null {
+  const place = nearbyPlace(world)
+  return place && DEEDS[place]
 }
 
 export function updateInteractions(world: World): void {

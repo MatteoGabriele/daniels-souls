@@ -1,6 +1,7 @@
 <script setup lang="ts">
 defineProps<{ title: string }>()
 
+const touch = useTouch()
 const body = ref<HTMLElement | null>(null)
 
 function buttons(): HTMLButtonElement[] {
@@ -22,7 +23,7 @@ onMounted(() => buttons()[0]?.focus())
 
 <template>
   <ScreenOverlay>
-    <div class="terminal">
+    <div class="terminal" :class="{ touch }">
       <div class="bar">{{ title }}</div>
       <div
         ref="body"
@@ -45,14 +46,14 @@ onMounted(() => buttons()[0]?.focus())
   background: #050a05;
   border: 2px solid #3a4a3a;
   border-radius: 4px;
-  box-shadow: 0 0 2cqw #7cf27c22;
-  font: max(12px, 2.1cqw)/1.25 VT323, monospace;
+  box-shadow: 0 0 calc(2 * var(--unit)) #7cf27c22;
+  font: max(12px, calc(2.1 * var(--unit)))/1.25 VT323, monospace;
   color: var(--green);
-  text-shadow: 0 0 0.4cqw #7cf27c88;
+  text-shadow: 0 0 calc(0.4 * var(--unit)) #7cf27c88;
 }
 
 .bar {
-  padding: 0.2cqw 1.2cqw;
+  padding: calc(0.2 * var(--unit)) calc(1.2 * var(--unit));
   background: #3a4a3a;
   color: #050a05;
   text-shadow: none;
@@ -62,7 +63,7 @@ onMounted(() => buttons()[0]?.focus())
   box-sizing: content-box;
   width: 52ch;
   min-height: 12.5em;
-  padding: 1.2cqw 1.8cqw 1.4cqw;
+  padding: calc(1.2 * var(--unit)) calc(1.8 * var(--unit)) calc(1.4 * var(--unit));
 }
 
 .terminal.terminal :deep(p) {
@@ -74,7 +75,7 @@ onMounted(() => buttons()[0]?.focus())
 
 .terminal.terminal :deep(.command) {
   color: var(--white);
-  margin-bottom: 0.4cqw;
+  margin-bottom: calc(0.4 * var(--unit));
 }
 
 .terminal.terminal :deep(.warning) {
@@ -84,7 +85,7 @@ onMounted(() => buttons()[0]?.focus())
 .terminal.terminal :deep(.choices) {
   display: grid;
   justify-items: start;
-  margin-top: 1cqw;
+  margin-top: calc(1 * var(--unit));
 }
 
 .terminal.terminal :deep(button) {
@@ -98,6 +99,24 @@ onMounted(() => buttons()[0]?.focus())
   font: inherit;
   text-align: left;
   text-shadow: inherit;
+}
+
+.terminal.touch .bar {
+  padding: 3px 18px;
+}
+
+.terminal.touch .body {
+  min-height: 0;
+  padding: 12px 18px;
+}
+
+.terminal.terminal.touch :deep(button) {
+  min-width: 100%;
+  padding-block: 0.4em;
+}
+
+.terminal.terminal.touch :deep(button:focus)::after {
+  content: none;
 }
 
 .terminal.terminal :deep(button:focus) {

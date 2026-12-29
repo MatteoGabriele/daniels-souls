@@ -3,6 +3,7 @@ import { drawSoulIcon } from '~/game/art/soul'
 
 const props = defineProps<{ souls: number; pulse: number }>()
 
+const touch = useTouch()
 const counter = ref<HTMLElement | null>(null)
 const icon = ref<HTMLCanvasElement | null>(null)
 
@@ -23,7 +24,7 @@ watch(
 </script>
 
 <template>
-  <div ref="counter" class="souls" :aria-label="`${souls} Souls`">
+  <div ref="counter" class="souls" :class="{ touch }" :aria-label="`${souls} Souls`">
     <canvas ref="icon" aria-hidden="true" />
     <b>{{ souls }}</b>
     <small>Souls</small>
@@ -33,31 +34,37 @@ watch(
 <style scoped>
 .souls {
   position: absolute;
-  right: 3cqw;
-  bottom: 4.2cqw;
+  right: calc(3 * var(--unit));
+  bottom: calc(4.2 * var(--unit));
   display: flex;
-  gap: 1cqw;
+  gap: calc(1 * var(--unit));
   align-items: center;
-  padding: 0.3cqw 1cqw;
+  padding: calc(0.3 * var(--unit)) calc(1 * var(--unit));
   background: linear-gradient(90deg, #0000, #000b 30%);
-  border-bottom: max(1px, 0.25cqw) solid #8a7a5a88;
+  border-bottom: max(1px, calc(0.25 * var(--unit))) solid #8a7a5a88;
+}
+
+.touch {
+  top: 12px;
+  right: calc(var(--toggles-width) + 24px + var(--safe-right));
+  bottom: auto;
 }
 
 canvas {
-  width: 1.6cqw;
+  width: calc(1.6 * var(--unit));
   image-rendering: pixelated;
-  filter: drop-shadow(0 0 0.8cqw #3a7cff);
+  filter: drop-shadow(0 0 calc(0.8 * var(--unit)) #3a7cff);
 }
 
 b {
-  min-width: 2cqw;
+  min-width: calc(2 * var(--unit));
   text-align: right;
-  font: max(12px, 2.8cqw)/1 VT323, monospace;
+  font: max(12px, calc(2.8 * var(--unit)))/1 VT323, monospace;
   color: #ffe9a8;
 }
 
 small {
-  font-size: max(10px, 1.8cqw);
+  font-size: max(10px, calc(1.8 * var(--unit)));
   color: #c9b48a;
 }
 

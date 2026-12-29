@@ -18,6 +18,6 @@ onMounted(() => {
   margin-left: 0.2em;
   vertical-align: 0.05em;
   image-rendering: pixelated;
-  filter: drop-shadow(0 0 0.6cqw #ffd84a88);
+  filter: drop-shadow(0 0 calc(0.6 * var(--unit)) #ffd84a88);
 }
 </style>

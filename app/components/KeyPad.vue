@@ -9,6 +9,7 @@ const emit = defineEmits<{ digit: [digit: string]; erase: []; close: [] }>()
 const PLACES = 4
 const LABELS: Record<string, string> = { X: 'Close the pad', '<': 'Erase' }
 
+const touch = useTouch()
 const face = ref<HTMLCanvasElement | null>(null)
 const shown = computed(() => props.pad.message || props.pad.typed.padEnd(PLACES, '_'))
 
@@ -26,6 +27,10 @@ function pressKey(id: string): void {
   else emit('digit', id)
 }
 
+function closeOutside(): void {
+  if (touch.value) emit('close')
+}
+
 onMounted(() => {
   const ctx = face.value?.getContext('2d')
   if (ctx) drawKeyPad(ctx)
@@ -33,7 +38,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="backdrop" @pointerdown.prevent.stop>
+  <div class="backdrop" @pointerdown.prevent.stop @click.self="closeOutside">
     <div class="pad" :class="pad.status" role="group" aria-label="Wall pad">
       <canvas ref="face" :width="FACE.width" :height="FACE.height" aria-hidden="true" />
       <output :class="{ message: pad.message }" :style="placeOf(DISPLAY)">{{ shown }}</output>
@@ -48,13 +53,14 @@ onMounted(() => {
         @click="pressKey(key.id)"
       />
     </div>
-    <p class="hint"><kbd>E</kbd> Close</p>
+    <button v-if="touch" type="button" class="back" data-quiet @click="emit('close')">◄ Back</button>
+    <p v-else class="hint"><kbd>E</kbd> Close</p>
   </div>
 </template>
 
 <style scoped>
 .backdrop {
-  --px: 0.3125cqw;
+  --px: calc(0.3125 * var(--unit));
   position: absolute;
   z-index: 2;
   inset: 0;
@@ -134,6 +140,18 @@ button {
   border: 0;
   background: none;
   cursor: pointer;
+}
+
+button.back {
+  left: calc(14px + var(--safe-left));
+  bottom: 14px;
+  height: 48px;
+  padding: 0 18px;
+  border: 2px solid #ffe27a;
+  border-radius: 6px;
+  background: #0a0507;
+  color: #ffe27a;
+  font: 20px/1 VT323, monospace;
 }
 
 button:hover {

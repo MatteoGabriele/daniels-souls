@@ -1,7 +1,7 @@
 import { hasFloorBelow, isOnThinPlatform } from './physics'
 import { hideToast, isShowingToast, showToast, type World } from './world'
 
-const DROP_TIP = 'Press S to drop down.'
+export const DROP_TIP = 'Press S to drop down.'
 const WAIT = 4
 
 function canDropSafely({ player, blocked }: World): boolean {

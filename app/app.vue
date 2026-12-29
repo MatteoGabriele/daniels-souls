@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const isDesktop = useDesktop()
+const hasMouse = useMediaQuery('(hover: hover) and (pointer: fine)')
 const { siteUrl } = useRuntimeConfig().public
 const image = `${siteUrl.replace(/\/$/, '')}/og-image.png`
 const title = "Daniel's Souls: Adventures in the Open Source"
@@ -24,8 +24,7 @@ useSeoMeta({
 
 <template>
   <main class="page">
-    <GameScreen v-if="isDesktop" />
-    <DesktopOnly v-else-if="isDesktop === false" />
+    <GameScreen v-if="hasMouse !== null" :touch="!hasMouse" />
   </main>
 </template>
 

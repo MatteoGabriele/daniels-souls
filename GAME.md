@@ -37,7 +37,7 @@ These rules apply to every change.
 - **Easy to read.** Characters, Souls and lights stand out against a dark level. A danger is clear from its shape alone.
 - **Fair.** Walking off a ledge never starts a chain of falls, tips lie in safe places, and healing works near enemies.
 - **Original.** All art, music, sound and text is original. All sound comes from the synth in code. There are no recorded sounds.
-- **Desktop only.** The game has no touch controls.
+- **Desktop and touch.** The game plays with a keyboard, and with buttons on the screen of a phone or a tablet. Touch play is only horizontal.
 
 ## Story and tone
 
@@ -138,7 +138,11 @@ The buttons are "Game+ N", "Speedrun" and "New game". The gold one is Game+. Aft
 
 ### Phones, tablets and sharing
 
-- A device without a fine pointer and hover does not load the game, the music or the sound. It shows one page: the logo, the subtitle and "Desktop-only experience".
+- A device without a fine pointer and hover gets the touch version. It is the same game, with [touch controls](#touch-controls).
+- **Only horizontal.** Held upright, the device shows the logo, a phone that turns and "Turn your phone to play". The play pauses. After the turn, "Keep going" resumes it.
+- **The whole screen.** The game reaches all the edges of a phone, without black bars and without the fade at the edges. It never switches the browser to full screen by itself. The full screen button does this, in the browsers that allow it. In the others the button does not show. See [Screen](#screen).
+- The hearts and the buttons stay clear of the notch and the round corners.
+- The game also pauses when the player leaves the tab or the browser.
 - The share description is "An 8-bit action game where Daniel Roe takes the soul of open source back from the AI agents." The share text never says "soulslike parody".
 - The share image is the title screen with the tagline "An 8-bit action game · Play in your browser".
 
@@ -154,11 +158,33 @@ The buttons are "Game+ N", "Speedrun" and "New game". The gold one is Game+. Aft
 | F | Nitro, when the meter is full |
 | Q | heal with a hotfix |
 | E | interact: rest at a lit terminal, open the trapdoor, climb a ladder, open the valve, go through a door, look at the crab, use the pad, pull the plug |
-| 0–9 / Backspace | type or erase a digit, only at the pad. E or Esc leaves it, and also Enter after the right code. The mouse works too. |
+| 0–9 / Backspace | type or erase a digit, only at the pad. E or Esc leaves it, and also Enter after the right code. The mouse works too. On a touch device, "◄ Back" at the bottom left or a tap outside the pad leaves it. |
 | Enter or E | next line in the dialogue box |
 | P / Esc | pause or resume |
 | M | sound on or off |
 | H | show or hide the controls page |
+
+### Touch controls
+
+The buttons are dark and half transparent, with pixel icons. All of them sit in one row at each side, on the ground under the floor line, so they do not cover the game. The left buttons are square and the right ones are round. From the right corner inwards: jump, punch in the same size, then the smaller heal, Nitro and interact.
+
+| Button | Action |
+| --- | --- |
+| ◄ ► at the bottom left | walk. A thumb can slide from one to the other. Two quick taps dash. |
+| ▼ next to them | drop down through a thin platform |
+| ▲ in the bottom right corner, the same triangle as on the left buttons | jump |
+| Red boxing glove, left of jump | punch, towards the side that Daniel faces |
+| Flask with a count | heal. It glows green when Daniel can heal. |
+| Yellow button | interact. It shows only near a spot where it works. Its icon says what it does: a campfire to rest, a door to open, a ladder to climb, a magnifier to look, a speech bubble to talk, a plug and a valve wheel. |
+| Bolt | Nitro. It shows only when the meter is full. |
+| A tap anywhere | next line in the dialogue box |
+
+- The buttons hide in dialogues, cinematics and menus.
+- During the play, only the pause and full screen buttons show at the top right, next to the Souls. The controls, music and sound buttons show in the other screens.
+- The texts name the buttons and not the keys: "Tap to start", "Tap to continue", "Tap here to skip", "Hurt? Tap the flask to heal." and "Tap ▼ to drop down." The first Soul shows ► and ▲. The icon of the yellow button replaces the "Press E" key cap.
+- The controls page lists the touch buttons.
+
+### Rules of the controls
 
 - **No extra buttons.** The dash is a double tap, the stomp is a landing on a head, and a terminal saves without a key.
 - **Controls page.** "Controls" in the title menu opens it. H or the pixel "i" button opens it at any time and pauses the play. H, Esc, Enter or Back closes it and resumes the play.
@@ -1270,13 +1296,16 @@ Daniel says nothing else. He has no catchphrases for pickups, terminals, Nitro, 
 - In the scene with the disguised student, the camera slides to a fixed place that shows the HQ.
 - When James talks, the camera slides to a fixed place that shows him and the lift.
 - At the foot of the shaft, the camera stops at the rock wall and hides [the sewer](#the-sewer). It never moves back to the left while Daniel is in the forge.
+- On a phone, the view is less high. It rests on the ground and moves up when Daniel comes near the top.
 - There is no look-ahead. A turn never swings the camera.
 - The camera locks to the arena while the fight with the Hallucinated Sun lasts. In the fight with [The Bundle](#the-bundle) it stays between the two shutters. In the fight with [Ferris](#ferris) it follows Daniel as usual.
 
 ### Screen
 
 - A 320×180 canvas, scaled up to fill the window at 16:9, but never wider than 1480 pixels. In a bigger window it stays in the center on black. Only the full screen button fills the whole display. It is drawn with pixel scanlines and a vignette. The game must not look cheap.
-- The edges fade into the dark page, with no hard border.
+- On a touch device, the picture is always 320 pixels wide and 124 to 180 pixels high, so it fills a wide phone without stretching. A tablet shows the full 180 pixels, with black above and below.
+- The edges fade into the dark page, with no hard border. On a touch device they do not fade.
+- On a touch device, the texts and the menus take their size from the height of the screen. They look like on a desktop, with clear space around them. Dialogue boxes, terminal windows and small messages have more padding.
 - The HUD and the menus are Vue on top of the canvas.
 
 ### Logo

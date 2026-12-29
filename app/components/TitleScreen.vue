@@ -43,7 +43,7 @@ onMounted(() => {
 
 <style scoped>
 .title {
-  gap: 3cqw;
+  gap: calc(3 * var(--unit));
   background: #000;
 }
 
@@ -68,7 +68,7 @@ onMounted(() => {
 }
 
 .title .subtitle {
-  font: 600 max(12px, 2cqw) Cinzel, serif;
+  font: 600 max(12px, calc(2 * var(--unit))) Cinzel, serif;
   font-style: normal;
   letter-spacing: 0.4em;
   text-transform: uppercase;
@@ -76,17 +76,17 @@ onMounted(() => {
 }
 
 .title .menu {
-  margin-top: 2cqw;
+  margin-top: calc(2 * var(--unit));
 }
 
 .credit {
   position: absolute;
-  left: 4cqw;
-  bottom: 1.4cqw;
+  left: calc(calc(4 * var(--unit)) + var(--safe-left, 0px));
+  bottom: calc(1.4 * var(--unit));
   display: flex;
   align-items: center;
   gap: 0.5em;
-  font: max(10px, 1.3cqw) VT323, monospace;
+  font: max(10px, calc(1.3 * var(--unit))) VT323, monospace;
   letter-spacing: 0.1em;
   color: #c9b48f;
   opacity: 0.55;

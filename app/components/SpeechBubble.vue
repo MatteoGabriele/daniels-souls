@@ -13,7 +13,7 @@ defineProps<{ bubble: Bubble; speaker?: string; loud?: boolean }>()
 
 <style scoped>
 .bubble {
-  --px: max(2px, 0.4cqw);
+  --px: max(2px, calc(0.4 * var(--unit)));
   --ink: #1a0f12;
   --paper: #f6eedc;
   --shade: #d8c9a8;
@@ -22,11 +22,11 @@ defineProps<{ bubble: Bubble; speaker?: string; loud?: boolean }>()
   z-index: 1;
   transform: translate(var(--shift), calc(-100% - var(--px) * 4));
   width: max-content;
-  max-width: 46cqw;
+  max-width: calc(46 * var(--unit));
   padding: 0.15em 0.55em 0.25em;
   background: var(--paper);
   color: var(--ink);
-  font: max(11px, 2.6cqw)/1.05 VT323, monospace;
+  font: max(11px, calc(2.6 * var(--unit)))/1.05 VT323, monospace;
   text-shadow: none;
   box-shadow:
     inset 0 calc(var(--px) * -1) 0 var(--shade),
@@ -72,7 +72,7 @@ p {
 }
 
 .loud {
-  font-size: max(12px, 3cqw);
+  font-size: max(12px, calc(3 * var(--unit)));
   letter-spacing: 0.04em;
 }
 </style>
