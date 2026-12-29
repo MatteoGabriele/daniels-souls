@@ -4,6 +4,7 @@ import { initAudio } from '~/game/audio/synth'
 
 type Choice = 'start' | 'resume' | 'next' | 'speedrun' | 'controls'
 
+const touch = useTouch()
 const props = defineProps<{ best: number | null; canContinue: boolean; nextCycle: number | null }>()
 const emit = defineEmits<{ start: []; resume: []; next: []; speedrun: []; controls: [] }>()
 
@@ -66,7 +67,7 @@ defineExpose({ handleKey })
 </script>
 
 <template>
-  <nav class="choices" aria-label="Main menu">
+  <nav class="choices" :class="{ touch }" aria-label="Main menu">
     <button
       v-for="item in items"
       :key="item.id"
@@ -87,7 +88,7 @@ defineExpose({ handleKey })
 .choices {
   display: grid;
   justify-items: center;
-  gap: 0.6cqw;
+  gap: calc(0.6 * var(--unit));
 }
 
 .overlay .choices button {
@@ -96,12 +97,16 @@ defineExpose({ handleKey })
   padding: 0.25em 1.6em;
   border: 0;
   background: none;
-  font: max(14px, 2.6cqw)/1 VT323, monospace;
+  font: max(14px, calc(2.6 * var(--unit)))/1 VT323, monospace;
   letter-spacing: 0.2em;
   text-indent: 0.2em;
   text-transform: uppercase;
   color: #c9b48f;
   cursor: pointer;
+}
+
+.overlay .choices.touch button {
+  padding-block: 0.45em;
 }
 
 .overlay .choices .selected {

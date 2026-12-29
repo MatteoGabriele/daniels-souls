@@ -41,20 +41,15 @@ defineExpose({ advance })
 
 <style scoped>
 .ending {
-  gap: 2.4cqw;
+  gap: calc(2.4 * var(--unit));
   cursor: pointer;
   background: #030102;
-}
-
-.ending.ending {
-  gap: min(2.4cqw, 4.3cqh);
-  padding-block: min(4cqw, 4cqh);
 }
 
 .after {
   display: grid;
   justify-items: center;
-  gap: min(1.6cqw, 2.9cqh);
+  gap: calc(1.6 * var(--unit));
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.8s, visibility 0.8s;
@@ -67,8 +62,8 @@ defineExpose({ advance })
 
 .ending .stats,
 .ending .time {
-  max-width: 70cqw;
-  font: max(12px, 1.8cqw)/1.3 VT323, monospace;
+  max-width: calc(70 * var(--unit));
+  font: max(12px, calc(1.8 * var(--unit)))/1.3 VT323, monospace;
   font-style: normal;
   color: #c9b48f;
 }
@@ -76,11 +71,11 @@ defineExpose({ advance })
 .time {
   display: flex;
   align-items: baseline;
-  gap: 1.4cqw;
+  gap: calc(1.4 * var(--unit));
 }
 
 .time b {
-  font-size: max(20px, 4.4cqw);
+  font-size: max(20px, calc(4.4 * var(--unit)));
   font-weight: normal;
   line-height: 1;
   color: #ffe9a8;
@@ -88,11 +83,11 @@ defineExpose({ advance })
 
 .buttons {
   display: flex;
-  gap: 1.4cqw;
+  gap: calc(1.4 * var(--unit));
 }
 
 .ending .buttons :deep(button) {
-  font-size: max(14px, 2.2cqw);
+  font-size: max(14px, calc(2.2 * var(--unit)));
   min-height: min(44px, 11cqh);
 }
 

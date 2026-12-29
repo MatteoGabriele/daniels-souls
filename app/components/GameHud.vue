@@ -45,16 +45,16 @@ const toast = computed(() => (touch.value ? touchTip(props.hud.toast) : props.hu
   position: absolute;
   inset: 0;
   pointer-events: none;
-  font: max(11px, 2.4cqw)/1 VT323, monospace;
+  font: max(11px, calc(2.4 * var(--unit)))/1 VT323, monospace;
   color: var(--ink);
-  text-shadow: 0.3cqw 0.3cqw 0 #000;
+  text-shadow: calc(0.3 * var(--unit)) calc(0.3 * var(--unit)) 0 #000;
 }
 
 .hearts {
   position: absolute;
-  left: calc(3cqw + var(--safe-left, 0px));
-  top: 2.6cqw;
-  font-size: max(14px, 3.6cqw);
+  left: calc(calc(3 * var(--unit)) + var(--safe-left, 0px));
+  top: calc(2.6 * var(--unit));
+  font-size: max(14px, calc(3.6 * var(--unit)));
   letter-spacing: 0.1em;
   color: var(--blood);
 }
@@ -100,18 +100,18 @@ const toast = computed(() => (touch.value ? touchTip(props.hud.toast) : props.hu
 
 .touch .toast {
   max-width: calc(100cqw - 2 * (236px + var(--safe-left)));
-  padding-inline: 1.5em;
-  bottom: 4cqw;
+  padding: 0.5em 2.2em;
+  bottom: calc(4 * var(--unit));
 }
 
 .touch .toast.raised {
-  bottom: 13cqw;
+  bottom: calc(13 * var(--unit));
 }
 
 .touch .boss {
   left: calc(250px + var(--safe-left));
   right: calc(250px + var(--safe-right));
-  bottom: 3cqw;
+  bottom: calc(3 * var(--unit));
 }
 
 .cinematic .bar {
@@ -120,9 +120,9 @@ const toast = computed(() => (touch.value ? touchTip(props.hud.toast) : props.hu
 
 .cycle {
   position: absolute;
-  right: 4cqw;
-  top: 3cqw;
-  font: max(11px, 2cqw)/1 VT323, monospace;
+  right: calc(4 * var(--unit));
+  top: calc(3 * var(--unit));
+  font: max(11px, calc(2 * var(--unit)))/1 VT323, monospace;
   color: #c9b48f;
 }
 
@@ -137,9 +137,9 @@ const toast = computed(() => (touch.value ? touchTip(props.hud.toast) : props.hu
 
 .skip {
   position: absolute;
-  left: 6cqw;
+  left: calc(6 * var(--unit));
   bottom: 3.6%;
-  font: max(10px, 1.6cqw) VT323, monospace;
+  font: max(10px, calc(1.6 * var(--unit))) VT323, monospace;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: #c9b48f;
@@ -152,7 +152,7 @@ const toast = computed(() => (touch.value ? touchTip(props.hud.toast) : props.hu
 }
 
 button.skip {
-  left: calc(3cqw + var(--safe-left));
+  left: calc(calc(3 * var(--unit)) + var(--safe-left));
   bottom: 0;
   height: 48px;
   padding: 0 12px;
@@ -169,27 +169,27 @@ button.skip {
 .toast {
   position: absolute;
   left: 50%;
-  bottom: 6cqw;
+  bottom: calc(6 * var(--unit));
   width: max-content;
-  max-width: 40cqw;
+  max-width: calc(40 * var(--unit));
   padding: 0.35em 3em;
   box-sizing: border-box;
   text-align: center;
-  font: max(11px, 2.2cqw)/1.2 VT323, monospace;
+  font: max(11px, calc(2.2 * var(--unit)))/1.2 VT323, monospace;
   color: #f4ead6;
   background:
-    linear-gradient(90deg, #0000, #c9b48a99, #0000) top / 100% max(1px, 0.2cqw) no-repeat,
-    linear-gradient(90deg, #0000, #c9b48a99, #0000) bottom / 100% max(1px, 0.2cqw) no-repeat,
+    linear-gradient(90deg, #0000, #c9b48a99, #0000) top / 100% max(1px, calc(0.2 * var(--unit))) no-repeat,
+    linear-gradient(90deg, #0000, #c9b48a99, #0000) bottom / 100% max(1px, calc(0.2 * var(--unit))) no-repeat,
     linear-gradient(90deg, #0000, #000d 22%, #000d 78%, #0000);
   opacity: 0;
-  transform: translate(-50%, 0.6cqw);
+  transform: translate(-50%, calc(0.6 * var(--unit)));
   transition:
     opacity 0.3s,
     transform 0.3s;
 }
 
 .toast.raised {
-  bottom: 12cqw;
+  bottom: calc(12 * var(--unit));
 }
 
 .toast.on {
@@ -202,30 +202,30 @@ button.skip {
   left: 50%;
   top: 24%;
   width: max-content;
-  max-width: 52cqw;
+  max-width: calc(52 * var(--unit));
   transform: translateX(-50%);
   text-align: center;
   padding: 0.4em 0.7em;
   background: #000b;
-  border: max(1px, 0.25cqw) solid #c9b48a88;
+  border: max(1px, calc(0.25 * var(--unit))) solid #c9b48a88;
 }
 
 .boss {
   position: absolute;
-  left: 18cqw;
-  right: 18cqw;
-  bottom: 5cqw;
-  font: max(12px, 2.6cqw)/1.2 Cinzel, serif;
+  left: calc(18 * var(--unit));
+  right: calc(18 * var(--unit));
+  bottom: calc(5 * var(--unit));
+  font: max(12px, calc(2.6 * var(--unit)))/1.2 Cinzel, serif;
   color: #efe4cf;
 }
 
 .boss i {
   position: relative;
   display: block;
-  height: 1.2cqw;
-  margin-top: 0.6cqw;
+  height: calc(1.2 * var(--unit));
+  margin-top: calc(0.6 * var(--unit));
   background: #000a;
-  border: max(1px, 0.25cqw) solid #5a4a3a;
+  border: max(1px, calc(0.25 * var(--unit))) solid #5a4a3a;
 }
 
 .boss i::before {

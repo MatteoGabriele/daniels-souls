@@ -35,7 +35,7 @@ defineExpose({ handleKey })
 </script>
 
 <template>
-  <div class="controls" :class="{ touch }" role="dialog" aria-label="Controls">
+  <div class="controls" role="dialog" aria-label="Controls">
     <h2>Controls</h2>
     <div class="columns">
       <div v-if="shown" aria-live="polite">
@@ -82,34 +82,26 @@ defineExpose({ handleKey })
   position: absolute;
   inset: 0;
   z-index: 4;
-  padding: 4cqw 8cqw;
+  padding: calc(4 * var(--unit)) calc(50cqw - calc(42 * var(--unit)));
   background: radial-gradient(ellipse at center, #1c0c12 0%, #080305 75%);
-  font: max(10px, 2cqw)/1.2 VT323, monospace;
+  font: max(10px, calc(2 * var(--unit)))/1.2 VT323, monospace;
   color: var(--ink);
-}
-
-.touch {
-  padding-top: 2cqw;
 }
 
 h2 {
   margin: 0;
   text-align: center;
-  font: 600 max(16px, 3.4cqw)/1 Cinzel, serif;
+  font: 600 max(16px, calc(3.4 * var(--unit)))/1 Cinzel, serif;
   letter-spacing: 0.08em;
   color: #f4ead6;
 }
 
 .columns {
   display: grid;
-  grid-template-columns: 36cqw 1fr;
+  grid-template-columns: calc(36 * var(--unit)) 1fr;
   align-items: start;
-  gap: 5cqw;
-  margin-top: 2.4cqw;
-}
-
-.touch .columns {
-  grid-template-columns: min(36cqw, 68cqh) 1fr;
+  gap: calc(5 * var(--unit));
+  margin-top: calc(2.4 * var(--unit));
 }
 
 p,
@@ -120,7 +112,7 @@ ul {
 }
 
 .name {
-  margin: 1.6cqw 0 0.4cqw;
+  margin: calc(1.6 * var(--unit)) 0 calc(0.4 * var(--unit));
   font-size: 1.6em;
   line-height: 1;
   letter-spacing: 0.1em;
@@ -141,8 +133,8 @@ li {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: min(3.35cqw, 7.2cqh);
-  padding: 0 0.8cqw 0 2.4cqw;
+  height: calc(3.35 * var(--unit));
+  padding: 0 calc(0.8 * var(--unit)) 0 calc(2.4 * var(--unit));
 }
 
 .how {
@@ -159,29 +151,29 @@ li {
 li.selected::before {
   content: '►';
   position: absolute;
-  left: 0.5cqw;
+  left: calc(0.5 * var(--unit));
 }
 
 .system {
-  margin-top: 0.9cqw;
-  padding-top: 0.9cqw;
-  border-top: max(1px, 0.15cqw) solid #4a3428;
+  margin-top: calc(0.9 * var(--unit));
+  padding-top: calc(0.9 * var(--unit));
+  border-top: max(1px, calc(0.15 * var(--unit))) solid #4a3428;
   font-size: 0.875em;
   color: var(--dim);
 }
 
 .system li {
-  height: min(2.5cqw, 5.2cqh);
+  height: calc(2.5 * var(--unit));
 }
 
 button {
   position: absolute;
-  left: 7.4cqw;
-  bottom: 3.2cqw;
+  left: calc(50cqw - calc(42.6 * var(--unit)));
+  bottom: calc(3.2 * var(--unit));
   padding: 0.3em 0.4em;
   border: 0;
   background: none;
-  font: max(12px, 2.3cqw)/1 VT323, monospace;
+  font: max(12px, calc(2.3 * var(--unit)))/1 VT323, monospace;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--dim);

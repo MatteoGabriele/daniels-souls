@@ -56,9 +56,9 @@ const position = computed(() => {
 span {
   display: flex;
   align-items: center;
-  gap: 0.45cqw;
+  gap: calc(0.45 * var(--unit));
   padding: 0.2em 0.5em;
-  font: max(11px, 1.6cqw)/1 VT323, monospace;
+  font: max(11px, calc(1.6 * var(--unit)))/1 VT323, monospace;
   color: #f4ead6;
   background: #000b;
   animation: bob 1.2s ease-in-out infinite;
@@ -71,18 +71,18 @@ span {
 }
 
 kbd {
-  padding: 0 0.35cqw;
+  padding: 0 calc(0.35 * var(--unit));
   font: inherit;
   line-height: 1.1;
   color: #ffe27a;
-  border: max(1px, 0.18cqw) solid #ffe27a;
-  border-radius: 0.3cqw;
+  border: max(1px, calc(0.18 * var(--unit))) solid #ffe27a;
+  border-radius: calc(0.3 * var(--unit));
   text-shadow: none;
 }
 
 @keyframes bob {
   50% {
-    transform: translateY(-0.5cqw);
+    transform: translateY(calc(-0.5 * var(--unit)));
   }
 }
 

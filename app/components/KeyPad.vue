@@ -55,7 +55,7 @@ onMounted(() => {
 
 <style scoped>
 .backdrop {
-  --px: 0.3125cqw;
+  --px: calc(0.3125 * var(--unit));
   position: absolute;
   z-index: 2;
   inset: 0;
@@ -70,7 +70,7 @@ onMounted(() => {
 
 .pad {
   position: relative;
-  width: min(var(--px) * 104, 70cqh);
+  width: calc(var(--px) * 104);
   box-shadow: 0 0 calc(var(--px) * 30) #ffb45a26;
   animation: rise 0.25s ease-out;
 }

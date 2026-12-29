@@ -8,6 +8,7 @@
 
 <style scoped>
 .rotate {
+  --unit: 1cqw;
   position: fixed;
   inset: 0;
   z-index: 10;

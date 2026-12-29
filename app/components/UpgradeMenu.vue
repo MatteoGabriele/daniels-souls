@@ -70,7 +70,7 @@ function buy(option: UpgradeOption): void {
 }
 
 .terminal.terminal .wallet {
-  margin-bottom: 0.4cqw;
+  margin-bottom: calc(0.4 * var(--unit));
   color: var(--gold);
 }
 

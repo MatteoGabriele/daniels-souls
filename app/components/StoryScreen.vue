@@ -27,7 +27,7 @@ defineExpose({ advance })
 
 <style scoped>
 .story {
-  gap: 2.4cqw;
+  gap: calc(2.4 * var(--unit));
   cursor: pointer;
   background: #030102;
 }

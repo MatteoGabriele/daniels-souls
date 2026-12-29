@@ -2,10 +2,12 @@
 import type { TypedParagraph } from '~/composables/useTypewriter'
 
 defineProps<{ title: string; parts: TypedParagraph[] }>()
+
+const touch = useTouch()
 </script>
 
 <template>
-  <div class="typed">
+  <div class="typed" :class="{ touch }">
     <p class="chapter">{{ title }}</p>
     <div class="lines">
       <p v-for="(part, i) in parts" :key="i" :class="{ last: i === parts.length - 1 }">
@@ -19,12 +21,12 @@ defineProps<{ title: string; parts: TypedParagraph[] }>()
 .typed {
   display: grid;
   justify-items: center;
-  gap: min(2.4cqw, 4.3cqh);
+  gap: calc(2.4 * var(--unit));
 }
 
 .typed .chapter {
   margin: 0;
-  font: 600 max(13px, 2.2cqw) Cinzel, serif;
+  font: 600 max(13px, calc(2.2 * var(--unit))) Cinzel, serif;
   font-style: normal;
   letter-spacing: 0.35em;
   text-transform: uppercase;
@@ -33,14 +35,14 @@ defineProps<{ title: string; parts: TypedParagraph[] }>()
 
 .lines {
   display: grid;
-  gap: min(1.6cqw, 2.9cqh);
-  max-width: 60cqw;
+  gap: calc(1.6 * var(--unit));
+  max-width: calc(60 * var(--unit));
 }
 
 .typed .lines p {
   margin: 0;
   max-width: none;
-  font: max(14px, 2.3cqw)/1.2 VT323, monospace;
+  font: max(14px, calc(2.3 * var(--unit)))/1.2 VT323, monospace;
   font-style: normal;
   letter-spacing: 0.04em;
   --ink-color: #e9dcc4;
@@ -48,10 +50,18 @@ defineProps<{ title: string; parts: TypedParagraph[] }>()
   white-space: pre-line;
 }
 
+.touch .lines {
+  gap: calc(2.2 * var(--unit));
+}
+
+.typed.touch .lines p {
+  line-height: 1.35;
+}
+
 .typed .lines .last {
-  margin-top: 0.8cqw;
+  margin-top: calc(0.8 * var(--unit));
   --ink-color: var(--gold);
-  text-shadow: 0 0 1.4cqw #f2b63266;
+  text-shadow: 0 0 calc(1.4 * var(--unit)) #f2b63266;
 }
 
 .rest {

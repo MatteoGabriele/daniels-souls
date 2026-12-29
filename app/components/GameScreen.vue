@@ -352,6 +352,7 @@ function onPointerDown(event: PointerEvent): void {
 
 <style scoped>
 .frame {
+  --unit: min(1cqw, 1.7778cqh);
   display: grid;
   place-items: center;
   width: 100%;

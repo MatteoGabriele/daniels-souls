@@ -1305,6 +1305,7 @@ Daniel says nothing else. He has no catchphrases for pickups, terminals, Nitro, 
 - A 320×180 canvas, scaled up to fill the window at 16:9, but never wider than 1480 pixels. In a bigger window it stays in the center on black. Only the full screen button fills the whole display. It is drawn with pixel scanlines and a vignette. The game must not look cheap.
 - On a touch device, the picture is always 320 pixels wide and 124 to 180 pixels high, so it fills a wide phone without stretching. A tablet shows the full 180 pixels, with black above and below.
 - The edges fade into the dark page, with no hard border. On a touch device they do not fade.
+- On a touch device, the texts and the menus take their size from the height of the screen. They look like on a desktop, with clear space around them. Dialogue boxes, terminal windows and small messages have more padding.
 - The HUD and the menus are Vue on top of the canvas.
 
 ### Logo

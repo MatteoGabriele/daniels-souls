@@ -53,11 +53,11 @@ onBeforeUnmount(() => clearTimeout(drainTimer))
 <style scoped>
 .nitro {
   position: absolute;
-  left: calc(3cqw + var(--safe-left, 0px));
-  top: 7cqw;
+  left: calc(calc(3 * var(--unit)) + var(--safe-left, 0px));
+  top: calc(7 * var(--unit));
   display: flex;
   align-items: center;
-  gap: 1cqw;
+  gap: calc(1 * var(--unit));
 }
 
 .track {
@@ -67,12 +67,12 @@ onBeforeUnmount(() => clearTimeout(drainTimer))
 b {
   position: relative;
   display: block;
-  width: 20cqw;
-  height: 1.6cqw;
+  width: calc(20 * var(--unit));
+  height: calc(1.6 * var(--unit));
   overflow: hidden;
   background: #000a;
-  border: max(1px, 0.3cqw) solid #0c0608;
-  box-shadow: 0 0 0 max(1px, 0.2cqw) #6a5a4a;
+  border: max(1px, calc(0.3 * var(--unit))) solid #0c0608;
+  box-shadow: 0 0 0 max(1px, calc(0.2 * var(--unit))) #6a5a4a;
 }
 
 i {
@@ -84,7 +84,7 @@ i {
 u {
   position: absolute;
   inset: 0 auto 0 0;
-  width: 2.4cqw;
+  width: calc(2.4 * var(--unit));
   background: linear-gradient(90deg, #fff0, #fff 40%, #fff 60%, #fff0);
   animation: scan 1.3s ease-in-out infinite;
 }
@@ -92,20 +92,20 @@ u {
 s {
   position: absolute;
   top: 0;
-  width: max(1px, 0.3cqw);
-  height: max(1px, 0.3cqw);
+  width: max(1px, calc(0.3 * var(--unit)));
+  height: max(1px, calc(0.3 * var(--unit)));
   opacity: 0;
   pointer-events: none;
   animation: rise 1.2s steps(6) infinite;
 }
 
 kbd {
-  padding: 0 0.5cqw;
+  padding: 0 calc(0.5 * var(--unit));
   font: inherit;
   line-height: 1.1;
   color: #b8ffd9;
-  border: max(1px, 0.25cqw) solid #00dc82;
-  border-radius: 0.4cqw;
+  border: max(1px, calc(0.25 * var(--unit))) solid #00dc82;
+  border-radius: calc(0.4 * var(--unit));
   text-shadow: none;
   visibility: hidden;
 }
@@ -143,7 +143,7 @@ kbd {
   }
 
   50% {
-    left: calc(100% - 2.4cqw);
+    left: calc(100% - calc(2.4 * var(--unit)));
   }
 }
 
@@ -154,7 +154,7 @@ kbd {
   }
 
   to {
-    transform: translateY(-1.8cqw);
+    transform: translateY(calc(-1.8 * var(--unit)));
     opacity: 0;
   }
 }
@@ -162,11 +162,11 @@ kbd {
 @keyframes hum {
   0%,
   100% {
-    box-shadow: 0 0 0 max(1px, 0.2cqw) #00dc82, 0 0 0.5cqw #00dc8266;
+    box-shadow: 0 0 0 max(1px, calc(0.2 * var(--unit))) #00dc82, 0 0 calc(0.5 * var(--unit)) #00dc8266;
   }
 
   50% {
-    box-shadow: 0 0 0 max(1px, 0.2cqw) #fff, 0 0 1.5cqw #5cffb8;
+    box-shadow: 0 0 0 max(1px, calc(0.2 * var(--unit))) #fff, 0 0 calc(1.5 * var(--unit)) #5cffb8;
   }
 }
 
@@ -184,11 +184,11 @@ kbd {
 
 @keyframes discharge {
   0% {
-    box-shadow: 0 0 0 max(1px, 0.2cqw) #fff, 0 0 6cqw #fff;
+    box-shadow: 0 0 0 max(1px, calc(0.2 * var(--unit))) #fff, 0 0 calc(6 * var(--unit)) #fff;
   }
 
   100% {
-    box-shadow: 0 0 0 max(1px, 0.2cqw) #6a5a4a;
+    box-shadow: 0 0 0 max(1px, calc(0.2 * var(--unit))) #6a5a4a;
   }
 }
 

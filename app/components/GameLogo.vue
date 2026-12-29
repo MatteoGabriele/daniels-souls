@@ -28,8 +28,8 @@ onMounted(() => {
   position: relative;
   display: grid;
   place-items: center;
-  width: 84cqw;
-  padding: 3cqw 0 1cqw;
+  width: calc(84 * var(--unit));
+  padding: calc(3 * var(--unit)) 0 calc(1 * var(--unit));
 }
 
 h1 {
@@ -38,9 +38,9 @@ h1 {
 }
 
 canvas {
-  width: 80cqw;
+  width: calc(80 * var(--unit));
   image-rendering: pixelated;
-  filter: drop-shadow(0 0 2.4cqw #ff5a1a40);
+  filter: drop-shadow(0 0 calc(2.4 * var(--unit)) #ff5a1a40);
 }
 
 .label {
@@ -54,12 +54,12 @@ canvas {
 .ember {
   position: absolute;
   bottom: 10%;
-  width: 0.5cqw;
-  height: 0.5cqw;
+  width: calc(0.5 * var(--unit));
+  height: calc(0.5 * var(--unit));
   min-width: 2px;
   min-height: 2px;
   background: #ffb04a;
-  box-shadow: 0 0 0.8cqw #ff6a1a;
+  box-shadow: 0 0 calc(0.8 * var(--unit)) #ff6a1a;
   opacity: 0;
   animation: rise linear infinite;
 }
@@ -73,7 +73,7 @@ canvas {
     opacity: 0.7;
   }
   100% {
-    transform: translate(2cqw, -14cqw);
+    transform: translate(calc(2 * var(--unit)), calc(-14 * var(--unit)));
     opacity: 0;
   }
 }
