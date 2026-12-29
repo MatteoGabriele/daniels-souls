@@ -1,41 +1,22 @@
 import { context2d, drawSprite, type Palette, type SpriteRows } from '../pixel'
 
-const FIST: SpriteRows = [
+const GLOVE: SpriteRows = [
   '................',
-  '................',
-  '....####........',
-  '...#oooo####....',
-  '..#ooooo#ooo##..',
-  '.#ooo####ooooo#.',
-  '.#oo#ooo##oooo#.',
-  '##oo#oooo######.',
-  '#ooo####ooooo##.',
-  '#ooooo#ooooooo#.',
-  '#oooo#o#######..',
-  '#oooo#oooooo#...',
-  '##ooo#oooooo#...',
-  '.#oooo######....',
-  '..#ooooooo#.....',
-  '...#######......',
-]
-
-const JUMP: SpriteRows = [
-  '................',
-  '.......##.......',
-  '......#ww#......',
-  '.....#wwww#.....',
-  '....#wwwwww#....',
-  '...#wwwwwwww#...',
-  '..#wwwwwwwwww#..',
-  '..####wwww####..',
-  '.....#wwww#.....',
-  '.....#wwww#.....',
-  '.....#wwww#.....',
-  '.....######.....',
-  '................',
-  '...##########...',
-  '...#dddddddd#...',
-  '...##########...',
+  '.....#####......',
+  '...##rrrrr##....',
+  '..#rrwrrrrrr#...',
+  '..#rwrrrrrrrr#..',
+  '.#rrwrrrrrrrr#..',
+  '.#rrrrrrrrrrr#..',
+  '.#rrrr##rrrrr#..',
+  '.#rrr#rr#rrrr#..',
+  '..#rr#rrr#rr#...',
+  '..#rrr#rr#rr#...',
+  '...#rrr##rr#....',
+  '...#########....',
+  '...#wwwwwww#....',
+  '...#wwwwwww#....',
+  '...#########....',
 ]
 
 const BOLT: SpriteRows = [
@@ -191,11 +172,11 @@ const WHEEL: SpriteRows = [
 ]
 
 const COLORS: Palette = {
-  '#': '#14080a', o: '#e8b48c', w: '#f4ead6', y: '#ffe27a', d: '#a8823a', k: '#2a1410', g: '#00dc82', f: '#ff7a2a',
+  '#': '#14080a', r: '#c0263a', w: '#f4ead6', y: '#ffe27a', d: '#a8823a', k: '#2a1410', g: '#00dc82', f: '#ff7a2a',
 }
 
 const ICONS = {
-  fist: FIST, jump: JUMP, bolt: BOLT, rest: REST, open: OPEN, climb: CLIMB, look: LOOK, talk: TALK, plug: PLUG, wheel: WHEEL,
+  glove: GLOVE, bolt: BOLT, rest: REST, open: OPEN, climb: CLIMB, look: LOOK, talk: TALK, plug: PLUG, wheel: WHEEL,
 } satisfies Record<string, SpriteRows>
 
 export type TouchIconName = keyof typeof ICONS

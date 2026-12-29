@@ -99,8 +99,9 @@ const toast = computed(() => (touch.value ? touchTip(props.hud.toast) : props.hu
 }
 
 .touch .toast {
-  max-width: calc(100cqw - 2 * (262px + var(--safe-left)));
-  padding: 0.5em 2.2em;
+  left: calc((100cqw + var(--left-row) - var(--right-row)) / 2);
+  max-width: calc(100cqw - var(--left-row) - var(--right-row));
+  padding: 0.4em 1.4em;
   bottom: calc(4 * var(--unit));
 }
 
@@ -109,8 +110,8 @@ const toast = computed(() => (touch.value ? touchTip(props.hud.toast) : props.hu
 }
 
 .touch .boss {
-  left: calc(250px + var(--safe-left));
-  right: calc(250px + var(--safe-right));
+  left: var(--left-row);
+  right: var(--right-row);
   bottom: calc(3 * var(--unit));
 }
 

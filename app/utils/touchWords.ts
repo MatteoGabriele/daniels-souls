@@ -14,7 +14,7 @@ export const TOUCH_MOVES: Record<Move, { keys: string[]; note?: string; hint?: s
   jump: { keys: ['▲'], hint: 'Hold ◄ or ► to jump far' },
   drop: { keys: ['▼'] },
   dash: { keys: ['◄', '►'], note: 'tap twice', hint: 'Tap a walk button twice' },
-  punch: { keys: ['Fist'] },
+  punch: { keys: ['Glove'] },
   stomp: { keys: [], note: 'land on a head' },
   nitro: { keys: ['Bolt'] },
   heal: { keys: ['Flask'] },

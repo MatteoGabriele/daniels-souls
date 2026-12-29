@@ -158,7 +158,7 @@ The buttons are "Game+ N", "Speedrun" and "New game". The gold one is Game+. Aft
 | F | Nitro, when the meter is full |
 | Q | heal with a hotfix |
 | E | interact: rest at a lit terminal, open the trapdoor, climb a ladder, open the valve, go through a door, look at the crab, use the pad, pull the plug |
-| 0–9 / Backspace | type or erase a digit, only at the pad. E or Esc leaves it, and also Enter after the right code. The mouse works too. |
+| 0–9 / Backspace | type or erase a digit, only at the pad. E or Esc leaves it, and also Enter after the right code. The mouse works too. On a touch device, "◄ Back" at the bottom left or a tap outside the pad leaves it. |
 | Enter or E | next line in the dialogue box |
 | P / Esc | pause or resume |
 | M | sound on or off |
@@ -166,16 +166,16 @@ The buttons are "Game+ N", "Speedrun" and "New game". The gold one is Game+. Aft
 
 ### Touch controls
 
-The buttons are dark and half transparent, with pixel icons. The left buttons sit in a row on the ground under Daniel's feet, so they do not cover him. The right buttons are round and follow the curve of the thumb: punch is the biggest, in the corner, with jump to its left, heal at its upper left and Nitro above it.
+The buttons are dark and half transparent, with pixel icons. All of them sit in one row at each side, on the ground under the floor line, so they do not cover the game. The left buttons are square and the right ones are round. From the right corner inwards: jump, punch in the same size, then the smaller heal, Nitro and interact.
 
 | Button | Action |
 | --- | --- |
 | ◄ ► at the bottom left | walk. A thumb can slide from one to the other. Two quick taps dash. |
 | ▼ next to them | drop down through a thin platform |
-| ▲ at the bottom right | jump |
-| Fist | punch, towards the side that Daniel faces |
+| ▲ in the bottom right corner, the same triangle as on the left buttons | jump |
+| Red boxing glove, left of jump | punch, towards the side that Daniel faces |
 | Flask with a count | heal. It glows green when Daniel can heal. |
-| Yellow button | interact. It shows only near a spot where it works, to the left of jump. Its icon says what it does: a campfire to rest, a door to open, a ladder to climb, a magnifier to look, a speech bubble to talk, a plug and a valve wheel. |
+| Yellow button | interact. It shows only near a spot where it works. Its icon says what it does: a campfire to rest, a door to open, a ladder to climb, a magnifier to look, a speech bubble to talk, a plug and a valve wheel. |
 | Bolt | Nitro. It shows only when the meter is full. |
 | A tap anywhere | next line in the dialogue box |
 

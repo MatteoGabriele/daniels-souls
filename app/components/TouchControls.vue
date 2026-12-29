@@ -36,22 +36,19 @@ const nitroReady = computed(() => props.hud.encore >= props.hud.encoreGoal)
       <button type="button" tabindex="-1" data-quiet data-action="down" class="down" aria-label="Drop down" :class="{ held: held.has('down') }"><PixelIcon name="down" /></button>
     </div>
     <div class="act">
-      <button v-if="hud.action.visible" type="button" tabindex="-1" data-quiet data-action="interact" class="interact" :aria-label="DEED_NAMES[hud.action.deed]" :class="{ held: held.has('interact') }"><TouchIcon :name="hud.action.deed" /></button>
+      <button type="button" tabindex="-1" data-quiet data-action="jump" class="jump" aria-label="Jump" :class="{ held: held.has('jump') }"><PixelIcon name="up" /></button>
+      <button type="button" tabindex="-1" data-quiet data-action="punch" class="punch" aria-label="Punch" :class="{ held: held.has('punch') }"><TouchIcon name="glove" /></button>
       <button type="button" tabindex="-1" data-quiet data-action="heal" class="heal" :aria-label="`Heal, ${hud.hotfixes} left`" :class="{ held: held.has('heal'), ready: hud.canHeal, empty: hud.hotfixes === 0 }">
         <FlaskIcon /><b>{{ hud.hotfixes }}</b>
       </button>
       <button v-if="nitroReady" type="button" tabindex="-1" data-quiet data-action="nitro" class="nitro" aria-label="Nitro" :class="{ held: held.has('nitro') }"><TouchIcon name="bolt" /></button>
-      <button type="button" tabindex="-1" data-quiet data-action="punch" class="punch" aria-label="Punch" :class="{ held: held.has('punch') }"><TouchIcon name="fist" /></button>
-      <button type="button" tabindex="-1" data-quiet data-action="jump" class="jump" aria-label="Jump" :class="{ held: held.has('jump') }"><TouchIcon name="jump" /></button>
+      <button v-if="hud.action.visible" type="button" tabindex="-1" data-quiet data-action="interact" class="interact" :aria-label="DEED_NAMES[hud.action.deed]" :class="{ held: held.has('interact') }"><TouchIcon :name="hud.action.deed" /></button>
     </div>
   </div>
 </template>
 
 <style scoped>
 .touch-controls {
-  --big: clamp(56px, 17cqh, 84px);
-  --small: clamp(46px, 13cqh, 64px);
-  --step: clamp(0.86px, 0.2564cqh, 1.2px);
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -63,30 +60,30 @@ const nitroReady = computed(() => props.hud.encore >= props.hud.encoreGoal)
   opacity: 0;
 }
 
-.walk {
+.walk,
+.act {
   position: absolute;
-  bottom: calc(10px + var(--safe-bottom));
-  display: grid;
-  align-items: end;
+  bottom: 8px;
+  display: flex;
+  align-items: flex-end;
   gap: 8px;
-  left: calc(14px + var(--safe-left));
-  grid-template-columns: repeat(2, calc(var(--big) * 1.1)) var(--small);
 }
 
-.act button {
-  position: absolute;
-  right: calc(var(--right) * var(--step) + var(--safe-right));
-  bottom: calc(var(--bottom) * var(--step) + var(--safe-bottom));
-  width: calc(var(--size) * var(--step));
-  height: calc(var(--size) * var(--step));
-  border-radius: 50%;
+.walk {
+  left: calc(14px + var(--safe-left));
+}
+
+.act {
+  right: calc(14px + var(--safe-right));
+  flex-direction: row-reverse;
 }
 
 button {
   position: relative;
   display: grid;
   place-items: center;
-  width: 100%;
+  flex: none;
+  width: var(--big);
   height: var(--big);
   padding: 0;
   border: 2px solid #c9b48a88;
@@ -102,42 +99,27 @@ button {
   pointer-events: none;
 }
 
-.down {
+.walk button {
+  width: calc(var(--big) * 1.1);
+}
+
+.act button {
+  border-radius: 50%;
+}
+
+.walk .down,
+.act :is(.heal, .nitro, .interact) {
   width: var(--small);
   height: var(--small);
 }
 
 .interact {
-  --size: 56;
-  --right: 200;
-  --bottom: 14;
   border-color: #ffe27a;
 }
 
-.heal {
-  --size: 56;
-  --right: 106;
-  --bottom: 96;
-}
-
 .nitro {
-  --size: 60;
-  --right: 30;
-  --bottom: 120;
   border-color: #00dc82;
   box-shadow: 0 0 14px #00dc82aa;
-}
-
-.punch {
-  --size: 92;
-  --right: 18;
-  --bottom: 16;
-}
-
-.jump {
-  --size: 70;
-  --right: 122;
-  --bottom: 14;
 }
 
 svg {
@@ -146,8 +128,8 @@ svg {
 }
 
 .punch canvas {
-  width: 48px;
-  height: 48px;
+  width: round(down, var(--big) * 0.72, 16px);
+  height: round(down, var(--big) * 0.72, 16px);
 }
 
 .down svg {
@@ -161,8 +143,8 @@ svg {
 
 b {
   position: absolute;
-  right: 8px;
-  bottom: 4px;
+  right: 6px;
+  bottom: 3px;
   font-weight: normal;
   color: #fff;
 }

@@ -369,6 +369,10 @@ function onPointerDown(event: PointerEvent): void {
   --safe-right: max(0px, env(safe-area-inset-right) - var(--band));
   --safe-bottom: env(safe-area-inset-bottom);
   --toggles-width: 40px;
+  --big: clamp(46px, 10cqw - 16px, 84px);
+  --small: max(44px, var(--big) * 0.76);
+  --left-row: calc(46px + var(--big) * 2.2 + var(--small) + var(--safe-left));
+  --right-row: calc(46px + var(--big) * 2 + var(--small) * 2 + var(--safe-right));
   position: fixed;
   inset: 0;
   height: 100dvh;
