@@ -1,5 +1,5 @@
-import { VIEW_WIDTH } from '../../constants'
 import type { Space } from './space'
+import { viewport } from '../../viewport'
 
 export interface NearSource {
   input: GainNode
@@ -21,10 +21,10 @@ export function createNearSource(space: Space, { x, range, volume, echo }: { x: 
   return {
     input,
     followView: (viewX) => {
-      const offset = x - viewX - VIEW_WIDTH / 2
+      const offset = x - viewX - viewport.width / 2
       const near = Math.max(0, 1 - Math.abs(offset) / range)
       input.gain.setTargetAtTime(volume * near ** 1.5, context.currentTime, FADE)
-      panner.pan.setTargetAtTime(Math.max(-MAX_PAN, Math.min(MAX_PAN, offset / VIEW_WIDTH)), context.currentTime, FADE)
+      panner.pan.setTargetAtTime(Math.max(-MAX_PAN, Math.min(MAX_PAN, offset / viewport.width)), context.currentTime, FADE)
     },
   }
 }

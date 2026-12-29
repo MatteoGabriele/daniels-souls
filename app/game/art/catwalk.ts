@@ -1,7 +1,8 @@
-import { LATE_COLS, COLS, ROWS, TILE, VIEW_WIDTH } from '../constants'
+import { COLS, LATE_COLS, ROWS, TILE } from '../constants'
 import { areaAt, SEWER, tileAt } from '../level'
 import { addGlow, fillRect } from '../pixel'
 import { CEILING_Y } from './headquarters'
+import { viewport } from '../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -43,7 +44,7 @@ export const CATWALK_LAMPS = LAMPS
 
 export function drawCatwalkLamps(ctx: Ctx, viewX: number): void {
   for (const lamp of LAMPS) {
-    if (lamp.x < viewX - 20 || lamp.x > viewX + VIEW_WIDTH + 20) continue
+    if (lamp.x < viewX - 20 || lamp.x > viewX + viewport.width + 20) continue
     fillRect(ctx, '#ffe0a0', lamp.x - 1, lamp.y, 2, 1)
     addGlow(ctx, 'rgba(255,200,110,.3)', lamp.x, lamp.y, 10, 0.7)
   }

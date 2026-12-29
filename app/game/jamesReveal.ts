@@ -1,6 +1,6 @@
-import { VIEW_WIDTH } from './constants'
 import { areaAt, jamesSpot } from './level'
 import type { World } from './world'
+import { viewport } from './viewport'
 
 const LOOK = { start: 0.2, rate: 8, frames: 28 }
 const HOME_SHOT = 0.6
@@ -15,7 +15,7 @@ export const isShowingHome = ({ james }: World) => james.reveal !== null && jame
 
 export const isWayShut = (world: World) => (world.james.reveal !== null ? !isShowingHome(world) : isLeadingToLift(world) || !isOpen(world))
 
-export const cameraEnd = (world: World) => (areaAt(world.player.x) === 'service' && isWayShut(world) ? BACK_X - VIEW_WIDTH : Infinity)
+export const cameraEnd = (world: World) => (areaAt(world.player.x) === 'service' && isWayShut(world) ? BACK_X - viewport.width : Infinity)
 
 export function lookFrame(reveal: number | null): number | null {
   if (reveal === null) return null

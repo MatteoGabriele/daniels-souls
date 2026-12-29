@@ -1,9 +1,10 @@
-import { ROWS, TILE, VIEW_WIDTH } from '../constants'
+import { ROWS, TILE } from '../constants'
 import { ROOF, roofDoor } from '../level'
 import { addGlow, fillEllipse, fillRect, noise } from '../pixel'
 import { BLOCK, layCourses } from './materials/courses'
 import { closeTone, scaleTone } from './materials/tone'
 import { drawStreaks } from './materials/wear'
+import { viewport } from '../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -101,7 +102,7 @@ function drawBagFrame(ctx: Ctx): void {
 }
 
 export function drawRooftopLife(ctx: Ctx, clock: number, viewX: number): void {
-  if (viewX + VIEW_WIDTH < LEFT) return
+  if (viewX + viewport.width < LEFT) return
   for (const [i, x] of FANS.entries()) drawBlades(ctx, x, clock * 7 + i)
   addGlow(ctx, 'rgba(255,190,110,.5)', HUT_LAMP.x, HUT_LAMP.y + 3, 20, 0.9)
   for (const x of FLOODS) addGlow(ctx, 'rgba(255,240,200,.45)', x + 1, FLOOR - 76, 26, 0.9)

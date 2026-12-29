@@ -81,7 +81,7 @@ import { drawSlidingDoors, drawStepInShade } from './art/slidingDoor'
 import type { View } from './camera'
 import { isBigCat } from './catGait'
 import { LATE_COLS, TILE, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
-import { areaAt, RETURN_DUCT, terminals, UNDERGROUND_X } from './level'
+import { areaAt, RETURN_DUCT, terminals, UNDERGROUND_X, zoneAt } from './level'
 import { drawText, fillRect } from './pixel'
 import { isRising } from './rise'
 import { darkness, PLUGGED, unplugPose, type UnplugPose } from './unplug'
@@ -109,6 +109,7 @@ import { isStandingAtCord } from './cordPull'
 import { isClimbingOut, isInsideRack, panelTime } from './rackExit'
 import { isSpinning } from './vacuum'
 import type { World } from './world'
+import { viewport } from './viewport'
 
 const COAST_START = COAST_WIDTH - 188
 
@@ -149,12 +150,12 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   drawFoundry(ctx, scenery.foundry, view.x, world.clock)
   drawDataHall(ctx, scenery.dataHall, world, view.x)
   drawServiceStore(ctx, scenery.serviceStore, view.x)
-  ctx.drawImage(scenery.world, view.x, view.y, VIEW_WIDTH, VIEW_HEIGHT, view.x, view.y, VIEW_WIDTH, VIEW_HEIGHT)
+  ctx.drawImage(scenery.world, view.x, view.y, viewport.width, VIEW_HEIGHT, view.x, view.y, viewport.width, VIEW_HEIGHT)
   drawSewerLamps(ctx, scenery.sewerLamps, world.clock, view.x)
   const unplug = world.unplug === null ? null : unplugPose(world.unplug, world.save.hasSword)
   drawPropsAndLights(ctx, world, unplug, view)
   if (areaAt(world.player.x) === 'service') drawJames(ctx, world, scenery.jamesHeap)
-  drawSlidingDoors(ctx, world, view.x, VIEW_WIDTH)
+  drawSlidingDoors(ctx, world, view.x, viewport.width)
   drawEntryDoor(ctx, world.entryDoor)
   drawCrows(ctx, world.crows, world.clock)
   drawFog(ctx, scenery.fog, world, view.x, 'back')
@@ -183,7 +184,7 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
     drawHookBox(ctx, world)
   }
   if (area === 'servers') drawFrontRacks(ctx, world.clock, panelTime(world))
-  const visibleEnemies = world.enemies.filter((enemy) => enemy.x > view.x - OFFSCREEN_MARGIN && enemy.x < view.x + VIEW_WIDTH + OFFSCREEN_MARGIN)
+  const visibleEnemies = world.enemies.filter((enemy) => enemy.x > view.x - OFFSCREEN_MARGIN && enemy.x < view.x + viewport.width + OFFSCREEN_MARGIN)
   for (const enemy of visibleEnemies) drawEnemy(ctx, enemy, world.clock)
   drawDisguise(ctx, world)
   const drop = world.save.swordDrop
@@ -236,10 +237,18 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   if (world.rescue !== null) drawRescue(ctx, world.rescue, world.player)
   for (const floater of world.floaters) drawText(ctx, floater.text, floater.x - 3, floater.y - floater.time * 14, '#ffe27a')
   if (world.blast) drawNitroFocus(ctx, world.blast, view)
+  drawRoomSides(ctx, world, view)
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   if (world.rise?.story) drawFade(ctx, world.rise.time)
   drawBlack(ctx, world.fade)
   drawPowerCut(ctx, darkness(world))
+}
+
+function drawRoomSides(ctx: Ctx, world: World, view: View): void {
+  const { left, right } = zoneAt(world.player.x)
+  if (right - left >= viewport.width) return
+  fillRect(ctx, '#000', view.x, view.y, left - view.x, VIEW_HEIGHT)
+  fillRect(ctx, '#000', right, view.y, view.x + viewport.width - right, VIEW_HEIGHT)
 }
 
 function drawTubeFront(ctx: Ctx, world: World, view: View): void {
@@ -288,7 +297,7 @@ function drawDisguise(ctx: Ctx, world: World): void {
 function drawPowerCut(ctx: Ctx, amount: number): void {
   if (amount <= 0) return
   ctx.globalAlpha = amount * 0.8
-  fillRect(ctx, '#000', 0, 0, VIEW_WIDTH, VIEW_HEIGHT)
+  fillRect(ctx, '#000', 0, 0, viewport.width, VIEW_HEIGHT)
   ctx.globalAlpha = 1
 }
 
@@ -299,19 +308,19 @@ function drawFade(ctx: Ctx, time: number): void {
 function drawBlack(ctx: Ctx, amount: number): void {
   if (amount <= 0) return
   ctx.globalAlpha = Math.min(1, amount)
-  fillRect(ctx, '#000', 0, 0, VIEW_WIDTH, VIEW_HEIGHT)
+  fillRect(ctx, '#000', 0, 0, viewport.width, VIEW_HEIGHT)
   ctx.globalAlpha = 1
 }
 
 function drawBackdrop(ctx: Ctx, scenery: Scenery, view: View, world: World): void {
   const skyX = view.x < UNDERGROUND_X ? view.x : view.x - LATE_COLS * TILE
-  ctx.drawImage(scenery.sky, 0, view.y, VIEW_WIDTH, VIEW_HEIGHT, 0, 0, VIEW_WIDTH, VIEW_HEIGHT)
+  for (let x = 0; x < viewport.width; x += VIEW_WIDTH) ctx.drawImage(scenery.sky, 0, view.y, VIEW_WIDTH, VIEW_HEIGHT, x, 0, VIEW_WIDTH, VIEW_HEIGHT)
   drawVolcano(ctx, scenery.volcano, skyX, view.y, world.clock, eruptionAge(world))
   const offset = Math.round(skyX * 0.25 + COAST_START) % COAST_WIDTH
-  const firstWidth = Math.min(COAST_WIDTH - offset, VIEW_WIDTH)
+  const firstWidth = Math.min(COAST_WIDTH - offset, viewport.width)
   ctx.drawImage(scenery.coast, offset, view.y, firstWidth, VIEW_HEIGHT, 0, 0, firstWidth, VIEW_HEIGHT)
-  if (firstWidth < VIEW_WIDTH) {
-    ctx.drawImage(scenery.coast, 0, view.y, VIEW_WIDTH - firstWidth, VIEW_HEIGHT, firstWidth, 0, VIEW_WIDTH - firstWidth, VIEW_HEIGHT)
+  if (firstWidth < viewport.width) {
+    ctx.drawImage(scenery.coast, 0, view.y, viewport.width - firstWidth, VIEW_HEIGHT, firstWidth, 0, viewport.width - firstWidth, VIEW_HEIGHT)
   }
 }
 

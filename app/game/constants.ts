@@ -1,6 +1,6 @@
 export const VIEW_WIDTH = 320
 export const VIEW_HEIGHT = 180
-export const MIN_VIEW_HEIGHT = 124
+export const MAX_VIEW_WIDTH = 480
 export const TILE = 16
 export const ROWS = 12
 export const MAIN_COLS = 362

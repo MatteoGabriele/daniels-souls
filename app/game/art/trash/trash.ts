@@ -1,4 +1,3 @@
-import { VIEW_WIDTH } from '../../constants'
 import { tippedCan, warningCan } from '../../level'
 import { isHidden } from '../../trashRats'
 import type { World } from '../../world'
@@ -6,6 +5,7 @@ import { drawMatteoAtCan } from '../matteo'
 import { drawOutlinedRat } from '../rat'
 import { CAN_HEIGHT, drawBag, drawCanFront, drawCanInside, drawLid, MOUTH_DEPTH } from './can'
 import { drawRatEyes, drawSpill, drawTippedCan } from './spill'
+import { viewport } from '../../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -18,7 +18,7 @@ const CLOSED = [warningCan.x, LAST_X]
 const RANGE = { left: tippedCan.x - 45, right: LAST_X + 10 }
 
 export function drawTrash(ctx: Ctx, world: World, viewX: number): void {
-  if (RANGE.right < viewX || RANGE.left > viewX + VIEW_WIDTH) return
+  if (RANGE.right < viewX || RANGE.left > viewX + viewport.width) return
   drawMatteoAtCan(ctx, world)
   drawCanInside(ctx, FULL_X, FLOOR)
   drawBag(ctx, FULL_X, RIM + MOUTH_DEPTH + 1)

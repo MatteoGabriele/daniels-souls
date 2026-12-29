@@ -1,6 +1,7 @@
 import { WORLD_HEIGHT } from '../constants'
 import { addGlow, fillEllipse, fillRect, seededRandom } from '../pixel'
 import { createCanvas, HORIZON } from './backdrop'
+import { viewport } from '../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -160,7 +161,8 @@ function drawAsh(ctx: Ctx, clock: number, age: number): void {
   const fade = Math.min(1, age / 3)
   for (const flake of ASH) {
     const y = (clock * flake.speed + flake.phase * 120) % 150
-    const x = (flake.x - clock * flake.speed * 0.6 + 640) % 320
+    const along = flake.x - clock * flake.speed * 0.6
+    const x = ((along % viewport.width) + viewport.width) % viewport.width
     ctx.globalAlpha = fade * 0.6
     fillRect(ctx, Math.floor(clock * 4 + flake.phase * 10) % 3 ? '#8a6a6a' : '#ff9a4a', x, y, 1, 1)
   }

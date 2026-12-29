@@ -1,10 +1,10 @@
 import { BOOT_TIME } from '../agent'
-import { VIEW_WIDTH } from '../constants'
 import { hqEntrance } from '../level'
 import { isStanding, PATH, type Passerby } from '../passersby'
 import { fillRect } from '../pixel'
 import type { World } from '../world'
 import { drawFigure, drawStudent, type Outfit } from './student'
+import { viewport } from '../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -22,7 +22,7 @@ const MARGIN = 12
 export function drawPassersby(ctx: Ctx, world: World, viewX: number): void {
   for (const person of world.passersby) {
     const outfit = OUTFITS[person.look % OUTFITS.length]
-    if (!outfit || person.away > 0 || person.x < viewX - MARGIN || person.x > viewX + VIEW_WIDTH + MARGIN) continue
+    if (!outfit || person.away > 0 || person.x < viewX - MARGIN || person.x > viewX + viewport.width + MARGIN) continue
     if (person.glitch > 0) {
       drawTurning(ctx, person, outfit, world.clock)
       continue

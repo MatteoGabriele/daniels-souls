@@ -1,4 +1,4 @@
-import { ROWS, TILE, VIEW_WIDTH } from '../constants'
+import { ROWS, TILE } from '../constants'
 import { QUENCH, QUENCH_DOOR_COLS } from '../level'
 import { drawSprite, fillRect, mixColor, recolor, type SpriteRows } from '../pixel'
 import { createCanvas } from './backdrop'
@@ -6,6 +6,7 @@ import { drawTankWater } from './foundry/stages'
 import { MODEL_LOOKS } from './agentModels'
 import { drawStairTower, type Masonry } from './stairTower'
 import { drawRun } from './materials/pipes'
+import { viewport } from '../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -34,7 +35,7 @@ export function drawQuenchHall(ctx: Ctx): void {
 }
 
 export function drawQuenchTanks(ctx: Ctx, clock: number, viewX: number): void {
-  if (viewX + VIEW_WIDTH < QUENCH.left * TILE) return
+  if (viewX + viewport.width < QUENCH.left * TILE) return
   sleeper ??= bakeSleeper()
   for (const [i, x] of QUENCH_TANKS.entries()) drawTankWater(ctx, { x, floor: FLOOR, scale: TANK_SCALE, phase: i * 2.3 }, sleeper, dim, clock)
 }

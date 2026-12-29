@@ -1,4 +1,3 @@
-import { VIEW_WIDTH } from '../../constants'
 import { fillRect } from '../../pixel'
 import type { World } from '../../world'
 import { bakeTechnicians, type TechnicianArt } from '../serverRoom/technicianArt'
@@ -8,6 +7,7 @@ import { bakeFarWall, drawFarWall } from './farWall'
 import { bakePods, drawPods, type PodArt } from './pods'
 import { bakeRackRows, drawBeacons, drawRackRow, type RackRow } from './racks'
 import { HALL, type HallScene } from './view'
+import { viewport } from '../../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -25,8 +25,8 @@ export function bakeDataHall(): DataHall {
 }
 
 export function drawDataHall(ctx: Ctx, art: DataHall, world: World, viewX: number): void {
-  if (viewX + VIEW_WIDTH < HALL.left || viewX > HALL.right) return
-  const scene: HallScene = { eye: viewX + VIEW_WIDTH / 2, clock: world.clock, unplug: world.unplug, alarm: world.gatesClosed }
+  if (viewX + viewport.width < HALL.left || viewX > HALL.right) return
+  const scene: HallScene = { eye: viewX + viewport.width / 2, clock: world.clock, unplug: world.unplug, alarm: world.gatesClosed }
   ctx.save()
   ctx.beginPath()
   ctx.rect(HALL.left, HALL.top, HALL.right - HALL.left, HALL.bottom - HALL.top)
@@ -34,10 +34,10 @@ export function drawDataHall(ctx: Ctx, art: DataHall, world: World, viewX: numbe
   drawFarWall(ctx, art.wall, scene)
   drawCore(ctx, scene)
   drawRackRow(ctx, art.racks.far, scene)
-  fillRect(ctx, HAZE.far, viewX, HALL.top, VIEW_WIDTH, HALL.bottom - HALL.top)
+  fillRect(ctx, HAZE.far, viewX, HALL.top, viewport.width, HALL.bottom - HALL.top)
   drawPods(ctx, art.pods, scene)
   drawCrew(ctx, art.technicians, scene)
-  fillRect(ctx, HAZE.near, viewX, HALL.top, VIEW_WIDTH, HALL.bottom - HALL.top)
+  fillRect(ctx, HAZE.near, viewX, HALL.top, viewport.width, HALL.bottom - HALL.top)
   drawRackRow(ctx, art.racks.near, scene)
   drawBeacons(ctx, art.racks.near, scene)
   ctx.restore()

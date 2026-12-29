@@ -1,9 +1,10 @@
-import { VIEW_WIDTH, WORLD_HEIGHT } from '../../constants'
+import { WORLD_HEIGHT } from '../../constants'
 import { addGlow, fillRect, noise } from '../../pixel'
 import { createCanvas } from '../backdrop'
 import { lightUpWith } from '../lighting'
 import { drawReflection } from './gutter'
 import { LAMP_Y, LAMPS, SHAFT_X, type Lamp } from './layout'
+import { viewport } from '../../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -45,7 +46,7 @@ export function drawLampCases(ctx: Ctx): void {
 
 export function drawSewerLamps(ctx: Ctx, lamps: LitLamp[], clock: number, viewX: number): void {
   for (const { lamp, left, image } of lamps) {
-    if (left > viewX + VIEW_WIDTH || left + image.width < viewX) continue
+    if (left > viewX + viewport.width || left + image.width < viewX) continue
     const level = lampLevel(lamp, clock)
     ctx.globalCompositeOperation = 'lighten'
     ctx.globalAlpha = level

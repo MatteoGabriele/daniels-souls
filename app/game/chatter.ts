@@ -1,7 +1,7 @@
 import { isOrchestrator } from './agentModels'
-import { VIEW_WIDTH } from './constants'
 import type { Enemy } from './entities'
 import type { World } from './world'
+import { viewport } from './viewport'
 
 export interface Chatter {
   speaker: Enemy | null
@@ -23,7 +23,7 @@ export const createChatter = (): Chatter => ({ speaker: null, line: Math.floor(M
 
 function isIdle({ player, cameraX }: World, enemy: Enemy): boolean {
   const screenX = enemy.x - cameraX
-  const isOnScreen = screenX > SCREEN_MARGIN && screenX < VIEW_WIDTH - SCREEN_MARGIN
+  const isOnScreen = screenX > SCREEN_MARGIN && screenX < viewport.width - SCREEN_MARGIN
   return isOrchestrator(enemy.model) && !enemy.dead && IDLE_STATES.has(enemy.state) && isOnScreen && Math.abs(enemy.x - player.x) < EARSHOT
 }
 

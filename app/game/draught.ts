@@ -1,9 +1,10 @@
 import { sounds } from './audio/sounds'
 import { isPadBare } from './bookcase'
-import { TILE, VIEW_WIDTH } from './constants'
+import { TILE } from './constants'
 import { createTwirls, updateTwirls, type Twirl } from './dustTwirls'
 import { areaAt, SHAFT_COL } from './level'
 import type { World } from './world'
+import { viewport } from './viewport'
 
 const FIRST_GUST = 1
 const GUST = { every: 9, rise: 0.4, hold: 0.9, fade: 0.8 }
@@ -45,6 +46,6 @@ export function updateDraught(world: World, dt: number): void {
   const before = gustsAt(draught.time)
   const blownBefore = draught.time - FIRST_GUST
   draught.time += dt
-  draught.twirls.push(...createTwirls(blownBefore, draught.time - FIRST_GUST, Math.min(DRAUGHT_FROM, world.cameraX + VIEW_WIDTH)))
+  draught.twirls.push(...createTwirls(blownBefore, draught.time - FIRST_GUST, Math.min(DRAUGHT_FROM, world.cameraX + viewport.width)))
   if (gustsAt(draught.time) > before) sounds.hallGust()
 }

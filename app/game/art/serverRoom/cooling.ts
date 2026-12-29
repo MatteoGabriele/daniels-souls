@@ -1,8 +1,8 @@
-import { VIEW_WIDTH } from '../../constants'
 import { fillRect, mixColor } from '../../pixel'
 import { createCanvas } from '../backdrop'
 import { drawBigFan, FAN_FRAMES, ROW_END } from './rowEnds'
 import { aisleAt, aisleCenter, DEPTH, type Eye, FLOOR, HALL, haze, HORIZON, isCold, projectX, projectY, ROW, rowLeft } from './view'
+import { viewport } from '../../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -79,7 +79,7 @@ function drawFloorLines(ctx: Ctx, eye: Eye, middle: number): void {
   for (let x = rowLeft(middle - 4); x < rowLeft(middle + 5); x += ROW.pitch / 4) {
     for (let y = bottom; y < FLOOR; y++) fillRect(ctx, '#0a0e15', projectX(eye, x, (FLOOR - HORIZON) / (y + 0.5 - HORIZON)), y, 1, 1)
   }
-  for (const depth of [1.08, 1.19]) fillRect(ctx, '#0a0e15', eye.left, projectY(FLOOR, depth), VIEW_WIDTH, 1)
+  for (const depth of [1.08, 1.19]) fillRect(ctx, '#0a0e15', eye.left, projectY(FLOOR, depth), viewport.width, 1)
 }
 
 function drawAisleLights(ctx: Ctx, eye: Eye, aisle: number): void {
@@ -88,7 +88,7 @@ function drawAisleLights(ctx: Ctx, eye: Eye, aisle: number): void {
     const depth = (HALL.top + 2 - HORIZON) / (y + 0.5 - HORIZON)
     if (Math.floor(depth * 5) % 3 === 0) continue
     const left = Math.round(projectX(eye, center - 4, depth))
-    if (left > eye.left + VIEW_WIDTH || left < eye.left - 10) continue
+    if (left > eye.left + viewport.width || left < eye.left - 10) continue
     fillRect(ctx, shadeAt(LIGHT, depth), left, y, Math.max(1, Math.round(8 / depth)), 1)
   }
 }
@@ -96,10 +96,10 @@ function drawAisleLights(ctx: Ctx, eye: Eye, aisle: number): void {
 function drawDuct(ctx: Ctx, eye: Eye, depth: number): void {
   const top = Math.round(projectY(DUCT.top, depth))
   const height = Math.round(projectY(DUCT.bottom, depth)) - top
-  fillRect(ctx, shadeAt(DUCT_METAL, depth), eye.left, top, VIEW_WIDTH, height)
-  fillRect(ctx, shadeAt(DUCT_SHINE, depth), eye.left, top + 1, VIEW_WIDTH, 1)
-  fillRect(ctx, shadeAt(DUCT_DARK, depth), eye.left, top + height - 1, VIEW_WIDTH, 1)
-  const reach = (VIEW_WIDTH / 2) * depth
+  fillRect(ctx, shadeAt(DUCT_METAL, depth), eye.left, top, viewport.width, height)
+  fillRect(ctx, shadeAt(DUCT_SHINE, depth), eye.left, top + 1, viewport.width, 1)
+  fillRect(ctx, shadeAt(DUCT_DARK, depth), eye.left, top + height - 1, viewport.width, 1)
+  const reach = (viewport.width / 2) * depth
   const first = Math.ceil((eye.x - reach) / DUCT.pitch) * DUCT.pitch
   for (let x = first; x < eye.x + reach; x += DUCT.pitch) fillRect(ctx, shadeAt(DUCT_DARK, depth), projectX(eye, x, depth), top, 1, height)
 }
@@ -112,7 +112,7 @@ function drawPipe(ctx: Ctx, eye: Eye, x: number, { y, shades }: Pipe): void {
   for (let i = 0; i <= steps; i++) {
     const t = i / steps
     const left = from.x + (to.x - from.x) * t
-    if (left < eye.left - 3 || left > eye.left + VIEW_WIDTH) continue
+    if (left < eye.left - 3 || left > eye.left + viewport.width) continue
     const depth = 1 / (1 / DEPTH.front + (1 / DEPTH.end - 1 / DEPTH.front) * t)
     const size = Math.max(1, Math.round(3.6 / depth))
     fillRect(ctx, shadeAt(shades, depth), left, from.y + (to.y - from.y) * t, size, size)

@@ -180,7 +180,7 @@ The buttons are dark and half transparent, with pixel icons. All of them sit in 
 | A tap anywhere | next line in the dialogue box |
 
 - The buttons hide in dialogues, cinematics and menus.
-- During the play, only the pause and full screen buttons show at the top right, next to the Souls. The controls, music and sound buttons show in the other screens.
+- During the play, only the pause and full screen buttons show at the top right. The Souls counter sits at the top left, next to the Nitro bar, so the right side stays free for [James](#james). The controls, music and sound buttons show in the other screens.
 - The texts name the buttons and not the keys: "Tap to start", "Tap to continue", "Tap here to skip", "Hurt? Tap the flask to heal." and "Tap ▼ to drop down." The first Soul shows ► and ▲. The icon of the yellow button replaces the "Press E" key cap.
 - The controls page lists the touch buttons.
 
@@ -1296,14 +1296,14 @@ Daniel says nothing else. He has no catchphrases for pickups, terminals, Nitro, 
 - In the scene with the disguised student, the camera slides to a fixed place that shows the HQ.
 - When James talks, the camera slides to a fixed place that shows him and the lift.
 - At the foot of the shaft, the camera stops at the rock wall and hides [the sewer](#the-sewer). It never moves back to the left while Daniel is in the forge.
-- On a phone, the view is less high. It rests on the ground and moves up when Daniel comes near the top.
+- On a wide phone, the view shows more of the room to the sides. A room that is narrower than the view stands in the center, with black on both sides.
 - There is no look-ahead. A turn never swings the camera.
 - The camera locks to the arena while the fight with the Hallucinated Sun lasts. In the fight with [The Bundle](#the-bundle) it stays between the two shutters. In the fight with [Ferris](#ferris) it follows Daniel as usual.
 
 ### Screen
 
 - A 320×180 canvas, scaled up to fill the window at 16:9, but never wider than 1480 pixels. In a bigger window it stays in the center on black. Only the full screen button fills the whole display. It is drawn with pixel scanlines and a vignette. The game must not look cheap.
-- On a touch device, the picture is always 320 pixels wide and 124 to 180 pixels high, so it fills a wide phone without stretching. A tablet shows the full 180 pixels, with black above and below.
+- On a touch device, the picture is always 180 pixels high, so nothing is cut off at the top. The width follows the screen, from 320 to 480 pixels, so it fills a wide phone without stretching. A tablet shows 320 pixels, with black above and below.
 - The edges fade into the dark page, with no hard border. On a touch device they do not fade.
 - On a touch device, the texts and the menus take their size from the height of the screen. They look like on a desktop, with clear space around them. Dialogue boxes, terminal windows and small messages have more padding.
 - The HUD and the menus are Vue on top of the canvas.

@@ -2,6 +2,7 @@ import { VIEW_WIDTH } from '../constants'
 import { seededRandom } from '../pixel'
 import type { LightState } from './officeLights'
 import { ceilingY, OFFICE_LEFT, OFFICE_RIGHT } from './officeRoom'
+import { viewport } from '../viewport'
 
 export interface BackDesk {
   x: number
@@ -43,14 +44,14 @@ const SPECS = [
   { floor: 127, scale: 0.5, factor: 0.61 },
   { floor: 118, scale: 0.4, factor: 0.5 },
 ]
-const ANCHOR = (OFFICE_LEFT + OFFICE_RIGHT - VIEW_WIDTH) / 2
+const CENTER = (OFFICE_LEFT + OFFICE_RIGHT) / 2
 const NEAR_LIGHT = 0.5
 const LIGHT_FALLOFF = 0.62
 const SWING = (OFFICE_RIGHT - OFFICE_LEFT) / 2 + VIEW_WIDTH
 
 export const WALL_FACTOR = 0.35
 export const marginFor = (factor: number) => Math.ceil(SWING * (1 - factor)) + 24
-export const parallaxShift = (factor: number, viewX: number) => Math.round((viewX - ANCHOR) * (1 - factor))
+export const parallaxShift = (factor: number, viewX: number) => Math.round((viewX + viewport.width / 2 - CENTER) * (1 - factor))
 
 function lampState(roll: number): LightState {
   if (roll < 0.18) return 'steady'

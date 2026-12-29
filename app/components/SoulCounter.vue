@@ -45,9 +45,13 @@ watch(
 }
 
 .touch {
-  top: 12px;
-  right: calc(var(--toggles-width) + 24px + var(--safe-right));
+  top: calc(6.2 * var(--unit));
+  left: calc(32 * var(--unit) + var(--safe-left));
+  right: auto;
   bottom: auto;
+  padding: 0;
+  background: none;
+  border: 0;
 }
 
 canvas {

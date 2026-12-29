@@ -364,12 +364,11 @@ function onPointerDown(event: PointerEvent): void {
 }
 
 .frame.touch {
-  --band: max(0px, (100vw - 100dvh * 320 / 124) / 2);
+  --band: max(0px, (100vw - 100dvh * 480 / 180) / 2);
   --safe-left: max(0px, env(safe-area-inset-left) - var(--band));
   --safe-right: max(0px, env(safe-area-inset-right) - var(--band));
   --safe-bottom: env(safe-area-inset-bottom);
-  --toggles-width: 40px;
-  --big: clamp(46px, 10cqw - 16px, 84px);
+  --big: clamp(46px, 17.7778cqh - 16px, 84px);
   --small: max(44px, var(--big) * 0.76);
   --left-row: calc(46px + var(--big) * 2.2 + var(--small) + var(--safe-left));
   --right-row: calc(46px + var(--big) * 2 + var(--small) * 2 + var(--safe-right));
@@ -394,12 +393,8 @@ function onPointerDown(event: PointerEvent): void {
   outline: none;
 }
 
-.frame.touch:has(:deep(.fullscreen)) {
-  --toggles-width: 88px;
-}
-
 .touch .screen {
-  width: min(100vw, 100dvh * 320 / 124);
+  width: min(100vw, 100dvh * 480 / 180);
   height: min(100dvh, 100vw * 9 / 16);
   aspect-ratio: auto;
 }

@@ -1,5 +1,6 @@
 import { ROWS, TILE, VIEW_WIDTH } from '../../constants'
 import { CAVE_END_COL, QUENCH, SHAFT_COL } from '../../level'
+import { viewport } from '../../viewport'
 
 export type StageKind = 'melt' | 'smash' | 'tanks' | 'assembly' | 'march'
 
@@ -83,7 +84,7 @@ const centerOf = (region: Region) => (region.left + region.right) / 2
 
 export const layerX = (region: Region, terrace: Terrace, x: number) => Math.round(centerOf(region) + (x - centerOf(region)) * terrace.factor)
 
-export const shiftOf = (region: Region, factor: number, viewX: number) => Math.round((viewX + VIEW_WIDTH / 2 - centerOf(region)) * (1 - factor))
+export const shiftOf = (region: Region, factor: number, viewX: number) => Math.round((viewX + viewport.width / 2 - centerOf(region)) * (1 - factor))
 
 export function spanOf(region: Region, factor: number): Window {
   const reach = ((region.right - region.left) / 2 + VIEW_WIDTH / 2) * factor + VIEW_WIDTH / 2 + CULL
@@ -91,7 +92,7 @@ export function spanOf(region: Region, factor: number): Window {
 }
 
 export function windowOf(viewX: number, shift: number): Window {
-  return { from: viewX - shift - CULL, to: viewX - shift + VIEW_WIDTH + CULL }
+  return { from: viewX - shift - CULL, to: viewX - shift + viewport.width + CULL }
 }
 
 export function stageSpan(region: Region, terrace: Terrace, stage: Stage): Window {

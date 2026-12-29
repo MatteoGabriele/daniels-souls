@@ -10,6 +10,7 @@ import { hasArrived, STAND_STILL, walkTowards } from './approach'
 import type { HeldActions } from './input'
 import type { SaveState } from './state'
 import type { World } from './world'
+import { viewport } from './viewport'
 
 export const DISGUISE_COL = 84
 export const SCAN_TIME = 2.4
@@ -29,7 +30,7 @@ const PASS_RANGE = 90
 const NOTICE_RANGE = 110
 const TALK_SPOT = 20
 const APPROACH_TIMEOUT = 3
-const SHOT_LEAD = 133
+const SHOT_CENTER = 27
 
 const student = (text: string): Line => ({ speaker: 'Student', text })
 const daniel = (text: string): Line => ({ speaker: 'Daniel', text })
@@ -57,7 +58,7 @@ export const isAmbushed = (world: World) => world.disguise?.phase === 'ambush'
 export const isHoldingDaniel = (world: World) => world.disguise?.phase === 'approach' || isScanning(world) || isAmbushed(world)
 
 export function disguiseShot({ disguise }: World): number | null {
-  return disguise && disguise.phase !== 'wait' ? disguise.x - SHOT_LEAD : null
+  return disguise && disguise.phase !== 'wait' ? disguise.x + SHOT_CENTER - viewport.width / 2 : null
 }
 
 const talkSpot = (disguise: Disguise) => disguise.x - TALK_SPOT

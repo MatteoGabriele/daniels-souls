@@ -1,6 +1,7 @@
-import { TILE, VIEW_WIDTH } from '../constants'
+import { TILE } from '../constants'
 import { areaAt, boomboxSpot, DUCTS, RETURN_DUCT, sewerHatch, SHAFT_COL } from '../level'
 import type { BoomboxSound } from './boombox'
+import { viewport } from '../viewport'
 
 export interface SoundMix {
   music: number
@@ -32,7 +33,7 @@ function sewerMix(x: number): SoundMix {
 
 function partyAt(x: number): BoomboxSound {
   const offset = boomboxSpot.x - x
-  return { nearness: Math.max(0.05, 1 - Math.abs(offset) / PARTY_RANGE), side: Math.max(-1, Math.min(1, offset / VIEW_WIDTH)) }
+  return { nearness: Math.max(0.05, 1 - Math.abs(offset) / PARTY_RANGE), side: Math.max(-1, Math.min(1, offset / viewport.width)) }
 }
 
 function ductMix(x: number): SoundMix {

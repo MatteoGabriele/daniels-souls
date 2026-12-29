@@ -1,10 +1,10 @@
-import { VIEW_WIDTH } from '../../constants'
 import { addGlow, fillRect } from '../../pixel'
 import { drawMoths } from '../details/moths'
 import { CAMPUS_LAMPS, lampHeadY } from '../lamps'
 import { CHARGER } from './carport'
 import { drawPorchLight } from './entrance'
 import { CUT_X, FAIRY_LIGHTS, FLOOR, KIOSK, MAST, PLAZA_LEFT } from './layout'
+import { viewport } from '../../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -19,7 +19,7 @@ const BULBS = FAIRY_LIGHTS.slice(1).flatMap((to, i) => {
 })
 
 export function drawCampusLife(ctx: Ctx, clock: number, viewX: number): void {
-  if (viewX > CUT_X || viewX + VIEW_WIDTH < PLAZA_LEFT) return
+  if (viewX > CUT_X || viewX + viewport.width < PLAZA_LEFT) return
   for (const bulb of BULBS) {
     fillRect(ctx, '#ffdc98', bulb.x, bulb.y, 1, 2)
     addGlow(ctx, 'rgba(255,196,110,.3)', bulb.x, bulb.y, 4, 0.8)

@@ -7,7 +7,7 @@ import { BEAT } from './audio/tempo'
 import { updateBeltSounds } from './beltSounds'
 import { currentView, followPlayer } from './camera'
 import { collectSouls, queuePunch, startPunch, updateAttack, updateShockwaveHits } from './combat'
-import { MAX_FRAME_TIME, MAX_STEP_TIME, MIN_VIEW_HEIGHT, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
+import { MAX_FRAME_TIME, MAX_STEP_TIME, VIEW_HEIGHT } from './constants'
 import { updateEffects } from './effects'
 import { updateEnemies } from './enemies'
 import { releaseNitro, updateBlast } from './nitro'
@@ -95,6 +95,7 @@ import { sceneMusic } from './sceneMusic'
 import { createSaveState, encoreGoal, maxHealth, UPGRADES, upgradeCost, type UpgradeId } from './state'
 import { updateVacuum } from './vacuum'
 import { createWorld, resetLevel, showToast, type World } from './world'
+import { fitViewport, viewport } from './viewport'
 
 const DEATH_LINES = ['Works on my machine.', 'Agents: 1. Daniel: 0.', 'Merged without review.', 'Hydration mismatch.', 'Even the terminal winced.', 'Back to the Forge.']
 const DEATH_PAUSE = 2.6
@@ -141,8 +142,8 @@ export interface Game {
 export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElement, hud: HudState): Game {
   const ctx = context2d(canvas)
   const fx = createFxLayer(fxCanvas)
-  canvas.width = VIEW_WIDTH
-  setViewHeight(VIEW_HEIGHT)
+  canvas.height = VIEW_HEIGHT
+  fitCanvas()
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   const scenery = bakeScenery()
@@ -160,15 +161,15 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
   saveRecorder.restart(world.save)
   tipsRecorder.restart(tips)
 
-  function setViewHeight(height: number): void {
-    canvas.height = height
+  function fitCanvas(): void {
+    canvas.width = viewport.width
     ctx.imageSmoothingEnabled = false
-    resizeFx(fx, height)
+    resizeFx(fx)
   }
 
   function resize(aspect: number): void {
-    const height = Math.max(MIN_VIEW_HEIGHT, Math.min(VIEW_HEIGHT, Math.round(VIEW_WIDTH / aspect)))
-    if (height !== canvas.height) setViewHeight(height)
+    fitViewport(aspect)
+    if (viewport.width !== canvas.width) fitCanvas()
   }
 
   function autosave(dt: number): void {
@@ -336,7 +337,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
     const area = areaAt(world.player.x)
     setSoundMix(isBundleFight(world) ? MUSIC_ONLY : soundMixAt(world.player.x))
     setAmbiencePlace(area, world.cameraX)
-    const view = currentView(world, canvas.height, reduceMotion.matches)
+    const view = currentView(world, reduceMotion.matches)
     renderWorld(ctx, scenery, world, view)
     renderFx(fx, world, view)
     syncHud(world, view)
@@ -489,7 +490,7 @@ export function createGame(canvas: HTMLCanvasElement, fxCanvas: HTMLCanvasElemen
       queuePunch(world)
       return
     }
-    const worldX = screenX * VIEW_WIDTH + world.cameraX
+    const worldX = screenX * viewport.width + world.cameraX
     player.facing = worldX < player.x ? -1 : 1
     startPunch(world)
   }
