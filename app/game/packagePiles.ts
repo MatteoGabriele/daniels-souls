@@ -1,5 +1,5 @@
 import type { Wear } from './art/carton/carton'
-import { ROWS, TILE } from './constants'
+import { FLOOR_Y, TILE } from './constants'
 import { DEPOT } from './level'
 
 export interface PackageSpot {
@@ -24,7 +24,6 @@ export const PACKAGE_SIZES: { width: number; height: number; wear: Wear }[] = [
   { width: 11, height: 10, wear: 'clean' },
 ]
 
-const FLOOR = (ROWS - 2) * TILE
 const DROP_GAP = 15
 
 const PILES: Pile[] = [
@@ -69,7 +68,7 @@ export const PACKAGE_SPOTS: PackageSpot[] = PILES.flatMap(({ firstId, x, drops }
   const packages = drops.map(([offset, size], i) => ({
     id: firstId + i,
     x: x + offset,
-    y: FLOOR - 6 - i * DROP_GAP,
+    y: FLOOR_Y - 6 - i * DROP_GAP,
     size,
   }))
 

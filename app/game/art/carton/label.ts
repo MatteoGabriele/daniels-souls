@@ -1,5 +1,4 @@
-import { drawText } from '#engine/pixel'
-import { createCanvas } from '../backdrop'
+import { createCanvas, drawText } from '#engine/pixel'
 import { INK, isWithin, PAPER, RED, type Spot, type Tone } from './faces'
 
 export interface Label {

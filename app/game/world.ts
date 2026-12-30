@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { createBurst, type Particle } from '#engine/particles'
 import type { Blocked } from '#engine/physics'
 import { TILE } from './constants'
@@ -282,7 +283,7 @@ export function resetLevel(world: World): void {
 
   const [min, max] = cameraRange(world.player.x)
 
-  world.cameraX = Math.max(min, Math.min(max, world.player.x - 140))
+  world.cameraX = clamp(world.player.x - 140, min, max)
   world.hud.bossVisible = false
   world.hud.bossBubble.visible = false
   world.timers.bossBubble = 0

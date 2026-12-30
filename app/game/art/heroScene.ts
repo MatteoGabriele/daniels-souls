@@ -1,3 +1,4 @@
+import { shareBetween } from '#engine/math'
 import type { View } from '#engine/camera'
 import { addGlow, fillEllipse, fillRect } from '#engine/pixel'
 import type { Cat } from '../cat'
@@ -25,9 +26,6 @@ const ROAR_TIME = 1.1
 const RAYS = 14
 const RAY_DIP = 0.1
 const RAY_LENGTH = 110
-
-const clamp = (value: number) => Math.max(0, Math.min(1, value))
-const progress = (time: number, from: number, to: number) => clamp((time - from) / (to - from))
 
 export function drawHeroScene(
   ctx: Ctx,
@@ -64,26 +62,27 @@ export function drawHeroScene(
 
 function swordPose(time: number): SwordPose {
   if (time < HERO.aim) {
-    return { from: 'guard', to: 'raised', amount: progress(time, HERO.lift, HERO.raised) }
+    return { from: 'guard', to: 'raised', amount: shareBetween(time, HERO.lift, HERO.raised) }
   }
 
   if (time < HERO.salute) {
-    return { from: 'raised', to: 'aimed', amount: progress(time, HERO.aim, HERO.beam) }
+    return { from: 'raised', to: 'aimed', amount: shareBetween(time, HERO.aim, HERO.beam) }
   }
 
-  return { from: 'aimed', to: 'raised', amount: progress(time, HERO.salute, HERO.saluted) }
+  return { from: 'aimed', to: 'raised', amount: shareBetween(time, HERO.salute, HERO.saluted) }
 }
 
 function drawVeil(ctx: Ctx, time: number, view: View): void {
   ctx.globalAlpha =
-    VEIL * Math.min(progress(time, 0, VEIL_IN), 1 - progress(time, HERO.end - VEIL_OUT, HERO.end))
+    VEIL *
+    Math.min(shareBetween(time, 0, VEIL_IN), 1 - shareBetween(time, HERO.end - VEIL_OUT, HERO.end))
 
   fillRect(ctx, '#020a0c', view.x, view.y, viewport.width, VIEW_HEIGHT)
   ctx.globalAlpha = 1
 }
 
 function drawRays(ctx: Ctx, center: Point, time: number): void {
-  const strength = 1 - progress(time, HERO.end - VEIL_OUT, HERO.end)
+  const strength = 1 - shareBetween(time, HERO.end - VEIL_OUT, HERO.end)
 
   for (let i = 0; i < RAYS; i++) {
     const angle = (i / RAYS) * Math.PI * 2 + time * 0.25

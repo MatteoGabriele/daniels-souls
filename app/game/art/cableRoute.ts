@@ -1,5 +1,5 @@
 import { addGlow, fillRect } from '#engine/pixel'
-import { ROWS, TILE } from '../constants'
+import { FLOOR_Y, TILE } from '../constants'
 import { CAVE_MOUTH_COL, floorY, SHAFT_COL, trapdoor } from '../level'
 import { drawCable } from './cable'
 import { DC_FRONT } from './dataCenterFront'
@@ -18,13 +18,12 @@ interface Segment {
   sag: number
 }
 
-const FLOOR = (ROWS - 2) * TILE
 const PULSE_GAP = 56
 const PULSE_SPEED = 42
 const MOUTH = { x: CAVE_MOUTH_COL * TILE + 8, y: 90 }
 const DC_WALL = { x: DC_FRONT.left + 1, y: DC_FRONT.top + 8 }
-export const CABLE_START = { x: 2844, y: FLOOR - 2 }
-export const HATCH_EDGE = { x: trapdoor.x - 4, y: FLOOR - 2 }
+export const CABLE_START = { x: 2844, y: FLOOR_Y - 2 }
+export const HATCH_EDGE = { x: trapdoor.x - 4, y: FLOOR_Y - 2 }
 
 const poleAt = (x: number, height: number): Point => ({
   x,

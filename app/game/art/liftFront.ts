@@ -1,5 +1,4 @@
-import { context2d, fillEllipse, fillRect } from '#engine/pixel'
-import { createCanvas } from './backdrop'
+import { context2d, createCanvas, ditherAt, fillEllipse, fillRect } from '#engine/pixel'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -8,7 +7,6 @@ export const LAMP_RISE = 47
 export const DIAL_RISE = 37
 export const FRONT = { width: 52, height: 60 }
 
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const STEPS = 10
 const LIT = { base: 0.34, power: 0.78, reach: 58, tone: [1.08, 0.97, 0.78], night: [16, 10, 18] }
 const DARK = { base: 0.3, power: 0, reach: 1, tone: [0.86, 0.9, 1.1], night: [16, 11, 28] }
@@ -220,7 +218,7 @@ function shine(canvas: HTMLCanvasElement, isLit: boolean, left: number, top: num
     const x = left + (i % canvas.width)
     const y = top + Math.floor(i / canvas.width)
     const distance = Math.hypot((x - CENTER) * 1.1, y - (FRONT.height - LAMP_RISE))
-    const dither = ((BAYER[(y & 3) * 4 + (x & 3)] ?? 0) / 16 - 0.5) * 0.6
+    const dither = ditherAt(x, y) * 0.6
 
     const light =
       Math.round((base + power * Math.max(0, 1 - distance / reach)) * STEPS + dither) / STEPS

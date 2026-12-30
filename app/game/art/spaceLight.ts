@@ -1,4 +1,4 @@
-import { context2d } from '#engine/pixel'
+import { context2d, ditherAt } from '#engine/pixel'
 import type { Point } from '../level'
 
 export interface Block {
@@ -27,7 +27,6 @@ export interface LitLayer {
   ctx: CanvasRenderingContext2D
 }
 
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const DITHER = 0.09
 const LEVELS = 14
 const FAINTEST = 0.03
@@ -122,13 +121,13 @@ export function createLitLayer({ width, height }: Space): LitLayer {
   return { canvas, ctx: context2d(canvas) }
 }
 
-function levelAt(raw: number, cell: number): number {
+function levelAt(raw: number, grain: number): number {
   if (raw <= FAINTEST) {
     return 0
   }
 
   const light = raw - FAINTEST
-  const dither = ((BAYER[cell] ?? 0) / 16 - 0.5) * DITHER * Math.min(1, light * 9)
+  const dither = grain * DITHER * Math.min(1, light * 9)
 
   return Math.max(0, Math.round((light + dither) * LEVELS) / LEVELS)
 }
@@ -138,13 +137,13 @@ export function lightLayer({ canvas, ctx }: LitLayer, lamps: Lamp[], darkest = B
   const pixels = image.data
 
   for (let i = 0; i < canvas.width * canvas.height; i++) {
-    const cell = (Math.floor(i / canvas.width) & 3) * 4 + ((i % canvas.width) & 3)
+    const grain = ditherAt(i % canvas.width, Math.floor(i / canvas.width))
     let red = 0
     let green = 0
     let blue = 0
 
     for (const { map, power, tint } of lamps) {
-      const level = levelAt((map[i] ?? 0) * power, cell)
+      const level = levelAt((map[i] ?? 0) * power, grain)
 
       red += level * tint[0]
       green += level * tint[1]

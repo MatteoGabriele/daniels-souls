@@ -1,4 +1,4 @@
-import { lerp } from './skeleton.mjs'
+import { mix } from '../../vector.mjs'
 
 const FPS = 8
 const SECONDS = 7
@@ -64,7 +64,7 @@ const between = (from, to, share) => {
     let mixed
 
     if (Array.isArray(value)) {
-      mixed = lerp(value, to[key], share)
+      mixed = mix(value, to[key], share)
     } else {
       mixed = value + (to[key] - value) * share
     }

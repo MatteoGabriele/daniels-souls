@@ -1,5 +1,4 @@
-import { drawSprite, mixColor, type Palette, type SpriteRows } from '#engine/pixel'
-import { createCanvas } from '../backdrop'
+import { createCanvas, drawSprite, mixColor, type Palette, type SpriteRows } from '#engine/pixel'
 
 export type Pose =
   | 'toward'

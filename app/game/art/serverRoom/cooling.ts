@@ -1,5 +1,4 @@
-import { fillRect, mixColor } from '#engine/pixel'
-import { createCanvas } from '../backdrop'
+import { createCanvas, fillRect, mixColor } from '#engine/pixel'
 import { drawBigFan, FAN_FRAMES, ROW_END } from './rowEnds'
 import {
   aisleAt,

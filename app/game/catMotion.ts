@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import type { Blocked } from '#engine/physics'
 import type { Cat } from './cat'
 import { SKID_SPEED } from './catGait'
@@ -19,7 +20,7 @@ export function steer(cat: Cat, speed: number, dt: number, acceleration = ACCELE
   const force = slowing ? BRAKING : acceleration
   const rate = force * dt
 
-  cat.vx += Math.max(-rate, Math.min(rate, speed - cat.vx))
+  cat.vx += clamp(speed - cat.vx, -rate, rate)
 }
 
 export function turnTo(cat: Cat, direction: number, heavy: boolean): void {

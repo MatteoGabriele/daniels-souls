@@ -1,6 +1,7 @@
 import { ball, limb, part } from '#engine/baker'
 import { boundOf } from './piece.mjs'
-import { add, BODY, cross, dot, scale, sub, toWorld, unit } from './skeleton.mjs'
+import { BODY, toWorld } from './skeleton.mjs'
+import { add, cross, dot, scale, subtract, unit } from '../../vector.mjs'
 
 const FINGERS = [
   { knuckle: [4.8, 0.1, 13.2], length: 14, radius: 1.85, fan: 0.32, droop: 0 },
@@ -34,7 +35,7 @@ const direction = (side, bend) => [
 ]
 
 export function hand(wrist, { aim: ahead, palm, curl, spread }, thumbSide) {
-  const inward = unit(sub(palm, scale(ahead, dot(palm, ahead))))
+  const inward = unit(subtract(palm, scale(ahead, dot(palm, ahead))))
   const handAxes = [cross(inward, ahead), inward, ahead]
   const basis = handAxes.map((axis) => toWorld(BODY, axis))
   const flip = ([x, y, z]) => [x * thumbSide, y, z]

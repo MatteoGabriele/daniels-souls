@@ -1,5 +1,5 @@
-import { ROWS, TILE } from '../constants'
-import { createCanvas } from './backdrop'
+import { createCanvas } from '#engine/pixel'
+import { FLOOR_Y } from '../constants'
 import { bakeRow, type RowArt } from './backRowArt'
 import { BACK_ROWS, marginFor, parallaxShift, WALL_FACTOR } from './backRowLayout'
 import { drawRowLife } from './backRowLife'
@@ -15,13 +15,12 @@ export interface OfficeDepth {
   rows: RowArt[]
 }
 
-const FLOOR = (ROWS - 2) * TILE
 const WALL_LEFT = OFFICE_LEFT - marginFor(WALL_FACTOR)
 const WALL_RIGHT = OFFICE_RIGHT + marginFor(WALL_FACTOR)
 const CULL = 24
 
 export function bakeOfficeDepth(): OfficeDepth {
-  const [room, roomCtx] = createCanvas(OFFICE_RIGHT - OFFICE_LEFT, FLOOR - CEILING_Y)
+  const [room, roomCtx] = createCanvas(OFFICE_RIGHT - OFFICE_LEFT, FLOOR_Y - CEILING_Y)
 
   roomCtx.translate(-OFFICE_LEFT, -CEILING_Y)
   drawRoomPlanes(roomCtx)
@@ -41,7 +40,7 @@ export function drawOfficeDepth(ctx: Ctx, depth: OfficeDepth, viewX: number, clo
 
   ctx.save()
   ctx.beginPath()
-  ctx.rect(OFFICE_LEFT, CEILING_Y, OFFICE_RIGHT - OFFICE_LEFT, FLOOR - CEILING_Y)
+  ctx.rect(OFFICE_LEFT, CEILING_Y, OFFICE_RIGHT - OFFICE_LEFT, FLOOR_Y - CEILING_Y)
   ctx.clip()
   ctx.drawImage(depth.room, OFFICE_LEFT, CEILING_Y)
   ctx.drawImage(depth.wall, WALL_LEFT + parallaxShift(WALL_FACTOR, viewX), BACK_WALL.top)

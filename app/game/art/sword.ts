@@ -1,3 +1,4 @@
+import { clamp, easeInOut, easeOut, lerp } from '#engine/math'
 import {
   addGlow,
   drawSprite,
@@ -9,6 +10,7 @@ import {
 import { attackProgress, FOLLOW_END, SWORD } from '../attacks'
 import type { Attack, Player } from '../entities'
 import type { SwordDrop } from '../state'
+import { direction } from './agent'
 
 const SLEEVE_LENGTH = 2
 
@@ -87,19 +89,9 @@ const SWINGS: Swing[] = [
   },
 ]
 
-const lerp = (from: number, to: number, t: number) => from + (to - from) * t
-
 const mix = (from: Hold, to: Hold, t: number): Hold => ({
   arm: lerp(from.arm, to.arm, t),
   blade: lerp(from.blade, to.blade, t),
-})
-
-const easeInOut = (t: number) => t * t * (3 - 2 * t)
-const easeOut = (t: number) => 1 - (1 - t) ** 3
-
-const direction = (facing: number, angle: number): Point => ({
-  x: facing * Math.cos(angle),
-  y: Math.sin(angle),
 })
 
 const plot = (ctx: Ctx, color: string, x: number, y: number) => fillRect(ctx, color, x, y, 1, 1)
@@ -351,7 +343,7 @@ function drawSmear(
   to: number,
   strength: number,
 ): void {
-  const tail = Math.max(-MAX_TRAIL, Math.min(MAX_TRAIL, from - to))
+  const tail = clamp(from - to, -MAX_TRAIL, MAX_TRAIL)
   const samples = Math.ceil(Math.abs(tail) * REACH * 1.3)
 
   ctx.globalCompositeOperation = 'lighter'

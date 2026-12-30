@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { sounds } from './audio/sounds'
 import { spitPaper } from './bundlePaper'
 import { lengthOf, startOf, type BundleMove, type BundleMoveName } from './bundleMoves'
@@ -46,7 +47,7 @@ export function updateBundleBoss(world: World, enemy: Enemy, dt: number): void {
 
   stepBody(enemy, dt, world.blocked)
   enemy.spin += Math.abs(enemy.vx) * dt
-  enemy.x = Math.max(ROAM.left, Math.min(ROAM.right, enemy.x))
+  enemy.x = clamp(enemy.x, ROAM.left, ROAM.right)
 }
 
 function speak(world: World, enemy: Enemy): void {

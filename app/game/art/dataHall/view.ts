@@ -1,5 +1,5 @@
 import { DATA_CENTER_WALL_COL, mainPlug } from '../../level'
-import { ROWS, TILE } from '../../constants'
+import { FLOOR_Y, TILE } from '../../constants'
 import { UNPLUG } from '../../unplug'
 import { viewport } from '../../viewport'
 
@@ -7,7 +7,7 @@ export const HALL = {
   left: (DATA_CENTER_WALL_COL + 1) * TILE,
   right: mainPlug.x - 64,
   top: 28,
-  bottom: (ROWS - 2) * TILE,
+  bottom: FLOOR_Y,
 }
 
 export const HORIZON = 100

@@ -1,7 +1,6 @@
 import { noise } from '#engine/math'
-import { fillRect, mixColor } from '#engine/pixel'
+import { createCanvas, fillRect, mixColor } from '#engine/pixel'
 import { zoneAt } from '../level'
-import { createCanvas } from './backdrop'
 import { CAGE } from './serviceLayout'
 import { viewport } from '../viewport'
 

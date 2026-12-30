@@ -1,5 +1,5 @@
 import { fillRect } from '#engine/pixel'
-import { ROWS, TILE } from '../constants'
+import { FLOOR_Y, TILE } from '../constants'
 import {
   ARCHIVE,
   ATTIC,
@@ -21,7 +21,6 @@ import { RISER } from './watchRoom/layout'
 
 type Ctx = CanvasRenderingContext2D
 
-const FLOOR = (ROWS - 2) * TILE
 const ROOM_TOP = 2 * TILE
 const CUT = { ink: '#050609', rim: 'rgba(200,210,235,.2)' }
 const INK = 3
@@ -40,7 +39,7 @@ export function drawSections(ctx: Ctx): void {
   drawRoomCut(ctx, (SERVICE.left + 1) * TILE, (SERVICE.right + 1) * TILE)
   drawWatchRoomCut(ctx)
   drawCutWall(ctx)
-  drawRoomWall(ctx, SERVER_WALL_COL, CEILING_Y, FLOOR)
+  drawRoomWall(ctx, SERVER_WALL_COL, CEILING_Y, FLOOR_Y)
   drawRoomWall(ctx, DATA_CENTER_WALL_COL, DATA_CENTER_TOP, BAY_TOP_ROW * TILE)
   drawWallCut(ctx, HALL_WALL_COL * TILE, CEILING_Y, 1)
   drawMouthCut(ctx)
@@ -77,7 +76,7 @@ function drawWatchRoomCut(ctx: Ctx): void {
 function drawWallCut(ctx: Ctx, x: number, top: number, side: 1 | -1): void {
   const inkX = side === 1 ? x : x - INK
 
-  fillRect(ctx, CUT.ink, inkX, top, INK, FLOOR - top)
+  fillRect(ctx, CUT.ink, inkX, top, INK, FLOOR_Y - top)
 
   let rimX: number
 
@@ -87,7 +86,7 @@ function drawWallCut(ctx: Ctx, x: number, top: number, side: 1 | -1): void {
     rimX = x - INK - 1
   }
 
-  fillRect(ctx, CUT.rim, rimX, top, 1, FLOOR - top)
+  fillRect(ctx, CUT.rim, rimX, top, 1, FLOOR_Y - top)
 }
 
 function drawRoomCut(ctx: Ctx, left: number, right: number): void {

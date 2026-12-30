@@ -1,3 +1,4 @@
+import { easeOut, lerp, shareBetween } from '#engine/math'
 import { addGlow, fillRect } from '#engine/pixel'
 import { attackProgress, PUNCH, SWORD } from '../attacks'
 import type { Player } from '../entities'
@@ -20,23 +21,19 @@ const WAVES = [
 const FIST_WAVE = { reach: 12, travel: 24, size: 1, height: -11 }
 const SWORD_WAVE = { reach: 24, travel: 26, size: 1.7, height: -13 }
 
-const shareOf = (value: number, from: number, to: number) =>
-  Math.max(0, Math.min(1, (value - from) / (to - from)))
-
 function gloveOn(player: Player, progress: number) {
-  const swing = 1 - (1 - shareOf(progress, PUNCH.strikeFrom, 0.42)) ** 3
-  const pull = shareOf(progress, PUNCH.strikeTo, 0.7) * PULL_BACK
-  const between = (from: number, to: number) => from + (to - from) * swing
+  const swing = easeOut(shareBetween(progress, PUNCH.strikeFrom, 0.42))
+  const pull = shareBetween(progress, PUNCH.strikeTo, 0.7) * PULL_BACK
 
   return {
-    x: player.x + player.facing * (between(LOW.x, HIGH.x) - pull),
-    y: player.y + between(LOW.y, HIGH.y) + Math.sin(swing * Math.PI) * 3,
-    angle: player.facing * between(LOW.angle, HIGH.angle),
+    x: player.x + player.facing * (lerp(LOW.x, HIGH.x, swing) - pull),
+    y: player.y + lerp(LOW.y, HIGH.y, swing) + Math.sin(swing * Math.PI) * 3,
+    angle: player.facing * lerp(LOW.angle, HIGH.angle, swing),
   }
 }
 
 function drawForceGlove(ctx: Ctx, player: Player, progress: number): void {
-  const fade = 1 - shareOf(progress, 0.66, 0.92)
+  const fade = 1 - shareBetween(progress, 0.66, 0.92)
 
   if (progress > PUNCH.strikeFrom) {
     GHOSTS.forEach((lag, i) => {
@@ -62,7 +59,7 @@ function drawAirWave(
   wave: typeof FIST_WAVE,
 ): void {
   for (const { color, delay, radius } of WAVES) {
-    const age = shareOf(share, delay, 1)
+    const age = shareBetween(share, delay, 1)
 
     if (age <= 0 || age >= 1) {
       continue
@@ -98,11 +95,11 @@ export function drawForcePunch(ctx: Ctx, player: Player, hasSword: boolean): voi
   const progress = attackProgress(player.attack)
 
   if (hasSword) {
-    drawAirWave(ctx, player, shareOf(progress, SWORD.strikeFrom + 0.08, 1), SWORD_WAVE)
+    drawAirWave(ctx, player, shareBetween(progress, SWORD.strikeFrom + 0.08, 1), SWORD_WAVE)
 
     return
   }
 
   drawForceGlove(ctx, player, progress)
-  drawAirWave(ctx, player, shareOf(progress, PUNCH.strikeFrom + 0.1, 1), FIST_WAVE)
+  drawAirWave(ctx, player, shareBetween(progress, PUNCH.strikeFrom + 0.1, 1), FIST_WAVE)
 }

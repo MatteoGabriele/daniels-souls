@@ -1,5 +1,4 @@
-import { drawSprite, type Palette, type SpriteRows } from '#engine/pixel'
-import { createCanvas } from '../backdrop'
+import { createCanvas, drawSprite, type Palette, type SpriteRows } from '#engine/pixel'
 import { cylinderTone, tin } from './tin'
 
 type Ctx = CanvasRenderingContext2D

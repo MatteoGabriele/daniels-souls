@@ -1,6 +1,6 @@
 import { sounds } from './audio/sounds'
 import type { Cat } from './cat'
-import { pawDust } from './catFx'
+import { FUR, pawDust } from './catFx'
 import { gaitOf, isBigCat } from './catGait'
 import { findPrey } from './catHunt'
 import { startJump } from './catJump'
@@ -20,7 +20,6 @@ const GIVE_UP_REST = 5
 const TAKEOFF_WIDTH = 4
 const FLY_SPEED = 190
 const FLY_GAIN = 6
-const FUR = '#f2f0ea'
 
 const isDropped = (essence: Essence) =>
   essence.onGround && !essence.fetched && essence.cacheKey === null

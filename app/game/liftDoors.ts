@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { sounds } from './audio/sounds'
 import type { World } from './world'
 
@@ -6,7 +7,7 @@ const STAY_TIME = 0.6
 const SLIDE_TIME = 0.45
 const SHUT_AT = STAY_TIME + SLIDE_TIME
 
-const share = (time: number) => Math.min(1, Math.max(0, time / SLIDE_TIME))
+const share = (time: number) => clamp(time / SLIDE_TIME)
 
 export function shutLift(world: World): void {
   world.liftShutTime = 0

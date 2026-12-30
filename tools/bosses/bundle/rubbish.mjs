@@ -1,7 +1,8 @@
 import { ball, limb, noise, part } from '#engine/baker'
 import { BUNDLE_MATERIALS, RAMPS } from './colors.mjs'
 import { printer } from './printer.mjs'
-import { PIXEL, random, unit } from './space.mjs'
+import { PIXEL, random } from './space.mjs'
+import { unit } from '../../vector.mjs'
 
 const LINE_GAP = 7.5
 const GOLDEN = 2.39996

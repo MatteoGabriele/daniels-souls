@@ -1,4 +1,4 @@
-import { context2d, createCanvas } from './canvas.ts'
+import { createCanvas } from './canvas.ts'
 
 const glowImages = new Map<string, HTMLCanvasElement>()
 
@@ -10,8 +10,7 @@ function glowImage(color: string, radius: number): HTMLCanvasElement {
     return cached
   }
 
-  const canvas = createCanvas(radius * 2, radius * 2)
-  const ctx = context2d(canvas)
+  const [canvas, ctx] = createCanvas(radius * 2, radius * 2)
   const gradient = ctx.createRadialGradient(radius, radius, 0, radius, radius, radius)
 
   gradient.addColorStop(0, color)

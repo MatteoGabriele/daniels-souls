@@ -1,3 +1,5 @@
+import { clamp, easeInOut, lerp } from '../math/index.ts'
+
 export type Vector = readonly [x: number, y: number, z: number]
 
 /** A solid shape. A model can add its own kind of shape with its own fields. */
@@ -82,10 +84,6 @@ interface Hit {
 const FAR = 1e9
 const BOUND_MARGIN = 2
 
-const mix = (from: number, to: number, share: number): number => from + (to - from) * share
-const ease = (share: number): number => share * share * (3 - 2 * share)
-const shareOf = (value: number): number => Math.max(0, Math.min(1, value))
-
 function hash(x: number, y: number, z: number): number {
   let n = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1274126177)
 
@@ -99,17 +97,17 @@ export function noise(x: number, y: number, z: number): number {
   const col = Math.floor(x)
   const row = Math.floor(y)
   const layer = Math.floor(z)
-  const a = ease(x - col)
-  const b = ease(y - row)
-  const c = ease(z - layer)
+  const a = easeInOut(x - col)
+  const b = easeInOut(y - row)
+  const c = easeInOut(z - layer)
 
   const edge = (dy: number, dz: number): number =>
-    mix(hash(col, row + dy, layer + dz), hash(col + 1, row + dy, layer + dz), a)
+    lerp(hash(col, row + dy, layer + dz), hash(col + 1, row + dy, layer + dz), a)
 
-  const front = mix(edge(0, 0), edge(1, 0), b)
-  const back = mix(edge(0, 1), edge(1, 1), b)
+  const front = lerp(edge(0, 0), edge(1, 0), b)
+  const back = lerp(edge(0, 1), edge(1, 1), b)
 
-  return mix(front, back, c)
+  return lerp(front, back, c)
 }
 
 export function ball(center: Vector, radii: Vector, material: string, blend = 0): Ball {
@@ -191,10 +189,10 @@ function limbDistance(
   const dx = x - from[0]
   const dy = y - from[1]
   const dz = z - from[2]
-  const share = shareOf((dx * span[0] + dy * span[1] + dz * span[2]) / squaredLength)
+  const share = clamp((dx * span[0] + dy * span[1] + dz * span[2]) / squaredLength)
   const near = lengthOf(dx - span[0] * share, dy - span[1] * share, dz - span[2] * share)
 
-  return near - mix(fromRadius, toRadius, share)
+  return near - lerp(fromRadius, toRadius, share)
 }
 
 function slabDistance(
@@ -203,8 +201,8 @@ function slabDistance(
   y: number,
   z: number,
 ): number {
-  const share = shareOf((x - from) / (to - from))
-  const flat = Math.hypot(x - mix(from, to, share), z) - mix(fromRadius, toRadius, share) + round
+  const share = clamp((x - from) / (to - from))
+  const flat = Math.hypot(x - lerp(from, to, share), z) - lerp(fromRadius, toRadius, share) + round
   const tall = Math.abs(y - (bottom + top) / 2) - (top - bottom) / 2 + round
 
   const outside = Math.hypot(Math.max(flat, 0), Math.max(tall, 0))

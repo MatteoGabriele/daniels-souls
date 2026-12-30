@@ -1,3 +1,4 @@
+import { clamp, shareBetween } from '#engine/math'
 import { TILE } from '../constants'
 import { areaAt, boomboxSpot, DUCTS, RETURN_DUCT, sewerHatch, SHAFT_COL } from '../level'
 import type { BoomboxSound } from './boombox'
@@ -16,7 +17,7 @@ export const MUSIC_ONLY: SoundMix = { music: 1, ambience: 0 }
 const AMBIENCE_ONLY: SoundMix = { music: 0, ambience: 1 }
 
 const share = (x: number, from: number, to: number) =>
-  Math.round(Math.max(0, Math.min(1, (x - from) / (to - from))) * 100) / 100
+  Math.round(shareBetween(x, from, to) * 100) / 100
 
 export function soundMixAt(x: number): SoundMix {
   const area = areaAt(x)
@@ -51,7 +52,7 @@ function partyAt(x: number): BoomboxSound {
 
   return {
     nearness: Math.max(0.05, 1 - Math.abs(offset) / PARTY_RANGE),
-    side: Math.max(-1, Math.min(1, offset / viewport.width)),
+    side: clamp(offset / viewport.width, -1, 1),
   }
 }
 

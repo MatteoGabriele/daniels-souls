@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { clamp } from '#engine/math'
+
 const props = defineProps<{ value: number; goal: number }>()
 
 const DRAIN_TIME = 900
@@ -14,7 +16,7 @@ const EMBERS = [
 
 const touch = useTouch()
 const ready = computed(() => props.value >= props.goal)
-const fillPercent = computed(() => Math.min(100, Math.max(0, (props.value / props.goal) * 100)))
+const fillPercent = computed(() => clamp((props.value / props.goal) * 100, 0, 100))
 const draining = ref(false)
 let drainTimer: ReturnType<typeof setTimeout> | undefined
 

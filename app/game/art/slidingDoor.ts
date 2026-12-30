@@ -1,13 +1,12 @@
 import { drawPanels, drawStreaks } from '#engine/materials'
 import { addGlow, fillRect } from '#engine/pixel'
-import { ROWS, TILE } from '../constants'
+import { FLOOR_Y } from '../constants'
 import { DOORWAYS, isSliding, type Doorway } from '../doorways'
 import { doorOpening, stepInShade } from '../doorSwing'
 import type { World } from '../world'
 
 type Ctx = CanvasRenderingContext2D
 
-const FLOOR = (ROWS - 2) * TILE
 const DOOR = { half: 12, height: 26 }
 const WALL_HALF = 24
 const FRAME = { body: '#7a8090', light: '#a8b0c2', dark: '#2a2e38' }
@@ -20,14 +19,14 @@ export function drawDoorWall(ctx: Ctx, x: number, top: number): void {
 
   drawPanels(
     ctx,
-    { left, top, width, height: FLOOR - top },
+    { left, top, width, height: FLOOR_Y - top },
     { color: '#3c404c', width: 24, height: 22, seed: x },
   )
 
   drawStreaks(ctx, { left, top: top + 4, width, height: 60 }, 5, x)
-  fillRect(ctx, '#565c6a', left, top, 1, FLOOR - top)
-  fillRect(ctx, '#1c1f26', left + WALL_HALF * 2 - 1, top, 1, FLOOR - top)
-  fillRect(ctx, '#23262e', left, FLOOR - 3, WALL_HALF * 2, 3)
+  fillRect(ctx, '#565c6a', left, top, 1, FLOOR_Y - top)
+  fillRect(ctx, '#1c1f26', left + WALL_HALF * 2 - 1, top, 1, FLOOR_Y - top)
+  fillRect(ctx, '#23262e', left, FLOOR_Y - 3, WALL_HALF * 2, 3)
 }
 
 export function drawSlidingFrame(ctx: Ctx, { x, y }: Doorway): void {

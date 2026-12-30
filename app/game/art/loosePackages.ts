@@ -1,13 +1,12 @@
 import type { Box } from '#engine/math'
 import { fillRect } from '#engine/pixel'
-import { ROWS, TILE } from '../constants'
+import { FLOOR_Y } from '../constants'
 import { boxAround, type LoosePackage } from '../loosePackages'
 import { PACKAGE_SIZES } from '../packagePiles'
 import { drawCarton, renderCarton, shadeCarton, type CartonImage } from './carton/render'
 
 type Ctx = CanvasRenderingContext2D
 
-const FLOOR = (ROWS - 2) * TILE
 const TURNS = 32
 const JOLT_TIME = 0.15
 const LAYER = 3
@@ -40,7 +39,14 @@ export function drawLoosePackages(ctx: Ctx, packages: LoosePackage[], clock: num
     const { left, right } = placed.box
 
     if (isOnFloor(placed)) {
-      fillRect(ctx, 'rgba(8,4,12,.5)', Math.round(left) - 1, FLOOR, Math.round(right - left) + 2, 1)
+      fillRect(
+        ctx,
+        'rgba(8,4,12,.5)',
+        Math.round(left) - 1,
+        FLOOR_Y,
+        Math.round(right - left) + 2,
+        1,
+      )
     }
   }
 
@@ -63,7 +69,7 @@ interface Placed {
   box: Box
 }
 
-const isOnFloor = ({ loose, box }: Placed) => !loose.isThrown && FLOOR - box.bottom < 2
+const isOnFloor = ({ loose, box }: Placed) => !loose.isThrown && FLOOR_Y - box.bottom < 2
 
 const layerOf = ({ box: { bottom } }: Placed) => Math.round(bottom / LAYER)
 

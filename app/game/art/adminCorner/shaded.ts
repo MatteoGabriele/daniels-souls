@@ -1,5 +1,5 @@
+import { createCanvas } from '#engine/pixel'
 import { VIEW_HEIGHT } from '../../constants'
-import { createCanvas } from '../backdrop'
 import { WIDTH } from './layout'
 
 type Ctx = CanvasRenderingContext2D

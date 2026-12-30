@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import type { Point } from '../../level'
 
 export const SCALE = 0.74
@@ -189,7 +190,7 @@ function isInLimb(joints: Joint[], x: number, y: number): boolean {
     const offsetY = y - start.y
     const along = offsetX * dx + offsetY * dy
     const squaredLength = dx * dx + dy * dy || 1
-    const t = Math.max(0, Math.min(1, along / squaredLength))
+    const t = clamp(along / squaredLength)
     const distance = Math.hypot(offsetX - dx * t, offsetY - dy * t)
 
     return distance <= start.r + (to.r - start.r) * t

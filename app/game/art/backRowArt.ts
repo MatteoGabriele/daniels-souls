@@ -1,5 +1,11 @@
-import { drawSprite, mixColor, type Palette, shrinkSprite, type SpriteRows } from '#engine/pixel'
-import { createCanvas } from './backdrop'
+import {
+  createCanvas,
+  drawSprite,
+  mixColor,
+  type Palette,
+  shrinkSprite,
+  type SpriteRows,
+} from '#engine/pixel'
 import type { RowLayout } from './backRowLayout'
 import { COURIER_FRAMES, COURIER_PALETTE } from './courier'
 import { PULL_REQUEST, PULL_REQUEST_COLORS } from './pullRequest'

@@ -1,3 +1,4 @@
+import { clamp, randomBetween } from '#engine/math'
 import { defineState } from '#engine/features'
 import { BOOT_TIME } from './agent'
 import { drawPassersby } from './art/passersby'
@@ -51,7 +52,7 @@ const AWAY = { min: 3, max: 9 }
 const SIGHT = { range: 84, height: 40 }
 const GLITCH_TIME = 0.4
 
-const between = ({ min, max }: { min: number; max: number }) => min + Math.random() * (max - min)
+const between = ({ min, max }: { min: number; max: number }) => randomBetween(min, max)
 
 function createPeople(): Passerby[] {
   const people: Passerby[] = START.map((start, look) => ({
@@ -230,7 +231,7 @@ function stroll(person: Passerby, right: number, dt: number): void {
   }
 
   Object.assign(person, {
-    x: Math.max(PATH.left, Math.min(PATH.right, person.x)),
+    x: clamp(person.x, PATH.left, PATH.right),
     facing: -person.facing,
     away: between(AWAY),
   })

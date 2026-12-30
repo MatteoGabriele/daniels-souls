@@ -4,7 +4,7 @@ import { burst, type World } from './world'
 
 const MARK_LENGTH = 7
 const MARK_GAP = 3
-const FUR = '#f2f0ea'
+export const FUR = '#f2f0ea'
 const DUST = ['#8a8e9a', '#6a6e7a']
 const DUST_COUNT = 3
 

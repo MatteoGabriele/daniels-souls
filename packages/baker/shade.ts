@@ -1,6 +1,7 @@
 import { materialOf, type Material, type Materials } from './model.ts'
 import type { Rgb } from './png.ts'
 import type { TracedPixel } from './trace.ts'
+import { clamp } from '../math/index.ts'
 
 export interface ShadeStyle {
   /** The number of tones of each material, from 2 to 6. */
@@ -68,7 +69,7 @@ export function shadePixels(
 
     const light = pixel.plain + (pixel.bumpy - pixel.plain) * style.texture
 
-    return Math.floor(Math.max(0, Math.min(0.999, light)) * rampOf(pixel.key).length)
+    return Math.floor(clamp(light, 0, 0.999) * rampOf(pixel.key).length)
   })
 
   for (let pass = 0; pass < style.smoothing; pass++) {

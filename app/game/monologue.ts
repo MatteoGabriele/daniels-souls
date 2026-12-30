@@ -12,7 +12,7 @@ export interface Monologue extends Talk<Line> {
   onDone: ((world: World) => void) | null
 }
 
-const daniel = (text: string): Line => ({ speaker: 'Daniel', text })
+export const daniel = (text: string): Line => ({ speaker: 'Daniel', text })
 
 export const FIRST_SOUL_LINES: Line[] = [
   daniel('Oh, a Soul. It belongs to an open source dev.'),

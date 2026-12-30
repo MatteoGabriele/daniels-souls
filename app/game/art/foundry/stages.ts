@@ -1,4 +1,4 @@
-import { noise } from '#engine/math'
+import { clamp, noise } from '#engine/math'
 import { addGlow, fillRect } from '#engine/pixel'
 import { fogOf, type StageArt, type TerraceArt } from './bake'
 import type { Window } from './layout'
@@ -21,7 +21,7 @@ const WATER = {
 }
 
 const isVisible = (x: number, view: Window) => x > view.from && x < view.to
-const hot = (i: number) => HOT[Math.min(HOT.length - 1, Math.max(0, i))] ?? '#ff8a2a'
+const hot = (i: number) => HOT[clamp(i, 0, HOT.length - 1)] ?? '#ff8a2a'
 const grow = (size: number, scale: number) => Math.max(1, Math.round(size * scale))
 
 function stand(ctx: Ctx, image: HTMLCanvasElement | undefined, x: number, floor: number): void {
@@ -411,7 +411,7 @@ function drawMarch(ctx: Ctx, art: TerraceArt, stage: StageArt, clock: number, vi
       continue
     }
 
-    ctx.globalAlpha = Math.max(0, Math.min(1, (inside - x) / portal.depth))
+    ctx.globalAlpha = clamp((inside - x) / portal.depth)
 
     const isLifting = step && scale > 0.5
     const stepLift = isLifting ? 1 : 0

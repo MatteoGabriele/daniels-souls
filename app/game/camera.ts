@@ -44,7 +44,7 @@ function cameraLimits(world: World): Range {
   if (!world.gatesClosed) {
     const [min, max] = openLimits(world)
 
-    return [Math.max(cameraRange(world.player.x)[0], Math.min(min, world.cameraX)), max]
+    return [clamp(world.cameraX, cameraRange(world.player.x)[0], min), max]
   }
 
   return [arena.left * TILE, (arena.right + 1) * TILE - viewport.width]

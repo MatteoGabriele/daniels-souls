@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import {
   addGlow,
   copySheetFrame,
@@ -210,7 +211,7 @@ export function drawSmashShadow(ctx: Ctx, enemy: Enemy): void {
     return
   }
 
-  const near = Math.max(0, Math.min(1, 1 - enemy.timer))
+  const near = clamp(1 - enemy.timer)
 
   for (const x of strikingClaws(enemy)) {
     fillEllipse(

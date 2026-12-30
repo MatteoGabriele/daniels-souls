@@ -1,6 +1,7 @@
 export { bakeBlobs, type Blob, type BlobShape } from './blobs.ts'
 export { context2d, createCanvas } from './canvas.ts'
 export { mixColor, scaleColor } from './color.ts'
+export { ditherAt } from './dither.ts'
 export { beginFineLayer, createFineLayer, resizeFineLayer, type FineLayer } from './fineLayer.ts'
 export { addGlow } from './glow.ts'
 export {

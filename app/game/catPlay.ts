@@ -1,3 +1,4 @@
+import { randomBetween } from '#engine/math'
 import { sounds } from './audio/sounds'
 import type { Cat } from './cat'
 import { findSoul } from './catFetch'
@@ -84,7 +85,7 @@ export function updatePlay(world: World, cat: Cat, dt: number): void {
   play.time += dt
 
   if (play.time >= routine.cycle * routine.rounds) {
-    stopPlay(cat, REST.min + Math.random() * (REST.max - REST.min))
+    stopPlay(cat, randomBetween(REST.min, REST.max))
 
     return
   }

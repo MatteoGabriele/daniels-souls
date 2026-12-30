@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { sounds } from './audio/sounds'
 import { hurtPlayer } from './combat'
 import { isLastBlow, lungeToward, SMASH, strikeElapsed, strikingClaws } from './crabSmash'
@@ -154,7 +155,7 @@ export function updateCrabBoss(world: World, enemy: Enemy, dt: number): void {
     enemy.spin += Math.abs(enemy.vx) * dt
   }
 
-  enemy.x = Math.max(ROAM.left, Math.min(ROAM.right, enemy.x))
+  enemy.x = clamp(enemy.x, ROAM.left, ROAM.right)
 }
 
 function land(world: World, enemy: Enemy): void {

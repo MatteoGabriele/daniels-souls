@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vite-plus/test'
 import { boundsOf, paint } from '../checks/index.ts'
 import {
   createViewport,
+  ditherAt,
   drawRing,
   drawSprite,
   drawText,
@@ -102,5 +103,26 @@ describe('createViewport', () => {
     expect(widthFor(2)).toBe(360)
     expect(widthFor(3)).toBe(426)
     expect(widthFor(2.017) % 2).toBe(0)
+  })
+})
+
+describe('ditherAt', () => {
+  it('uses 16 different levels in each block of 4 by 4 pixels', () => {
+    const levels = new Set<number>()
+
+    for (let y = 0; y < 4; y++) {
+      for (let x = 0; x < 4; x++) {
+        levels.add(ditherAt(x, y))
+      }
+    }
+
+    expect(levels.size).toBe(16)
+    expect(Math.min(...levels)).toBe(-0.5)
+    expect(Math.max(...levels)).toBeLessThan(0.5)
+  })
+
+  it('repeats the pattern, also left of zero', () => {
+    expect(ditherAt(5, 6)).toBe(ditherAt(1, 2))
+    expect(ditherAt(-3, -2)).toBe(ditherAt(1, 2))
   })
 })

@@ -1,3 +1,4 @@
+import { randomBetween } from '#engine/math'
 import { sounds } from './audio/sounds'
 import type { Cat, CatActivity } from './cat'
 import { gaitOf, isBigCat } from './catGait'
@@ -20,11 +21,9 @@ const EXPLORE_REACH = 4
 const MEOW_CHANCE = 0.3
 const LOAF_AFTER = 4
 
-const between = (min: number, max: number) => min + Math.random() * (max - min)
-
 export function startIdle(cat: Cat): void {
-  Object.assign(cat, { mode: 'idle', vx: 0, idleTime: 0, reaction: between(0.15, 0.5) })
-  setActivity(cat, 'sit', between(0.8, 1.8))
+  Object.assign(cat, { mode: 'idle', vx: 0, idleTime: 0, reaction: randomBetween(0.15, 0.5) })
+  setActivity(cat, 'sit', randomBetween(0.8, 1.8))
 }
 
 export function wakeFromRest(world: World, cat: Cat): void {
@@ -54,7 +53,7 @@ export function updateIdle(world: World, cat: Cat, dt: number): void {
 
   if (cat.activity === 'stretch') {
     if (cat.activityTime <= 0) {
-      setActivity(cat, 'sit', between(0.3, 0.8))
+      setActivity(cat, 'sit', randomBetween(0.3, 0.8))
     }
 
     return
@@ -70,7 +69,7 @@ export function updateIdle(world: World, cat: Cat, dt: number): void {
     return
   }
 
-  cat.reaction = between(0.15, 0.5)
+  cat.reaction = randomBetween(0.15, 0.5)
 
   if (cat.activity === 'stroll') {
     stroll(world, cat, dt)
@@ -103,7 +102,7 @@ function leave(world: World, cat: Cat): void {
     return
   }
 
-  Object.assign(cat, { mode: 'follow', heel: between(10, 24) })
+  Object.assign(cat, { mode: 'follow', heel: randomBetween(10, 24) })
 }
 
 function stretch(world: World, cat: Cat): void {
@@ -129,9 +128,9 @@ function pickActivity(world: World, cat: Cat): void {
   const roll = Math.random()
 
   if (roll < 0.25 && cat.idleTime > LOAF_AFTER) {
-    setActivity(cat, 'loaf', between(4, 8))
+    setActivity(cat, 'loaf', randomBetween(4, 8))
   } else if (roll < 0.45) {
-    setActivity(cat, 'groom', between(2, 3.5))
+    setActivity(cat, 'groom', randomBetween(2, 3.5))
   } else if (roll < 0.58) {
     look(cat)
   } else if (roll < 0.72) {
@@ -139,17 +138,17 @@ function pickActivity(world: World, cat: Cat): void {
   } else if (roll < 0.88 && explore(world, cat)) {
     return
   } else {
-    setActivity(cat, 'sit', between(1.5, 3))
+    setActivity(cat, 'sit', randomBetween(1.5, 3))
   }
 }
 
 function look(cat: Cat): void {
   cat.facing = -cat.facing
-  setActivity(cat, 'sit', between(0.8, 1.6))
+  setActivity(cat, 'sit', randomBetween(0.8, 1.6))
 }
 
 function startStroll(world: World, cat: Cat): void {
-  cat.strollX = world.player.x + between(-STROLL_RANGE, STROLL_RANGE)
+  cat.strollX = world.player.x + randomBetween(-STROLL_RANGE, STROLL_RANGE)
   setActivity(cat, 'stroll', 3)
 }
 
@@ -159,7 +158,7 @@ function stroll(world: World, cat: Cat, dt: number): void {
 
   if (Math.abs(dx) < 3 || !isWayClear(cat, direction, world.blocked)) {
     cat.vx = 0
-    setActivity(cat, 'sit', between(1, 2))
+    setActivity(cat, 'sit', randomBetween(1, 2))
 
     return
   }
@@ -172,7 +171,7 @@ function explore(world: World, cat: Cat): boolean {
   const player = world.player
 
   const goal = {
-    x: player.x + between(-EXPLORE_RANGE, EXPLORE_RANGE),
+    x: player.x + randomBetween(-EXPLORE_RANGE, EXPLORE_RANGE),
     y: Math.random() < 0.6 ? cat.y - 40 : player.y,
   }
 

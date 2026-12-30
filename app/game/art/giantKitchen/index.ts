@@ -1,4 +1,4 @@
-import { createCanvas } from '../backdrop'
+import { createCanvas } from '#engine/pixel'
 import { drawCupboard } from './cupboard'
 import { CEILING, FLOOR, HOME } from './layout'
 import { drawPotatoSack } from './sack'

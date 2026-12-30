@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { boxOf, overlaps } from '#engine/physics'
 import { sounds } from './audio/sounds'
 import { hurtPlayer } from './combat'
@@ -58,7 +59,7 @@ export function updateBoss(world: World, enemy: Enemy, dt: number): void {
       if (enemy.timer <= 0) {
         setState(enemy, 'hop', 2)
         enemy.vy = HOP_SPEED
-        enemy.vx = Math.max(-90, Math.min(90, dx * 1.2))
+        enemy.vx = clamp(dx * 1.2, -90, 90)
       }
 
       break

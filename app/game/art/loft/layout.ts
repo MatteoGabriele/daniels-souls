@@ -1,4 +1,4 @@
-import { ROWS, TILE } from '../../constants'
+import { FLOOR_Y, TILE } from '../../constants'
 import { FULL_WATER } from '../../tankWater'
 import { crabHall, crabPerch, crabTank, LOFT, LOFT_X, ventValve } from '../../level'
 
@@ -7,7 +7,7 @@ export const ROOM = {
   right: LOFT.right * TILE,
   top: 2 * TILE,
   back: 160,
-  floor: (ROWS - 2) * TILE,
+  floor: FLOOR_Y,
   front: 168,
   ceiling: 57,
 }

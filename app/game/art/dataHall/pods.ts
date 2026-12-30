@@ -1,5 +1,11 @@
-import { addGlow, drawSprite, fillRect, type Palette, type SpriteRows } from '#engine/pixel'
-import { createCanvas } from '../backdrop'
+import {
+  addGlow,
+  createCanvas,
+  drawSprite,
+  fillRect,
+  type Palette,
+  type SpriteRows,
+} from '#engine/pixel'
 import { DEPTH, HALL, type HallScene, isInView, isPowered, machineClock, projectX } from './view'
 
 type Ctx = CanvasRenderingContext2D

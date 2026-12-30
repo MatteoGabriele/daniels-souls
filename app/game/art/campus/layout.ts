@@ -1,7 +1,7 @@
-import { ROWS, TILE } from '../../constants'
+import { FLOOR_Y, TILE } from '../../constants'
 import { CANOPY as CANOPY_TILES, HQ_DOOR_COL, HQ_DOOR_TOP_ROW, YARD_END } from '../../level'
 
-export const FLOOR = (ROWS - 2) * TILE
+export const FLOOR = FLOOR_Y
 export const ROOF_Y = 32
 export const CUT_X = HQ_DOOR_COL * TILE
 export const DOOR_TOP = HQ_DOOR_TOP_ROW * TILE

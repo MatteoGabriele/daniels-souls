@@ -1,6 +1,6 @@
-import { noise } from '#engine/math'
+import { clamp, noise, smoothStep } from '#engine/math'
 import { fillRect } from '#engine/pixel'
-import { nudgesAt, pushShare, quakeAt, SHELF_COUNT, smooth, TIMES } from '../../bookcase'
+import { nudgesAt, pushShare, quakeAt, SHELF_COUNT, TIMES } from '../../bookcase'
 import { BROOM, FALL, fallAt, LOOSE, PICTURE, type Fall } from '../../bookcaseFall'
 import { WORLD_HEIGHT } from '../../constants'
 import { drawBacklight, type Box } from './backlight'
@@ -58,7 +58,7 @@ const calm = (time: number | null) => {
     return 0
   }
 
-  return smooth(time) * (1 - smooth((time - TIMES.drop - 0.1) / 0.5))
+  return smoothStep(time) * (1 - smoothStep((time - TIMES.drop - 0.1) / 0.5))
 }
 
 function drawThings(ctx: Ctx, time: number | null): void {
@@ -80,7 +80,7 @@ function sceneAt(time: number | null): Fall {
   }
 
   const x = LOOSE.x - nudgesAt(time) * LOOSE.nudge + tremble(time, SHELF_COUNT - 1, 0)
-  const settling = 1 - smooth((time - TIMES.drop + RATTLE.settle) / RATTLE.settle)
+  const settling = 1 - smoothStep((time - TIMES.drop + RATTLE.settle) / RATTLE.settle)
   const angle = Math.sin(time * RATTLE.rate) * RATTLE.angle * quakeAt(time) * settling
 
   return { ...AT_REST, book: { ...AT_REST.book, x }, picture: { ...AT_REST.picture, angle } }
@@ -129,7 +129,7 @@ function drawLightAndDust(ctx: Ctx, time: number): void {
 
 function placeBook(time: number | null, shelf: number, i: number, book: Book): Box {
   const group = i - (book.level ?? 0)
-  const x = Math.max(0, Math.min(CASE.width - 4 - book.width, book.x + tremble(time, shelf, group)))
+  const x = clamp(book.x + tremble(time, shelf, group), 0, CASE.width - 4 - book.width)
   const floor = CASE.top + 9 + shelf * 8 + Number(pushShare(time, shelf, group) > 0.5)
 
   return {

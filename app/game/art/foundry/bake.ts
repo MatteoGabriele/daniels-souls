@@ -1,6 +1,12 @@
 import { seededRandom } from '#engine/math'
-import { drawSprite, fillRect, mixColor, type Palette, type SpriteRows } from '#engine/pixel'
-import { createCanvas } from '../backdrop'
+import {
+  createCanvas,
+  drawSprite,
+  fillRect,
+  mixColor,
+  type Palette,
+  type SpriteRows,
+} from '#engine/pixel'
 import {
   layerX,
   slotsIn,

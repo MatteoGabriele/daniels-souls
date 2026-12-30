@@ -2,7 +2,7 @@ import { BRICK, drawStreaks, layCourses } from '#engine/materials'
 import { noise } from '#engine/math'
 import { addGlow, fillRect } from '#engine/pixel'
 import { ARCHIVE_BELT, NODE_MODULES, PARCEL } from '../belts'
-import { ROWS, TILE } from '../constants'
+import { FLOOR_Y, TILE } from '../constants'
 import { ARCHIVE, DEPOT } from '../level'
 import { drawBalancedTower, drawLockedPackage } from './archiveProps'
 import { drawBelt, drawBeltLife } from './belt'
@@ -22,7 +22,6 @@ interface Machine {
   spinner: SpinnerKind
 }
 
-const FLOOR = (ROWS - 2) * TILE
 const ROOM_LEFT = (ARCHIVE.left + 1) * TILE
 const LEFT = (DEPOT.left + 1) * TILE
 const RIGHT = ARCHIVE.right * TILE
@@ -32,20 +31,20 @@ const SHELF_GAP = 24
 const BEIGE = { body: '#a89c84', dark: '#6a6252', screen: '#10201a' }
 
 const MACHINES: Machine[] = [
-  { x: LEFT + 224, y: FLOOR, spinner: 'dots' },
-  { x: LEFT + 372, y: FLOOR, spinner: 'line' },
-  { x: LEFT + 414, y: FLOOR, spinner: 'bounce' },
+  { x: LEFT + 224, y: FLOOR_Y, spinner: 'dots' },
+  { x: LEFT + 372, y: FLOOR_Y, spinner: 'line' },
+  { x: LEFT + 414, y: FLOOR_Y, spinner: 'bounce' },
 ]
 
 const SHELF_OFFSETS = [84, 220, 356, 424]
 const SHELVES = SHELF_OFFSETS.map((dx) => LEFT + dx)
-const BALANCED = { x: LEFT + 312, y: FLOOR }
+const BALANCED = { x: LEFT + 312, y: FLOOR_Y }
 export const ARCHIVE_LAMPS = [LEFT + 74, LEFT + 220, LEFT + 380, LEFT + 456]
 
 export function drawArchive(ctx: Ctx): void {
   layCourses(
     ctx,
-    { left: ROOM_LEFT, top: TOP, width: RIGHT - ROOM_LEFT, height: FLOOR - TOP },
+    { left: ROOM_LEFT, top: TOP, width: RIGHT - ROOM_LEFT, height: FLOOR_Y - TOP },
     { ...BRICK, color: '#1e1c24', joint: 0.76 },
   )
 
@@ -65,7 +64,7 @@ export function drawArchive(ctx: Ctx): void {
 
   drawArchiveStacks(ctx)
   drawCatwalkBoxes(ctx)
-  drawLockedPackage(ctx, { x: LEFT + 453, y: FLOOR })
+  drawLockedPackage(ctx, { x: LEFT + 453, y: FLOOR_Y })
   drawCrate(ctx, NODE_MODULES)
   drawBalancedTower(ctx, BALANCED)
   drawPit(ctx)
@@ -76,10 +75,10 @@ function drawShelves(ctx: Ctx, x: number, shelf: number): void {
   const posts = [x, x + BAY - 2]
 
   for (const post of posts) {
-    fillRect(ctx, '#3a3844', post, TOP + 18, 2, FLOOR - TOP - 18)
+    fillRect(ctx, '#3a3844', post, TOP + 18, 2, FLOOR_Y - TOP - 18)
   }
 
-  for (let y = FLOOR - 4, row = 0; y > TOP + 30; y -= SHELF_GAP, row++) {
+  for (let y = FLOOR_Y - 4, row = 0; y > TOP + 30; y -= SHELF_GAP, row++) {
     fillRect(ctx, '#4a4654', x, y, BAY, 2)
     drawShelfRow(ctx, x + 3, y, shelf * 2 + row * 3 + shelf * row)
   }
@@ -132,7 +131,7 @@ export function drawArchiveLife(ctx: Ctx, clock: number, viewX: number): void {
 
     ctx.globalAlpha = 0.35
 
-    const y = TOP + noise(i + 60) * (FLOOR - TOP)
+    const y = TOP + noise(i + 60) * (FLOOR_Y - TOP)
     const sway = Math.sin(clock * 0.5 + i) * 4
 
     fillRect(ctx, '#d8c8a0', LEFT + drift * (RIGHT - LEFT), y + sway, 1, 1)

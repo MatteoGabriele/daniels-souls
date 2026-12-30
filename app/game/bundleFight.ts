@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { setMusicSection } from './audio/music'
 import { sounds } from './audio/sounds'
 import { lengthOf, startOf } from './bundleMoves'
@@ -101,7 +102,7 @@ function moveShutters(world: World, dt: number): void {
 
   const change = isShut ? dt / SHUTTER.close : -dt / SHUTTER.open
 
-  world.shutter = Math.max(0, Math.min(1, before + change))
+  world.shutter = clamp(before + change)
 
   if ((isShut && before === 0) || (!isShut && before === 1)) {
     sounds.shutter()

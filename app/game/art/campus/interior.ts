@@ -1,6 +1,5 @@
 import { seededRandom } from '#engine/math'
-import { fillEllipse, fillRect, mixColor } from '#engine/pixel'
-import { createCanvas } from '../backdrop'
+import { createCanvas, fillEllipse, fillRect, mixColor } from '#engine/pixel'
 import { CUT_X, LOBBY, MIDDLE_FLOOR, TOP_FLOOR, WING } from './layout'
 
 type Ctx = CanvasRenderingContext2D

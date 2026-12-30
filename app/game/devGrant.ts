@@ -1,6 +1,7 @@
 import { sounds } from './audio/sounds'
 import { createCat } from './cat'
 import { burst, showToast, type World } from './world'
+import { FUR } from './catFx'
 
 export type DevGift = 'cat' | 'battleCat' | 'sword'
 
@@ -10,7 +11,6 @@ export const DEV_GIFTS: { id: DevGift; name: string }[] = [
   { id: 'sword', name: 'Get The Edge' },
 ]
 
-const FUR = '#f2f0ea'
 const STEEL = '#cfd6e6'
 const GREEN = '#00dc82'
 

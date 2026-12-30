@@ -1,8 +1,8 @@
-import { fillRect } from '#engine/pixel'
+import { clamp } from '#engine/math'
+import { createCanvas, ditherAt, fillRect } from '#engine/pixel'
 import { TILE } from '../constants'
 import { jamesSpot, liftSpot, SERVICE } from '../level'
 import type { World } from '../world'
-import { createCanvas } from './backdrop'
 import { drawKitchenFront } from './giantKitchen'
 import { drawKitchenLife } from './giantKitchen/life'
 
@@ -22,7 +22,6 @@ const SHADE = {
 const GLOOM = 0.34
 const LEVELS = 10
 const BLACK = '5,3,9'
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
 let shade: HTMLCanvasElement | undefined
 
@@ -57,9 +56,9 @@ function bakeShade(): HTMLCanvasElement {
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      const dither = (BAYER[(y & 3) * 4 + (x & 3)] ?? 0) / 16 - 0.5
+      const dither = ditherAt(x, y)
       const share = Math.min(1, x / (SHADE.full - SHADE.left)) * GLOOM * (1 - y / height)
-      const alpha = Math.max(0, Math.min(1, Math.round(share * LEVELS + dither * 0.9) / LEVELS))
+      const alpha = clamp(Math.round(share * LEVELS + dither * 0.9) / LEVELS)
 
       if (alpha > 0) {
         fillRect(ctx, `rgba(${BLACK},${alpha})`, x, y, 1, 1)

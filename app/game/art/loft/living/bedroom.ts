@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { drawSprite, fillRect, mixColor, type Palette, type SpriteRows } from '#engine/pixel'
 import { drawSticker } from '../sticker'
 import { BED, BOOKCASE, LIVING, TABLE } from './layout'
@@ -216,7 +217,7 @@ function drawBookcase(ctx: Ctx): void {
           x + 2 + book * 2,
           y + 8,
           7 - Math.floor(book / 4),
-          BLUES[Math.min(8, Math.max(0, book + shelf - 1))] ?? '#3a72c0',
+          BLUES[clamp(book + shelf - 1, 0, 8)] ?? '#3a72c0',
         )
       }
     }

@@ -1,5 +1,4 @@
-import { addGlow, fillRect, mixColor } from '#engine/pixel'
-import { createCanvas } from '../backdrop'
+import { addGlow, createCanvas, fillRect, mixColor } from '#engine/pixel'
 import type { Terrace } from './layout'
 
 type Ctx = CanvasRenderingContext2D

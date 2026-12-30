@@ -1,3 +1,4 @@
+import { shareBetween } from '#engine/math'
 import { sounds } from './audio/sounds'
 import type { Player } from './entities'
 
@@ -25,5 +26,5 @@ export function playDrinkSounds(before: number, after: number): void {
 }
 
 export function drinkProgress(elapsed: number): number {
-  return Math.min(1, Math.max(0, (elapsed - DRINK_START) / (DRINK_END - DRINK_START)))
+  return shareBetween(elapsed, DRINK_START, DRINK_END)
 }

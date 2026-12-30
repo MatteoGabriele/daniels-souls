@@ -1,6 +1,5 @@
 import { noise } from '#engine/math'
-import { addGlow } from '#engine/pixel'
-import { createCanvas } from '../backdrop'
+import { addGlow, createCanvas } from '#engine/pixel'
 import {
   aisleAt,
   aisleCenter,

@@ -1,6 +1,6 @@
 import { rockTone } from '#engine/materials'
 import { addGlow, fillRect } from '#engine/pixel'
-import { ROWS, TILE, WORLD_HEIGHT } from '../constants'
+import { FLOOR_Y, TILE, WORLD_HEIGHT } from '../constants'
 import { CAVE_MOUTH_COL, SHAFT_COL } from '../level'
 import { drawTunnel, TUNNEL_FRAMES } from './tunnel'
 
@@ -17,7 +17,6 @@ interface Pillar {
   top: number
 }
 
-const FLOOR = (ROWS - 2) * TILE
 const MOUTH = CAVE_MOUTH_COL * TILE
 const SHAFT = { left: SHAFT_COL * TILE, right: (SHAFT_COL + 2) * TILE }
 const ROCK = { light: '#4a3030', seam: '#1c1014' }
@@ -75,9 +74,9 @@ function drawMouth(ctx: Ctx): void {
 }
 
 function drawPillar(ctx: Ctx, { x, half, top }: Pillar, seed: number): void {
-  for (let y = top; y < FLOOR; y++) {
+  for (let y = top; y < FLOOR_Y; y++) {
     const topFlare = Math.max(0, FLARE - (y - top))
-    const bottomFlare = Math.max(0, FLARE - (FLOOR - y))
+    const bottomFlare = Math.max(0, FLARE - (FLOOR_Y - y))
     const spread = topFlare ** 2 / 20 + bottomFlare ** 2 / 28
 
     const wobble = Math.sin(y * 0.3 + seed) * 1.5
@@ -95,15 +94,15 @@ function drawPillar(ctx: Ctx, { x, half, top }: Pillar, seed: number): void {
 }
 
 function drawShaft(ctx: Ctx): void {
-  fillRect(ctx, '#0a0608', SHAFT.left, 0, SHAFT.right - SHAFT.left, FLOOR)
+  fillRect(ctx, '#0a0608', SHAFT.left, 0, SHAFT.right - SHAFT.left, FLOOR_Y)
 
   const railColumns = [SHAFT.left + 3, SHAFT.left + 11]
 
   for (const x of railColumns) {
-    fillRect(ctx, '#6a5446', x, 0, 1, FLOOR)
+    fillRect(ctx, '#6a5446', x, 0, 1, FLOOR_Y)
   }
 
-  for (let y = 4; y < FLOOR; y += 6) {
+  for (let y = 4; y < FLOOR_Y; y += 6) {
     fillRect(ctx, '#6a5446', SHAFT.left + 3, y, 9, 1)
   }
 }

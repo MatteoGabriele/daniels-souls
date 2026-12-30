@@ -1,8 +1,7 @@
+import { randomBetween } from '#engine/math'
 import { gust, midiToFrequency, noise, tone } from '#engine/audio'
 
 export type Voice = (time: number, output: AudioNode) => void
-
-const random = (low: number, high: number) => low + Math.random() * (high - low)
 
 function vowel(output: AudioNode, first: number, second: number): AudioNode {
   const context = output.context
@@ -60,13 +59,13 @@ export const hammer: Voice = (time, output) => {
   for (let i = 0; i < hits; i++) {
     const at = time + i * 0.82
 
-    strike(at, 660 * random(0.98, 1.02), 0.7, 0.08, output, IRON)
+    strike(at, 660 * randomBetween(0.98, 1.02), 0.7, 0.08, output, IRON)
     noise(at, 0.03, 0.08, true, output)
   }
 }
 
 export const drip: Voice = (time, output) => {
-  const pitch = random(700, 1100)
+  const pitch = randomBetween(700, 1100)
 
   tone('triangle', pitch, pitch * 1.5, time, 0.06, 0.12, output, { slide: 0.05, hold: 0.1 })
 }
@@ -116,7 +115,7 @@ export const tubeFlicker: Voice = (time, output) => {
 
   for (const offset of flickerTimes) {
     noise(time + offset, 0.012, 0.07, false, output)
-    tone(0.125, 120, 120, time + offset, random(0.05, 0.25), 0.035, output)
+    tone(0.125, 120, 120, time + offset, randomBetween(0.05, 0.25), 0.035, output)
   }
 }
 
@@ -138,7 +137,7 @@ export const diskChatter: Voice = (time, output) => {
   let at = time
 
   for (let i = 0; i < 22; i++) {
-    tone('triangle', random(280, 480), 200, at, 0.022, 0.09, output)
+    tone('triangle', randomBetween(280, 480), 200, at, 0.022, 0.09, output)
 
     const pause = Math.random() < 0.2 ? 0.17 : 0.035
 
@@ -150,9 +149,9 @@ export const batteryChirp: Voice = (time, output) =>
   tone(0.5, 1046, 1046, time, 0.11, 0.035, output)
 
 export const packageShuffle: Voice = (time, output) => {
-  const slide = random(0.3, 0.6)
+  const slide = randomBetween(0.3, 0.6)
 
-  gust(time, slide, random(700, 1000), 420, 0.22, output, 1.2, 0.3)
+  gust(time, slide, randomBetween(700, 1000), 420, 0.22, output, 1.2, 0.3)
   tone('triangle', 130, 55, time + slide, 0.14, 0.17, output, { hold: 0.1 })
   noise(time + slide, 0.06, 0.06, true, output)
 }
@@ -161,15 +160,15 @@ export const packageStack: Voice = (time, output) => {
   const count = 2 + Math.floor(Math.random() * 3)
 
   for (let i = 0; i < count; i++) {
-    const at = time + i * random(0.42, 0.6)
+    const at = time + i * randomBetween(0.42, 0.6)
 
-    tone('triangle', random(120, 170), 60, at, 0.12, 0.14, output, { hold: 0.1 })
+    tone('triangle', randomBetween(120, 170), 60, at, 0.12, 0.14, output, { hold: 0.1 })
     noise(at, 0.05, 0.05, true, output)
   }
 }
 
 export const shelfCreak: Voice = (time, output) => {
-  tone(0.3, random(95, 120), random(140, 170), time, 0.9, 0.03, output, {
+  tone(0.3, randomBetween(95, 120), randomBetween(140, 170), time, 0.9, 0.03, output, {
     slide: 0.8,
     vibrato: 9,
     vibratoRate: 23,
@@ -177,10 +176,10 @@ export const shelfCreak: Voice = (time, output) => {
 }
 
 export const metalTick: Voice = (time, output) => {
-  const tickTimes = [0, random(0.15, 0.4), random(0.6, 1.1)]
+  const tickTimes = [0, randomBetween(0.15, 0.4), randomBetween(0.6, 1.1)]
 
   for (const offset of tickTimes) {
-    strike(time + offset, random(300, 420), 0.35, 0.05, output, IRON)
+    strike(time + offset, randomBetween(300, 420), 0.35, 0.05, output, IRON)
   }
 }
 
@@ -190,9 +189,9 @@ export const lavaBubble: Voice = (time, output) => {
   for (let i = 0; i < 5; i++) {
     tone(
       'triangle',
-      random(70, 100),
-      random(150, 210),
-      time + i * random(0.13, 0.24),
+      randomBetween(70, 100),
+      randomBetween(150, 210),
+      time + i * randomBetween(0.13, 0.24),
       0.13,
       0.18,
       output,

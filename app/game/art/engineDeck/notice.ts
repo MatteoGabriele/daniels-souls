@@ -1,4 +1,4 @@
-import { noise } from '#engine/math'
+import { clamp, noise } from '#engine/math'
 import { addGlow, fillRect, mixColor, type SpriteRows } from '#engine/pixel'
 import { NOTICE, NOTICE_LAMP } from './layout'
 import { drawPlate } from './plating'
@@ -101,7 +101,7 @@ function paperTone(dx: number, dy: number): string {
     age -= 0.14
   }
 
-  return mixColor('#c4bda8', '#5a4c38', Math.max(0, Math.min(1, age)))
+  return mixColor('#c4bda8', '#5a4c38', clamp(age))
 }
 
 function drawInk(ctx: Ctx, rows: SpriteRows, left: number, top: number, ink: string): void {

@@ -1,7 +1,8 @@
+import { clamp, easeOut, lerp, randomBetween } from '#engine/math'
 import { sounds } from './audio/sounds'
 import type { Cat } from './cat'
 import { findSoul } from './catFetch'
-import { pawDust } from './catFx'
+import { FUR, pawDust } from './catFx'
 import { gaitOf, isBigCat } from './catGait'
 import { findPrey } from './catHunt'
 import { brake, isWayClear, steer } from './catMotion'
@@ -51,7 +52,6 @@ const REACH = { x: 20, y: 4 }
 const LEAP_HEIGHT = { long: 9, short: 5 }
 const CRAB_LINES: Line[] = [{ speaker: 'Daniel', text: '...A crab. Uh!' }]
 const DUST = '#8a8e9a'
-const FUR = '#f2f0ea'
 const PAW_RING = 620
 
 export const createCrabPlush = ({ foundPlush }: SaveState): CrabPlush => {
@@ -177,7 +177,7 @@ export function updatePlushPlay(world: World, cat: Cat, dt: number): void {
   play.time = 0
 
   if (!beatOf(cat)) {
-    stopPlushPlay(world, cat, LONG_REST.min + Math.random() * (LONG_REST.max - LONG_REST.min))
+    stopPlushPlay(world, cat, randomBetween(LONG_REST.min, LONG_REST.max))
   }
 }
 
@@ -229,9 +229,9 @@ function playBeat(world: World, cat: Cat, beat: PlushBeat, before: number, time:
 }
 
 function slideX([from, to]: PlushBeat['crab'], time: number): number {
-  const share = Math.max(0, Math.min(1, time / SLIDE_TIME))
+  const share = clamp(time / SLIDE_TIME)
 
-  return from + (to - from) * (1 - (1 - share) ** 3)
+  return lerp(from, to, easeOut(share))
 }
 
 function endBeat(world: World, cat: Cat, beat: PlushBeat): void {

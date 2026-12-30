@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { sounds } from '~/game/audio/sounds'
 
 const START_DELAY = 500
@@ -21,7 +22,7 @@ export function useTypewriter(paragraphs: string[]) {
     let offset = 0
 
     const visibleParts = paragraphs.map((text) => {
-      const count = Math.max(0, Math.min(text.length, shown.value - offset))
+      const count = clamp(shown.value - offset, 0, text.length)
       const active = !done.value && shown.value >= offset && shown.value < offset + text.length
 
       offset += text.length

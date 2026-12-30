@@ -1,5 +1,6 @@
+import { clamp } from '#engine/math'
 import { addGlow, drawSprite, drawText, fillRect, type SpriteRows } from '#engine/pixel'
-import { ROWS, TILE } from '../../constants'
+import { FLOOR_Y, TILE } from '../../constants'
 import type { World } from '../../world'
 import { CEILING_Y } from '../headquarters'
 import { OFFICE_LEFT } from '../officeRoom'
@@ -7,7 +8,6 @@ import { drawVacuum, drawVacuumDock } from '../vacuum'
 
 type Ctx = CanvasRenderingContext2D
 
-const FLOOR = (ROWS - 2) * TILE
 export const LOBBY_LAMP = { x: OFFICE_LEFT + 26, y: CEILING_Y + 22 }
 
 const PORTRAIT: SpriteRows = [
@@ -80,10 +80,10 @@ export function drawOfficeFloor(ctx: Ctx): void {
     [2150, 9],
     [1984, 9],
   ] as const) {
-    fillRect(ctx, '#6a707e', x, FLOOR - height, 7, height)
-    fillRect(ctx, '#e8ecf0', x + 1, FLOOR - height - 2, 3, 2)
-    fillRect(ctx, '#c8ccd4', x + 4, FLOOR - height - 1, 2, 1)
-    fillRect(ctx, '#d8dce4', x + 10, FLOOR - 2, 2, 2)
+    fillRect(ctx, '#6a707e', x, FLOOR_Y - height, 7, height)
+    fillRect(ctx, '#e8ecf0', x + 1, FLOOR_Y - height - 2, 3, 2)
+    fillRect(ctx, '#c8ccd4', x + 4, FLOOR_Y - height - 1, 2, 1)
+    fillRect(ctx, '#d8dce4', x + 10, FLOOR_Y - 2, 2, 2)
   }
 }
 
@@ -112,7 +112,7 @@ export function drawOfficeDetailLife(ctx: Ctx, world: World): void {
 }
 
 function drawCamera(ctx: Ctx, clock: number, playerX: number): void {
-  const aim = Math.max(-1, Math.min(1, (playerX - CAMERA.x) / 60))
+  const aim = clamp((playerX - CAMERA.x) / 60, -1, 1)
   const lens = CAMERA.x + Math.round(aim * 5)
 
   fillRect(

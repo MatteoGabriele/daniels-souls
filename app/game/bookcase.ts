@@ -1,3 +1,4 @@
+import { smoothStep } from '#engine/math'
 import { sounds } from './audio/sounds'
 import { FALL } from './bookcaseFall'
 import { ADMIN_CORNER, areaAt } from './level'
@@ -38,22 +39,16 @@ export const bookTime = (world: World): number | null => {
   return world.bookcase.time ?? defaultTime
 }
 
-export const smooth = (share: number) => {
-  const at = Math.max(0, Math.min(1, share))
-
-  return at * at * (3 - 2 * at)
-}
-
 export const pushShare = (time: number | null, shelf: number, book: number) => {
   if (time === null) {
     return 0
   }
 
-  return smooth((time - PUSH.start - shelf * PUSH.step - book * PUSH.stagger) / PUSH.each)
+  return smoothStep((time - PUSH.start - shelf * PUSH.step - book * PUSH.stagger) / PUSH.each)
 }
 
 export function quakeAt(time: number): number {
-  const swell = smooth(time / QUAKE.rise) * (1 - smooth((time - DROP) / QUAKE.fade))
+  const swell = smoothStep(time / QUAKE.rise) * (1 - smoothStep((time - DROP) / QUAKE.fade))
   const sinceJolt = (time - PUSH.start) % PUSH.step
   const isStill = time < PUSH.start || time > DROP
   const jolt = isStill ? 0 : Math.exp(-sinceJolt / QUAKE.joltFade)
@@ -65,7 +60,7 @@ export function nudgesAt(time: number): number {
   let nudges = 0
 
   for (let shelf = 1; shelf <= SHELF_COUNT; shelf++) {
-    nudges += smooth((time - PUSH.start - shelf * PUSH.step + 0.3) / 0.6)
+    nudges += smoothStep((time - PUSH.start - shelf * PUSH.step + 0.3) / 0.6)
   }
 
   return nudges

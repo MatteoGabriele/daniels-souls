@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { sounds } from './audio/sounds'
 import { setState } from './enemies'
 import type { Enemy } from './entities'
@@ -8,7 +9,7 @@ const WAKE_SHARE = 1 / 3
 
 export const isNapping = ({ state }: Enemy) => state === 'nap'
 
-export const napShare = ({ timer }: Enemy) => Math.max(0, Math.min(1, 1 - timer / NAP_TIME))
+export const napShare = ({ timer }: Enemy) => clamp(1 - timer / NAP_TIME)
 
 export function startNap(enemy: Enemy): void {
   enemy.napHealth = enemy.health

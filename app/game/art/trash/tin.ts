@@ -1,3 +1,5 @@
+import { clamp } from '#engine/math'
+
 const TONES = [
   '#11151b',
   '#1d242b',
@@ -12,7 +14,7 @@ const TONES = [
 const LIGHT_SIDE = -0.45
 
 export const tin = (tone: number) =>
-  TONES[Math.max(0, Math.min(TONES.length - 1, Math.round(tone)))] ?? '#11151b'
+  TONES[clamp(Math.round(tone), 0, TONES.length - 1)] ?? '#11151b'
 
 export function cylinderTone(across: number): number {
   const away = Math.abs(across - LIGHT_SIDE)

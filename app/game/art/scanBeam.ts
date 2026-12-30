@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { addGlow, drawText, fillRect } from '#engine/pixel'
 import { DETECT_TIME, type Disguise } from '../disguise'
 import type { Player } from '../entities'
@@ -15,8 +16,6 @@ const DOWN_TIME = 0.75
 const LINE_HALF = 9
 const TRAIL = [0.45, 0.25, 0.12]
 const FLICKER = { rate: 14, every: 5 }
-
-const clamp = (value: number) => Math.max(0, Math.min(1, value))
 
 const depthAt = (time: number) => {
   const down = clamp((time - LOCK_TIME) / DOWN_TIME)

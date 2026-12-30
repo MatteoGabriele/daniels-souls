@@ -1,4 +1,4 @@
-import { createCanvas } from './backdrop'
+import { createCanvas, ditherAt } from '#engine/pixel'
 
 type Ctx = CanvasRenderingContext2D
 type Dot = readonly [number, number]
@@ -12,7 +12,6 @@ export interface Tube {
 
 const REACH = 30
 const FLOOR = 160
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
 export function trace(points: readonly Dot[]): Dot[] {
   const dots = new Map<string, Dot>()
@@ -67,7 +66,7 @@ export function makeTube(dots: readonly Dot[], color: Rgb, power = 1, isSeam = i
       const halo = 0.34 * Math.exp(-far / 3) + 0.16 * Math.exp(-far / 11)
       const isCore = far < 1.5
       const glow = isCore ? 0.62 : power * wall * halo
-      const dither = ((BAYER[((py + y) % 4) * 4 + ((px + x) % 4)] ?? 0) / 16 - 0.5) / 26
+      const dither = ditherAt(px + x, py + y) / 26
       const alpha = Math.round((glow + dither) * 26) / 26
 
       if (alpha <= 0) {

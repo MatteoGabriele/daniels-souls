@@ -1,6 +1,7 @@
 import { clothNormal, GRID } from './cloth.mjs'
 import { FRAME, LIGHT, SAMPLES } from './style.mjs'
-import { dot, toView, turn, unit } from './vector.mjs'
+import { toView, turn } from './vector.mjs'
+import { dot, unit } from '../vector.mjs'
 
 const WIDTH = FRAME.width * SAMPLES
 const HEIGHT = FRAME.height * SAMPLES

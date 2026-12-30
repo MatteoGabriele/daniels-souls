@@ -1,8 +1,7 @@
 import { noise } from '#engine/math'
-import { context2d, fillRect } from '#engine/pixel'
+import { context2d, createCanvas, fillRect } from '#engine/pixel'
 import { COLLAPSE_AT, SHELL_AT, type CrabEnd } from '../crabEnd'
 import type { Point } from '../level'
-import { createCanvas } from './backdrop'
 import { crabFrame, CRAB_FOOT } from './crab'
 
 type Ctx = CanvasRenderingContext2D

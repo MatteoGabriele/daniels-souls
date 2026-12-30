@@ -1,7 +1,6 @@
 import { noise, seededRandom } from '#engine/math'
-import { addGlow, fillEllipse, fillRect, mixColor } from '#engine/pixel'
+import { addGlow, createCanvas, fillEllipse, fillRect, mixColor } from '#engine/pixel'
 import { MAX_VIEW_WIDTH, VIEW_WIDTH } from '../../constants'
-import { createCanvas } from '../backdrop'
 import {
   DEPTH,
   floorAt,

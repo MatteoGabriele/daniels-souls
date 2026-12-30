@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { groundMessageNear, groundMessages } from './level'
 import type { World } from './world'
 
@@ -19,7 +20,7 @@ export function updateGroundMessages(world: World, dt: number): void {
       step = -DIM_SPEED * dt
     }
 
-    return Math.max(0, Math.min(1, glow + step))
+    return clamp(glow + step)
   })
 }
 

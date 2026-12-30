@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import type { Box } from '#engine/math'
 import type { Attack, Player } from './entities'
 import type { SaveState } from './state'
@@ -56,5 +57,5 @@ export const FOLLOW_END = 0.8
 export const attackStyle = (save: SaveState) => (save.hasSword ? SWORD : PUNCH)
 
 export function attackProgress(attack: Attack): number {
-  return Math.min(1, Math.max(0, 1 - attack.timeLeft / attack.duration))
+  return clamp(1 - attack.timeLeft / attack.duration)
 }

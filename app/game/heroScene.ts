@@ -1,7 +1,7 @@
 import { duckMusic } from './audio/music'
 import { sounds } from './audio/sounds'
 import { createCat, type Cat } from './cat'
-import { pawDust } from './catFx'
+import { FUR, pawDust } from './catFx'
 import { TILE } from './constants'
 import { startHorde } from './horde'
 import { arena, type Point } from './level'
@@ -36,7 +36,6 @@ const CAT_SPEED = 170
 const ROAR_DELAY = 0.15
 const MINT = '#d8ffe9'
 const GREEN = '#00dc82'
-const FUR = '#f2f0ea'
 
 export function startHeroScene(world: World, cat: Cat, floor: number): void {
   const player = world.player

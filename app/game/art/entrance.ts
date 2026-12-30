@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { addGlow, drawSprite, fillRect, type SpriteRows } from '#engine/pixel'
 import { BACK_DOOR_X } from '../level'
 import { ENTRANCE, riseTime, type Rise } from '../rise'
@@ -9,8 +10,6 @@ const DOOR = { panel: '#4a3424', shade: '#3a2818', knob: '#c8a050' }
 const ANGER: SpriteRows = ['.r.r.', 'rr.rr', '.....', 'rr.rr', '.r.r.']
 const ANGER_COLORS = { r: '#ff3a3a' }
 const FLASH_TIME = 0.4
-
-const clamp = (value: number) => Math.max(0, Math.min(1, value))
 
 export function drawEntrance(ctx: Ctx, rise: Rise, look: Look): void {
   const time = riseTime(rise)

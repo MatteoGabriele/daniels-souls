@@ -1,4 +1,4 @@
-import { context2d, createCanvas } from './canvas.ts'
+import { createCanvas } from './canvas.ts'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -83,9 +83,9 @@ export function copySheetFrame<Name extends string>(
   }
 
   const { width, height, footX, footY } = sheet.data
-  const canvas = createCanvas(width, height)
+  const [canvas, ctx] = createCanvas(width, height)
 
-  drawSheetFrame(context2d(canvas), sheet, { ...frame, x: footX, y: footY })
+  drawSheetFrame(ctx, sheet, { ...frame, x: footX, y: footY })
 
   return canvas
 }
@@ -95,8 +95,7 @@ function whiteOf<Name extends string>(sheet: Sheet<Name>): HTMLCanvasElement {
     return sheet.white
   }
 
-  const canvas = createCanvas(sheet.image.naturalWidth, sheet.image.naturalHeight)
-  const ctx = context2d(canvas)
+  const [canvas, ctx] = createCanvas(sheet.image.naturalWidth, sheet.image.naturalHeight)
 
   ctx.drawImage(sheet.image, 0, 0)
   ctx.globalCompositeOperation = 'source-in'

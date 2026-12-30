@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { sounds } from './audio/sounds'
 import type { World } from './world'
 
@@ -9,8 +10,6 @@ export interface DoorSwing {
 export const OPEN_TIME = 0.3
 const HOLD_TIME = 0.55
 const STEP_IN_TIME = 0.35
-
-const share = (value: number) => Math.max(0, Math.min(1, value))
 
 export function openDoor(world: World, x: number): void {
   world.doorSwing = { x, time: 0 }
@@ -35,7 +34,7 @@ export function doorOpening(world: World, x: number): number {
   const { crossing, doorSwing } = world
 
   if (crossing?.door?.x === x) {
-    return share(crossing.time / OPEN_TIME)
+    return clamp(crossing.time / OPEN_TIME)
   }
 
   if (doorSwing?.x !== x) {
@@ -43,11 +42,11 @@ export function doorOpening(world: World, x: number): number {
   }
 
   return Math.min(
-    share(doorSwing.time / OPEN_TIME),
-    share(2 + (HOLD_TIME - doorSwing.time) / OPEN_TIME),
+    clamp(doorSwing.time / OPEN_TIME),
+    clamp(2 + (HOLD_TIME - doorSwing.time) / OPEN_TIME),
   )
 }
 
 export function stepInShade(world: World): number {
-  return share(((world.crossing?.time ?? 0) - OPEN_TIME) / STEP_IN_TIME)
+  return clamp(((world.crossing?.time ?? 0) - OPEN_TIME) / STEP_IN_TIME)
 }

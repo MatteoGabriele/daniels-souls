@@ -1,12 +1,10 @@
 import { fillRect } from '#engine/pixel'
-import { ROWS, TILE } from '../constants'
+import { FLOOR_Y, TILE } from '../constants'
 import { arena } from '../level'
 import type { World } from '../world'
 import { BAY } from './dataCenterFront'
 
 type Ctx = CanvasRenderingContext2D
-
-const FLOOR = (ROWS - 2) * TILE
 
 export function drawGates(ctx: Ctx, world: World): void {
   if (!world.gatesClosed) {
@@ -18,9 +16,9 @@ export function drawGates(ctx: Ctx, world: World): void {
 }
 
 function drawGate(ctx: Ctx, left: number, top: number): void {
-  fillRect(ctx, '#5a5c64', left, top, TILE, FLOOR - top)
+  fillRect(ctx, '#5a5c64', left, top, TILE, FLOOR_Y - top)
 
-  for (let y = top; y < FLOOR; y += 6) {
+  for (let y = top; y < FLOOR_Y; y += 6) {
     fillRect(ctx, '#3a3c44', left, y, TILE, 2)
   }
 

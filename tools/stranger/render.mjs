@@ -2,7 +2,8 @@ import { bodyParts } from './body.mjs'
 import { clothOf } from './clothes.mjs'
 import { HEAD, HEAD_COLORS } from './head.mjs'
 import { FRAME, INK, LIGHT, SAMPLES, TONES } from './style.mjs'
-import { dot, toBody, toView, unit } from './vector.mjs'
+import { toBody, toView } from './vector.mjs'
+import { dot, unit } from '../vector.mjs'
 
 const { width: WIDTH, height: HEIGHT, footX, footY } = FRAME
 const HEAD_AT = { left: footX - 8, top: 2 }

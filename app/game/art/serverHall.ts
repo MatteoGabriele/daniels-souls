@@ -1,7 +1,7 @@
 import { closeTone, drawRun } from '#engine/materials'
 import { noise, seededRandom } from '#engine/math'
 import { fillRect, scaleColor } from '#engine/pixel'
-import { ROWS, TILE } from '../constants'
+import { FLOOR_Y, TILE } from '../constants'
 import {
   JUNCTION_COL,
   mainDoors,
@@ -32,7 +32,6 @@ interface Blink {
   phase: number
 }
 
-const FLOOR = (ROWS - 2) * TILE
 const LEFT = SERVER_HALL_COL * TILE
 const RIGHT = UNDERGROUND_X - TILE
 const RACK = { width: 16, top: CEILING_Y + 26 }
@@ -64,7 +63,7 @@ const random = seededRandom(57)
 const BLINKS: Blink[] = RACKS.flatMap(({ x, top }) => {
   const blinks: Blink[] = []
 
-  for (let y = top + 6; y < FLOOR - 8; y += 4) {
+  for (let y = top + 6; y < FLOOR_Y - 8; y += 4) {
     if (random() < 0.35) {
       continue
     }
@@ -115,17 +114,17 @@ function drawWaterPipes(ctx: Ctx): void {
 }
 
 function drawRack(ctx: Ctx, { x, top }: Rack): void {
-  fillRect(ctx, '#2a2f3a', x, top, RACK.width, FLOOR - top)
-  fillRect(ctx, '#363c49', x, top, 1, FLOOR - top)
-  fillRect(ctx, '#1b1f27', x + RACK.width - 1, top, 1, FLOOR - top)
-  fillRect(ctx, '#0c0e12', x + 1, top + 3, RACK.width - 2, FLOOR - top - 4)
+  fillRect(ctx, '#2a2f3a', x, top, RACK.width, FLOOR_Y - top)
+  fillRect(ctx, '#363c49', x, top, 1, FLOOR_Y - top)
+  fillRect(ctx, '#1b1f27', x + RACK.width - 1, top, 1, FLOOR_Y - top)
+  fillRect(ctx, '#0c0e12', x + 1, top + 3, RACK.width - 2, FLOOR_Y - top - 4)
   fillRect(ctx, '#3a404c', x, top, RACK.width, 2)
 
   for (let dx = 3; dx < RACK.width - 2; dx += 2) {
     fillRect(ctx, '#242933', x + dx, top + 1, 1, 1)
   }
 
-  for (let y = top + 5; y + 7 < FLOOR; y += 8) {
+  for (let y = top + 5; y + 7 < FLOOR_Y; y += 8) {
     drawRackUnit(ctx, x + 2, y, closeTone('#1e2632', noise(x * 3 + y)))
   }
 
@@ -157,19 +156,19 @@ function drawTray(ctx: Ctx): void {
 }
 
 function drawCableRun(ctx: Ctx): void {
-  fillRect(ctx, '#3a3e48', HOLE.left, FLOOR, HOLE.width, 2 * TILE)
-  fillRect(ctx, '#24262e', HOLE.left, FLOOR + 15, HOLE.width, 1)
-  fillRect(ctx, '#1a1e26', JUNCTION.left, JUNCTION.top, TILE, FLOOR - JUNCTION.top)
-  fillRect(ctx, '#2e343f', JUNCTION.left, JUNCTION.top, 1, FLOOR - JUNCTION.top)
+  fillRect(ctx, '#3a3e48', HOLE.left, FLOOR_Y, HOLE.width, 2 * TILE)
+  fillRect(ctx, '#24262e', HOLE.left, FLOOR_Y + 15, HOLE.width, 1)
+  fillRect(ctx, '#1a1e26', JUNCTION.left, JUNCTION.top, TILE, FLOOR_Y - JUNCTION.top)
+  fillRect(ctx, '#2e343f', JUNCTION.left, JUNCTION.top, 1, FLOOR_Y - JUNCTION.top)
 
-  for (let y = JUNCTION.top + 15; y < FLOOR - 4; y += 4) {
+  for (let y = JUNCTION.top + 15; y < FLOOR_Y - 4; y += 4) {
     fillRect(ctx, '#10131a', JUNCTION.left + 3, y, TILE - 6, 1)
   }
 
   const clampColumns = [1, TILE - 2]
 
   for (const dx of clampColumns) {
-    const clampRows = [JUNCTION.top + 4, FLOOR - 4]
+    const clampRows = [JUNCTION.top + 4, FLOOR_Y - 4]
 
     for (const y of clampRows) {
       fillRect(ctx, '#4a505c', JUNCTION.left + dx, y, 1, 1)
@@ -183,17 +182,17 @@ function drawCableRun(ctx: Ctx): void {
 export function drawServerFurniture(ctx: Ctx): void {
   const { left, right, top } = SERVER_BLOCK
 
-  fillRect(ctx, '#2a2f3a', left, top, right - left, FLOOR - top)
+  fillRect(ctx, '#2a2f3a', left, top, right - left, FLOOR_Y - top)
   fillRect(ctx, '#4a505c', left, top, right - left, 2)
-  fillRect(ctx, '#363c49', left, top + 2, 1, FLOOR - top - 2)
-  fillRect(ctx, '#1b1f27', right - 1, top + 2, 1, FLOOR - top - 2)
+  fillRect(ctx, '#363c49', left, top + 2, 1, FLOOR_Y - top - 2)
+  fillRect(ctx, '#1b1f27', right - 1, top + 2, 1, FLOOR_Y - top - 2)
 
-  for (let y = top + 4; y < FLOOR - 2; y += 4) {
+  for (let y = top + 4; y < FLOOR_Y - 2; y += 4) {
     fillRect(ctx, '#14171e', left + 2, y, right - left - 4, 2)
     fillRect(ctx, closeTone('#262c37', noise(y)), left + 3, y, 9, 1)
   }
 
-  fillRect(ctx, '#0e1015', left, FLOOR - 1, right - left, 1)
+  fillRect(ctx, '#0e1015', left, FLOOR_Y - 1, right - left, 1)
 }
 
 export function drawServerLights(ctx: Ctx, clock: number): void {

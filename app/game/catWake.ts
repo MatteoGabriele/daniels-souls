@@ -4,9 +4,9 @@ import { vent } from './level'
 import { startMonologue, type Line } from './monologue'
 import { isAtVent } from './vent'
 import { burst, type World } from './world'
+import { FUR } from './catFx'
 
 const WAKE_DELAY = 0.7
-const FUR = '#f2f0ea'
 
 const WAKE_LINES: Line[] = [
   { speaker: 'Daniel', text: 'Patak, is that you?' },

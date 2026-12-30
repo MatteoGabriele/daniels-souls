@@ -8,6 +8,7 @@ export const COLS = 746
 export const LATE_COLS = 36
 export const WORLD_WIDTH = COLS * TILE
 export const WORLD_HEIGHT = ROWS * TILE
+export const FLOOR_Y = (ROWS - 2) * TILE
 export const GRAVITY = 980
 export const JUMP_SPEED = 318
 export const MAX_FALL_SPEED = 430

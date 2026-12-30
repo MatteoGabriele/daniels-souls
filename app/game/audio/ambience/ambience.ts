@@ -1,3 +1,4 @@
+import { randomBetween } from '#engine/math'
 import { closeSpace, createSpace, placeSound, setSpaceLevel, type Space } from '#engine/audio'
 import type { Area } from '../../level'
 import { SCENES, type AmbientEvent } from './scenes'
@@ -106,6 +107,6 @@ function scheduleEvents(): void {
       placeSound(space, distance, Math.random() * 1.5 - 0.75, EVENT_TIME),
     )
 
-    item.time = now + min + Math.random() * (max - min)
+    item.time = now + randomBetween(min, max)
   }
 }

@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { fillRect } from '#engine/pixel'
 import { MAX_VIEW_WIDTH, VIEW_WIDTH } from '../../constants'
 import { bakeShell, bakeWallFans, drawCooling } from './cooling'
@@ -106,7 +107,7 @@ function drawRacks(ctx: Ctx, art: ServerDepth, eye: Eye, clock: number): void {
     const faceName = isCold(aisle) ? 'intake' : 'exhaust'
     const shrinks = art.faces[faceName][frame] ?? []
     const texels = (FOCAL * depth) / Math.abs(eye.left + i + 0.5 - eye.x)
-    const level = Math.max(0, Math.min(shrinks.length - 1, Math.round(Math.log2(texels))))
+    const level = clamp(Math.round(Math.log2(texels)), 0, shrinks.length - 1)
     const face = shrinks[level]
 
     if (!face) {

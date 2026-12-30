@@ -1,6 +1,5 @@
-import { addGlow, fillEllipse, fillRect } from '#engine/pixel'
+import { addGlow, createCanvas, ditherAt, fillEllipse, fillRect } from '#engine/pixel'
 import { boomboxSpot, denVent } from '../level'
-import { createCanvas } from './backdrop'
 import { drawMirrorBall } from './mirrorBall'
 import { drawTikiBar } from './partyBar'
 import { drawBanner } from './partyBanner'
@@ -14,7 +13,6 @@ type Ctx = CanvasRenderingContext2D
 const LEFT = denVent.x + 44
 const WIDTH = 316
 const HEIGHT = 172
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const SHADES = 16
 const PARTY_BEAT = 60 / 108
 const TINT = [1, 0.92, 0.86]
@@ -50,7 +48,7 @@ function shade(ctx: Ctx): void {
         continue
       }
 
-      const dither = (BAYER[(y & 3) * 4 + (x & 3)] ?? 0) / 16 - 0.5
+      const dither = ditherAt(x, y)
       const light = Math.round(lightAt(x + LEFT, y) * SHADES + dither) / SHADES
 
       TINT.forEach((tint, i) => {

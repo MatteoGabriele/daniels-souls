@@ -1,6 +1,5 @@
 import { noise } from '#engine/math'
-import { context2d } from '#engine/pixel'
-import { createCanvas } from './backdrop'
+import { context2d, createCanvas } from '#engine/pixel'
 import { lightAt } from './partyLight'
 import { VEIL } from './veilShape'
 import { paintSunset } from './veilSunset'

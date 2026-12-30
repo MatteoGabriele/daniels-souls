@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { waterAt, type Flood } from './flood'
 import { loftHatch, type Point } from './level'
 
@@ -17,8 +18,6 @@ const SPLASH = { least: 10, most: 54, before: 24 }
 const RIDE = { least: 1.15, speed: 150 }
 const DRAUGHT = 3
 const FLOOR = loftHatch.y
-
-const clamp = (value: number, least: number, most: number) => Math.max(least, Math.min(most, value))
 
 export function throwShoe({ x, y }: Point, target: number, crabX: number): FlyingShoe {
   const side = Math.sign(target - crabX) || 1

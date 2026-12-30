@@ -1,4 +1,4 @@
-import { ROWS, TILE } from './constants'
+import { FLOOR_Y, TILE } from './constants'
 import { archiveLift, DEPOT, SERVICE, type Point } from './level'
 
 export interface Belt {
@@ -15,11 +15,10 @@ export const PARCEL = { width: 10, height: 7 }
 export const FALL_GRAVITY = 420
 export const CRATE = { width: 56, height: 30 }
 const GAP = 44
-const FLOOR = (ROWS - 2) * TILE
 const SERVICE_LEFT = (SERVICE.left + 1) * TILE
 const DEPOT_LEFT = (DEPOT.left + 1) * TILE
 
-export const NODE_MODULES: Point = { x: DEPOT_LEFT + 177, y: FLOOR }
+export const NODE_MODULES: Point = { x: DEPOT_LEFT + 177, y: FLOOR_Y }
 
 export const SERVICE_BELT: Belt = {
   left: SERVICE_LEFT + 12,
@@ -35,7 +34,7 @@ export const ARCHIVE_BELT: Belt = {
   right: archiveLift.x - 32,
   y: 58,
   direction: -1,
-  drop: FLOOR - CRATE.height - 56,
+  drop: FLOOR_Y - CRATE.height - 56,
   isFixed: true,
 }
 

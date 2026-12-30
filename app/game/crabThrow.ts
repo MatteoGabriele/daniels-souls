@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { sounds } from './audio/sounds'
 import { GRAVITY, TILE } from './constants'
 import { setState } from './enemies'
@@ -25,7 +26,7 @@ const SLAB_GRAVITY = 520
 const AIM_AHEAD = 0.7
 const TEAR: Impact = { radius: 7, chunks: 12, dust: 10, fallingRocks: 0, shake: 4 }
 
-const clampToRoom = (x: number) => Math.max(ROAM.left, Math.min(ROAM.right, x))
+const clampToRoom = (x: number) => clamp(x, ROAM.left, ROAM.right)
 
 export const isTearing = ({ toss, timer }: Enemy) => toss?.slab === 1 && timer > TOSS.lift
 

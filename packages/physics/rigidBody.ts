@@ -1,4 +1,5 @@
 import type { Point } from '../math/index.ts'
+import { clamp } from '../math/index.ts'
 
 export interface Pose extends Point {
   angle: number
@@ -139,9 +140,10 @@ export function resolve(
   const along = { x: -normal.y, y: normal.x }
   const slide = (ours.x - theirs.x) * along.x + (ours.y - theirs.y) * along.y
 
-  const grip = Math.max(
+  const grip = clamp(
+    -slide / (ease(body, at, along) + ease(other, at, along)),
     -friction * amount,
-    Math.min(friction * amount, -slide / (ease(body, at, along) + ease(other, at, along))),
+    friction * amount,
   )
 
   push(body, at, along, grip)

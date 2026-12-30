@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import type { World } from './world'
 
 const FADE_TIME = 1.8
@@ -18,5 +19,5 @@ export function updateFog(world: World, dt: number): void {
   const step = dt / FADE_TIME
   const gap = fogLevel(world) - world.fog
 
-  world.fog += Math.max(-step, Math.min(step, gap))
+  world.fog += clamp(gap, -step, step)
 }

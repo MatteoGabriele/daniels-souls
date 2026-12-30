@@ -1,4 +1,4 @@
-import { clamp } from './vector.mjs'
+import { clamp } from '#engine/math'
 
 export const BODY = {
   hip: { y: 8.6, size: [5.7, 3, 4.67] },

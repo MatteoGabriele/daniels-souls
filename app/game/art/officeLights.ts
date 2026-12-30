@@ -1,6 +1,6 @@
 import { noise } from '#engine/math'
-import { addGlow, fillRect } from '#engine/pixel'
-import { ROWS, TILE } from '../constants'
+import { addGlow, createCanvas, fillRect } from '#engine/pixel'
+import { FLOOR_Y } from '../constants'
 import { CEILING_Y } from './headquarters'
 import { OFFICE_LEFT, OFFICE_RIGHT } from './officeRoom'
 
@@ -14,7 +14,6 @@ interface OfficeLight {
   dangling: boolean
 }
 
-const FLOOR = (ROWS - 2) * TILE
 const PITCH = 48
 export const WIRE_END = 17
 
@@ -32,7 +31,7 @@ const PATTERN: LightState[] = [
   'dying',
 ]
 
-const CONE = { top: 18, bottom: 64, height: FLOOR - CEILING_Y - 2 }
+const CONE = { top: 18, bottom: 64, height: FLOOR_Y - CEILING_Y - 2 }
 const TUBE_ON = '#e8f0ff'
 
 const LIGHTS: OfficeLight[] = []
@@ -57,21 +56,14 @@ function coneImage(): HTMLCanvasElement {
     return coneCache
   }
 
-  const canvas = document.createElement('canvas')
+  const [canvas, ctx] = createCanvas(CONE.bottom, CONE.height)
 
-  canvas.width = CONE.bottom
-  canvas.height = CONE.height
+  for (let y = 0; y < CONE.height; y++) {
+    const t = y / CONE.height
+    const width = Math.round(CONE.top + (CONE.bottom - CONE.top) * t)
 
-  const ctx = canvas.getContext('2d')
-
-  if (ctx) {
-    for (let y = 0; y < CONE.height; y++) {
-      const t = y / CONE.height
-      const width = Math.round(CONE.top + (CONE.bottom - CONE.top) * t)
-
-      ctx.fillStyle = `rgba(140,165,215,${(0.09 * (1 - t) ** 1.5).toFixed(3)})`
-      ctx.fillRect(Math.round((CONE.bottom - width) / 2), y, width, 1)
-    }
+    ctx.fillStyle = `rgba(140,165,215,${(0.09 * (1 - t) ** 1.5).toFixed(3)})`
+    ctx.fillRect(Math.round((CONE.bottom - width) / 2), y, width, 1)
   }
 
   coneCache = canvas
@@ -171,7 +163,7 @@ export function drawOfficeLights(ctx: Ctx, clock: number): void {
     addGlow(ctx, 'rgba(170,200,255,.3)', center, CEILING_Y + 6, 16, 0.5)
 
     if (light.state !== 'steady') {
-      addGlow(ctx, 'rgba(120,150,210,.25)', center, FLOOR - 4, 34, 0.7)
+      addGlow(ctx, 'rgba(120,150,210,.25)', center, FLOOR_Y - 4, 34, 0.7)
     }
   }
 }

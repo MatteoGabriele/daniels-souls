@@ -7,10 +7,10 @@ import { createJames } from './james'
 import {
   archiveLift,
   areaAt,
+  atColumn,
   arena,
   atticDoor,
   DUCT,
-  floorY,
   loftHatch,
   PARTY_END_COL,
   PIT,
@@ -36,8 +36,6 @@ export interface DevRoom {
 }
 
 const RUNG_ASIDE = 24
-
-const atColumn = (col: number): Point => ({ x: col * TILE + 8, y: floorY(col) })
 
 const inDuct = ({ left, floorRow }: typeof DUCT): Point => ({
   x: (left + 3) * TILE,

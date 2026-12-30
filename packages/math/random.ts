@@ -17,3 +17,8 @@ export function noise(seed: number): number {
 
   return value - Math.floor(value)
 }
+
+/** Returns a new random number between two limits on each call. */
+export function randomBetween(min: number, max: number): number {
+  return min + Math.random() * (max - min)
+}

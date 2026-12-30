@@ -1,14 +1,14 @@
-import { noise } from '#engine/math'
+import { noise, smoothStep } from '#engine/math'
 import { addGlow, fillRect } from '#engine/pixel'
 import { looseContact } from '../looseContact'
-import { smooth, VEIL } from './veilShape'
+import { VEIL } from './veilShape'
 
 export function drawVeilSpill(
   ctx: CanvasRenderingContext2D,
   dropTime: number,
   clock: number,
 ): void {
-  const hidden = 1 - smooth(dropTime / 0.4)
+  const hidden = 1 - smoothStep(dropTime / 0.4)
 
   if (hidden <= 0) {
     return

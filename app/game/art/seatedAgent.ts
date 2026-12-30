@@ -7,7 +7,7 @@ import {
   recolor,
   type SpriteRows,
 } from '#engine/pixel'
-import { ROWS, TILE } from '../constants'
+import { FLOOR_Y } from '../constants'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -17,8 +17,6 @@ export interface Desk {
   tie: string
   phase: number
 }
-
-const FLOOR = (ROWS - 2) * TILE
 
 export const WORKSTATION: SpriteRows = [
   '.....hhhh................',
@@ -77,7 +75,7 @@ export const DESKS: Desk[] = DESK_XS.map((x, i) => ({
 }))
 
 const leftOf = (desk: Desk) => desk.x - 6
-const top = FLOOR - HEIGHT
+const top = FLOOR_Y - HEIGHT
 
 const columnX = (desk: Desk, col: number) => {
   if (desk.facing > 0) {

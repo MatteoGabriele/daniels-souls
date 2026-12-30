@@ -1,5 +1,5 @@
-import { mixColor } from '#engine/pixel'
-import { createCanvas } from '../backdrop'
+import { clamp } from '#engine/math'
+import { createCanvas, ditherAt, mixColor } from '#engine/pixel'
 import { FAN } from './layout'
 
 const { radius: RADIUS } = FAN
@@ -10,7 +10,6 @@ const SWEEP = 0.017
 const ROOT = 9
 const TIP = RADIUS - 1.5
 const TONES = 16
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
 export const FRAMES = 36
 
@@ -21,12 +20,9 @@ function shaftColor(x: number, y: number): string {
   const far = Math.max(0, 1 - distance / (RADIUS * 1.25))
   const isRing = Math.abs(distance - 21) < 0.8 || Math.abs(distance - 30) < 0.6
   const ring = isRing ? 0.3 : 0
-  const dither = ((BAYER[((y + RADIUS) & 3) * 4 + ((x + RADIUS) & 3)] ?? 0) / 16 - 0.5) / TONES
+  const dither = ditherAt(x + RADIUS, y + RADIUS) / TONES
 
-  return (
-    SHAFT[Math.max(0, Math.min(TONES, Math.round((far ** 0.8 - ring + dither) * TONES)))] ??
-    '#0c222c'
-  )
+  return SHAFT[clamp(Math.round((far ** 0.8 - ring + dither) * TONES), 0, TONES)] ?? '#0c222c'
 }
 
 function bladeColor(share: number, distance: number): string {

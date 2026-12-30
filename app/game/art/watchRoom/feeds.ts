@@ -1,4 +1,4 @@
-import { noise } from '#engine/math'
+import { clamp, noise } from '#engine/math'
 import { SCREEN } from './layout'
 
 export type Dot = (color: string, x: number, y: number, width?: number, height?: number) => void
@@ -121,7 +121,7 @@ const office: Feed = (dot, { clock }) => {
 }
 
 const thisRoom: Feed = (dot, { danielShare }) => {
-  const x = Math.max(0, Math.min(WIDTH - 1, Math.round(danielShare * WIDTH)))
+  const x = clamp(Math.round(danielShare * WIDTH), 0, WIDTH - 1)
 
   dot('#12201c', 0, 0, WIDTH, HEIGHT)
   dot('#5affc8', 0, 3, 2, 2)

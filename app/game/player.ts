@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { playFootstep } from './audio/ambience/footsteps'
 import { sounds } from './audio/sounds'
 import { fitBody, isCrawling, updateCrawl } from './crawl'
@@ -139,7 +140,7 @@ function updateControl(world: World, held: HeldActions, dt: number): void {
   const force = player.onGround ? GROUND_ACCELERATION : AIR_ACCELERATION
   const acceleration = force * dt
 
-  player.vx += Math.max(-acceleration, Math.min(acceleration, target - player.vx))
+  player.vx += clamp(target - player.vx, -acceleration, acceleration)
 
   if (direction !== 0) {
     player.walkTime += dt

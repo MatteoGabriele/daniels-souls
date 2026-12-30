@@ -1,5 +1,6 @@
 import { materialOf, type Lamp, type Material, type Materials, type ModelView } from './model.ts'
 import { hit, measure, type Part, type Vector } from './shapes.ts'
+import { shareBetween } from '../math/index.ts'
 
 export interface TracedPixel {
   /** The name of the material. */
@@ -247,7 +248,7 @@ function duskAt(lamp: Lamp | undefined, [x]: Vector): number {
 
   const { from, to, share } = lamp.dusk
 
-  return 1 - (1 - share) * Math.max(0, Math.min(1, (x - from) / (to - from)))
+  return 1 - (1 - share) * shareBetween(x, from, to)
 }
 
 function shadowAt(parts: readonly Part[], point: Vector, normal: Vector, toLight: Vector): number {

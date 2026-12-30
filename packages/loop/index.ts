@@ -1,3 +1,5 @@
+import { clamp } from '../math/index.ts'
+
 export interface LoopOptions {
   /** Moves the game forward. One frame can call it more than once. */
   update: (seconds: number) => void
@@ -30,7 +32,7 @@ export function createLoop({
   }
 
   const frame = (now: number): void => {
-    const seconds = Math.max(0, Math.min(maxFrameTime, (now - lastTime) / 1000))
+    const seconds = clamp((now - lastTime) / 1000, 0, maxFrameTime)
     const steps = Math.ceil(seconds / maxStepTime)
 
     lastTime = now

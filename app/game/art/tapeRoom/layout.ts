@@ -1,9 +1,9 @@
-import { ROWS, TILE } from '../../constants'
+import { FLOOR_Y, TILE } from '../../constants'
 import { SERVER_HALL_COL, TAPE_SHELF, TRAY_START_COL } from '../../level'
 
 type Tint = [number, number, number]
 
-export const FLOOR = (ROWS - 2) * TILE
+export const FLOOR = FLOOR_Y
 export const ROOM = { left: SERVER_HALL_COL * TILE, right: TRAY_START_COL * TILE }
 
 export const SHELF = {

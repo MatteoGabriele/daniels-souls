@@ -1,5 +1,5 @@
 import { BRICK, drawDamp, drawPlanks, drawRun, drawStreaks, layCourses } from '#engine/materials'
-import { context2d, createCanvas, fillRect } from '#engine/pixel'
+import { createCanvas, fillRect } from '#engine/pixel'
 import { FLOOR, kindAt, ROOM, TILE } from './room.ts'
 
 type Ctx = CanvasRenderingContext2D
@@ -60,8 +60,7 @@ function drawTiles(ctx: Ctx): void {
 
 /** Draws the room once, so that each frame copies one image. */
 export function bakeRoom(): HTMLCanvasElement {
-  const canvas = createCanvas(ROOM.width, ROOM.height)
-  const ctx = context2d(canvas)
+  const [canvas, ctx] = createCanvas(ROOM.width, ROOM.height)
 
   drawWall(ctx, ROOM.width, ROOM.height)
   drawRun(ctx, { x: TILE, y: 26, length: ROOM.width - TILE * 2, size: 5, color: PIPE_COLOR }, 72)

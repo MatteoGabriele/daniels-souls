@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import type { Box } from '#engine/math'
 import { boxOf, overlaps } from '#engine/physics'
 import { sounds } from './audio/sounds'
@@ -30,7 +31,7 @@ export function pounceSpeed(world: World, cat: Cat, prey: Enemy): { x: number; y
   const speed = Math.abs(prey.x - cat.x) / BIG_POUNCE.time
 
   return {
-    x: direction * Math.max(BIG_POUNCE.minimum, Math.min(BIG_POUNCE.maximum, speed)),
+    x: direction * clamp(speed, BIG_POUNCE.minimum, BIG_POUNCE.maximum),
     y: -BIG_POUNCE.y,
   }
 }

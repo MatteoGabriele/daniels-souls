@@ -1,12 +1,11 @@
 import { drawText, fillRect } from '#engine/pixel'
-import { ROWS, TILE } from '../../constants'
+import { FLOOR_Y } from '../../constants'
 import { UNPLUG } from '../../unplug'
 import { SOCKET } from '../dataCenter'
 import { drawGauge, drawNeedle } from './gauge'
 
 type Ctx = CanvasRenderingContext2D
 
-const FLOOR = (ROWS - 2) * TILE
 const METER_NUMBERS = [0, 1, 2]
 const METERS = METER_NUMBERS.map((i) => ({ x: SOCKET.x + 44 + i * 16, y: SOCKET.y + 18 }))
 const TRIANGLE = { x: SOCKET.x - 46, y: SOCKET.y - 4 }
@@ -45,11 +44,11 @@ export function drawDataCenterDetails(ctx: Ctx): void {
 export function drawDataCenterFloor(ctx: Ctx): void {
   const mop = 5742
 
-  fillRect(ctx, '#e8b81a', mop, FLOOR - 9, 12, 9)
-  fillRect(ctx, '#ffe07a', mop - 1, FLOOR - 10, 14, 1)
+  fillRect(ctx, '#e8b81a', mop, FLOOR_Y - 9, 12, 9)
+  fillRect(ctx, '#ffe07a', mop - 1, FLOOR_Y - 10, 14, 1)
 
   for (let i = 0; i < 24; i++) {
-    fillRect(ctx, '#c89a68', mop + 6 + i * 0.25, FLOOR - 8 - i, 1, 1)
+    fillRect(ctx, '#c89a68', mop + 6 + i * 0.25, FLOOR_Y - 8 - i, 1, 1)
   }
 }
 

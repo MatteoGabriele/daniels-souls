@@ -1,5 +1,5 @@
 import { drawText, fillRect } from '#engine/pixel'
-import { ROWS, TILE } from '../../constants'
+import { FLOOR_Y } from '../../constants'
 import { drawLooseWire } from '../looseWire'
 import { drawTapeRoomFurniture } from '../tapeRoom/furniture'
 import { drawTapeRoomLife } from '../tapeRoom/life'
@@ -7,7 +7,6 @@ import { drawDrip } from './drip'
 
 type Ctx = CanvasRenderingContext2D
 
-const FLOOR = (ROWS - 2) * TILE
 const TICKER = { x: 2658, y: 113, width: 44, height: 11, speed: 15 }
 const MESSAGE = 'DAYS WITHOUT NPM SUPPLY CHAIN ATTACK'
 const COUNT_WIDTH = 9
@@ -20,7 +19,7 @@ const COIL = [
   { left: -6, width: 25, color: '#3a7ae0' },
 ]
 
-const LEAK = { x: 2870, from: 60, to: FLOOR, period: 2.7, color: '#7ab4d0' }
+const LEAK = { x: 2870, from: 60, to: FLOOR_Y, period: 2.7, color: '#7ab4d0' }
 
 export function drawServerDetails(ctx: Ctx): void {
   const { x, y, width, height } = TICKER
@@ -38,32 +37,32 @@ export function drawServerDetails(ctx: Ctx): void {
 
 export function drawServerFloor(ctx: Ctx): void {
   drawTapeRoomFurniture(ctx)
-  fillRect(ctx, '#5a8aa8', LEAK.x - 9, FLOOR, 19, 1)
+  fillRect(ctx, '#5a8aa8', LEAK.x - 9, FLOOR_Y, 19, 1)
   drawCableCoil(ctx, 2772)
   drawToolbox(ctx, 2936)
 }
 
 function drawCableCoil(ctx: Ctx, x: number): void {
-  const top = FLOOR - COIL.length
+  const top = FLOOR_Y - COIL.length
 
-  fillRect(ctx, 'rgba(8,4,12,.5)', x - 7, FLOOR, 30, 1)
+  fillRect(ctx, 'rgba(8,4,12,.5)', x - 7, FLOOR_Y, 30, 1)
   COIL.forEach(({ left, width, color }, row) => fillRect(ctx, color, x + left, top + row, width, 1))
   fillRect(ctx, '#14202e', x - 1, top, 2, COIL.length)
-  fillRect(ctx, '#e8ecf0', x + 19, FLOOR - 2, 3, 2)
+  fillRect(ctx, '#e8ecf0', x + 19, FLOOR_Y - 2, 3, 2)
 }
 
 function drawToolbox(ctx: Ctx, x: number): void {
-  fillRect(ctx, '#d04030', x, FLOOR - 7, 14, 7)
-  fillRect(ctx, '#ff7060', x, FLOOR - 7, 14, 1)
-  fillRect(ctx, '#20242c', x + 4, FLOOR - 10, 6, 1)
+  fillRect(ctx, '#d04030', x, FLOOR_Y - 7, 14, 7)
+  fillRect(ctx, '#ff7060', x, FLOOR_Y - 7, 14, 1)
+  fillRect(ctx, '#20242c', x + 4, FLOOR_Y - 10, 6, 1)
 
   const latchOffsets = [4, 9]
 
   for (const dx of latchOffsets) {
-    fillRect(ctx, '#20242c', x + dx, FLOOR - 9, 1, 2)
+    fillRect(ctx, '#20242c', x + dx, FLOOR_Y - 9, 1, 2)
   }
 
-  fillRect(ctx, '#e8ecf0', x + 6, FLOOR - 5, 2, 2)
+  fillRect(ctx, '#e8ecf0', x + 6, FLOOR_Y - 5, 2, 2)
 }
 
 export function drawServerLife(ctx: Ctx, clock: number): void {

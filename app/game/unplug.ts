@@ -1,3 +1,4 @@
+import { lerp, shareBetween } from '#engine/math'
 import { sounds } from './audio/sounds'
 import { mainPlug, socket, type Point } from './level'
 import type { LegPose } from './sprites'
@@ -39,11 +40,6 @@ const GRIP_Y = socket.y + 8
 const HANG_Y = GRIP_Y - REACH.y
 const SWORD_X = START_X - 26
 const SPARKS = ['#ffffff', '#ffe27a', '#ff8a4a']
-
-const lerp = (from: number, to: number, t: number) => from + (to - from) * t
-
-const progress = (t: number, from: number, to: number) =>
-  Math.max(0, Math.min(1, (t - from) / (to - from)))
 
 const easeOut = (t: number) => 1 - (1 - t) ** 2
 
@@ -110,7 +106,7 @@ export function darkness(world: World): number {
     return 0
   }
 
-  return progress(world.unplug, UNPLUG.cut, UNPLUG.dark)
+  return shareBetween(world.unplug, UNPLUG.cut, UNPLUG.dark)
 }
 
 function tugAmount(t: number): number {
@@ -134,7 +130,7 @@ function swordAt(t: number, armed: boolean): LooseSword | null {
     return null
   }
 
-  const u = progress(t, UNPLUG.toss, UNPLUG.plant)
+  const u = shareBetween(t, UNPLUG.toss, UNPLUG.plant)
 
   if (u >= 1) {
     return { x: SWORD_X, y: FLOOR, spin: 0, planted: true }
@@ -168,7 +164,7 @@ export function unplugPose(t: number, armed: boolean): UnplugPose {
   }
 
   if (t < UNPLUG.grab) {
-    const u = progress(t, UNPLUG.jump, UNPLUG.grab)
+    const u = shareBetween(t, UNPLUG.jump, UNPLUG.grab)
     const x = lerp(START_X, HANG_X, u)
     const y = lerp(FLOOR, HANG_Y, easeOut(u))
 
@@ -191,7 +187,7 @@ export function unplugPose(t: number, armed: boolean): UnplugPose {
   }
 
   if (t < UNPLUG.land) {
-    const u = progress(t, UNPLUG.pull, UNPLUG.land)
+    const u = shareBetween(t, UNPLUG.pull, UNPLUG.land)
     const y = lerp(HANG_Y + 3, FLOOR, u * u)
     const hands = reach(HANG_X, y)
 

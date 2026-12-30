@@ -1,7 +1,6 @@
-import { noise } from '#engine/math'
-import { addGlow, fillRect } from '#engine/pixel'
+import { easeInOut, easeOut, noise, shareBetween } from '#engine/math'
+import { addGlow, createCanvas, fillRect } from '#engine/pixel'
 import { JAMES_WORK } from '../james'
-import { createCanvas } from './backdrop'
 import type { Carton } from './carton/carton'
 import { drawCarton, renderCarton, shadeCarton } from './carton/render'
 import { boxDepthIn } from './floorView'
@@ -35,11 +34,6 @@ const SPARKS = 9
 const DUST = { count: 14, time: 1.1 }
 const BURST = { count: 22, time: 1, flash: 0.22 }
 const LIGHT = 'rgba(90,255,170,.5)'
-
-const ease = (share: number) => share * share * (3 - 2 * share)
-
-const shareOf = (time: number, from: number, to: number) =>
-  Math.max(0, Math.min(1, (time - from) / (to - from)))
 
 export function bakeFloating(label: Carton['label'] = 'slip'): FloatingSprites {
   const fixed = bakeFixed()
@@ -85,9 +79,9 @@ function bakeFixed(): HTMLCanvasElement {
 const layerAt = (time: number) => SQUEEZES.filter((start) => time > start + SQUEEZE_TIME / 2).length
 
 function heightOf(time: number): number {
-  const lifted = START_Y + (HOVER.y - START_Y) * ease(shareOf(time, 0.2, RISE))
+  const lifted = START_Y + (HOVER.y - START_Y) * easeInOut(shareBetween(time, 0.2, RISE))
 
-  return lifted + (DEN.ceiling - 12 - HOVER.y) * shareOf(time, SEND, GONE) ** 2
+  return lifted + (DEN.ceiling - 12 - HOVER.y) * shareBetween(time, SEND, GONE) ** 2
 }
 
 export function drawFloatingPackage(
@@ -105,7 +99,7 @@ export function drawFloatingPackage(
   const y = heightOf(time) + Math.sin(clock * 2.4) * 1.5
 
   const forces = SQUEEZES.map((start) => {
-    const share = shareOf(time, start, start + SQUEEZE_TIME)
+    const share = shareBetween(time, start, start + SQUEEZE_TIME)
 
     return Math.sin(share * Math.PI)
   })
@@ -199,7 +193,7 @@ export function drawVanish(ctx: Ctx, age: number): void {
     }
 
     const angle = (i / BURST.count) * Math.PI * 2 + noise(i) * 0.4
-    const reach = (16 + noise(i + 40) * 14) * (1 - (1 - share) ** 3)
+    const reach = (16 + noise(i + 40) * 14) * easeOut(share)
     const isBig = i % 3 === 0 && share < 0.4
     const size = isBig ? 2 : 1
     const sparkColor = i % 3 ? '#7af0b4' : '#e8fff2'

@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { fillEllipse } from '#engine/pixel'
 import type { Cat } from '../../cat'
 import { beatOf } from '../../crabPlush'
@@ -165,7 +166,7 @@ function plushMoment(cat: Cat, clock: number): Moment {
 
 const leapMoment = (vy: number): Moment => ({
   motion: 'leap',
-  progress: Math.max(0, Math.min(LAST, (vy / LEAP_SPEED + 1) / 2)),
+  progress: clamp((vy / LEAP_SPEED + 1) / 2, 0, LAST),
 })
 
 function idleMoment(cat: Cat, clock: number): Moment {
@@ -180,7 +181,7 @@ function idleMoment(cat: Cat, clock: number): Moment {
   if (cat.activity === 'stretch') {
     return {
       motion: 'stretch',
-      progress: Math.max(0, Math.min(LAST, 1 - cat.activityTime / STRETCH_TIME)),
+      progress: clamp(1 - cat.activityTime / STRETCH_TIME, 0, LAST),
     }
   }
 

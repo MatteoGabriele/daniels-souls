@@ -1,10 +1,9 @@
 import { fillEllipse, fillRect } from '#engine/pixel'
-import { ROWS, TILE } from '../constants'
+import { FLOOR_Y } from '../constants'
 import { DC_FRONT } from './dataCenterFront'
 
 type Ctx = CanvasRenderingContext2D
 
-const FLOOR = (ROWS - 2) * TILE
 const FENCE = { left: DC_FRONT.left - 92, right: DC_FRONT.left - 2, height: 24, post: 18 }
 const STEEL = { body: '#5a606c', light: '#8a92a4', mesh: '#3a404c' }
 export const BOLLARDS = [DC_FRONT.left - 142, DC_FRONT.left - 100, DC_FRONT.left - 58]
@@ -21,7 +20,7 @@ export function drawApproach(ctx: Ctx): void {
 
 function drawFence(ctx: Ctx): void {
   const { left, right, height, post } = FENCE
-  const top = FLOOR - height
+  const top = FLOOR_Y - height
 
   for (let y = 0; y < height; y++) {
     for (let x = left; x < right; x++) {
@@ -39,16 +38,16 @@ function drawFence(ctx: Ctx): void {
 }
 
 function drawBollard(ctx: Ctx, x: number): void {
-  fillRect(ctx, STEEL.body, x - 2, FLOOR - 11, 4, 11)
-  fillRect(ctx, STEEL.light, x - 2, FLOOR - 11, 1, 11)
-  fillRect(ctx, STEEL.mesh, x + 1, FLOOR - 11, 1, 11)
-  fillRect(ctx, STEEL.mesh, x - 3, FLOOR - 1, 6, 1)
-  fillRect(ctx, '#ffe2a8', x - 2, FLOOR - 9, 4, 2)
+  fillRect(ctx, STEEL.body, x - 2, FLOOR_Y - 11, 4, 11)
+  fillRect(ctx, STEEL.light, x - 2, FLOOR_Y - 11, 1, 11)
+  fillRect(ctx, STEEL.mesh, x + 1, FLOOR_Y - 11, 1, 11)
+  fillRect(ctx, STEEL.mesh, x - 3, FLOOR_Y - 1, 6, 1)
+  fillRect(ctx, '#ffe2a8', x - 2, FLOOR_Y - 9, 4, 2)
 }
 
 function drawSpool(ctx: Ctx): void {
   const { x, radius } = SPOOL
-  const y = FLOOR - radius
+  const y = FLOOR_Y - radius
 
   fillEllipse(ctx, x, y, radius, radius, '#6a4a30')
 

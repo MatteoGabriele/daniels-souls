@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import type { Point } from '../../level'
 import { HOOK_BOX } from '../../restlessBox'
 import { BOARDS, edgeOf, speck, type Part, type Spot, type Tone } from '../carton/faces'
@@ -28,8 +29,7 @@ export function drawPackage(ctx: Ctx, { x, y }: Point, angle: number): void {
     return shadeCarton(image, SHADE)
   })
 
-  const image =
-    closed[Math.max(0, Math.min(TILTS.most * 2, Math.round(angle / TILTS.step) + TILTS.most))]
+  const image = closed[clamp(Math.round(angle / TILTS.step) + TILTS.most, 0, TILTS.most * 2)]
 
   if (image) {
     drawCarton(ctx, image, x, y)

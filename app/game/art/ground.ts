@@ -9,7 +9,7 @@ import {
 } from '#engine/materials'
 import { noise } from '#engine/math'
 import { fillRect, scaleColor } from '#engine/pixel'
-import { ROWS, TILE } from '../constants'
+import { FLOOR_Y, TILE } from '../constants'
 import type { Area } from '../level'
 
 type Ctx = CanvasRenderingContext2D
@@ -39,7 +39,7 @@ export const GROUND: Record<Area, Ground> = {
   loft: { color: '#2a3440', material: 'slab' },
 }
 
-const FLOOR_FACE = (ROWS - 2) * TILE + 5
+const FLOOR_FACE = FLOOR_Y + 5
 const COURSES: Partial<Record<Material, Omit<Course, 'color'>>> = { slab: SLAB, block: BLOCK }
 const SCORCHED = { color: '#2a2024', deep: '#c8542a', high: '#6a2418' }
 

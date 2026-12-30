@@ -1,5 +1,6 @@
 import { noise, part } from '#engine/baker'
-import { add, BODY, scale, sub } from './skeleton.mjs'
+import { BODY } from './skeleton.mjs'
+import { add, scale, subtract } from '../../vector.mjs'
 
 export const mirror = ([x, y, z], side) => [x * side, y, z]
 
@@ -36,7 +37,7 @@ export function boundOf(shapes) {
   const center = scale(add(low, high), 0.5)
 
   const reaches = boxes.map(([middle, reach]) => {
-    const distance = Math.hypot(...sub(middle, center))
+    const distance = Math.hypot(...subtract(middle, center))
 
     return distance + reach
   })

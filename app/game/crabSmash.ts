@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import type { Enemy } from './entities'
 
 type Strike = 'far' | 'near' | 'both'
@@ -13,8 +14,6 @@ export const SMASH = { windup: 0.85, again: 0.42, fall: 0.11, stuck: 0.6, link: 
 const REACH = { far: 43, near: 23 }
 const LUNGE = { least: -8, most: 12 }
 const RETURN_SHARE = 0.4
-
-const clamp = (value: number, least = 0, most = 1) => Math.max(least, Math.min(most, value))
 
 export const isLastBlow = ({ smash }: Enemy) => !smash || smash.blow >= smash.blows
 

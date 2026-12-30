@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import type { Point } from '#engine/math'
 import {
   boxBody,
@@ -277,5 +278,5 @@ const pose = ({ x, y, angle }: Pose): Pose => ({ x, y, angle })
 export const FALL = simulate()
 
 export function fallAt(time: number): Fall | undefined {
-  return FALL.frames[Math.max(0, Math.min(FALL.frames.length - 1, Math.floor(time * FRAME_RATE)))]
+  return FALL.frames[clamp(Math.floor(time * FRAME_RATE), 0, FALL.frames.length - 1)]
 }

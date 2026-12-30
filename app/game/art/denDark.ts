@@ -1,6 +1,6 @@
+import { createCanvas, ditherAt } from '#engine/pixel'
 import { TILE, WORLD_HEIGHT } from '../constants'
 import { ARCHIVE, PARTY_END_COL } from '../level'
-import { createCanvas } from './backdrop'
 import { DEN_GLOWS } from './denLights'
 
 const LEFT = (ARCHIVE.left + 1) * TILE
@@ -9,7 +9,6 @@ const WIDTH = (PARTY_END_COL + 1) * TILE - LEFT + EDGE
 const MOST = 0.74
 const FADE = 170
 const SHADES = 14
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
 let darkness: HTMLCanvasElement | undefined
 
@@ -24,7 +23,7 @@ function bakeDarkness(): HTMLCanvasElement {
 
   for (let y = 0; y < WORLD_HEIGHT; y++) {
     for (let x = 0; x < WIDTH; x++) {
-      const dither = (BAYER[(y & 3) * 4 + (x & 3)] ?? 0) / 16
+      const dither = ditherAt(x, y) + 0.5
 
       image.data[(y * WIDTH + x) * 4 + 3] =
         (Math.floor(shadeAt(x, y) * SHADES + dither) / SHADES) * 255

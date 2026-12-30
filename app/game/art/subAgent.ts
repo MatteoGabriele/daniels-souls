@@ -1,4 +1,4 @@
-import { addGlow, context2d, fillRect } from '#engine/pixel'
+import { addGlow, createCanvas, fillRect } from '#engine/pixel'
 import { FORM_TIME, type SubAgent } from '../subAgents'
 import { drawAgent } from './agent'
 
@@ -15,7 +15,7 @@ let buffer: Ctx | undefined
 function hologram({ facing, time, launchAt }: SubAgent): Ctx {
   const running = time >= launchAt
 
-  buffer ??= context2d(Object.assign(document.createElement('canvas'), SIZE))
+  buffer ??= createCanvas(SIZE.width, SIZE.height)[1]
   buffer.clearRect(0, 0, SIZE.width, SIZE.height)
 
   drawAgent(buffer, {

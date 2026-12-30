@@ -4,7 +4,7 @@ import { BOOT_TIME } from './agent'
 import { updateEnemy } from './enemies'
 import { createAgent, type Enemy } from './entities'
 import { floorY, type Point } from './level'
-import { startMonologue, type Line } from './monologue'
+import { daniel, startMonologue, type Line } from './monologue'
 import { TILE } from './constants'
 import { hasArrived, STAND_STILL, walkTowards } from './approach'
 import type { HeldActions } from './input'
@@ -33,7 +33,6 @@ const APPROACH_TIMEOUT = 3
 const SHOT_CENTER = 27
 
 const student = (text: string): Line => ({ speaker: 'Student', text })
-const daniel = (text: string): Line => ({ speaker: 'Daniel', text })
 
 const SMALL_TALK: Line[] = [
   student('Daniel, from the Nuxt team?'),

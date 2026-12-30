@@ -1,6 +1,7 @@
 import {
   addGlow,
   context2d,
+  createCanvas,
   drawRing,
   drawSprite,
   fillRect,
@@ -12,7 +13,6 @@ import { visibleRelics } from '../relics'
 import type { FlyingShoe } from '../shoeRide'
 import type { RelicId } from '../state'
 import type { World } from '../world'
-import { createCanvas } from './backdrop'
 
 type Ctx = CanvasRenderingContext2D
 

@@ -1,6 +1,6 @@
 import { BODY, bodyParts } from './body.mjs'
 import { makePose } from './rig.mjs'
-import { cross, minus, mix, unit } from './vector.mjs'
+import { cross, mix, subtract, unit } from '../vector.mjs'
 
 export const GRID = { columns: 17, rows: 15 }
 export const LOOP = { frames: 16, seconds: 1.4 }
@@ -84,7 +84,7 @@ function sewThreads(points) {
   const drop = CAPE.length / (GRID.rows - 1)
 
   const gaps = Array.from({ length: GRID.columns - 1 }, (_, i) =>
-    Math.hypot(...minus(points[i], points[i + 1])),
+    Math.hypot(...subtract(points[i], points[i + 1])),
   )
 
   const sew = (from, to, length, pull) => threads.push({ from, to, length, pull })
@@ -128,12 +128,12 @@ export function clothNormal(points, index) {
   const column = index % GRID.columns
   const row = Math.floor(index / GRID.columns)
 
-  const across = minus(
+  const across = subtract(
     points[at(Math.min(column + 1, GRID.columns - 1), row)],
     points[at(Math.max(column - 1, 0), row)],
   )
 
-  const down = minus(
+  const down = subtract(
     points[at(column, Math.min(row + 1, GRID.rows - 1))],
     points[at(column, Math.max(row - 1, 0))],
   )
@@ -182,7 +182,7 @@ function tighten(points, threads) {
   for (const { from, to, length, pull } of threads) {
     const start = points[from]
     const end = points[to]
-    const gap = minus(end, start)
+    const gap = subtract(end, start)
     const distance = Math.hypot(...gap) || 1e-6
     const startShare = isPinned(from) ? 0 : 1
     const endShare = isPinned(to) ? 0 : 1

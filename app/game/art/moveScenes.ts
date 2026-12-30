@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { addGlow, drawRing, fillRect, recolor } from '#engine/pixel'
 import { HEAL_TIME } from '../drink'
 import {
@@ -81,8 +82,8 @@ const LEDGE = 21
 const DROP = { start: 0.7, time: 0.25, jumpStart: 1.6, jumpTime: 0.35, loop: 2.2 }
 
 function dropHeight(time: number): number {
-  const fall = Math.min(1, Math.max(0, (time - DROP.start) / DROP.time))
-  const rise = Math.min(1, Math.max(0, (time - DROP.jumpStart) / DROP.jumpTime))
+  const fall = clamp((time - DROP.start) / DROP.time)
+  const rise = clamp((time - DROP.jumpStart) / DROP.jumpTime)
 
   return LEDGE + (FLOOR - LEDGE) * (fall * fall - Math.sin((rise * Math.PI) / 2))
 }
@@ -108,7 +109,7 @@ function drawDash(ctx: Ctx, time: number): void {
   const forward = Math.floor(time / DASH.loop) % 2 === 0
   const facing = forward ? 1 : -1
   const start = forward ? DASH.from : DASH.to
-  const progress = Math.min(1, Math.max(0, ((time % DASH.loop) - DASH.wait) / DASH.time))
+  const progress = clamp(((time % DASH.loop) - DASH.wait) / DASH.time)
   const x = start + (DASH.to - DASH.from) * progress * facing
   const dashing = progress > 0 && progress < 1
 

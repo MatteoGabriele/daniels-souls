@@ -1,4 +1,4 @@
-import { noise } from '#engine/math'
+import { clamp, noise } from '#engine/math'
 import { addGlow, drawText, fillEllipse, fillRect } from '#engine/pixel'
 import { TAPS, tapSpot } from '../../catTap'
 import { crabOf, isLeavingTank, isTankEmpty } from '../../crabTank'
@@ -237,7 +237,7 @@ function drawShoal(ctx: Ctx, clock: number, anger: number, surface: number): voi
 
     const swim = Math.cos(turn) * (WIDTH * 0.4)
     const center = (LEFT + RIGHT) / 2 + swim + noise(i) * 9
-    const x = Math.max(LEFT + 6, Math.min(RIGHT - 8, center))
+    const x = clamp(center, LEFT + 6, RIGHT - 8)
     const depth = 13 + Math.sin(turn * 2) * 6 + noise(i + 20) * 10
     const y = surface + depth * Math.min(1, (SAND - surface) / 44)
     const heading = Math.sin(turn) > 0 ? -1 : 1

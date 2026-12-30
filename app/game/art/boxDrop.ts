@@ -1,3 +1,5 @@
+import { clamp } from '#engine/math'
+
 export type Slope = [x: number, height: number][]
 
 interface DroppedBox {
@@ -26,7 +28,7 @@ export function dropBoxes(
 
   for (let i = 0; i < DROPS; i++) {
     const width = 10 + Math.floor(random() ** 0.8 * 13)
-    const height = Math.round(Math.min(14, Math.max(7, width * (0.5 + random() * 0.3))))
+    const height = Math.round(clamp(width * (0.5 + random() * 0.3), 7, 14))
 
     const box = lowestSpot(
       surface,
@@ -74,7 +76,7 @@ function settle(surface: number[], x: number, width: number, height: number): Dr
   const middle = Math.max(...surface.slice(x + third, x + width - third))
   const right = Math.max(...surface.slice(x + width - third, x + width))
   const lean = Math.atan2(right - left, width - third)
-  const tilt = Math.abs(lean) < LEVEL ? 0 : Math.max(-MAX_TILT, Math.min(MAX_TILT, lean))
+  const tilt = Math.abs(lean) < LEVEL ? 0 : clamp(lean, -MAX_TILT, MAX_TILT)
   const low = tilt === 0 ? Math.max(left, right) : Math.min(left, right)
 
   return {

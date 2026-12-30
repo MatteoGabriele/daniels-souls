@@ -1,4 +1,4 @@
-import { createCanvas } from './backdrop'
+import { createCanvas } from '#engine/pixel'
 import { drawPineapple, type PineapplePose } from './pineapple'
 import { lightAt } from './partyLight'
 

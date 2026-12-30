@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { defineState } from '#engine/features'
 import { drawEntryDoor } from './art/campus/entrance'
 import { sounds } from './audio/sounds'
@@ -47,5 +48,5 @@ function updateEntryDoor(world: World, dt: number): void {
 
   const change = walker ? step : -step
 
-  door.opening = Math.max(0, Math.min(1, door.opening + change))
+  door.opening = clamp(door.opening + change)
 }

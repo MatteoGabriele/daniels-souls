@@ -1,7 +1,7 @@
 import { closeTone, drawHazard } from '#engine/materials'
 import { noise } from '#engine/math'
 import { addGlow, drawText, fillRect, scaleColor } from '#engine/pixel'
-import { ROWS, TILE } from '../constants'
+import { FLOOR_Y, TILE } from '../constants'
 import { mainDoors } from '../level'
 import { drawLobbyWall } from './campus/entrance'
 import { CEILING_Y } from './headquarters'
@@ -12,7 +12,6 @@ import { DESKS, drawSeatedAgent, drawTyping } from './seatedAgent'
 
 type Ctx = CanvasRenderingContext2D
 
-const FLOOR = (ROWS - 2) * TILE
 const PILLAR_PITCH = 192
 const NEON = { x: LEFT + 60, y: CEILING_Y + 8, text: 'NONSTOP' }
 const TICKER = { x: LEFT + 420, y: CEILING_Y + 8 }
@@ -31,13 +30,13 @@ export function drawOffice(ctx: Ctx): void {
   fillRect(ctx, '#0a0d16', NEON.x - 4, NEON.y, 64, 12)
   fillRect(ctx, '#0a0d16', TICKER.x, TICKER.y, 52, 11)
   fillRect(ctx, '#0a0d16', EXIT.x - 2, EXIT.y - 2, 19, 9)
-  drawPlant(ctx, 120 * TILE + 4, FLOOR)
-  drawWaterCooler(ctx, 133 * TILE + 4, FLOOR)
+  drawPlant(ctx, 120 * TILE + 4, FLOOR_Y)
+  drawWaterCooler(ctx, 133 * TILE + 4, FLOOR_Y)
   DESKS.forEach((desk) => drawSeatedAgent(ctx, desk))
 }
 
 function drawPillar(ctx: Ctx, x: number): void {
-  const height = FLOOR - CEILING_Y
+  const height = FLOOR_Y - CEILING_Y
 
   fillRect(ctx, 'rgba(4,6,12,.4)', x + 10, CEILING_Y, 3, height)
 
@@ -51,8 +50,8 @@ function drawPillar(ctx: Ctx, x: number): void {
   }
 
   drawHazard(ctx, { left: x - 1, top: 126, width: 11, height: 11 }, '#15181f', '#5c4a22')
-  fillRect(ctx, '#1a1d25', x - 2, FLOOR - 4, 13, 4)
-  fillRect(ctx, '#3a404c', x - 2, FLOOR - 4, 13, 1)
+  fillRect(ctx, '#1a1d25', x - 2, FLOOR_Y - 4, 13, 4)
+  fillRect(ctx, '#3a404c', x - 2, FLOOR_Y - 4, 13, 1)
 }
 
 function drawPlant(ctx: Ctx, x: number, floor: number): void {
@@ -137,13 +136,13 @@ function drawCabinets(ctx: Ctx): void {
 
   for (let x = left; x < right; x += 16) {
     for (let dx = 0; dx < 15; dx++) {
-      fillRect(ctx, scaleColor('#6a707e', 1.08 - dx * 0.012), x + dx, top, 1, FLOOR - top)
+      fillRect(ctx, scaleColor('#6a707e', 1.08 - dx * 0.012), x + dx, top, 1, FLOOR_Y - top)
     }
 
     fillRect(ctx, '#8a909e', x, top, 15, 1)
-    fillRect(ctx, '#444954', x + 14, top + 1, 1, FLOOR - top - 1)
+    fillRect(ctx, '#444954', x + 14, top + 1, 1, FLOOR_Y - top - 1)
 
-    for (let y = top + 3; y < FLOOR - 4; y += 10) {
+    for (let y = top + 3; y < FLOOR_Y - 4; y += 10) {
       fillRect(ctx, '#7c8290', x + 1, y - 1, 13, 1)
       fillRect(ctx, '#4a505c', x + 1, y + 8, 13, 1)
       fillRect(ctx, '#d0ccb8', x + 5, y + 1, 4, 2)
@@ -151,7 +150,7 @@ function drawCabinets(ctx: Ctx): void {
       fillRect(ctx, '#c8ccd4', x + 5, y + 4, 5, 1)
     }
 
-    fillRect(ctx, '#2e323c', x, FLOOR - 2, 15, 2)
+    fillRect(ctx, '#2e323c', x, FLOOR_Y - 2, 15, 2)
   }
 }
 

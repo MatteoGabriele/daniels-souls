@@ -1,6 +1,5 @@
 import { seededRandom } from '#engine/math'
-import { addGlow, fillRect } from '#engine/pixel'
-import { createCanvas } from '../backdrop'
+import { addGlow, createCanvas, fillRect } from '#engine/pixel'
 import { DEPTH, floorAt, HALL, type HallScene, isInView, isPowered, projectX } from './view'
 
 type Ctx = CanvasRenderingContext2D

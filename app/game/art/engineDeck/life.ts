@@ -1,7 +1,6 @@
 import { noise } from '#engine/math'
-import { addGlow, fillEllipse, fillRect, mixColor } from '#engine/pixel'
+import { addGlow, createCanvas, fillEllipse, fillRect, mixColor } from '#engine/pixel'
 import { SERVICE_BELT } from '../../belts'
-import { createCanvas } from '../backdrop'
 import { drawBeltLife } from '../belt'
 import { ROOM } from '../serviceLayout'
 import { drawConsoleLife } from './consoleLife'

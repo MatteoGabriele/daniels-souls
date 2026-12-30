@@ -1,6 +1,7 @@
 import { ball, part } from '#engine/baker'
 import { bag, crate, sheet, wad } from './rubbish.mjs'
-import { outward, random, unit } from './space.mjs'
+import { outward, random } from './space.mjs'
+import { unit } from '../../vector.mjs'
 
 const GOLDEN = 2.39996
 

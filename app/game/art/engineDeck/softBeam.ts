@@ -1,5 +1,4 @@
-import { fillRect } from '#engine/pixel'
-import { createCanvas } from '../backdrop'
+import { createCanvas, ditherAt, fillRect } from '#engine/pixel'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -13,7 +12,6 @@ interface SoftBeam {
 }
 
 const STEPS = 90
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
 export function bakeSoftBeam({
   height,
@@ -37,7 +35,7 @@ export function bakeSoftBeam({
         continue
       }
 
-      const dither = ((BAYER[(y & 3) * 4 + (x & 3)] ?? 0) / 16 - 0.5) * 0.014
+      const dither = ditherAt(x, y) * 0.014
       const strength = power * (1 - off ** 2) * (1 - share * 0.7)
       const alpha = Math.round((strength + dither) * STEPS) / STEPS
 

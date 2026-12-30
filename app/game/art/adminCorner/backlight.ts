@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { addGlow, fillRect } from '#engine/pixel'
 import { FLOOR } from './layout'
 
@@ -80,10 +81,7 @@ export function drawBacklight(
       if (openAt(column, row)) {
         const dither = (x + y) % 2 ? 0.25 : -0.25
 
-        const level = Math.max(
-          0,
-          Math.min(RAMP.length - 1, Math.round(power * (RAMP.length - 0.6) + dither)),
-        )
+        const level = clamp(Math.round(power * (RAMP.length - 0.6) + dither), 0, RAMP.length - 1)
 
         ctx.globalAlpha = strength
         fillRect(ctx, RAMP[level] ?? '#ffc878', x, y, 1, 1)

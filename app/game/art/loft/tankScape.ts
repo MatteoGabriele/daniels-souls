@@ -1,5 +1,12 @@
 import { noise } from '#engine/math'
-import { bakeBlobs, type Blob, type BlobShape, fillRect, mixColor } from '#engine/pixel'
+import {
+  bakeBlobs,
+  type Blob,
+  type BlobShape,
+  createCanvas,
+  fillRect,
+  mixColor,
+} from '#engine/pixel'
 import { TANK } from './layout'
 
 type Ctx = CanvasRenderingContext2D
@@ -35,16 +42,7 @@ export function drawTankScape(ctx: Ctx): void {
 }
 
 function bakeScape(): HTMLCanvasElement {
-  const canvas = document.createElement('canvas')
-
-  canvas.width = WIDTH
-  canvas.height = HEIGHT
-
-  const ctx = canvas.getContext('2d')
-
-  if (!ctx) {
-    return canvas
-  }
+  const [canvas, ctx] = createCanvas(WIDTH, HEIGHT)
 
   drawDeepWater(ctx)
   drawWood(ctx)

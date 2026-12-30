@@ -1,4 +1,4 @@
-import { ROWS, TILE } from './constants'
+import { FLOOR_Y } from './constants'
 import type { World } from './world'
 
 export interface Vacuum {
@@ -8,7 +8,7 @@ export interface Vacuum {
 }
 
 export const VACUUM_DOCK = 1920
-export const VACUUM_FLOOR = (ROWS - 2) * TILE
+export const VACUUM_FLOOR = FLOOR_Y
 export const VACUUM_HEIGHT = 3
 const REACH = 70
 const SPEED = 9

@@ -1,5 +1,5 @@
 import { noise } from '#engine/math'
-import { context2d, drawText, fillRect, mixColor } from '#engine/pixel'
+import { createCanvas, drawText, fillRect, mixColor } from '#engine/pixel'
 import type { PadKey } from './layout'
 import { drawScratch, speckle } from './marks'
 
@@ -125,11 +125,7 @@ function drawPrint(
   { x, y, width, height, id, letters, wear }: PadKey,
   seed: number,
 ): void {
-  const canvas = document.createElement('canvas')
-
-  Object.assign(canvas, { width, height })
-
-  const print = context2d(canvas)
+  const [canvas, print] = createCanvas(width, height)
   let top: number
 
   if (letters) {

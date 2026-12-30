@@ -1,5 +1,4 @@
-import { drawText, fillEllipse, fillRect } from '#engine/pixel'
-import { createCanvas } from '../backdrop'
+import { createCanvas, drawText, fillEllipse, fillRect } from '#engine/pixel'
 import { DEPTH, FLOOR, projectY, ROW } from './view'
 
 type Ctx = CanvasRenderingContext2D

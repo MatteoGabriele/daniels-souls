@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { addGlow, fillRect } from '#engine/pixel'
 import { BODY, HAZE_STEPS, type Pose, type TechnicianArt } from './technicianArt'
 import { aisleCenter, type Eye, FLOOR, FOCAL, haze, projectX, projectY } from './view'
@@ -183,7 +184,7 @@ function glowTablet(
   y: number,
   depth: number,
 ): void {
-  const column = Math.max(0, Math.min(viewport.width - 1, x - eye.left))
+  const column = clamp(x - eye.left, 0, viewport.width - 1)
 
   if ((walls[column] ?? 0) >= depth) {
     addGlow(ctx, 'rgba(130,190,210,.35)', x, y, 10 / depth, 0.7)

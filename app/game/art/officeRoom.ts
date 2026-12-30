@@ -1,7 +1,7 @@
 import { drawHazard, drawPanels, drawRun, drawStreaks } from '#engine/materials'
 import { seededRandom } from '#engine/math'
 import { fillRect, mixColor, scaleColor } from '#engine/pixel'
-import { ROWS, TILE } from '../constants'
+import { FLOOR_Y, TILE } from '../constants'
 import { HQ_DOOR_COL, SERVER_HALL_COL } from '../level'
 import { CEILING_Y } from './headquarters'
 
@@ -11,7 +11,6 @@ export const OFFICE_LEFT = (HQ_DOOR_COL + 1) * TILE
 export const OFFICE_RIGHT = SERVER_HALL_COL * TILE
 export const BACK_WALL = { top: CEILING_Y + 9, bottom: 112 }
 
-const FLOOR = (ROWS - 2) * TILE
 const WIDTH = OFFICE_RIGHT - OFFICE_LEFT
 const WINDOW = { top: BACK_WALL.top + 7, height: 38, width: 20, pitch: 34 }
 const DADO = 12
@@ -163,15 +162,15 @@ function drawCrack(ctx: Ctx, x: number, y: number): void {
 }
 
 function drawFloorPlane(ctx: Ctx): void {
-  const depth = FLOOR - BACK_WALL.bottom
+  const depth = FLOOR_Y - BACK_WALL.bottom
 
-  for (let y = BACK_WALL.bottom; y < FLOOR; y++) {
+  for (let y = BACK_WALL.bottom; y < FLOOR_Y; y++) {
     const near = (y - BACK_WALL.bottom) / depth
 
     fillRect(ctx, mixColor(FLOOR_FAR, FLOOR_NEAR, near * near), OFFICE_LEFT, y, WIDTH, 1)
   }
 
-  for (let step = 1; BACK_WALL.bottom + step * step < FLOOR; step++) {
+  for (let step = 1; BACK_WALL.bottom + step * step < FLOOR_Y; step++) {
     fillRect(ctx, '#040507', OFFICE_LEFT, BACK_WALL.bottom + step * step, WIDTH, 1)
   }
 }

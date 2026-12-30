@@ -1,3 +1,4 @@
+import { easeOut } from '#engine/math'
 import {
   addGlow,
   drawSprite,
@@ -62,7 +63,6 @@ const HOT = ['#ffffff', '#ffe08a', '#ffb040']
 const FIRE = ['#ffd060', '#ff8a2a', '#d0401a']
 
 const plot = (ctx: Ctx, color: string, x: number, y: number) => fillRect(ctx, color, x, y, 1, 1)
-const easeOut = (t: number) => 1 - (1 - t) ** 3
 
 function drawLine(ctx: Ctx, from: Point, to: Point, color: (t: number) => string): void {
   const steps = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) * 2)

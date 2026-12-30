@@ -1,5 +1,5 @@
 import { darker, lighter } from '#engine/materials'
-import { noise } from '#engine/math'
+import { clamp, noise } from '#engine/math'
 import { fillRect, mixColor } from '#engine/pixel'
 import { COLORS, LOAF, OVEN } from './layout'
 import { cloudAt } from './shapes'
@@ -111,10 +111,7 @@ function drawLoaf(ctx: Ctx): void {
       const underside = up < 2 ? -0.22 : 0
       const flour = tall > 0.4 && noise(dx * 11 + up * 5) > 0.93
 
-      const tone = Math.max(
-        0,
-        Math.min(CRUST.length - 1, Math.floor((round + underside) * CRUST.length)),
-      )
+      const tone = clamp(Math.floor((round + underside) * CRUST.length), 0, CRUST.length - 1)
 
       const loafColor = flour ? '#f0dcb4' : (CRUST[tone] ?? '#96501c')
 

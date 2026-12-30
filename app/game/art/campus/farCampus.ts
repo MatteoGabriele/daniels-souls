@@ -1,7 +1,6 @@
 import { seededRandom } from '#engine/math'
-import { fillRect } from '#engine/pixel'
+import { createCanvas, fillRect } from '#engine/pixel'
 import { YARD_LEFT } from '../../level'
-import { createCanvas } from '../backdrop'
 import { FLOOR } from './layout'
 import { drawScooterRider } from './scooter'
 

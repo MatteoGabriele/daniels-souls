@@ -1,5 +1,5 @@
 import type { AgentModel } from './agentModels'
-import { COLS, MAIN_COLS, ROWS, TILE, WORLD_HEIGHT } from './constants'
+import { COLS, FLOOR_Y, MAIN_COLS, ROWS, TILE, WORLD_HEIGHT } from './constants'
 
 export type Tile = '.' | '#' | '=' | '-' | '~' | '*'
 
@@ -63,22 +63,22 @@ function hole(col: number): void {
   }
 }
 
-function platform(from: number, to: number, row: number): void {
+function fillRow(from: number, to: number, row: number, tile: Tile): void {
   for (let col = from; col <= to; col++) {
-    setTile(col, row, '=')
+    setTile(col, row, tile)
   }
+}
+
+function platform(from: number, to: number, row: number): void {
+  fillRow(from, to, row, '=')
 }
 
 function tray(from: number, to: number, row: number): void {
-  for (let col = from; col <= to; col++) {
-    setTile(col, row, '-')
-  }
+  fillRow(from, to, row, '-')
 }
 
 function catwalk(from: number, to: number, row: number): void {
-  for (let col = from; col <= to; col++) {
-    setTile(col, row, '~')
-  }
+  fillRow(from, to, row, '~')
 }
 
 function lava(from: number, to: number): void {
@@ -252,7 +252,7 @@ export function floorY(col: number): number {
 
 export const standY = (col: number, row?: number) => (row === undefined ? floorY(col) : row * TILE)
 
-const atColumn = (col: number): Point => ({ x: col * TILE + 8, y: floorY(col) })
+export const atColumn = (col: number): Point => ({ x: col * TILE + 8, y: floorY(col) })
 
 const serviceStation: Point = { x: (SERVICE.left + 1) * TILE + 178, y: floorY(SERVICE.left + 12) }
 
@@ -305,7 +305,7 @@ export const agentSpawns: AgentSpawn[] = [
   spawn('refactorer', ATTIC.left + 19),
 ]
 
-export const LAVA_Y = (ROWS - 2) * TILE + 8
+export const LAVA_Y = FLOOR_Y + 8
 
 export const isLava = (col: number) => tileAt(col, ROWS - 1) === '*'
 
@@ -454,8 +454,6 @@ export const sewerHatch: Point = { x: SEWER_X + 56, y: floorY(SEWER.left + 2) }
 export const WATCH_ROOM_X = WATCH_ROOM.left * TILE + 8
 
 export const watchHatch: Point = { x: WATCH_ROOM_X + 342, y: floorY(WATCH_ROOM.left + 1) }
-
-const FLOOR_Y = (ROWS - 2) * TILE
 
 export const hqEntrance: Point = { x: HQ_DOOR_COL * TILE + 8, y: FLOOR_Y }
 

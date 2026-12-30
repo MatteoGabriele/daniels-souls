@@ -1,22 +1,11 @@
 import { noise } from '#engine/baker'
+import { cross, unit } from '../../vector.mjs'
 
 export const PIXEL = 1.25
 
 export const snap = (value) => Math.round(value / PIXEL) * PIXEL
 
 export const random = (a, b = 0) => noise(Math.round(a * 10), Math.round(b * 10), 3)
-
-export const unit = (vector) => {
-  const length = Math.hypot(...vector)
-
-  return vector.map((value) => value / length)
-}
-
-const cross = (a, b) => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-]
 
 export function outward(normal, turn) {
   const helper = Math.abs(normal[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0]

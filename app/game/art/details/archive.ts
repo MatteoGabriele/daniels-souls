@@ -1,12 +1,11 @@
 import { drawText, fillRect } from '#engine/pixel'
-import { ROWS, TILE } from '../../constants'
+import { FLOOR_Y, TILE } from '../../constants'
 import { DEPOT } from '../../level'
 
 type Ctx = CanvasRenderingContext2D
 
 const LEFT = (DEPOT.left + 1) * TILE
 const TOP = 2 * TILE
-const FLOOR = (ROWS - 2) * TILE
 
 const AISLES = [
   { x: LEFT + 132, text: 'LEGACY' },
@@ -37,8 +36,8 @@ export function drawArchiveFloor(ctx: Ctx): void {
   DISKS.forEach((color, i) => {
     const x = LEFT + 277 + ((i * 3) % 2)
 
-    fillRect(ctx, color, x, FLOOR - 2 - i * 2, 9, 2)
-    fillRect(ctx, '#c8c8b8', x + 3, FLOOR - 2 - i * 2, 3, 1)
+    fillRect(ctx, color, x, FLOOR_Y - 2 - i * 2, 9, 2)
+    fillRect(ctx, '#c8c8b8', x + 3, FLOOR_Y - 2 - i * 2, 3, 1)
   })
 }
 

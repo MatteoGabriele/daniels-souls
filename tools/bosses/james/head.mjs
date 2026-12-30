@@ -1,6 +1,7 @@
 import { ball, limb, noise, part } from '#engine/baker'
 import { boundOf } from './piece.mjs'
-import { add, basisOf, BODY, FACING, scale, toWorld } from './skeleton.mjs'
+import { basisOf, BODY, FACING, toWorld } from './skeleton.mjs'
+import { add, scale } from '../../vector.mjs'
 
 const HEAD_SIZE = 1.08
 const HEAD_TURN = 0.5

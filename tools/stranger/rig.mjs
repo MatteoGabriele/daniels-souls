@@ -1,4 +1,5 @@
-import { cross, minus, mix, toBody, unit } from './vector.mjs'
+import { toBody } from './vector.mjs'
+import { add, cross, mix, scale, subtract, unit } from '../vector.mjs'
 
 const PIVOT = [0, 8.6, 0]
 const HIP = { half: 2.5, up: 8 }
@@ -25,23 +26,20 @@ const FORWARD = unit(toBody([-1, 0, 0]))
 export const WALK_FRAMES = 8
 export const STEP_LENGTH = (WALK.reach * 4) / WALK_FRAMES
 
-const plus = (a, b) => a.map((value, axis) => value + b[axis])
-const times = (vector, amount) => vector.map((value) => value * amount)
-
 function bend(start, goal, upper, lower, hint) {
   const longest = (upper + lower) * 0.995
-  const way = unit(minus(goal, start))
-  const distance = Math.min(longest, Math.hypot(...minus(goal, start)))
+  const way = unit(subtract(goal, start))
+  const distance = Math.min(longest, Math.hypot(...subtract(goal, start)))
   const squares = upper ** 2 - lower ** 2 + distance ** 2
   const along = squares / (2 * distance)
   const aside = unit(cross(cross(way, hint), way))
 
-  const middle = plus(
-    plus(start, times(way, along)),
-    times(aside, Math.sqrt(Math.max(0, upper ** 2 - along ** 2))),
+  const middle = add(
+    add(start, scale(way, along)),
+    scale(aside, Math.sqrt(Math.max(0, upper ** 2 - along ** 2))),
   )
 
-  return [start, middle, plus(start, times(way, distance))]
+  return [start, middle, add(start, scale(way, distance))]
 }
 
 function placeUpperBody(crouch, step) {
@@ -53,22 +51,22 @@ function placeUpperBody(crouch, step) {
   const move = [0, bob - CROUCH.drop * crouch, -CROUCH.back * crouch]
 
   const toWorld = (point) => {
-    const [x, y, z] = minus(point, PIVOT)
+    const [x, y, z] = subtract(point, PIVOT)
     const up = y * Math.cos(lean) - z * Math.sin(lean)
     const front = z * Math.cos(lean) + y * Math.sin(lean)
 
     const rolledX = x * Math.cos(roll) + up * Math.sin(roll)
     const rolledUp = up * Math.cos(roll) - x * Math.sin(roll)
-    const turned = plus([rolledX, rolledUp, front], PIVOT)
+    const turned = add([rolledX, rolledUp, front], PIVOT)
 
-    return plus(turned, move)
+    return add(turned, move)
   }
 
   const toLocal = (point) => {
-    const [x, y, z] = minus(minus(point, PIVOT), move)
+    const [x, y, z] = subtract(subtract(point, PIVOT), move)
     const up = y * Math.cos(roll) + x * Math.sin(roll)
 
-    return plus(
+    return add(
       [
         x * Math.cos(roll) - y * Math.sin(roll),
         up * Math.cos(lean) + z * Math.sin(lean),
@@ -105,11 +103,11 @@ function footStep(step, side) {
     lift = Math.sin((phase - 0.5) * 2 * Math.PI) * WALK.lift
   }
 
-  return plus(times(FORWARD, along * WALK.reach), [0, lift, 0])
+  return add(scale(FORWARD, along * WALK.reach), [0, lift, 0])
 }
 
 function placeLeg(side, crouch, step, toWorld) {
-  const foot = plus(
+  const foot = add(
     [side * (FOOT_HALF + CROUCH.stance * crouch), 0, CROUCH.footForward * crouch],
     footStep(step, side),
   )
@@ -118,7 +116,7 @@ function placeLeg(side, crouch, step, toWorld) {
 
   return {
     foot,
-    joints: bend(hip, plus(foot, [0, ANKLE, 0]), BONES.thigh, BONES.calf, [
+    joints: bend(hip, add(foot, [0, ANKLE, 0]), BONES.thigh, BONES.calf, [
       side * (0.25 + CROUCH.kneesOut * crouch),
       0.3,
       1,
@@ -143,8 +141,8 @@ export function makePose({ crouch = 0, step = null } = {}) {
   }
 
   const placeArm = (side, rest, leg) => {
-    const onKnee = toLocal(plus(leg.joints[1], [side * 0.6, 2.2, 0.6]))
-    const wrist = mix(plus(rest, [0, 0, swing * side]), onKnee, crouch)
+    const onKnee = toLocal(add(leg.joints[1], [side * 0.6, 2.2, 0.6]))
+    const wrist = mix(add(rest, [0, 0, swing * side]), onKnee, crouch)
 
     return bend(
       [side * SHOULDER[0], SHOULDER[1], SHOULDER[2]],

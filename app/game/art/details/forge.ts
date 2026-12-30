@@ -1,10 +1,8 @@
 import { fillRect } from '#engine/pixel'
-import { ROWS, TILE } from '../../constants'
+import { FLOOR_Y, TILE } from '../../constants'
 import { drawGauge, drawNeedle } from './gauge'
 
 type Ctx = CanvasRenderingContext2D
-
-const FLOOR = (ROWS - 2) * TILE
 
 const GAUGES = [
   { x: 3473, y: 112 },
@@ -25,14 +23,14 @@ export function drawForgeDetails(ctx: Ctx): void {
 export function drawForgeFloor(ctx: Ctx): void {
   const { x, width } = CART
 
-  fillRect(ctx, '#8a7a72', x - 8, FLOOR - 1, width + 14, 1)
-  fillRect(ctx, '#6a5a54', x, FLOOR - 11, width, 7)
-  fillRect(ctx, '#a08a7c', x - 1, FLOOR - 11, width + 2, 1)
+  fillRect(ctx, '#8a7a72', x - 8, FLOOR_Y - 1, width + 14, 1)
+  fillRect(ctx, '#6a5a54', x, FLOOR_Y - 11, width, 7)
+  fillRect(ctx, '#a08a7c', x - 1, FLOOR_Y - 11, width + 2, 1)
 
   const slotOffsets = [3, 8, 13]
 
   for (const dx of slotOffsets) {
-    fillRect(ctx, '#3a2c28', x + dx, FLOOR - 9, 1, 5)
+    fillRect(ctx, '#3a2c28', x + dx, FLOOR_Y - 9, 1, 5)
   }
 
   for (const [dx, height] of [
@@ -41,13 +39,13 @@ export function drawForgeFloor(ctx: Ctx): void {
     [10, 3],
     [14, 2],
   ] as const) {
-    fillRect(ctx, '#2a2226', x + dx, FLOOR - 11 - height, 4, height)
+    fillRect(ctx, '#2a2226', x + dx, FLOOR_Y - 11 - height, 4, height)
   }
 
   const footOffsets = [2, width - 6]
 
   for (const dx of footOffsets) {
-    fillRect(ctx, '#1a1416', x + dx, FLOOR - 4, 4, 3)
+    fillRect(ctx, '#1a1416', x + dx, FLOOR_Y - 4, 4, 3)
   }
 }
 

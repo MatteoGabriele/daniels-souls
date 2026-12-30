@@ -1,3 +1,5 @@
+import { add, dot, scale, subtract, unit } from '../../vector.mjs'
+
 const HEIGHT = 250
 
 const bone = (share) => share * HEIGHT
@@ -11,19 +13,6 @@ export const BONES = {
 }
 
 export const FACING = 0.62
-
-export const add = (a, b) => a.map((v, i) => v + b[i])
-export const scale = (a, s) => a.map((v) => v * s)
-export const sub = (a, b) => a.map((v, i) => v - b[i])
-export const lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t)
-export const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0)
-export const unit = (a) => scale(a, 1 / (Math.hypot(...a) || 1))
-
-export const cross = (a, b) => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-]
 
 export function basisOf(facing) {
   const c = Math.cos(facing)
@@ -61,13 +50,13 @@ export function limitBend(from, to, limit) {
 }
 
 export function middleJoint(from, to, first, second, pole) {
-  const span = sub(to, from)
+  const span = subtract(to, from)
   const reach = Math.min(Math.hypot(...span), first + second - 0.5)
   const axis = unit(span)
   const squares = first ** 2 - second ** 2 + reach ** 2
   const near = squares / (2 * reach)
   const away = Math.sqrt(Math.max(0, first ** 2 - near ** 2))
-  const side = unit(sub(pole, scale(axis, dot(pole, axis))))
+  const side = unit(subtract(pole, scale(axis, dot(pole, axis))))
 
   return {
     joint: add(add(from, scale(axis, near)), scale(side, away)),

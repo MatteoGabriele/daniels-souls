@@ -1,8 +1,8 @@
-import { addGlow, fillRect } from '#engine/pixel'
+import { clamp } from '#engine/math'
+import { addGlow, createCanvas, fillRect } from '#engine/pixel'
 import { LAVA_Y } from '../level'
 import { isThrashing, sinkDepth, type Sink } from '../sink'
 import { drawDaniel, LOOK_COLORS, type Look } from '../sprites'
-import { createCanvas } from './backdrop'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -23,7 +23,7 @@ export function drawSinkingDaniel(ctx: Ctx, sink: Sink, look: Look, clock: numbe
   const feetY = Math.round(sink.y + sinkDepth(sink) + thrash)
   const left = Math.round(sink.x) - FEET.x
   const top = feetY - FEET.y
-  const surface = Math.max(0, Math.min(SIZE, LAVA_Y - top))
+  const surface = clamp(LAVA_Y - top, 0, SIZE)
 
   paintDaniel(art, sink, look, thrashing, surface)
   addGlow(ctx, 'rgba(255,120,30,.6)', sink.x, LAVA_Y, 14, 0.7)

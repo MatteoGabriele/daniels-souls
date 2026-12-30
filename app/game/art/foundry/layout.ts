@@ -1,4 +1,4 @@
-import { ROWS, TILE, VIEW_WIDTH } from '../../constants'
+import { FLOOR_Y, TILE, VIEW_WIDTH } from '../../constants'
 import { CAVE_END_COL, QUENCH, SHAFT_COL } from '../../level'
 import { viewport } from '../../viewport'
 
@@ -36,14 +36,13 @@ export interface Window {
   to: number
 }
 
-const FLOOR = (ROWS - 2) * TILE
 const CULL = 30
 
 export const CAVE: Region = {
   left: (SHAFT_COL + 2) * TILE,
   right: CAVE_END_COL * TILE,
   top: 0,
-  bottom: FLOOR,
+  bottom: FLOOR_Y,
   molten: true,
   portal: 4062,
   terraces: [
@@ -65,7 +64,7 @@ export const QUENCH_HALL: Region = {
   left: (QUENCH.left + 1) * TILE,
   right: QUENCH.right * TILE,
   top: 2 * TILE,
-  bottom: FLOOR,
+  bottom: FLOOR_Y,
   molten: false,
   portal: QUENCH.left * TILE + 628,
   terraces: [

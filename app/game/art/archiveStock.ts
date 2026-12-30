@@ -1,5 +1,5 @@
 import { fillRect } from '#engine/pixel'
-import { ROWS, TILE } from '../constants'
+import { FLOOR_Y, TILE } from '../constants'
 import { DEPOT } from '../level'
 import type { Carton } from './carton/carton'
 import { NPM } from './carton/label'
@@ -24,7 +24,6 @@ const LOOKS: Pick<Carton, 'seed' | 'wear' | 'label'>[] = [
   { seed: 7, wear: 'open', label: 'slip' },
 ]
 
-const FLOOR = (ROWS - 2) * TILE
 const LEFT = (DEPOT.left + 1) * TILE
 const CATWALK_Y = 5 * TILE
 
@@ -102,7 +101,7 @@ const STACKS: { x: number; boxes: Box[] }[] = [
 
 const BACK = {
   left: LEFT + 84,
-  base: FLOOR - 4,
+  base: FLOOR_Y - 4,
   step: 21,
   shade: 'rgba(20,14,32,.68)',
   counts: [3, 6, 5, 5, 7, 8, 7, 6, 2, 2, 2, 2, 6, 8, 8, 7, 8, 8, 6],
@@ -171,10 +170,10 @@ export function drawArchiveBack(ctx: Ctx): void {
 
 export function drawArchiveStacks(ctx: Ctx): void {
   for (const { x, boxes } of STACKS) {
-    fillRect(ctx, 'rgba(6,4,12,.5)', x - 1, FLOOR - 1, 46, 1)
+    fillRect(ctx, 'rgba(6,4,12,.5)', x - 1, FLOOR_Y - 1, 46, 1)
 
     for (const box of boxes) {
-      drawBox(ctx, x, FLOOR, box)
+      drawBox(ctx, x, FLOOR_Y, box)
     }
   }
 }

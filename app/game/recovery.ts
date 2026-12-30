@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { duckMusic } from './audio/music'
 import { sounds } from './audio/sounds'
 import type { Point } from './level'
@@ -49,7 +50,7 @@ export function startRecovery(world: World, stash: Stash): void {
 }
 
 export function moteProgress(recovery: Recovery, mote: Mote): number {
-  return Math.max(0, Math.min(1, (recovery.time - mote.delay) / RECOVERY.fly))
+  return clamp((recovery.time - mote.delay) / RECOVERY.fly)
 }
 
 export function updateRecovery(world: World, dt: number): void {

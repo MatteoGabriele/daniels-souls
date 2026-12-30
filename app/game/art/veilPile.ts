@@ -1,6 +1,6 @@
-import { noise } from '#engine/math'
+import { noise, smoothStep } from '#engine/math'
 import { fillRect } from '#engine/pixel'
-import { smooth, VEIL } from './veilShape'
+import { VEIL } from './veilShape'
 
 function foldColor(wave: number): string {
   if (wave > 0.35) {
@@ -11,8 +11,8 @@ function foldColor(wave: number): string {
 }
 
 export function drawPile(ctx: CanvasRenderingContext2D, dropTime: number): void {
-  const landed = smooth((dropTime - 0.12) / 0.55)
-  const settled = smooth((dropTime - 0.62) / 0.7)
+  const landed = smoothStep((dropTime - 0.12) / 0.55)
+  const settled = smoothStep((dropTime - 0.62) / 0.7)
 
   for (let col = 0; col < VEIL.width + 6; col++) {
     const along = col / (VEIL.width + 6)

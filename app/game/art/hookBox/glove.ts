@@ -1,6 +1,5 @@
-import { noise } from '#engine/math'
-import { fillRect } from '#engine/pixel'
-import { createCanvas } from '../backdrop'
+import { clamp, noise } from '#engine/math'
+import { createCanvas, fillRect } from '#engine/pixel'
 
 type Ctx = CanvasRenderingContext2D
 type Shape = 'fist' | 'thumb' | 'cuff' | 'trim'
@@ -94,7 +93,7 @@ function colorOf({ shape, normal: [nx, ny] }: Hit, x: number, y: number, angle: 
     tone -= 0.3
   }
 
-  return ramp[Math.max(0, Math.min(ramp.length - 1, Math.floor(tone * ramp.length)))] ?? OUTLINE
+  return ramp[clamp(Math.floor(tone * ramp.length), 0, ramp.length - 1)] ?? OUTLINE
 }
 
 function bakeGlove(angle: number, scale: number): HTMLCanvasElement {

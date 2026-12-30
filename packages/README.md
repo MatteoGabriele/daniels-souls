@@ -13,7 +13,7 @@ The `imports` field in `package.json` defines the `#engine/*` path. Nuxt, Vite, 
 
 | Module      | Job                                                                                        |
 | ----------- | ------------------------------------------------------------------------------------------ |
-| `math`      | Limits, points, boxes and repeatable random numbers                                        |
+| `math`      | Limits, easing, points, boxes and random numbers                                           |
 | `loop`      | The frame loop, with short and safe time steps                                             |
 | `features`  | Lets one file own the state, the update and the drawing of a feature                       |
 | `input`     | Keys as actions, directions and double taps                                                |
@@ -58,6 +58,8 @@ Then add it to the list of `createFeatures`. The list gives the order of the upd
 | ------------------- | ----------------------------------------------- |
 | `pnpm check`        | Checks the format, the lint rules and the types |
 | `pnpm check:fix`    | Does the same and repairs what it can           |
+| `pnpm lint`         | Checks only the lint rules and the types        |
+| `pnpm format`       | Repairs only the format                         |
 | `pnpm test`         | Runs the tests                                  |
 | `pnpm engine:build` | Bundles the modules to `packages/dist`          |
 | `pnpm example`      | Starts the example game in `examples/lantern`   |

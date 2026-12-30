@@ -1,9 +1,8 @@
-import type { Line } from './monologue'
+import { daniel, type Line } from './monologue'
 
 export const PINEAPPLE = 'Pineapple'
 
 const pineapple = (text: string): Line => ({ speaker: PINEAPPLE, text })
-const daniel = (text: string): Line => ({ speaker: 'Daniel', text })
 
 export const ARRIVAL = [daniel('What happened here?')]
 export const DEAD_END = [daniel('Dead end. Great.')]

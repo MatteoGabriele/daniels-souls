@@ -1,3 +1,4 @@
+import { shareBetween } from '#engine/math'
 import { sounds } from './audio/sounds'
 import { isBroken } from './breakables'
 import { centerCamera } from './camera'
@@ -143,7 +144,7 @@ export function updateCrossing(world: World, dt: number): void {
     walkIn(world, door, dt)
   }
 
-  world.fade = Math.max(0, Math.min(1, (crossing.time - dark.from) / (dark.to - dark.from)))
+  world.fade = shareBetween(crossing.time, dark.from, dark.to)
 
   if (crossing.time < dark.to) {
     return

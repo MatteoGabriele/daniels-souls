@@ -1,7 +1,6 @@
 import { noise } from '#engine/math'
-import { addGlow, fillRect } from '#engine/pixel'
+import { addGlow, createCanvas, fillRect } from '#engine/pixel'
 import { WORLD_HEIGHT } from '../../constants'
-import { createCanvas } from '../backdrop'
 import { lightUpWith } from '../lighting'
 import { drawReflection } from './gutter'
 import { LAMP_Y, LAMPS, SHAFT_X, type Lamp } from './layout'

@@ -1,3 +1,5 @@
+import { ditherAt } from '#engine/pixel'
+import { clamp } from '#engine/math'
 import { WORLD_HEIGHT } from '../constants'
 import type { Point } from '../level'
 import { DEN, HEAP, HOVER, TUBE } from './jamesLayout'
@@ -15,7 +17,6 @@ export const JAMES_LIGHTS = [
   { x: DEN.left - 6, y: DEN.ceiling + 14, radius: 64, strength: 0.34, tint: WARM },
 ]
 
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const STEPS = 28
 const REACH = 176
 const DARK = 0.1
@@ -68,7 +69,7 @@ function bulbLightAt(bulbs: Point[], x: number, y: number): number {
 }
 
 function stepped(light: number, x: number, y: number): number {
-  const dither = (BAYER[(y & 3) * 4 + (x & 3)] ?? 0) / 16 - 0.5
+  const dither = ditherAt(x, y)
 
-  return Math.max(0, Math.min(1, Math.round(light * STEPS + dither) / STEPS))
+  return clamp(Math.round(light * STEPS + dither) / STEPS)
 }

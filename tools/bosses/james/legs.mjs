@@ -1,6 +1,7 @@
 import { ball, limb, noise, part, slab } from '#engine/baker'
 import { mirror, piece } from './piece.mjs'
-import { add, BODY, BONES, cross, lerp, middleJoint, toWorld, unit } from './skeleton.mjs'
+import { BODY, BONES, middleJoint, toWorld } from './skeleton.mjs'
+import { add, cross, mix, unit } from '../../vector.mjs'
 
 const HIP = [13, 40, 0]
 const KNEE_POLE = { near: [0.42, 1, 0.55], far: [-0.42, 1, 0.55] }
@@ -19,12 +20,12 @@ export function leg(side) {
     KNEE_POLE[name],
   )
 
-  const down = (share) => lerp(knee, ankle, share)
+  const down = (share) => mix(knee, ankle, share)
   const back = [0, -1, -5]
 
   const cloth = [
-    limb(hip, lerp(hip, knee, 0.55), 15.5, 13.6, 'jeans'),
-    limb(lerp(hip, knee, 0.55), knee, 13.6, 10.6, 'jeans', 3),
+    limb(hip, mix(hip, knee, 0.55), 15.5, 13.6, 'jeans'),
+    limb(mix(hip, knee, 0.55), knee, 13.6, 10.6, 'jeans', 3),
     ball(add(knee, [0, 0.5, 1.5]), [10.4, 10.6, 10], 'jeans', 3),
     limb(knee, down(0.32), 10.4, 9.4, 'jeans', 3),
     ball(add(down(0.3), back), [9.4, 14, 9.6], 'jeans', 4),

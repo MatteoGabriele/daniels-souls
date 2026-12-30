@@ -1,5 +1,5 @@
-import { context2d, fillRect } from '#engine/pixel'
-import { createCanvas } from '../backdrop'
+import { clamp } from '#engine/math'
+import { context2d, createCanvas, ditherAt, fillRect } from '#engine/pixel'
 import { cartonParts, type Carton } from './carton'
 import type { Part, Side, Spot } from './faces'
 
@@ -16,7 +16,6 @@ const LIGHT: Vector = [-0.42, -0.78, -0.46]
 const AMBIENT = 0.3
 const DIRECT = 0.78
 const FALLOFF = { from: -2, slope: 0.018, most: 0.16 }
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const OUTLINE = 'rgba(16,9,14,.62)'
 const PAD = 6
 
@@ -41,7 +40,7 @@ export function renderParts(
 
   for (let y = 0; y < half * 2; y++) {
     for (let x = 0; x < half * 2; x++) {
-      const dither = ((BAYER[(y & 3) * 4 + (x & 3)] ?? 0) / 16 - 0.5) * 0.12
+      const dither = ditherAt(x, y) * 0.12
 
       const color = colorAt(
         parts,
@@ -128,12 +127,12 @@ function colorAt(
     const across = nx * cos - ny * sin
     const down = nx * sin + ny * cos
     const facing = across * LIGHT[0] + down * LIGHT[1] + nz * LIGHT[2]
-    const falloff = Math.min(FALLOFF.most, Math.max(0, (y - FALLOFF.from) * FALLOFF.slope))
+    const falloff = clamp((y - FALLOFF.from) * FALLOFF.slope, 0, FALLOFF.most)
     const light = AMBIENT + DIRECT * Math.max(0, facing) - falloff
     const brightest = ramp.length - 1
     const tone = Math.round(light * brightest + dither + shift)
 
-    color = ramp[Math.max(0, Math.min(brightest, tone))]
+    color = ramp[clamp(tone, 0, brightest)]
   }
 
   return color

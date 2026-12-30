@@ -1,7 +1,7 @@
 import { drawGrain, drawPlanks, drawStreaks } from '#engine/materials'
 import { noise, seededRandom } from '#engine/math'
 import { addGlow, drawText, fillEllipse, fillRect, scaleColor } from '#engine/pixel'
-import { ROWS, TILE } from '../constants'
+import { FLOOR_Y, TILE } from '../constants'
 import { ATTIC, atticDoor, atticHole } from '../level'
 import { drawParcel } from './parcels'
 import { drawStairTower, type Masonry } from './stairTower'
@@ -10,7 +10,6 @@ import { viewport } from '../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
-const FLOOR = (ROWS - 2) * TILE
 const TOP = 2 * TILE
 const LEFT = (ATTIC.left + 1) * TILE
 const RIGHT = ATTIC.right * TILE
@@ -20,7 +19,13 @@ const CRACKS = [LEFT + 70, LEFT + 188, LEFT + 300]
 export const ATTIC_LIGHTS = CRACKS
 
 export function drawAttic(ctx: Ctx): void {
-  drawPlanks(ctx, { left: LEFT, top: TOP, width: RIGHT - LEFT, height: FLOOR - TOP }, '#3a3438', 12)
+  drawPlanks(
+    ctx,
+    { left: LEFT, top: TOP, width: RIGHT - LEFT, height: FLOOR_Y - TOP },
+    '#3a3438',
+    12,
+  )
+
   drawStreaks(ctx, { left: LEFT, top: TOP + 14, width: RIGHT - LEFT, height: 90 }, 30, 12, 0.3)
   drawInsulation(ctx)
   drawBeams(ctx)
@@ -68,9 +73,9 @@ function drawPost(ctx: Ctx, x: number): void {
     const brightness = dx ? 1.12 - dx * 0.07 : 1.35
     const color = scaleColor('#5a4636', brightness)
 
-    fillRect(ctx, color, x + dx, TOP, 1, FLOOR - TOP)
+    fillRect(ctx, color, x + dx, TOP, 1, FLOOR_Y - TOP)
 
-    for (let y = TOP + 4; y < FLOOR; y += 11) {
+    for (let y = TOP + 4; y < FLOOR_Y; y += 11) {
       if (dx && noise(x + dx * 9 + y) > 0.55) {
         fillRect(ctx, scaleColor(color, 0.8), x + dx, y, 1, 4 + noise(y) * 6)
       }
@@ -107,7 +112,7 @@ function drawBoxes(ctx: Ctx, x: number, count: number): void {
       ctx,
       {
         x: x + i * 2 - (i % 2) * 3,
-        bottom: FLOOR - 13 * i,
+        bottom: FLOOR_Y - 13 * i,
         width: 26 - i * 2,
         height: 13,
         tilt,
@@ -120,16 +125,16 @@ function drawBoxes(ctx: Ctx, x: number, count: number): void {
 }
 
 function drawHole(ctx: Ctx): void {
-  fillRect(ctx, '#7a6048', atticHole.x - 11, FLOOR - 3, 22, 3)
-  fillRect(ctx, '#020304', atticHole.x - 9, FLOOR - 2, 18, 2)
+  fillRect(ctx, '#7a6048', atticHole.x - 11, FLOOR_Y - 3, 22, 3)
+  fillRect(ctx, '#020304', atticHole.x - 9, FLOOR_Y - 2, 18, 2)
 
   const ropeSides = [-4, 3]
 
   for (const side of ropeSides) {
-    fillRect(ctx, '#b89a6a', atticHole.x + side, FLOOR - 16, 1, 16)
+    fillRect(ctx, '#b89a6a', atticHole.x + side, FLOOR_Y - 16, 1, 16)
   }
 
-  for (let y = FLOOR - 14; y < FLOOR; y += 5) {
+  for (let y = FLOOR_Y - 14; y < FLOOR_Y; y += 5) {
     fillRect(ctx, '#8a6a44', atticHole.x - 4, y, 8, 1)
   }
 }

@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { fillRect } from '#engine/pixel'
 
 type Ctx = CanvasRenderingContext2D
@@ -26,7 +27,7 @@ function distanceToCut(px: number, py: number): number {
     const offsetY = py - ay
     const along = offsetX * lineX + offsetY * lineY
     const squaredLength = lineX ** 2 + lineY ** 2
-    const share = Math.max(0, Math.min(1, along / squaredLength))
+    const share = clamp(along / squaredLength)
 
     return Math.hypot(offsetX - lineX * share, offsetY - lineY * share)
   })

@@ -18,6 +18,7 @@ import { isLava, LAVA_Y, type Point } from './level'
 import { isSolid, stepBody } from './physics'
 import { isRising, riseTime, TOMB } from './rise'
 import { burst, type World } from './world'
+import { FUR } from './catFx'
 
 export type CatMode =
   | 'follow'
@@ -77,7 +78,6 @@ const APART_WIDTH = 24
 const APART_LIMIT = 4
 const STUCK_LIMIT = 1.5
 const STILL_SPEED = 20
-const FUR = '#f2f0ea'
 const PERCH_CHANCE = 0.5
 const PERCH_HEIGHT = 17
 const GRAVE_SIDE = 18

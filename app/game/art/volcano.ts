@@ -1,7 +1,7 @@
 import { seededRandom } from '#engine/math'
-import { addGlow, fillEllipse, fillRect } from '#engine/pixel'
+import { addGlow, createCanvas, fillEllipse, fillRect } from '#engine/pixel'
 import { WORLD_HEIGHT } from '../constants'
-import { createCanvas, HORIZON } from './backdrop'
+import { HORIZON } from './backdrop'
 import { viewport } from '../viewport'
 
 type Ctx = CanvasRenderingContext2D

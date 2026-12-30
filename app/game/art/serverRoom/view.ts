@@ -1,9 +1,10 @@
-import { ROWS, TILE } from '../../constants'
+import { clamp } from '#engine/math'
+import { FLOOR_Y, TILE } from '../../constants'
 import { SERVER_HALL_COL, UNDERGROUND_X } from '../../level'
 import { CEILING_Y } from '../headquarters'
 import { viewport } from '../../viewport'
 
-export const FLOOR = (ROWS - 2) * TILE
+export const FLOOR = FLOOR_Y
 
 export const HALL = {
   left: SERVER_HALL_COL * TILE,
@@ -30,7 +31,7 @@ export const rowLeft = (index: number) => ROW.first + index * ROW.pitch
 export const aisleCenter = (index: number) => rowLeft(index) + ROW.width + AISLE_WIDTH / 2
 export const aisleAt = (x: number) => Math.floor((x - ROW.first) / ROW.pitch)
 export const isCold = (aisle: number) => aisle % 2 === 0
-export const haze = (depth: number) => Math.min(1, Math.max(0, (depth - 1) / (DEPTH.wall - 1)))
+export const haze = (depth: number) => clamp((depth - 1) / (DEPTH.wall - 1))
 
 export interface RackHit {
   depth: number

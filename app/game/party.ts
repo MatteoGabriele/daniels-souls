@@ -1,3 +1,4 @@
+import { smoothStep } from '#engine/math'
 import { sounds } from './audio/sounds'
 import { isPullingCord, pullCord } from './cordPull'
 import { areaAt, denVent, pineappleSpot } from './level'
@@ -57,9 +58,7 @@ export function pineappleTurn({ party }: World): number {
     return 0
   }
 
-  const t = Math.min(1, party.time / TURN_TIME)
-
-  return t * t * (3 - 2 * t)
+  return smoothStep(party.time / TURN_TIME)
 }
 
 export const isRustling = ({ party }: World) => {

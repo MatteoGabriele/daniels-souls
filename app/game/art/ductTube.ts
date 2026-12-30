@@ -1,8 +1,7 @@
 import type { View } from '#engine/camera'
-import { fillEllipse, fillRect } from '#engine/pixel'
+import { createCanvas, fillEllipse, fillRect } from '#engine/pixel'
 import { MAX_VIEW_WIDTH, TILE, VIEW_HEIGHT, WORLD_HEIGHT } from '../constants'
 import type { DUCT, Point } from '../level'
-import { createCanvas } from './backdrop'
 import { DUCT_HEIGHT, DUCT_LIP, drawDuctShell } from './ductShell'
 import { viewport } from '../viewport'
 

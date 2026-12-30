@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { addGlow, drawSheetFrame, fillEllipse, loadSheet, type Sheet } from '#engine/pixel'
 import paperData from '~/assets/bosses/bundlePaper.json'
 import paperUrl from '~/assets/bosses/bundlePaper.png'
@@ -55,7 +56,7 @@ function frameOf({ state, timer, animTime, spin, vx, bundle }: Enemy): BundleFra
   if (state === 'drop') {
     return {
       clip: 'fall',
-      frame: Math.max(0, Math.min(LAST_FALL, Math.floor((timer / WAKE_TIME) * (LAST_FALL + 1)))),
+      frame: clamp(Math.floor((timer / WAKE_TIME) * (LAST_FALL + 1)), 0, LAST_FALL),
     }
   }
 

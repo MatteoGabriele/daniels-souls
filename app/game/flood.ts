@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { TILE } from './constants'
 import { LOFT, LOFT_X } from './level'
 import type { FlyingShoe } from './shoeRide'
@@ -66,7 +67,7 @@ function flow({ heights, flows }: Flood): void {
   for (let i = 1; i < LENGTH; i++) {
     const before = heights[i - 1] ?? 0
     const after = heights[i] ?? 0
-    const moved = Math.max(-after * SHARE, Math.min(before * SHARE, flows[i] ?? 0))
+    const moved = clamp(flows[i] ?? 0, -after * SHARE, before * SHARE)
 
     flows[i] = moved
     heights[i - 1] = before - moved

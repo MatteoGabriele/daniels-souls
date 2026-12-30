@@ -1,4 +1,6 @@
-import { ROWS, TILE } from '../constants'
+import { ditherAt } from '#engine/pixel'
+import { clamp } from '#engine/math'
+import { FLOOR_Y, TILE } from '../constants'
 import {
   ARCHIVE,
   BACK_DOOR_X,
@@ -64,7 +66,6 @@ interface Zone {
   farEdge?: number
 }
 
-const FLOOR = (ROWS - 2) * TILE
 const SUNSET_LIGHT = 0.32
 
 const ZONES: Zone[] = [
@@ -82,7 +83,6 @@ const SOFT_ROOMS = [ARCHIVE, SERVICE]
 const GRAIN = { rough: { steps: 8, dither: 0.16 }, soft: { steps: 32, dither: 0.03 } }
 const MAX_LIGHT = 0.95
 const SUNSET_TINT: [number, number, number] = [12, 4, 26]
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
 const SERVER_POOLS = [2680, 2800, 2928, 3018]
 
@@ -120,12 +120,12 @@ const LIGHTS: Light[] = [
   },
   {
     x: (CARPORT.left + CARPORT.right) / 2,
-    y: FLOOR - 14,
+    y: FLOOR_Y - 14,
     radius: 40,
     strength: 0.6,
     tint: [20, 16, 8],
   },
-  { x: SCOOTER_X + 8, y: FLOOR - 8, radius: 26, strength: 0.45, tint: [20, 14, 6] },
+  { x: SCOOTER_X + 8, y: FLOOR_Y - 8, radius: 26, strength: 0.45, tint: [20, 14, 6] },
   ...terminals.map(({ x, y }): Light => ({
     x,
     y: y - 26,
@@ -142,7 +142,7 @@ const LIGHTS: Light[] = [
   })),
   ...STEADY_LIGHTS.map((x): Light => ({
     x: x + 9,
-    y: FLOOR - 4,
+    y: FLOOR_Y - 4,
     radius: 40,
     strength: 0.3,
     tint: [5, 8, 18],
@@ -153,7 +153,7 @@ const LIGHTS: Light[] = [
   ...TAPE_ROOM_LIGHTS,
   ...SERVER_POOLS.map((x): Light => ({
     x,
-    y: FLOOR,
+    y: FLOOR_Y,
     radius: 62,
     strength: 0.42,
     tint: [4, 14, 20],
@@ -225,7 +225,7 @@ const LIGHTS: Light[] = [
   })),
   ...BOLLARDS.map((x): Light => ({
     x,
-    y: FLOOR - 8,
+    y: FLOOR_Y - 8,
     radius: 30,
     strength: 0.45,
     tint: [40, 26, 8],
@@ -280,8 +280,13 @@ function lightUp(
   return image
 }
 
-const edgeShare = (depth: number, edge: number) =>
-  edge ? Math.min(1, Math.max(0, depth / edge)) : Number(depth >= 0)
+function edgeShare(depth: number, edge: number): number {
+  if (edge) {
+    return clamp(depth / edge)
+  }
+
+  return Number(depth >= 0)
+}
 
 function ambientScale(x: number): number {
   let scale = 1
@@ -359,12 +364,9 @@ function shade(
     const x = i % width
     const y = Math.floor(i / width)
     const { steps, dither } = grains[x] ?? GRAIN.rough
-    const offset = ((BAYER[(y & 3) * 4 + (x & 3)] ?? 0) / 16 - 0.5) * dither
+    const offset = ditherAt(x, y) * dither
 
-    const level = Math.max(
-      0,
-      Math.min(MAX_LIGHT, Math.round(((light[i] ?? 0) + offset) * steps) / steps),
-    )
+    const level = clamp(Math.round(((light[i] ?? 0) + offset) * steps) / steps, 0, MAX_LIGHT)
 
     for (let channel = 0; channel < 3; channel++) {
       pixels[p + channel] = (pixels[p + channel] ?? 0) * level + (tint[i * 3 + channel] ?? 0)

@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { fillRect } from '#engine/pixel'
 import type { Twirl } from '../dustTwirls'
 
@@ -32,7 +33,7 @@ function drawSpeck(
   const angle = (age - delay) * SPIN
   const speckX = x + TAIL_DRIFT * delay + Math.cos(angle) * size
   const speckY = y + Math.sin(angle) * size * FLATNESS + Math.sin((age - delay) * 1.3) * 3
-  const nearEnd = Math.max(0, Math.min(1, (speckX - end) / FADE_WIDTH))
+  const nearEnd = clamp((speckX - end) / FADE_WIDTH)
   const alpha = strength * nearEnd * ALPHA * (1 - i / TAIL.specks)
 
   if (alpha > 0.01) {

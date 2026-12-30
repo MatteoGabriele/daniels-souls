@@ -1,11 +1,10 @@
-import { seededRandom } from '#engine/math'
+import { seededRandom, shareBetween } from '#engine/math'
 import { fillRect, mixColor } from '#engine/pixel'
-import { ROWS, TILE } from '../constants'
+import { FLOOR_Y, TILE } from '../constants'
 import { CAVE_END_COL, CAVE_MOUTH_COL } from '../level'
 
 type Ctx = CanvasRenderingContext2D
 
-const FLOOR = (ROWS - 2) * TILE
 const ROOF = 5 * TILE
 const LEFT = CAVE_END_COL * TILE - 8
 const RIGHT = CAVE_MOUTH_COL * TILE - 14
@@ -28,19 +27,19 @@ function drawRock(ctx: Ctx): void {
   const random = seededRandom(83)
 
   const tone = (x: number, part: keyof typeof WARM) =>
-    mixColor(WARM[part], COLD[part], Math.max(0, Math.min(1, (x - LEFT) / (RIGHT - LEFT))) ** 1.5)
+    mixColor(WARM[part], COLD[part], shareBetween(x, LEFT, RIGHT) ** 1.5)
 
   for (let x = LEFT; x < RIGHT; x++) {
-    fillRect(ctx, tone(x, 'body'), x, ROOF, 1, FLOOR - ROOF)
+    fillRect(ctx, tone(x, 'body'), x, ROOF, 1, FLOOR_Y - ROOF)
   }
 
-  for (let y = ROOF, row = 0; y < FLOOR; y += BLOCK.height, row++) {
+  for (let y = ROOF, row = 0; y < FLOOR_Y; y += BLOCK.height, row++) {
     for (let x = LEFT - (row % 2) * 11; x < RIGHT; x += BLOCK.width) {
       const left = Math.max(LEFT, x + Math.floor(random() * 6))
       const top = y + Math.floor(random() * 4)
       const width = Math.min(RIGHT - left, 9 + Math.floor(random() * 9))
 
-      if (width <= 0 || top + 8 >= FLOOR) {
+      if (width <= 0 || top + 8 >= FLOOR_Y) {
         continue
       }
 
@@ -58,9 +57,9 @@ function drawFrame(ctx: Ctx, x: number): void {
   const posts = [left, left + 26]
 
   for (const post of posts) {
-    fillRect(ctx, WOOD.body, post, ROOF, 5, FLOOR - ROOF)
-    fillRect(ctx, WOOD.light, post, ROOF, 1, FLOOR - ROOF)
-    fillRect(ctx, WOOD.dark, post + 4, ROOF, 1, FLOOR - ROOF)
+    fillRect(ctx, WOOD.body, post, ROOF, 5, FLOOR_Y - ROOF)
+    fillRect(ctx, WOOD.light, post, ROOF, 1, FLOOR_Y - ROOF)
+    fillRect(ctx, WOOD.dark, post + 4, ROOF, 1, FLOOR_Y - ROOF)
   }
 
   fillRect(ctx, WOOD.body, left - 4, ROOF, 39, 6)

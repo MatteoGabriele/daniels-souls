@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import type { Space } from '#engine/audio'
 import { viewport } from '../../viewport'
 
@@ -30,7 +31,7 @@ export function createNearSource(
     input.gain.setTargetAtTime(volume * near ** 1.5, context.currentTime, FADE)
 
     panner.pan.setTargetAtTime(
-      Math.max(-MAX_PAN, Math.min(MAX_PAN, offset / viewport.width)),
+      clamp(offset / viewport.width, -MAX_PAN, MAX_PAN),
       context.currentTime,
       FADE,
     )

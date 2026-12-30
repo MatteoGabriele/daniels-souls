@@ -1,3 +1,4 @@
+import { clamp } from '#engine/math'
 import { sounds } from './audio/sounds'
 import { hurtPlayer } from './combat'
 import { ROAM } from './crabThrow'
@@ -39,10 +40,7 @@ export function revUp(world: World, enemy: Enemy, dt: number): void {
 
   enemy.struckPlayer = false
 
-  enemy.sprint.targetX = Math.max(
-    ROAM.left,
-    Math.min(ROAM.right, world.player.x + enemy.facing * OVERRUN),
-  )
+  enemy.sprint.targetX = clamp(world.player.x + enemy.facing * OVERRUN, ROAM.left, ROAM.right)
 
   setState(enemy, 'sprint', LONGEST, sounds.crabDash)
 }

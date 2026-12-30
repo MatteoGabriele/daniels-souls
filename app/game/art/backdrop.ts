@@ -1,5 +1,5 @@
 import { seededRandom } from '#engine/math'
-import { context2d, fillRect } from '#engine/pixel'
+import { createCanvas, fillRect } from '#engine/pixel'
 import { VIEW_WIDTH, WORLD_HEIGHT } from '../constants'
 import { drawMountains } from './mountains'
 
@@ -20,18 +20,6 @@ const SUN = { x: 236, y: 118, radius: 24 }
 const SUN_COLORS = ['#e86a3a', '#d0542e', '#b04028', '#8a3022', '#6a241e']
 const SUN_STRIPES = [121, 125, 128, 131]
 export const SEA = { top: '#1e1028', body: '#0e0816', glint: '#7a2a22', shine: '#b04a2e' }
-
-export function createCanvas(
-  width: number,
-  height: number,
-): [HTMLCanvasElement, CanvasRenderingContext2D] {
-  const canvas = document.createElement('canvas')
-
-  canvas.width = width
-  canvas.height = height
-
-  return [canvas, context2d(canvas)]
-}
 
 function bandColor(y: number): string {
   let color = SKY_BANDS[0]?.[1] ?? '#000'

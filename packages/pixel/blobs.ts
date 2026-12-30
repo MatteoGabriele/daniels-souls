@@ -1,5 +1,5 @@
 import { clamp } from '../math/index.ts'
-import { context2d, createCanvas } from './canvas.ts'
+import { createCanvas } from './canvas.ts'
 
 /** An ellipse with a round surface. */
 export interface Blob {
@@ -46,8 +46,7 @@ export function bakeBlobs(
   angle = 0,
   flat?: string,
 ): HTMLCanvasElement {
-  const canvas = createCanvas(size * 2, size * 2)
-  const ctx = context2d(canvas)
+  const [canvas, ctx] = createCanvas(size * 2, size * 2)
   const cos = Math.cos(angle)
   const sin = Math.sin(angle)
 

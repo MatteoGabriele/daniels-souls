@@ -1,3 +1,4 @@
+import { easeInOut, lerp } from '#engine/math'
 import { looseSoul } from './entities'
 import { firstSoul, startSpot, type Point } from './level'
 import { burst, type World } from './world'
@@ -93,11 +94,11 @@ function isLearned(player: Point, step: LessonStep): boolean {
 
 function enterDaniel(world: World, guide: SoulGuide): void {
   const progress = Math.min(1, guide.time / ENTER_TIME)
-  const pull = progress * progress * (3 - 2 * progress)
+  const pull = easeInOut(progress)
   const chest = chestOf(world.player)
 
-  guide.x = guide.from.x + (chest.x - guide.from.x) * pull
-  guide.y = guide.from.y + (chest.y - guide.from.y) * pull
+  guide.x = lerp(guide.from.x, chest.x, pull)
+  guide.y = lerp(guide.from.y, chest.y, pull)
 
   if (progress < 1) {
     return

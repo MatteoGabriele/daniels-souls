@@ -1,5 +1,4 @@
-import { fillRect } from '#engine/pixel'
-import { createCanvas } from './backdrop'
+import { createCanvas, fillRect } from '#engine/pixel'
 import { DUCT_HEIGHT, DUCT_LIP, drawDuctShell } from './ductShell'
 import type { Block, Space } from './spaceLight'
 import { drawWeb, type Web } from './webs'

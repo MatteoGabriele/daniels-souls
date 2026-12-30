@@ -4,6 +4,7 @@ import { Worker } from 'node:worker_threads'
 import type { Model } from './model.ts'
 import { encodePng, type Rgb } from './png.ts'
 import { composeSheet } from './sheet.ts'
+import { clamp } from '../math/index.ts'
 
 export interface BakeOptions {
   /** The module that has the models as its `models` export. Each worker loads it. */
@@ -56,7 +57,7 @@ function renderFrames(source: URL, name: string, count: number): Promise<FrameIm
     return shift
   }
 
-  const crew = Math.max(1, Math.min(count, availableParallelism() - FREE_CORES))
+  const crew = clamp(availableParallelism() - FREE_CORES, 1, count)
 
   return Promise.all(Array.from({ length: crew }, work)).then(() => frames)
 }

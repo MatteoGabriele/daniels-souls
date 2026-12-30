@@ -1,8 +1,7 @@
 import { drawRun } from '#engine/materials'
-import { drawSprite, mixColor, recolor, type SpriteRows } from '#engine/pixel'
-import { ROWS, TILE } from '../constants'
+import { createCanvas, drawSprite, mixColor, recolor, type SpriteRows } from '#engine/pixel'
+import { FLOOR_Y, TILE } from '../constants'
 import { QUENCH, QUENCH_DOOR_COLS } from '../level'
-import { createCanvas } from './backdrop'
 import { drawTankWater } from './foundry/stages'
 import { MODEL_LOOKS } from './agentModels'
 import { drawStairTower, type Masonry } from './stairTower'
@@ -10,7 +9,6 @@ import { viewport } from '../viewport'
 
 type Ctx = CanvasRenderingContext2D
 
-const FLOOR = (ROWS - 2) * TILE
 const TOP = 2 * TILE
 const TANK_SCALE = 1.45
 const PIPE = '#5a7e88'
@@ -32,7 +30,7 @@ export function drawQuenchHall(ctx: Ctx): void {
   for (const x of QUENCH_TANKS) {
     drawRun(
       ctx,
-      { x: x - 2, y: TOP + 11, length: FLOOR - TOP - 60, size: 4, color: PIPE, upright: true },
+      { x: x - 2, y: TOP + 11, length: FLOOR_Y - TOP - 60, size: 4, color: PIPE, upright: true },
       34,
     )
   }
@@ -40,11 +38,15 @@ export function drawQuenchHall(ctx: Ctx): void {
   const leftDoor = QUENCH_DOOR_COLS.left * TILE + 8
   const rightDoor = QUENCH_DOOR_COLS.right * TILE + 8
 
-  drawStairTower(ctx, { left, right: leftDoor + TOWER_REACH, top: TOP, bottom: FLOOR }, TOWER_STONE)
+  drawStairTower(
+    ctx,
+    { left, right: leftDoor + TOWER_REACH, top: TOP, bottom: FLOOR_Y },
+    TOWER_STONE,
+  )
 
   drawStairTower(
     ctx,
-    { left: rightDoor - TOWER_REACH, right, top: TOP, bottom: FLOOR },
+    { left: rightDoor - TOWER_REACH, right, top: TOP, bottom: FLOOR_Y },
     TOWER_STONE,
   )
 }
@@ -57,7 +59,13 @@ export function drawQuenchTanks(ctx: Ctx, clock: number, viewX: number): void {
   sleeper ??= bakeSleeper()
 
   for (const [i, x] of QUENCH_TANKS.entries()) {
-    drawTankWater(ctx, { x, floor: FLOOR, scale: TANK_SCALE, phase: i * 2.3 }, sleeper, dim, clock)
+    drawTankWater(
+      ctx,
+      { x, floor: FLOOR_Y, scale: TANK_SCALE, phase: i * 2.3 },
+      sleeper,
+      dim,
+      clock,
+    )
   }
 }
 

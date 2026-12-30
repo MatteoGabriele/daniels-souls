@@ -1,3 +1,4 @@
+import { easeInOut, easeOut, shareBetween } from '#engine/math'
 import { hasArrived, STAND_STILL, walkTowards } from './approach'
 import { sounds } from './audio/sounds'
 import type { HeldActions } from './input'
@@ -39,11 +40,6 @@ const CHEST = 11
 const ORBIT = { turns: 3.25, radius: 25, tilt: 0.3, lift: 18 }
 const CARDBOARD = ['#b89868', '#997850', '#d4b98c', '#a02832']
 const SPARKS = ['#ff5a4a', '#ffd070', '#ffffff']
-
-const ease = (share: number) => share * share * (3 - 2 * share)
-
-const shareOf = (time: number, from: number, to: number) =>
-  Math.max(0, Math.min(1, (time - from) / (to - from)))
 
 export const isHookBoxOpen = ({ save, hookScene }: World) =>
   hasForcePush(save) || (hookScene?.time ?? 0) >= HOOK.open
@@ -191,22 +187,22 @@ const gloveScale = (depth: number, left: number) => {
 }
 
 function risingGlove(box: Point, time: number): GlovePose {
-  const share = shareOf(time, HOOK.open, HOOK.top)
-  const risen = 1 - (1 - share) ** 3
-  const hover = Math.sin(shareOf(time, HOOK.top, HOOK.swirl) * Math.PI) * 2
+  const share = shareBetween(time, HOOK.open, HOOK.top)
+  const risen = easeOut(share)
+  const hover = Math.sin(shareBetween(time, HOOK.top, HOOK.swirl) * Math.PI) * 2
   const y = box.y - LID - RISE * risen + hover
 
-  return { x: box.x, y, angle: ease(share) * Math.PI * 4, isFront: true, scale: 1 }
+  return { x: box.x, y, angle: easeInOut(share) * Math.PI * 4, isFront: true, scale: 1 }
 }
 
 function orbitAt(player: Point, { side, box }: HookScene, time: number): Point & { depth: number } {
-  const share = shareOf(time, HOOK.swirl, HOOK.hit)
+  const share = shareBetween(time, HOOK.swirl, HOOK.hit)
   const startTurn = side < 0 ? 0 : Math.PI
   const turn = -side * Math.PI * 2 * ORBIT.turns * share ** 1.35 + startTurn
   const radius = ORBIT.radius * (1 - share ** 2.2)
-  const join = ease(Math.min(1, share * 5))
+  const join = easeInOut(Math.min(1, share * 5))
   const depth = Math.sin(turn) * -side
-  const lift = ORBIT.lift * (1 - ease(share))
+  const lift = ORBIT.lift * (1 - easeInOut(share))
 
   const orbit = {
     x: player.x + Math.cos(turn) * radius,

@@ -1,5 +1,5 @@
 import type { View } from '#engine/camera'
-import { seededRandom } from '#engine/math'
+import { easeOut, seededRandom } from '#engine/math'
 import type { NitroBlast, Player } from '../entities'
 import { AFTER_TIME, blastRadius, HIT_TIME } from '../nitro'
 import { drawFxGlow } from './glow'
@@ -15,8 +15,6 @@ const PULSE_TIME = 0.7
 const PULSE_REACH = 120
 const HIT_GLOW_TIME = 0.35
 const EMBERS = 14
-
-const easeOut = (value: number) => 1 - (1 - Math.min(1, value)) ** 3
 
 export function drawNitroFx(ctx: Ctx, blast: NitroBlast, player: Player, view: View): void {
   const floor = blast.y + 10
@@ -38,7 +36,7 @@ function drawBeam(ctx: Ctx, blast: NitroBlast, view: View, floor: number): void 
 
   const fade = (1 - t) ** 1.5
   const width = BEAM_WIDTH * fade + 1
-  const bottom = view.y + (floor - view.y) * easeOut(blast.time / BEAM_DROP)
+  const bottom = view.y + (floor - view.y) * easeOut(Math.min(1, blast.time / BEAM_DROP))
   const beam = ctx.createLinearGradient(blast.x - width, 0, blast.x + width, 0)
 
   beam.addColorStop(0, `rgba(${GREEN},0)`)

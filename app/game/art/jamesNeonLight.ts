@@ -1,4 +1,4 @@
-import { createCanvas } from './backdrop'
+import { createCanvas, ditherAt } from '#engine/pixel'
 import { DEN, NEON } from './jamesLayout'
 
 type Ctx = CanvasRenderingContext2D
@@ -11,7 +11,6 @@ const REACH = 104
 const STEPS = 14
 const FILTER = [0.58, 1, 0.86]
 const RIM = 0.85
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
 function filterColor(level: number): number[] {
   const channels = FILTER.map((share) => 255 * (1 - (1 - share) * level))
@@ -36,7 +35,7 @@ function bakeMap(colorAt: (level: number) => number[]): HTMLCanvasElement {
     const x = i % WIDTH
     const y = Math.floor(i / WIDTH)
     const near = Math.max(0, 1 - Math.hypot(x - SOURCE.x, (y - SOURCE.y) * 1.15) / REACH) ** 1.4
-    const dither = ((BAYER[(y & 3) * 4 + (x & 3)] ?? 0) / 16 - 0.5) / STEPS
+    const dither = ditherAt(x, y) / STEPS
     let level: number
 
     if (near > 0) {
