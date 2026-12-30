@@ -2,18 +2,30 @@
   "name": "daniels-souls",
   "type": "module",
   "private": true,
+  "imports": {
+    "#engine/*": "./packages/*/index.ts"
+  },
   "scripts": {
     "bosses": "node tools/bosses/bake.mjs",
     "build": "nuxt build",
+    "check": "vp check app packages examples tests tools nuxt.config.ts vite.config.ts",
+    "check:fix": "vp check --fix app packages examples tests tools nuxt.config.ts vite.config.ts",
     "dev": "nuxt dev",
+    "engine:build": "vp pack",
+    "example": "vp dev examples/lantern",
     "generate": "nuxt generate",
-    "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "stranger": "node tools/stranger/bake.mjs"
+    "preview": "nuxt preview",
+    "stranger": "node tools/stranger/bake.mjs",
+    "test": "vp test run"
   },
   "dependencies": {
     "nuxt": "^4.7.1",
     "vue": "^3.5.46",
     "vue-router": "^5.5.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "vite-plus": "^1.12.0"
   }
 }

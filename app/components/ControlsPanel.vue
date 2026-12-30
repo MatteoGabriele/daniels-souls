@@ -3,7 +3,15 @@ import { sounds } from '~/game/audio/sounds'
 import { MOVE_CONTROLS, SYSTEM_CONTROLS, type MoveControl } from '~/game/controls'
 
 const touch = useTouch()
-const moves = computed<MoveControl[]>(() => (touch.value ? MOVE_CONTROLS.map((control) => ({ ...control, ...TOUCH_MOVES[control.move] })) : MOVE_CONTROLS))
+
+const moves = computed<MoveControl[]>(() => {
+  if (touch.value) {
+    return MOVE_CONTROLS.map((control) => ({ ...control, ...TOUCH_MOVES[control.move] }))
+  }
+
+  return MOVE_CONTROLS
+})
+
 const system = computed(() => (touch.value ? TOUCH_SYSTEM : SYSTEM_CONTROLS))
 
 const emit = defineEmits<{ close: [] }>()
@@ -15,7 +23,10 @@ const cursor = ref(0)
 const shown = shallowRef<MoveControl | undefined>(moves.value[0])
 
 function select(index: number): void {
-  if (index === cursor.value) return
+  if (index === cursor.value) {
+    return
+  }
+
   cursor.value = index
   shown.value = moves.value[index] ?? shown.value
   sounds.menuMove()
@@ -26,9 +37,13 @@ function moveCursor(step: number): void {
 }
 
 function handleKey(event: KeyboardEvent): void {
-  if (event.code === 'ArrowUp' || event.code === 'KeyW') moveCursor(-1)
-  else if (event.code === 'ArrowDown' || event.code === 'KeyS') moveCursor(1)
-  else if (event.code === 'Space' && !event.repeat && cursor.value === BACK) emit('close')
+  if (event.code === 'ArrowUp' || event.code === 'KeyW') {
+    moveCursor(-1)
+  } else if (event.code === 'ArrowDown' || event.code === 'KeyS') {
+    moveCursor(1)
+  } else if (event.code === 'Space' && !event.repeat && cursor.value === BACK) {
+    emit('close')
+  }
 }
 
 defineExpose({ handleKey })
@@ -73,7 +88,9 @@ defineExpose({ handleKey })
       @focus="select(BACK)"
       @pointerdown.prevent
       @click="emit('close')"
-    >◄ Back</button>
+    >
+      ◄ Back
+    </button>
   </div>
 </template>
 
@@ -84,14 +101,18 @@ defineExpose({ handleKey })
   z-index: 4;
   padding: calc(4 * var(--unit)) calc(50cqw - calc(42 * var(--unit)));
   background: radial-gradient(ellipse at center, #1c0c12 0%, #080305 75%);
-  font: max(10px, calc(2 * var(--unit)))/1.2 VT323, monospace;
+  font:
+    max(10px, calc(2 * var(--unit)))/1.2 VT323,
+    monospace;
   color: var(--ink);
 }
 
 h2 {
   margin: 0;
   text-align: center;
-  font: 600 max(16px, calc(3.4 * var(--unit)))/1 Cinzel, serif;
+  font:
+    600 max(16px, calc(3.4 * var(--unit)))/1 Cinzel,
+    serif;
   letter-spacing: 0.08em;
   color: #f4ead6;
 }
@@ -173,7 +194,9 @@ button {
   padding: 0.3em 0.4em;
   border: 0;
   background: none;
-  font: max(12px, calc(2.3 * var(--unit)))/1 VT323, monospace;
+  font:
+    max(12px, calc(2.3 * var(--unit)))/1 VT323,
+    monospace;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--dim);

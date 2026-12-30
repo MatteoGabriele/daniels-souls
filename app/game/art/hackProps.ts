@@ -1,4 +1,4 @@
-import { drawText, fillEllipse, fillRect } from '../pixel'
+import { drawText, fillEllipse, fillRect } from '#engine/pixel'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -20,7 +20,12 @@ export function drawBeanBag(ctx: Ctx, x: number, floor: number, color: string): 
 }
 
 export function drawWhiteboard(ctx: Ctx, x: number, floor: number): void {
-  for (const dx of [2, 27]) fillRect(ctx, '#6a6e7a', x + dx, floor - 34, 1, 34)
+  const legOffsets = [2, 27]
+
+  for (const dx of legOffsets) {
+    fillRect(ctx, '#6a6e7a', x + dx, floor - 34, 1, 34)
+  }
+
   fillRect(ctx, '#6a6e7a', x, floor - 36, 30, 22)
   fillRect(ctx, '#e8ecf0', x + 1, floor - 35, 28, 20)
   fillRect(ctx, '#3a6ac0', x + 4, floor - 31, 6, 4)
@@ -37,16 +42,25 @@ export function drawPingPongTable(ctx: Ctx, x: number, floor: number): void {
   fillRect(ctx, '#ffffff', x + 14, floor - 12, 1, 3)
   fillRect(ctx, '#e8ecf0', x + 14, floor - 16, 1, 4)
   fillRect(ctx, '#c8d0d8', x + 13, floor - 16, 3, 1)
-  for (const dx of [2, 27]) fillRect(ctx, '#3a3e4a', x + dx, floor - 9, 1, 9)
+
+  const legOffsets = [2, 27]
+
+  for (const dx of legOffsets) {
+    fillRect(ctx, '#3a3e4a', x + dx, floor - 9, 1, 9)
+  }
+
   fillRect(ctx, '#c0263a', x + 22, floor - 14, 3, 1)
   fillRect(ctx, '#ff9f40', x + 6, floor - 14, 1, 1)
 }
 
 export function drawHackBanner(ctx: Ctx, { x, y, width, height }: Banner, floor: number): void {
-  for (const left of [x - 2, x + width]) {
+  const poles = [x - 2, x + width]
+
+  for (const left of poles) {
     fillRect(ctx, '#3a3e4a', left, y - 2, 2, floor - y + 2)
     fillRect(ctx, '#ffe8c0', left, y - 4, 2, 2)
   }
+
   fillRect(ctx, '#0d1117', x, y, width, height)
   fillRect(ctx, '#ff9f40', x, y, width, 1)
   fillRect(ctx, '#ff9f40', x, y + height - 1, width, 1)
@@ -57,9 +71,15 @@ export function drawHackBanner(ctx: Ctx, { x, y, width, height }: Banner, floor:
 export function drawBunting(ctx: Ctx, from: number, to: number, y: number): void {
   for (let x = from; x < to; x++) {
     const sag = Math.abs(Math.sin(((x - from) / 80) * Math.PI * 2) * 6 + 8)
+
     fillRect(ctx, '#3a2a2a', x, y + sag, 1, 1)
-    if ((x - from) % 10 !== 0) continue
+
+    if ((x - from) % 10 !== 0) {
+      continue
+    }
+
     const color = BUNTING[((x - from) / 10) % BUNTING.length] ?? '#fff'
+
     fillRect(ctx, color, x - 1, y + sag + 1, 4, 1)
     fillRect(ctx, color, x, y + sag + 2, 2, 1)
     fillRect(ctx, color, x, y + sag + 3, 1, 1)

@@ -1,8 +1,15 @@
-export type AgentModel = 'autocompleter' | 'spammer' | 'refactorer' | 'orchestrator' | 'raw' | 'scraper'
+export type AgentModel =
+  | 'autocompleter'
+  | 'spammer'
+  | 'refactorer'
+  | 'orchestrator'
+  | 'raw'
+  | 'scraper'
 
 export type SuitModel = Exclude<AgentModel, 'orchestrator' | 'raw' | 'scraper'>
 
-export const standsAtPost = (model: AgentModel) => model === 'spammer' || model === 'orchestrator' || model === 'raw'
+export const standsAtPost = (model: AgentModel) =>
+  model === 'spammer' || model === 'orchestrator' || model === 'raw'
 
 export const isOrchestrator = (model: AgentModel) => model === 'orchestrator'
 

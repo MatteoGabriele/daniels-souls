@@ -1,5 +1,5 @@
+import { fillRect } from '#engine/pixel'
 import { BELT_SPEED, beltPath, FALL_GRAVITY, PARCEL, type Belt } from '../belts'
-import { fillRect } from '../pixel'
 import { drawCarton, renderCarton, shadeCarton, type CartonImage } from './carton/render'
 import { drawFixedPackage, FIXED, glowFixed } from './fixedPackage'
 
@@ -14,7 +14,10 @@ const DOT_GAP = 6
 let sprites: CartonImage[] | undefined
 
 export function drawBelt(ctx: Ctx, { left, right, y }: Belt, ceiling: number): void {
-  for (let x = left + 20; x < right - 8; x += HANGER_GAP) fillRect(ctx, '#3a3e48', x, ceiling, 1, y - ceiling)
+  for (let x = left + 20; x < right - 8; x += HANGER_GAP) {
+    fillRect(ctx, '#3a3e48', x, ceiling, 1, y - ceiling)
+  }
+
   fillRect(ctx, '#23262e', left, y, right - left, 4)
   fillRect(ctx, '#6a7080', left, y, right - left, 1)
 }
@@ -30,18 +33,34 @@ export function drawBeltLife(ctx: Ctx, belt: Belt, clock: number): void {
   const { left, right, y, direction, drop, isFixed } = belt
   const { length, path, count } = beltPath(belt)
   const start = direction > 0 ? left - PARCEL.width : right
+
   ctx.save()
   ctx.beginPath()
-  ctx.rect(left - (drop > 0 ? PARCEL.width : 0), y - 20, right - left + (drop > 0 ? PARCEL.width : 0) + (isFixed ? PARCEL.width : 0), drop + 24)
+
+  const dropMargin = drop > 0 ? PARCEL.width : 0
+  const fixedMargin = isFixed ? PARCEL.width : 0
+
+  ctx.rect(left - dropMargin, y - 20, right - left + dropMargin + fixedMargin, drop + 24)
+
   ctx.clip()
+
   for (let i = 0; i < count; i++) {
     const travelled = clock * BELT_SPEED + (i * path) / count
     const along = travelled % path
     const falling = Math.max(0, along - length) / BELT_SPEED
-    drawMovingParcel(ctx, start + along * direction, y + (FALL_GRAVITY * falling ** 2) / 2, isFixed ? 'fixed' : i)
+
+    const content = isFixed ? 'fixed' : i
+
+    drawMovingParcel(ctx, start + along * direction, y + (FALL_GRAVITY * falling ** 2) / 2, content)
   }
-  const shift = direction > 0 ? (clock * BELT_SPEED) % DOT_GAP : DOT_GAP - ((clock * BELT_SPEED) % DOT_GAP)
-  for (let x = left + shift; x < right - 2; x += DOT_GAP) fillRect(ctx, '#4a505c', x, y + 2, 2, 1)
+
+  const travel = (clock * BELT_SPEED) % DOT_GAP
+  const shift = direction > 0 ? travel : DOT_GAP - travel
+
+  for (let x = left + shift; x < right - 2; x += DOT_GAP) {
+    fillRect(ctx, '#4a505c', x, y + 2, 2, 1)
+  }
+
   ctx.restore()
 }
 
@@ -49,9 +68,17 @@ function drawMovingParcel(ctx: Ctx, x: number, bottom: number, kind: number | 'f
   if (kind === 'fixed') {
     glowFixed(ctx, x + PARCEL.width / 2, bottom - FIXED.height / 2)
     drawFixedPackage(ctx, x + PARCEL.width / 2, bottom - FIXED.height / 2)
+
     return
   }
-  sprites ??= SEEDS.map((seed) => shadeCarton(renderCarton({ ...PARCEL, depth: 0, seed, wear: 'clean', label: 'slip' }), SHADE))
+
+  sprites ??= SEEDS.map((seed) =>
+    shadeCarton(renderCarton({ ...PARCEL, depth: 0, seed, wear: 'clean', label: 'slip' }), SHADE),
+  )
+
   const sprite = sprites[kind % sprites.length]
-  if (sprite) drawCarton(ctx, sprite, x + PARCEL.width / 2, bottom - PARCEL.height / 2)
+
+  if (sprite) {
+    drawCarton(ctx, sprite, x + PARCEL.width / 2, bottom - PARCEL.height / 2)
+  }
 }

@@ -1,5 +1,6 @@
+import { stepLength } from '#engine/audio'
+
 const BEATS_PER_MINUTE = 102
 
-export const STEP = 60 / BEATS_PER_MINUTE / 4
-export const STEPS_PER_BAR = 16
+export const STEP = stepLength(BEATS_PER_MINUTE)
 export const BEAT = STEP * 4

@@ -1,5 +1,5 @@
+import { fillRect } from '#engine/pixel'
 import { MAX_VIEW_WIDTH, VIEW_WIDTH } from '../../constants'
-import { fillRect } from '../../pixel'
 import { bakeShell, bakeWallFans, drawCooling } from './cooling'
 import { bakeFace, FACE, FACE_FRAMES, type RackFace } from './rackArt'
 import { bakeMist, bakeShade, bakeShaft, drawBacklight, drawBloom, drawShafts } from './lightShafts'
@@ -7,7 +7,21 @@ import { bakeCoolers, bakeRowSign, ROW_END } from './rowEnds'
 import { drawStation } from './station'
 import { bakeTechnicians, type TechnicianArt } from './technicianArt'
 import { drawTechnicians } from './technicians'
-import { aisleAt, castToRacks, DEPTH, type Eye, eyeAt, FLOOR, FOCAL, HALL, isCold, projectX, projectY, ROW, rowLeft } from './view'
+import {
+  aisleAt,
+  castToRacks,
+  DEPTH,
+  type Eye,
+  eyeAt,
+  FLOOR,
+  FOCAL,
+  HALL,
+  isCold,
+  projectX,
+  projectY,
+  ROW,
+  rowLeft,
+} from './view'
 import { viewport } from '../../viewport'
 
 type Ctx = CanvasRenderingContext2D
@@ -45,8 +59,12 @@ export function bakeServerDepth(): ServerDepth {
 }
 
 export function drawServerDepth(ctx: Ctx, art: ServerDepth, viewX: number, clock: number): void {
-  if (viewX + viewport.width < HALL.left || viewX > HALL.right) return
+  if (viewX + viewport.width < HALL.left || viewX > HALL.right) {
+    return
+  }
+
   const eye = eyeAt(viewX)
+
   ctx.save()
   ctx.beginPath()
   ctx.rect(HALL.left, HALL.top, HALL.right - HALL.left, HALL.bottom - HALL.top)
@@ -68,30 +86,53 @@ export function drawServerDepth(ctx: Ctx, art: ServerDepth, viewX: number, clock
 function drawRacks(ctx: Ctx, art: ServerDepth, eye: Eye, clock: number): void {
   for (let i = 0; i < viewport.width; i++) {
     const { depth, aisle } = castToRacks(eye, eye.left + i)
+
     art.walls[i] = depth
-    if (depth === DEPTH.wall) continue
-    const top = Math.round(projectY(ROW.top, depth))
-    const height = Math.round(projectY(FLOOR, depth)) - top
-    if (depth === DEPTH.front) {
-      fillRect(ctx, '#0a0e12', eye.left + i, top, 1, height)
+
+    if (depth === DEPTH.wall) {
       continue
     }
+
+    const top = Math.round(projectY(ROW.top, depth))
+    const height = Math.round(projectY(FLOOR, depth)) - top
+
+    if (depth === DEPTH.front) {
+      fillRect(ctx, '#0a0e12', eye.left + i, top, 1, height)
+
+      continue
+    }
+
     const frame = Math.floor(clock * BLINK_RATE + aisle) % FACE_FRAMES
-    const shrinks = art.faces[isCold(aisle) ? 'intake' : 'exhaust'][frame] ?? []
+    const faceName = isCold(aisle) ? 'intake' : 'exhaust'
+    const shrinks = art.faces[faceName][frame] ?? []
     const texels = (FOCAL * depth) / Math.abs(eye.left + i + 0.5 - eye.x)
     const level = Math.max(0, Math.min(shrinks.length - 1, Math.round(Math.log2(texels))))
     const face = shrinks[level]
-    if (!face) continue
+
+    if (!face) {
+      continue
+    }
+
     const along = Math.min(face.width - 1, Math.floor(((depth - DEPTH.front) * FOCAL) / 2 ** level))
+
     ctx.drawImage(face, along, 0, 1, FACE.height, eye.left + i, top, 1, height)
   }
 }
 
 function drawRowEnds(ctx: Ctx, art: ServerDepth, eye: Eye, clock: number): void {
   const reach = (viewport.width / 2) * DEPTH.front
+  const first = aisleAt(eye.x - reach)
   const last = aisleAt(eye.x + reach)
-  for (let row = aisleAt(eye.x - reach); row <= last; row++) {
-    const image = row % 2 ? art.signs[row % SIGNS] : art.coolers[Math.floor(clock * FAN_RATE + row) % art.coolers.length]
-    if (image) ctx.drawImage(image, Math.round(projectX(eye, rowLeft(row), DEPTH.front)), ROW_END.top)
+
+  for (let row = first; row <= last; row++) {
+    const fanFrame = Math.floor(clock * FAN_RATE + row) % art.coolers.length
+    const hasSign = row % 2 !== 0
+    const image = hasSign ? art.signs[row % SIGNS] : art.coolers[fanFrame]
+
+    if (image) {
+      const left = Math.round(projectX(eye, rowLeft(row), DEPTH.front))
+
+      ctx.drawImage(image, left, ROW_END.top)
+    }
   }
 }

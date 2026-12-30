@@ -7,10 +7,21 @@ export interface CampusDepth {
   interior: HTMLCanvasElement
 }
 
-export const bakeCampusDepth = (): CampusDepth => ({ far: bakeFarCampus(), interior: bakeInterior() })
+export const bakeCampusDepth = (): CampusDepth => ({
+  far: bakeFarCampus(),
+  interior: bakeInterior(),
+})
 
-export function drawCampusDepth(ctx: CanvasRenderingContext2D, depth: CampusDepth, viewX: number, clock: number): void {
-  if (viewX > CUT_X) return
+export function drawCampusDepth(
+  ctx: CanvasRenderingContext2D,
+  depth: CampusDepth,
+  viewX: number,
+  clock: number,
+): void {
+  if (viewX > CUT_X) {
+    return
+  }
+
   drawFarCampus(ctx, depth.far, viewX, clock)
   drawInterior(ctx, depth.interior, viewX, clock)
 }

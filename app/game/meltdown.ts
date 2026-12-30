@@ -22,25 +22,45 @@ export function startMeltdown(world: World, enemy: Enemy): void {
 export function updateMeltdowns(world: World, dt: number): void {
   const burning: Meltdown[] = []
   const ready: Meltdown[] = []
+
   for (const meltdown of world.meltdowns) {
     meltdown.time += dt
-    ;(meltdown.time < FUSE_TIME ? burning : ready).push(meltdown)
+
+    const group = meltdown.time < FUSE_TIME ? burning : ready
+
+    group.push(meltdown)
   }
+
   world.meltdowns = burning
-  for (const meltdown of ready) explode(world, meltdown)
+
+  for (const meltdown of ready) {
+    explode(world, meltdown)
+  }
 }
 
-const isInside = (meltdown: Meltdown, x: number, centerY: number) => Math.hypot(x - meltdown.x, centerY - meltdown.y + 8) < MELTDOWN_RADIUS
+const isInside = (meltdown: Meltdown, x: number, centerY: number) =>
+  Math.hypot(x - meltdown.x, centerY - meltdown.y + 8) < MELTDOWN_RADIUS
 
 function explode(world: World, meltdown: Meltdown): void {
   const { x, y } = meltdown
   const player = world.player
+
   world.shake = Math.max(world.shake, 5)
   sounds.meltdown()
-  for (const color of BLAST_COLORS) burst(world, x, y - 8, color, 14, 130, 260)
-  if (isInside(meltdown, player.x, player.y - 9)) hurtPlayer(world, x)
+
+  for (const color of BLAST_COLORS) {
+    burst(world, x, y - 8, color, 14, 130, 260)
+  }
+
+  if (isInside(meltdown, player.x, player.y - 9)) {
+    hurtPlayer(world, x)
+  }
+
   for (const enemy of world.enemies) {
-    if (enemy.dead || !isAwake(enemy) || !isInside(meltdown, enemy.x, enemy.y - enemy.height / 2)) continue
+    if (enemy.dead || !isAwake(enemy) || !isInside(meltdown, enemy.x, enemy.y - enemy.height / 2)) {
+      continue
+    }
+
     damageEnemy(world, enemy, BLAST_DAMAGE, Math.sign(enemy.x - x) || 1, 140)
   }
 }

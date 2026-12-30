@@ -29,17 +29,46 @@ const LAST_WITH_CAMPUS_TERMINAL = 4
 
 export function moveOldSpots(save: SaveState, layout: number): SaveState {
   const added = SPACE_CHANGES.filter((space) => space.layout > layout)
-  const spots = { stash: moved(save.stash, added), swordDrop: moved(save.swordDrop, added), bundleHeap: moved(save.bundleHeap, added) }
-  return { ...save, ...spots, ...(layout <= LAST_WITH_CAMPUS_TERMINAL ? withoutCampusTerminal(save) : {}) }
+
+  const spots = {
+    stash: moved(save.stash, added),
+    swordDrop: moved(save.swordDrop, added),
+    bundleHeap: moved(save.bundleHeap, added),
+  }
+
+  const terminals = layout <= LAST_WITH_CAMPUS_TERMINAL ? withoutCampusTerminal(save) : {}
+
+  return {
+    ...save,
+    ...spots,
+    ...terminals,
+  }
 }
 
-function withoutCampusTerminal({ checkpoint, litTerminals }: SaveState): Pick<SaveState, 'checkpoint' | 'litTerminals'> {
-  return { checkpoint: Math.max(-1, checkpoint - 1), litTerminals: litTerminals.filter((index) => index > 0).map((index) => index - 1) }
+function withoutCampusTerminal({
+  checkpoint,
+  litTerminals,
+}: SaveState): Pick<SaveState, 'checkpoint' | 'litTerminals'> {
+  const laterTerminals = litTerminals.filter((index) => index > 0)
+
+  return {
+    checkpoint: Math.max(-1, checkpoint - 1),
+    litTerminals: laterTerminals.map((index) => index - 1),
+  }
 }
 
 function moved<T extends { x: number }>(spot: T | null, added: SpaceChange[]): T | null {
   return spot && { ...spot, x: movedX(spot.x, added) }
 }
 
-const movedX = (from: number, added: SpaceChange[]): number =>
-  added.reduce((x, space) => (x >= space.from && x < (space.to ?? Infinity) ? x + space.width : x), from)
+const movedX = (from: number, added: SpaceChange[]): number => {
+  const movedPlace = added.reduce((x, space) => {
+    if (x >= space.from && x < (space.to ?? Infinity)) {
+      return x + space.width
+    }
+
+    return x
+  }, from)
+
+  return movedPlace
+}

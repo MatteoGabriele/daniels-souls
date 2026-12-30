@@ -1,3 +1,12 @@
+import {
+  easeCamera,
+  followTarget,
+  rangeOf,
+  shakeOffset,
+  type Range,
+  type View,
+} from '#engine/camera'
+import { clamp } from '#engine/math'
 import { TILE, VIEW_HEIGHT, WORLD_HEIGHT } from './constants'
 import { isWatchingBooks } from './bookcase'
 import { isBundleFight } from './bundleFight'
@@ -11,64 +20,71 @@ import { cameraStart, isPastShaft } from './sewerMouth'
 import type { World } from './world'
 import { viewport } from './viewport'
 
-export interface View {
-  x: number
-  y: number
-}
-
 const FREE_ZONE = { left: 0.32, right: 0.68 }
 const CATCH_UP = 0.25
 const SLOW_PAN = 0.05
 const SEWER_PAN = 0.08
 const HEADROOM = 120
 
-const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
-
-export function cameraRange(x: number): [number, number] {
-  const { left, right } = zoneAt(x)
-  const spare = right - left - viewport.width
-  return spare < 0 ? [left + spare / 2, left + spare / 2] : [left, left + spare]
+export function cameraRange(x: number): Range {
+  return rangeOf(zoneAt(x), viewport.width)
 }
 
-function openLimits(world: World): [number, number] {
+function openLimits(world: World): Range {
   const [min, max] = cameraRange(world.player.x)
+
   return [Math.max(min, cameraStart(world.player.x)), Math.min(max, cameraEnd(world))]
 }
 
-function cameraLimits(world: World): [number, number] {
-  if (isBundleFight(world)) return [PIT.left * TILE, (PIT.right + 1) * TILE - viewport.width]
+function cameraLimits(world: World): Range {
+  if (isBundleFight(world)) {
+    return [PIT.left * TILE, (PIT.right + 1) * TILE - viewport.width]
+  }
+
   if (!world.gatesClosed) {
     const [min, max] = openLimits(world)
+
     return [Math.max(cameraRange(world.player.x)[0], Math.min(min, world.cameraX)), max]
   }
+
   return [arena.left * TILE, (arena.right + 1) * TILE - viewport.width]
 }
 
 export function centerCamera(world: World): void {
   const [min, max] = openLimits(world)
+
   world.cameraX = clamp(world.player.x - viewport.width * 0.4, min, max)
 }
 
+/** Returns the camera position that a scene needs, or null when the camera follows Daniel. */
+function sceneShot(world: World, leftLimit: number): number | null {
+  if (isPartyScene(world) || isWatchingBooks(world)) {
+    return leftLimit
+  }
+
+  return crabShot(world) ?? jamesShot(world) ?? disguiseShot(world)
+}
+
 export function followPlayer(world: World): void {
-  const screenX = world.player.x - world.cameraX
-  const freeLeft = viewport.width * FREE_ZONE.left
-  const freeRight = viewport.width * FREE_ZONE.right
-  let target = world.cameraX
-  if (screenX < freeLeft) target = world.player.x - freeLeft
-  if (screenX > freeRight) target = world.player.x - freeRight
-  const [min, max] = cameraLimits(world)
-  const shot = isPartyScene(world) || isWatchingBooks(world) ? min : crabShot(world) ?? jamesShot(world) ?? disguiseShot(world)
+  const target = followTarget(world.cameraX, world.player.x, viewport.width, FREE_ZONE)
+  const limits = cameraLimits(world)
+
+  const shot = sceneShot(world, limits[0])
   const follow = isPastShaft(world.player.x) ? SEWER_PAN : CATCH_UP
-  world.cameraX += (clamp(shot ?? target, min, max) - world.cameraX) * (shot === null ? follow : SLOW_PAN)
+
+  const speed = shot === null ? follow : SLOW_PAN
+
+  world.cameraX = easeCamera(world.cameraX, shot ?? target, limits, speed)
 }
 
 export function currentView(world: World, reduceMotion: boolean): View {
-  const shake = reduceMotion ? 0 : world.shake
-  const jitter = () => (shake ? (Math.random() * 2 - 1) * shake : 0)
+  const power = reduceMotion ? 0 : world.shake
+  const shake = shakeOffset(power)
   const [min, max] = cameraRange(world.player.x)
   const x = world.cameraX
+
   return {
-    x: Math.round(clamp(x + jitter(), Math.min(min, x), Math.max(max, x))),
-    y: Math.round(clamp(world.player.y - HEADROOM, 0, WORLD_HEIGHT - VIEW_HEIGHT) + jitter() * 0.5),
+    x: Math.round(clamp(x + shake.x, Math.min(min, x), Math.max(max, x))),
+    y: Math.round(clamp(world.player.y - HEADROOM, 0, WORLD_HEIGHT - VIEW_HEIGHT) + shake.y),
   }
 }

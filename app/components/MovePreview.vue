@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { context2d } from '#engine/pixel'
 import { drawMoveScene, SCENE_HEIGHT, SCENE_WIDTH, type Move } from '~/game/art/moveScenes'
-import { context2d } from '~/game/pixel'
 
 const props = defineProps<{ move: Move }>()
 
@@ -8,7 +8,9 @@ const canvas = ref<HTMLCanvasElement | null>(null)
 const time = useSceneClock()
 
 function draw(): void {
-  if (canvas.value) drawMoveScene(context2d(canvas.value), props.move, time.value)
+  if (canvas.value) {
+    drawMoveScene(context2d(canvas.value), props.move, time.value)
+  }
 }
 
 onMounted(draw)

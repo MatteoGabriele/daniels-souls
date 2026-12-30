@@ -33,6 +33,7 @@ export interface BundleHeap {
 }
 
 export const RELIC_IDS = ['duck', 'glove', 'mug', 'shoes', 'backupDuck'] as const
+
 export type RelicId = (typeof RELIC_IDS)[number]
 
 export const LAYOUT = 15
@@ -89,6 +90,8 @@ export const UPGRADES: Upgrade[] = [
   { id: 'jump', name: 'Vite', effect: 'Double jump', costs: [6] },
 ]
 
+const FIST_DAMAGE = [1, 1.5, 2, 3]
+
 export function createSaveState(): SaveState {
   return {
     layout: LAYOUT,
@@ -138,9 +141,12 @@ export function createSaveState(): SaveState {
 
 const hasRelic = (save: SaveState, id: RelicId) => save.relics.includes(id)
 
-export const punchDamage = (save: SaveState) => [1, 1.5, 2, 3][save.upgrades.fist] ?? 3
+export const punchDamage = (save: SaveState) => FIST_DAMAGE[save.upgrades.fist] ?? 3
 export const damageTaken = (save: SaveState) => (save.heroForm ? 0.5 : 1)
-export const maxHealth = (save: SaveState) => 5 + save.upgrades.heart + Number(hasRelic(save, 'mug'))
+
+export const maxHealth = (save: SaveState) =>
+  5 + save.upgrades.heart + Number(hasRelic(save, 'mug'))
+
 export const maxHotfixes = (save: SaveState) => MAX_HOTFIXES + Number(hasRelic(save, 'duck'))
 export const hasBackupDuck = (save: SaveState) => hasRelic(save, 'backupDuck')
 export const hasRedShoes = (save: SaveState) => hasRelic(save, 'shoes')

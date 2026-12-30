@@ -14,6 +14,7 @@ export const SIDEBOARD = { x: at(105), width: 66, top: 151 }
 export const DESK = { x: at(183), width: 49, top: 148 }
 export const RACK = { x: at(233), width: 16, top: 130 }
 export const EMBLEM = { x: at(195), y: 98, width: 26 }
+
 export const SCREENS = {
   laptop: { x: DESK.x + 3, y: 141, width: 9, height: 6 },
   wide: { x: DESK.x + 15, y: 135, width: 18, height: 10 },
@@ -21,6 +22,7 @@ export const SCREENS = {
 }
 
 type Tint = [number, number, number]
+
 const lamp: Tint = [46, 24, 6]
 const screen: Tint = [12, 30, 56]
 

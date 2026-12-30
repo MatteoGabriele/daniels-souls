@@ -14,6 +14,7 @@ const face = ref<HTMLCanvasElement | null>(null)
 const shown = computed(() => props.pad.message || props.pad.typed.padEnd(PLACES, '_'))
 
 const share = (part: number, whole: number) => `${(part / whole) * 100}%`
+
 const placeOf = ({ x, y, width, height }: Box) => ({
   left: share(x, FACE.width),
   top: share(y, FACE.height),
@@ -22,18 +23,27 @@ const placeOf = ({ x, y, width, height }: Box) => ({
 })
 
 function pressKey(id: string): void {
-  if (id === 'X') emit('close')
-  else if (id === '<') emit('erase')
-  else emit('digit', id)
+  if (id === 'X') {
+    emit('close')
+  } else if (id === '<') {
+    emit('erase')
+  } else {
+    emit('digit', id)
+  }
 }
 
 function closeOutside(): void {
-  if (touch.value) emit('close')
+  if (touch.value) {
+    emit('close')
+  }
 }
 
 onMounted(() => {
   const ctx = face.value?.getContext('2d')
-  if (ctx) drawKeyPad(ctx)
+
+  if (ctx) {
+    drawKeyPad(ctx)
+  }
 })
 </script>
 
@@ -53,7 +63,9 @@ onMounted(() => {
         @click="pressKey(key.id)"
       />
     </div>
-    <button v-if="touch" type="button" class="back" data-quiet @click="emit('close')">◄ Back</button>
+    <button v-if="touch" type="button" class="back" data-quiet @click="emit('close')">
+      ◄ Back
+    </button>
     <p v-else class="hint"><kbd>E</kbd> Close</p>
   </div>
 </template>
@@ -151,7 +163,9 @@ button.back {
   border-radius: 6px;
   background: #0a0507;
   color: #ffe27a;
-  font: 20px/1 VT323, monospace;
+  font:
+    20px/1 VT323,
+    monospace;
 }
 
 button:hover {

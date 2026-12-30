@@ -9,7 +9,10 @@ import { updateScraper } from './scraper'
 import type { World } from './world'
 
 export function updateEnemies(world: World, dt: number): void {
-  for (const enemy of world.enemies) updateEnemy(world, enemy, dt)
+  for (const enemy of world.enemies) {
+    updateEnemy(world, enemy, dt)
+  }
+
   world.enemies = world.enemies.filter((enemy) => !enemy.dead)
 }
 
@@ -21,15 +24,28 @@ export function updateEnemy(world: World, enemy: Enemy, dt: number): void {
   enemy.hopCooldown -= dt
   enemy.blind = Math.max(0, enemy.blind - dt)
   enemy.animTime += dt
-  if (enemy.push) updatePush(world, enemy, enemy.push, dt)
-  else if (enemy.boss === 'crab') updateCrabBoss(world, enemy, dt)
-  else if (enemy.boss === 'bundle') updateBundleBoss(world, enemy, dt)
-  else if (enemy.kind === 'boss') updateBoss(world, enemy, dt)
-  else if (isScraper(enemy.model)) updateScraper(world, enemy, dt)
-  else updateAgent(world, enemy, dt)
+
+  if (enemy.push) {
+    updatePush(world, enemy, enemy.push, dt)
+  } else if (enemy.boss === 'crab') {
+    updateCrabBoss(world, enemy, dt)
+  } else if (enemy.boss === 'bundle') {
+    updateBundleBoss(world, enemy, dt)
+  } else if (enemy.kind === 'boss') {
+    updateBoss(world, enemy, dt)
+  } else if (isScraper(enemy.model)) {
+    updateScraper(world, enemy, dt)
+  } else {
+    updateAgent(world, enemy, dt)
+  }
 }
 
-export function setState(enemy: Enemy, state: Enemy['state'], time: number, sound?: () => void): void {
+export function setState(
+  enemy: Enemy,
+  state: Enemy['state'],
+  time: number,
+  sound?: () => void,
+): void {
   enemy.state = state
   enemy.timer = time
   sound?.()

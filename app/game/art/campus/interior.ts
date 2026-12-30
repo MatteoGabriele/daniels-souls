@@ -1,4 +1,5 @@
-import { fillEllipse, fillRect, mixColor, seededRandom } from '../../pixel'
+import { seededRandom } from '#engine/math'
+import { fillEllipse, fillRect, mixColor } from '#engine/pixel'
 import { createCanvas } from '../backdrop'
 import { CUT_X, LOBBY, MIDDLE_FLOOR, TOP_FLOOR, WING } from './layout'
 
@@ -21,65 +22,114 @@ const LEFT = WING.left - MARGIN
 const WIDTH = CUT_X - LEFT + MARGIN
 const DRIFT = 0.09
 const CENTER_VIEW = 1344
+
 const STOREYS: Record<'top' | 'middle' | 'lobby', Storey> = {
   top: { ...TOP_FLOOR, left: WING.topLeft + 2 },
   middle: { ...MIDDLE_FLOOR, left: WING.left + 1 },
   lobby: { ...LOBBY, left: WING.left + 1 },
 }
+
 const WALKERS: Walker[] = [
   { storey: STOREYS.top, speed: 7, start: 40 },
   { storey: STOREYS.middle, speed: -9, start: 10 },
   { storey: STOREYS.middle, speed: 6, start: 150 },
   { storey: STOREYS.lobby, speed: -8, start: 120 },
 ]
+
 const PERSON = '#0a0b10'
 const LAMP = '#f0c888'
 
 export function bakeInterior(): HTMLCanvasElement {
   const [canvas, ctx] = createCanvas(WIDTH, LOBBY.bottom)
+
   ctx.translate(-LEFT, 0)
   drawOfficeStorey(ctx, STOREYS.top, 5)
   drawOfficeStorey(ctx, STOREYS.middle, 12)
   drawLobby(ctx)
+
   return canvas
 }
 
 function drawOfficeStorey(ctx: Ctx, { top, bottom }: Storey, seed: number): void {
   const random = seededRandom(seed)
+
   for (let x = LEFT; x < LEFT + WIDTH; x += 28) {
     const roll = random()
-    const wall = roll < 0.3 ? '#3a2e22' : roll < 0.65 ? '#1a2434' : '#0c1018'
+    const officeWall = roll < 0.65 ? '#1a2434' : '#0c1018'
+    const wall = roll < 0.3 ? '#3a2e22' : officeWall
+
     fillRect(ctx, wall, x, top, 28, bottom - top)
     fillRect(ctx, mixColor(wall, '#000000', 0.45), x, bottom - 5, 28, 5)
-    fillRect(ctx, roll < 0.65 ? '#c8d4e4' : '#141a24', x + 7, top + 1, 13, 1)
-    if (roll < 0.3) drawMeetingScreen(ctx, x + 6, top + 5)
-    for (const dx of [2, 15]) if (random() > 0.25) drawDesk(ctx, x + dx, bottom, random() > 0.35)
+
+    const lampColor = roll < 0.65 ? '#c8d4e4' : '#141a24'
+
+    fillRect(ctx, lampColor, x + 7, top + 1, 13, 1)
+
+    if (roll < 0.3) {
+      drawMeetingScreen(ctx, x + 6, top + 5)
+    }
+
+    const deskOffsets = [2, 15]
+
+    for (const dx of deskOffsets) {
+      if (random() > 0.25) {
+        drawDesk(ctx, x + dx, bottom, random() > 0.35)
+      }
+    }
   }
 }
 
 function drawMeetingScreen(ctx: Ctx, x: number, y: number): void {
   fillRect(ctx, '#0a0c12', x, y, 15, 8)
-  for (const [dx, height] of [[2, 2], [5, 4], [8, 3], [11, 5]] as const) fillRect(ctx, '#3a9a6a', x + dx, y + 7 - height, 2, height)
+
+  for (const [dx, height] of [
+    [2, 2],
+    [5, 4],
+    [8, 3],
+    [11, 5],
+  ] as const) {
+    fillRect(ctx, '#3a9a6a', x + dx, y + 7 - height, 2, height)
+  }
 }
 
 function drawDesk(ctx: Ctx, x: number, floor: number, busy: boolean): void {
   fillRect(ctx, PERSON, x, floor - 5, 11, 1)
   fillRect(ctx, PERSON, x + 1, floor - 5, 1, 5)
   fillRect(ctx, PERSON, x + 9, floor - 5, 1, 5)
-  fillRect(ctx, busy ? '#5a92b8' : '#141a22', x + 6, floor - 9, 4, 3)
-  if (!busy) return
+
+  const screenColor = busy ? '#5a92b8' : '#141a22'
+
+  fillRect(ctx, screenColor, x + 6, floor - 9, 4, 3)
+
+  if (!busy) {
+    return
+  }
+
   fillRect(ctx, PERSON, x + 1, floor - 11, 3, 3)
   fillRect(ctx, PERSON, x, floor - 8, 5, 4)
 }
 
 function drawLobby(ctx: Ctx): void {
   const { top, bottom } = LOBBY
-  for (let y = top; y < bottom; y++) fillRect(ctx, mixColor('#2a1e16', '#4a3422', (y - top) / (bottom - top)), LEFT, y, WIDTH, 1)
-  for (let x = LEFT; x < LEFT + WIDTH; x += 5) fillRect(ctx, '#251a12', x, top, 1, bottom - top - 6)
+
+  for (let y = top; y < bottom; y++) {
+    fillRect(ctx, mixColor('#2a1e16', '#4a3422', (y - top) / (bottom - top)), LEFT, y, WIDTH, 1)
+  }
+
+  for (let x = LEFT; x < LEFT + WIDTH; x += 5) {
+    fillRect(ctx, '#251a12', x, top, 1, bottom - top - 6)
+  }
+
   fillRect(ctx, '#6a5038', LEFT, bottom - 6, WIDTH, 1)
   fillRect(ctx, '#38281c', LEFT, bottom - 5, WIDTH, 5)
   drawStaircase(ctx, 1534)
-  for (const x of [1396, 1420, 1464, 1496]) drawPendant(ctx, x, top + 12 + (x % 3) * 3)
+
+  const lamps = [1396, 1420, 1464, 1496]
+
+  for (const x of lamps) {
+    drawPendant(ctx, x, top + 12 + (x % 3) * 3)
+  }
+
   drawSofa(ctx, 1390, bottom - 3)
   drawIndoorTree(ctx, 1458, bottom - 3)
   drawReception(ctx, 1480, bottom - 3)
@@ -120,25 +170,44 @@ function drawReception(ctx: Ctx, x: number, floor: number): void {
   fillRect(ctx, '#00a864', x, floor - 7, 32, 1)
 }
 
-export function drawInterior(ctx: Ctx, image: HTMLCanvasElement, viewX: number, clock: number): void {
+export function drawInterior(
+  ctx: Ctx,
+  image: HTMLCanvasElement,
+  viewX: number,
+  clock: number,
+): void {
   const shift = Math.round((viewX - CENTER_VIEW) * DRIFT)
+
   for (const storey of Object.values(STOREYS)) {
     const { left, top, bottom } = storey
+
     ctx.save()
     ctx.beginPath()
     ctx.rect(left, top, CUT_X - left, bottom - top)
     ctx.clip()
     ctx.drawImage(image, LEFT + shift, 0)
-    for (const walker of WALKERS) if (walker.storey === storey) drawWalker(ctx, walker, shift, clock)
+
+    for (const walker of WALKERS) {
+      if (walker.storey === storey) {
+        drawWalker(ctx, walker, shift, clock)
+      }
+    }
+
     ctx.restore()
   }
 }
 
-function drawWalker(ctx: Ctx, { storey, speed, start }: Walker, shift: number, clock: number): void {
+function drawWalker(
+  ctx: Ctx,
+  { storey, speed, start }: Walker,
+  shift: number,
+  clock: number,
+): void {
   const travelled = (((start + clock * speed) % WIDTH) + WIDTH) % WIDTH
   const x = Math.round(LEFT + shift + travelled)
   const floor = storey.bottom - 1
   const stride = Math.floor(clock * 5) % 2
+
   fillRect(ctx, PERSON, x, floor - 14, 4, 4)
   fillRect(ctx, PERSON, x - 1, floor - 10, 6, 6)
   fillRect(ctx, PERSON, x - stride, floor - 4, 2, 4)

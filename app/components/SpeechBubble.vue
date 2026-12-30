@@ -5,7 +5,12 @@ defineProps<{ bubble: Bubble; speaker?: string; loud?: boolean }>()
 </script>
 
 <template>
-  <div v-if="bubble.visible" class="bubble" :class="{ loud }" :style="{ left: `${bubble.x}%`, top: `${bubble.y}%`, '--at': `${bubble.x}cqw` }">
+  <div
+    v-if="bubble.visible"
+    class="bubble"
+    :class="{ loud }"
+    :style="{ left: `${bubble.x}%`, top: `${bubble.y}%`, '--at': `${bubble.x}cqw` }"
+  >
     <b v-if="speaker">{{ speaker }}</b>
     <p>{{ bubble.text }}</p>
   </div>
@@ -26,7 +31,9 @@ defineProps<{ bubble: Bubble; speaker?: string; loud?: boolean }>()
   padding: 0.15em 0.55em 0.25em;
   background: var(--paper);
   color: var(--ink);
-  font: max(11px, calc(2.6 * var(--unit)))/1.05 VT323, monospace;
+  font:
+    max(11px, calc(2.6 * var(--unit)))/1.05 VT323,
+    monospace;
   text-shadow: none;
   box-shadow:
     inset 0 calc(var(--px) * -1) 0 var(--shade),
@@ -50,7 +57,18 @@ defineProps<{ bubble: Bubble; speaker?: string; loud?: boolean }>()
   width: calc(var(--px) * 4);
   height: calc(var(--px) * 4);
   background: var(--ink);
-  clip-path: polygon(0 0, 100% 0, 100% 25%, 75% 25%, 75% 50%, 50% 50%, 50% 75%, 25% 75%, 25% 100%, 0 100%);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 25%,
+    75% 25%,
+    75% 50%,
+    50% 50%,
+    50% 75%,
+    25% 75%,
+    25% 100%,
+    0 100%
+  );
 }
 
 .bubble::after {

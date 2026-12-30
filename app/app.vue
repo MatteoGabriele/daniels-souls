@@ -3,7 +3,9 @@ const hasMouse = useMediaQuery('(hover: hover) and (pointer: fine)')
 const { siteUrl } = useRuntimeConfig().public
 const image = `${siteUrl.replace(/\/$/, '')}/og-image.png`
 const title = "Daniel's Souls: Adventures in the Open Source"
-const description = 'An 8-bit action game where Daniel Roe takes the soul of open source back from the AI agents.'
+
+const description =
+  'An 8-bit action game where Daniel Roe takes the soul of open source back from the AI agents.'
 
 useSeoMeta({
   description,

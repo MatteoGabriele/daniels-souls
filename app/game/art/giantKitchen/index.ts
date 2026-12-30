@@ -34,6 +34,7 @@ export function drawKitchenFront(ctx: Ctx): void {
 
 function bakeFront(): HTMLCanvasElement {
   const [canvas, ctx] = createCanvas(FRONT.width, FRONT.height)
+
   ctx.save()
   ctx.translate(-FRONT.left, -FRONT.top)
   drawFloorThings(ctx)
@@ -41,5 +42,6 @@ function bakeFront(): HTMLCanvasElement {
   ctx.globalCompositeOperation = 'source-atop'
   ctx.fillStyle = 'rgba(30,12,18,.3)'
   ctx.fillRect(0, 0, FRONT.width, FRONT.height)
+
   return canvas
 }

@@ -33,7 +33,10 @@ export const createDuctLife = (): DuctLife => ({
 })
 
 export function updateDuctLife(world: World, dt: number): void {
-  if (!isCrawling(world.player)) return
+  if (!isCrawling(world.player)) {
+    return
+  }
+
   world.ductLife.tubeTime += dt
   tearCurtains(world)
   updateRat(world, dt)
@@ -42,8 +45,12 @@ export function updateDuctLife(world: World, dt: number): void {
 
 function tearCurtains(world: World): void {
   const { player, ductLife } = world
+
   for (const curtain of ductLife.curtains) {
-    if (curtain.tornAt !== null || Math.abs(player.x - curtain.x) > FACE_REACH) continue
+    if (curtain.tornAt !== null || Math.abs(player.x - curtain.x) > FACE_REACH) {
+      continue
+    }
+
     curtain.tornAt = world.clock
     burst(world, curtain.x, player.y - 9, '#c8d0da', 14, 34, 50)
     sounds.webTear()
@@ -52,20 +59,37 @@ function tearCurtains(world: World): void {
 
 function updateRat(world: World, dt: number): void {
   const { rat } = world.ductLife
+
   if (rat.fleeing) {
-    if (rat.x < EXIT) rat.x += RAT.speed * dt
+    if (rat.x < EXIT) {
+      rat.x += RAT.speed * dt
+    }
+
     return
   }
-  if (Math.abs(world.player.x - rat.x) > RAT.scareRange) return
+
+  if (Math.abs(world.player.x - rat.x) > RAT.scareRange) {
+    return
+  }
+
   rat.fleeing = true
   sounds.ratSqueak()
 }
 
 function hammerBelow(world: World, dt: number): void {
   const { player, ductLife } = world
+
   ductLife.hammerTimer -= dt
-  if (ductLife.hammerTimer > 0) return
+
+  if (ductLife.hammerTimer > 0) {
+    return
+  }
+
   ductLife.hammerTimer = HAMMER.gap
+
   const distance = Math.abs(player.x - DUCT_GRATE.x - DUCT_GRATE.width / 2)
-  if (distance < HAMMER.range) sounds.anvil(HAMMER.volume * (1 - distance / HAMMER.range))
+
+  if (distance < HAMMER.range) {
+    sounds.anvil(HAMMER.volume * (1 - distance / HAMMER.range))
+  }
 }

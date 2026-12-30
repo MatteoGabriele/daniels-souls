@@ -1,5 +1,5 @@
+import type { Space } from '#engine/audio'
 import { visibleWorkers, type OfficeWorker } from '../../officeStaff'
-import type { Space } from './space'
 import { typingLoop } from './typingLoops'
 
 interface Keyboard {
@@ -17,23 +17,37 @@ const PAN_WIDTH = 1.6
 export function createKeyboards(space: Space): (viewX: number) => void {
   const keyboards = new Map<string, Keyboard>()
   let nextUpdate = 0
-  return (viewX) => {
+
+  function updateKeyboards(viewX: number): void {
     const now = space.context.currentTime
-    if (now < nextUpdate) return
+
+    if (now < nextUpdate) {
+      return
+    }
+
     nextUpdate = now + UPDATE_TIME
+
     const workers = visibleWorkers(viewX)
     const present = new Set(workers.map((worker) => worker.id))
+
     for (const [id, keyboard] of keyboards) {
-      if (present.has(id)) continue
+      if (present.has(id)) {
+        continue
+      }
+
       stopKeyboard(space, keyboard)
       keyboards.delete(id)
     }
+
     for (const worker of workers) {
       const keyboard = keyboards.get(worker.id) ?? startKeyboard(space, worker)
+
       keyboards.set(worker.id, keyboard)
       keyboard.panner.pan.setTargetAtTime((worker.screenX - 0.5) * PAN_WIDTH, now, FADE)
     }
   }
+
+  return updateKeyboards
 }
 
 function startKeyboard(space: Space, { scale }: OfficeWorker): Keyboard {
@@ -42,6 +56,7 @@ function startKeyboard(space: Space, { scale }: OfficeWorker): Keyboard {
   const gain = context.createGain()
   const panner = context.createStereoPanner()
   const echo = context.createGain()
+
   source.buffer = typingLoop(context)
   source.loop = true
   source.playbackRate.value = 0.85 + Math.random() * 0.3
@@ -52,11 +67,13 @@ function startKeyboard(space: Space, { scale }: OfficeWorker): Keyboard {
   panner.connect(echo).connect(space.wet)
   source.start(0, Math.random() * source.buffer.duration)
   space.sources.push(source)
+
   return { source, gain, panner }
 }
 
 function stopKeyboard(space: Space, { source, gain, panner }: Keyboard): void {
   const now = space.context.currentTime
+
   gain.gain.setTargetAtTime(0, now, FADE)
   source.stop(now + FADE_OUT_TIME)
   source.onended = () => panner.disconnect()

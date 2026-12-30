@@ -1,4 +1,14 @@
-type PlushMove = 'watch' | 'peek' | 'fish' | 'stalk' | 'pounce' | 'bite' | 'kick' | 'sniff' | 'nudge' | 'rest'
+type PlushMove =
+  | 'watch'
+  | 'peek'
+  | 'fish'
+  | 'stalk'
+  | 'pounce'
+  | 'bite'
+  | 'kick'
+  | 'sniff'
+  | 'nudge'
+  | 'rest'
 
 type Path = readonly [from: number, to: number]
 
@@ -16,13 +26,21 @@ export const FISH_TIMES = [0.1, 0.4, 0.72]
 
 const between = (min: number, max: number) => min + Math.random() * (max - min)
 
-const beat = (move: PlushMove, seconds: number, cat: Path, crab: Path): PlushBeat => ({ move, seconds, cat, crab })
+const beat = (move: PlushMove, seconds: number, cat: Path, crab: Path): PlushBeat => ({
+  move,
+  seconds,
+  cat,
+  crab,
+})
+
 const still = (x: number): Path => [x, x]
 
-const rest = (crab: number, from = crab): PlushBeat => beat('rest', between(14, 22), still(crab - 9), [from, crab])
+const rest = (crab: number, from = crab): PlushBeat =>
+  beat('rest', between(14, 22), still(crab - 9), [from, crab])
 
 export function firstPlay(crab: number): PlushBeat[] {
   const cat = crab - FIRST_REACH
+
   return [
     beat('watch', between(0.6, 1), still(cat), still(crab)),
     beat('peek', 0.5, still(cat), still(crab)),
@@ -40,18 +58,26 @@ export function firstPlay(crab: number): PlushBeat[] {
 
 export function playAgain(crab: number): PlushBeat[] {
   const kicks = Math.random() < 0.6
-  return [
+
+  const beats = [
     beat('stalk', between(0.7, 1.4), [crab - PLAY_REACH, crab - PLAY_REACH + 2], still(crab)),
     beat('pounce', 0.25, [crab - PLAY_REACH + 2, crab - 8], still(crab)),
     beat('bite', between(0.5, 1.1), still(crab - 8), still(crab)),
-    ...(kicks ? [beat('kick', between(1.1, 2.2), still(crab - 4), still(crab - 5))] : []),
-    rest(crab, kicks ? crab - 5 : crab),
   ]
+
+  if (!kicks) {
+    return [...beats, rest(crab, crab)]
+  }
+
+  const kick = beat('kick', between(1.1, 2.2), still(crab - 4), still(crab - 5))
+
+  return [...beats, kick, rest(crab, crab - 5)]
 }
 
 export function battlePlay(crab: number, isHidden: boolean): PlushBeat[] {
   const cat = crab - NUDGE_REACH
   const slide = isHidden ? 25 : 4
+
   return [
     beat('sniff', between(1, 1.6), still(cat), still(crab)),
     beat('nudge', 0.95, still(cat), [crab, crab + slide]),

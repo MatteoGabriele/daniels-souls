@@ -5,8 +5,12 @@ export function useSceneClock(): Readonly<Ref<number | null>> {
   let timer: ReturnType<typeof setInterval> | undefined
 
   onMounted(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return
+    }
+
     const start = performance.now()
+
     timer = setInterval(() => {
       time.value = (performance.now() - start) / 1000
     }, FRAME_TIME)

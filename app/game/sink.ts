@@ -15,6 +15,7 @@ const SINK_SPEED = 34
 
 export function startSink(world: World): void {
   const player = world.player
+
   world.sink = { x: player.x, y: LAVA_Y + 4, facing: player.facing, time: 0 }
   player.vx = 0
   player.vy = 0
@@ -28,9 +29,20 @@ export const sinkDepth = (sink: Sink) => Math.max(0, sink.time - THRASH_TIME) * 
 
 export function updateSink(world: World, dt: number): void {
   const sink = world.sink
-  if (!sink || world.player.dead) return
+
+  if (!sink || world.player.dead) {
+    return
+  }
+
   sink.time = Math.min(SINK_TIME, sink.time + dt)
-  if (sink.time < SINK_TIME) return
+
+  if (sink.time < SINK_TIME) {
+    return
+  }
+
   fallBackToSafety(world)
-  if (!world.player.dead) world.sink = null
+
+  if (!world.player.dead) {
+    world.sink = null
+  }
 }

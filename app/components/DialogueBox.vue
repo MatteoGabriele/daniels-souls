@@ -8,11 +8,21 @@ const done = computed(() => props.dialogue.shown >= props.dialogue.text.length)
 </script>
 
 <template>
-  <div v-if="dialogue.visible" class="dialogue" :class="{ aside: dialogue.isAside, touch }" aria-live="polite">
+  <div
+    v-if="dialogue.visible"
+    class="dialogue"
+    :class="{ aside: dialogue.isAside, touch }"
+    aria-live="polite"
+  >
     <b v-if="dialogue.speaker">{{ dialogue.speaker }}</b>
-    <p>{{ dialogue.text.slice(0, dialogue.shown) }}<span class="rest">{{ dialogue.text.slice(dialogue.shown) }}</span></p>
+    <p>
+      {{ dialogue.text.slice(0, dialogue.shown)
+      }}<span class="rest">{{ dialogue.text.slice(dialogue.shown) }}</span>
+    </p>
     <i v-if="done" class="more" aria-hidden="true">{{ touch ? '▼' : 'Enter ▼' }}</i>
-    <span v-if="!dialogue.learned" class="hint">{{ touch ? 'Tap to continue' : 'Press Enter to continue' }}</span>
+    <span v-if="!dialogue.learned" class="hint">{{
+      touch ? 'Tap to continue' : 'Press Enter to continue'
+    }}</span>
   </div>
 </template>
 
@@ -28,7 +38,9 @@ const done = computed(() => props.dialogue.shown >= props.dialogue.text.length)
   box-sizing: border-box;
   background: #000;
   color: #f4ead6;
-  font: max(10px, calc(2.1 * var(--unit)))/1.15 VT323, monospace;
+  font:
+    max(10px, calc(2.1 * var(--unit)))/1.15 VT323,
+    monospace;
   text-shadow: none;
   border: max(2px, calc(0.4 * var(--unit))) solid #f4ead6;
   box-shadow:
@@ -89,7 +101,11 @@ p {
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: #f4ead6;
-  text-shadow: 0 0 calc(0.8 * var(--unit)) #000, 0 0 calc(0.3 * var(--unit)) #000, calc(0.15 * var(--unit)) calc(0.15 * var(--unit)) 0 #000, calc(-0.15 * var(--unit)) calc(-0.15 * var(--unit)) 0 #000;
+  text-shadow:
+    0 0 calc(0.8 * var(--unit)) #000,
+    0 0 calc(0.3 * var(--unit)) #000,
+    calc(0.15 * var(--unit)) calc(0.15 * var(--unit)) 0 #000,
+    calc(-0.15 * var(--unit)) calc(-0.15 * var(--unit)) 0 #000;
   animation: breathe 2.4s ease-in-out infinite;
 }
 

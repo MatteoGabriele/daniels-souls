@@ -1,5 +1,5 @@
+import type { Box } from '#engine/math'
 import type { Attack, Player } from './entities'
-import type { Box } from './physics'
 import type { SaveState } from './state'
 
 export interface AttackStyle {
@@ -21,8 +21,10 @@ export const PUNCH: AttackStyle = {
   knockback: 90,
   finisherKnockback: 160,
   lunge: 40,
+
   box: (player) => {
     const front = player.facing > 0 ? player.x : player.x - 18
+
     return { left: front, top: player.y - 17, right: front + 18, bottom: player.y - 4 }
   },
 }
@@ -35,8 +37,16 @@ export const SWORD: AttackStyle = {
   knockback: 150,
   finisherKnockback: 250,
   lunge: 90,
+
   box: (player) => {
-    const front = player.facing > 0 ? player.x - 4 : player.x - 32
+    let front: number
+
+    if (player.facing > 0) {
+      front = player.x - 4
+    } else {
+      front = player.x - 32
+    }
+
     return { left: front, top: player.y - 38, right: front + 36, bottom: player.y + 2 }
   },
 }

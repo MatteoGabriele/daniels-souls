@@ -28,7 +28,16 @@ const agentCount = (waves: HordeWave[]) => waves.reduce((sum, wave) => sum + wav
 const isHunter = (enemy: Enemy) => enemy.kind === 'agent' && enemy.hunting && !enemy.dead
 
 export function startHorde(world: World, pause = FIRST_PAUSE): void {
-  world.horde = { waves: hordeWaves(world.save.cycle), wave: 0, spawned: 0, pause, spawnTimer: 0, announced: false, side: 1 }
+  world.horde = {
+    waves: hordeWaves(world.save.cycle),
+    wave: 0,
+    spawned: 0,
+    pause,
+    spawnTimer: 0,
+    announced: false,
+    side: 1,
+  }
+
   world.gatesClosed = true
   world.hud.bossName = HORDE_NAME
   world.hud.bossVisible = true
@@ -36,31 +45,60 @@ export function startHorde(world: World, pause = FIRST_PAUSE): void {
 
 export function updateHorde(world: World, dt: number): void {
   const horde = world.horde
-  if (!horde) return
+
+  if (!horde) {
+    return
+  }
+
   if (horde.pause > 0) {
     horde.pause -= dt
+
     return
   }
-  if (!horde.announced) announceWave(world, horde)
+
+  if (!horde.announced) {
+    announceWave(world, horde)
+  }
+
   const wave = horde.waves[horde.wave]
-  if (!wave) return
-  const alive = world.enemies.filter(isHunter).length
-  horde.spawnTimer -= dt
-  if (horde.spawned < wave.count) {
-    if (alive < wave.alive && horde.spawnTimer <= 0) spawnHunter(world, horde, wave)
+
+  if (!wave) {
     return
   }
-  if (alive > 0) return
+
+  const alive = world.enemies.filter(isHunter).length
+
+  horde.spawnTimer -= dt
+
+  if (horde.spawned < wave.count) {
+    if (alive < wave.alive && horde.spawnTimer <= 0) {
+      spawnHunter(world, horde, wave)
+    }
+
+    return
+  }
+
+  if (alive > 0) {
+    return
+  }
+
   horde.wave++
   horde.spawned = 0
   horde.announced = false
   horde.pause = WAVE_PAUSE
-  if (horde.wave >= horde.waves.length) clearHorde(world)
+
+  if (horde.wave >= horde.waves.length) {
+    clearHorde(world)
+  }
 }
 
 function announceWave(world: World, horde: Horde): void {
   horde.announced = true
-  if (horde.wave === 0) setMusicSection('horde')
+
+  if (horde.wave === 0) {
+    setMusicSection('horde')
+  }
+
   sounds.agentSwarm()
 }
 
@@ -68,9 +106,15 @@ function spawnHunter(world: World, horde: Horde, wave: HordeWave): void {
   const player = world.player
   const near = (x: number) => Math.abs(player.x - x) < SAFE_DISTANCE
   let side = horde.side
-  if (near(GATE_X[side] ?? 0)) side = 1 - side
+
+  if (near(GATE_X[side] ?? 0)) {
+    side = 1 - side
+  }
+
   const x = GATE_X[side] ?? 0
-  world.enemies.push(createHordeAgent(x, side === 0 ? 1 : -1, world.save.cycle))
+  const facing = side === 0 ? 1 : -1
+
+  world.enemies.push(createHordeAgent(x, facing, world.save.cycle))
   horde.side = 1 - side
   horde.spawned++
   horde.spawnTimer = wave.interval
@@ -90,8 +134,13 @@ function clearHorde(world: World): void {
 
 export function hordeLeft(world: World): number {
   const horde = world.horde
-  if (!horde) return 0
+
+  if (!horde) {
+    return 0
+  }
+
   const before = agentCount(horde.waves.slice(0, horde.wave))
   const killed = before + horde.spawned - world.enemies.filter(isHunter).length
+
   return Math.max(0, 1 - killed / agentCount(horde.waves))
 }

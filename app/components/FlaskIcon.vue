@@ -4,7 +4,9 @@ import { drawFlaskIcon } from '~/game/art/hotfix'
 const canvas = ref<HTMLCanvasElement | null>(null)
 
 onMounted(() => {
-  if (canvas.value) drawFlaskIcon(canvas.value)
+  if (canvas.value) {
+    drawFlaskIcon(canvas.value)
+  }
 })
 </script>
 

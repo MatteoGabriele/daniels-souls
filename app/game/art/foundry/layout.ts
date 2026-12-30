@@ -82,13 +82,19 @@ export const QUENCH_HALL: Region = {
 
 const centerOf = (region: Region) => (region.left + region.right) / 2
 
-export const layerX = (region: Region, terrace: Terrace, x: number) => Math.round(centerOf(region) + (x - centerOf(region)) * terrace.factor)
+export const layerX = (region: Region, terrace: Terrace, x: number) =>
+  Math.round(centerOf(region) + (x - centerOf(region)) * terrace.factor)
 
-export const shiftOf = (region: Region, factor: number, viewX: number) => Math.round((viewX + viewport.width / 2 - centerOf(region)) * (1 - factor))
+export const shiftOf = (region: Region, factor: number, viewX: number) =>
+  Math.round((viewX + viewport.width / 2 - centerOf(region)) * (1 - factor))
 
 export function spanOf(region: Region, factor: number): Window {
-  const reach = ((region.right - region.left) / 2 + VIEW_WIDTH / 2) * factor + VIEW_WIDTH / 2 + CULL
-  return { from: Math.floor(centerOf(region) - reach), to: Math.ceil(centerOf(region) + reach) }
+  const center = centerOf(region)
+  const halfRegion = (region.right - region.left) / 2
+  const halfView = VIEW_WIDTH / 2
+  const reach = (halfRegion + halfView) * factor + halfView + CULL
+
+  return { from: Math.floor(center - reach), to: Math.ceil(center + reach) }
 }
 
 export function windowOf(viewX: number, shift: number): Window {
@@ -97,10 +103,15 @@ export function windowOf(viewX: number, shift: number): Window {
 
 export function stageSpan(region: Region, terrace: Terrace, stage: Stage): Window {
   const span = spanOf(region, terrace.factor)
-  return { from: Math.max(span.from, layerX(region, terrace, stage.from)), to: Math.min(span.to, layerX(region, terrace, stage.to)) }
+
+  return {
+    from: Math.max(span.from, layerX(region, terrace, stage.from)),
+    to: Math.min(span.to, layerX(region, terrace, stage.to)),
+  }
 }
 
 export function slotsIn(span: Window, pitch: number): number[] {
   const count = Math.max(0, Math.floor((span.to - span.from) / pitch))
+
   return Array.from({ length: count }, (_, i) => Math.round(span.from + pitch * (i + 0.5)))
 }

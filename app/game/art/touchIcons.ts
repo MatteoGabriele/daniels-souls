@@ -1,4 +1,4 @@
-import { context2d, drawSprite, type Palette, type SpriteRows } from '../pixel'
+import { context2d, drawSprite, type Palette, type SpriteRows } from '#engine/pixel'
 
 const GLOVE: SpriteRows = [
   '................',
@@ -172,11 +172,26 @@ const WHEEL: SpriteRows = [
 ]
 
 const COLORS: Palette = {
-  '#': '#14080a', r: '#c0263a', w: '#f4ead6', y: '#ffe27a', d: '#a8823a', k: '#2a1410', g: '#00dc82', f: '#ff7a2a',
+  '#': '#14080a',
+  r: '#c0263a',
+  w: '#f4ead6',
+  y: '#ffe27a',
+  d: '#a8823a',
+  k: '#2a1410',
+  g: '#00dc82',
+  f: '#ff7a2a',
 }
 
 const ICONS = {
-  glove: GLOVE, bolt: BOLT, rest: REST, open: OPEN, climb: CLIMB, look: LOOK, talk: TALK, plug: PLUG, wheel: WHEEL,
+  glove: GLOVE,
+  bolt: BOLT,
+  rest: REST,
+  open: OPEN,
+  climb: CLIMB,
+  look: LOOK,
+  talk: TALK,
+  plug: PLUG,
+  wheel: WHEEL,
 } satisfies Record<string, SpriteRows>
 
 export type TouchIconName = keyof typeof ICONS
@@ -185,6 +200,7 @@ export const TOUCH_ICON_SIZE = 16
 
 export function drawTouchIcon(canvas: HTMLCanvasElement, name: TouchIconName): void {
   const ctx = context2d(canvas)
+
   ctx.clearRect(0, 0, TOUCH_ICON_SIZE, TOUCH_ICON_SIZE)
   drawSprite(ctx, ICONS[name], COLORS, 0, 0)
 }

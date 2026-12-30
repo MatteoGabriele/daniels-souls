@@ -1,4 +1,4 @@
-import { addGlow, fillRect } from '../pixel'
+import { addGlow, fillRect } from '#engine/pixel'
 
 type Ctx = CanvasRenderingContext2D
 

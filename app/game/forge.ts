@@ -24,5 +24,8 @@ export function updateForge(world: World, dt: number): void {
   const now = hammerPhase(world.clock)
   const struck = before < HAMMER.strike && now >= HAMMER.strike
   const distance = Math.abs(world.player.x - FORGE.anvilX)
-  if (struck && distance < HEARING) sounds.anvil(1 - distance / HEARING)
+
+  if (struck && distance < HEARING) {
+    sounds.anvil(1 - distance / HEARING)
+  }
 }

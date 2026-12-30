@@ -27,4 +27,5 @@ export const TOUCH_SYSTEM = [
 
 export const touchTip = (text: string): string => TIPS[text] ?? text
 
-export const touchGuideKeys = (keys: string[]): string[] => keys.flatMap((key) => GUIDE_KEYS[key] ?? [])
+export const touchGuideKeys = (keys: string[]): string[] =>
+  keys.flatMap((key) => GUIDE_KEYS[key] ?? [])

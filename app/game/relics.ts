@@ -38,23 +38,51 @@ export const countRelics = ({ relics }: SaveState) => relics.filter((id) => id i
 
 export function visibleRelics(world: World): Relic[] {
   const { save } = world
-  return FLOATING.filter((relic) => !save.relics.includes(relic.id) && relic.isOut(world)).map((relic) => ({ ...relic, x: relic.place(world).x, y: relic.place(world).y }))
+
+  const missingRelics = FLOATING.filter((relic) => {
+    const isFound = save.relics.includes(relic.id)
+
+    return !isFound && relic.isOut(world)
+  })
+
+  const relics = missingRelics.map((relic) => {
+    const { x, y } = relic.place(world)
+
+    return { ...relic, x, y }
+  })
+
+  return relics
 }
 
 export function collectRelics(world: World): void {
   const player = world.player
+
   for (const relic of visibleRelics(world)) {
-    if (Math.abs(relic.x - player.x) > REACH.x || Math.abs(relic.y - player.y) > REACH.y) continue
+    if (Math.abs(relic.x - player.x) > REACH.x || Math.abs(relic.y - player.y) > REACH.y) {
+      continue
+    }
+
     takeRelic(world, relic.id, relic)
   }
 }
 
 export function takeRelic(world: World, id: FoundId, { x, y }: Point): void {
   const { save, player } = world
+
   save.relics.push(id)
-  if (id === 'duck') player.hotfixes++
-  if (id === 'mug') player.health = maxHealth(save)
-  if (id === 'duck') sounds.duckSqueak()
+
+  if (id === 'duck') {
+    player.hotfixes++
+  }
+
+  if (id === 'mug') {
+    player.health = maxHealth(save)
+  }
+
+  if (id === 'duck') {
+    sounds.duckSqueak()
+  }
+
   sounds.relic()
   burst(world, x, y - 8, GOLD, 24, 80)
   showToast(world, TEXTS[id])

@@ -4,7 +4,13 @@ import type { Action } from '~/game/input'
 import type { Deed } from '~/game/interactions'
 
 const DEED_NAMES: Record<Deed, string> = {
-  rest: 'Rest', open: 'Open', climb: 'Climb', look: 'Look', talk: 'Talk', plug: 'Pull the plug', wheel: 'Turn the valve',
+  rest: 'Rest',
+  open: 'Open',
+  climb: 'Climb',
+  look: 'Look',
+  talk: 'Talk',
+  plug: 'Pull the plug',
+  wheel: 'Turn the valve',
 }
 
 const props = defineProps<{ hud: HudState }>()
@@ -31,18 +37,98 @@ const nitroReady = computed(() => props.hud.encore >= props.hud.encoreGoal)
     @contextmenu.prevent
   >
     <div class="walk">
-      <button type="button" tabindex="-1" data-quiet data-slide data-action="left" aria-label="Walk left" :class="{ held: held.has('left') }"><PixelIcon name="left" /></button>
-      <button type="button" tabindex="-1" data-quiet data-slide data-action="right" aria-label="Walk right" :class="{ held: held.has('right') }"><PixelIcon name="right" /></button>
-      <button type="button" tabindex="-1" data-quiet data-action="down" class="down" aria-label="Drop down" :class="{ held: held.has('down') }"><PixelIcon name="down" /></button>
+      <button
+        type="button"
+        tabindex="-1"
+        data-quiet
+        data-slide
+        data-action="left"
+        aria-label="Walk left"
+        :class="{ held: held.has('left') }"
+      >
+        <PixelIcon name="left" />
+      </button>
+      <button
+        type="button"
+        tabindex="-1"
+        data-quiet
+        data-slide
+        data-action="right"
+        aria-label="Walk right"
+        :class="{ held: held.has('right') }"
+      >
+        <PixelIcon name="right" />
+      </button>
+      <button
+        type="button"
+        tabindex="-1"
+        data-quiet
+        data-action="down"
+        class="down"
+        aria-label="Drop down"
+        :class="{ held: held.has('down') }"
+      >
+        <PixelIcon name="down" />
+      </button>
     </div>
     <div class="act">
-      <button type="button" tabindex="-1" data-quiet data-action="jump" class="jump" aria-label="Jump" :class="{ held: held.has('jump') }"><PixelIcon name="up" /></button>
-      <button type="button" tabindex="-1" data-quiet data-action="punch" class="punch" aria-label="Punch" :class="{ held: held.has('punch') }"><TouchIcon name="glove" /></button>
-      <button type="button" tabindex="-1" data-quiet data-action="heal" class="heal" :aria-label="`Heal, ${hud.hotfixes} left`" :class="{ held: held.has('heal'), ready: hud.canHeal, empty: hud.hotfixes === 0 }">
+      <button
+        type="button"
+        tabindex="-1"
+        data-quiet
+        data-action="jump"
+        class="jump"
+        aria-label="Jump"
+        :class="{ held: held.has('jump') }"
+      >
+        <PixelIcon name="up" />
+      </button>
+      <button
+        type="button"
+        tabindex="-1"
+        data-quiet
+        data-action="punch"
+        class="punch"
+        aria-label="Punch"
+        :class="{ held: held.has('punch') }"
+      >
+        <TouchIcon name="glove" />
+      </button>
+      <button
+        type="button"
+        tabindex="-1"
+        data-quiet
+        data-action="heal"
+        class="heal"
+        :aria-label="`Heal, ${hud.hotfixes} left`"
+        :class="{ held: held.has('heal'), ready: hud.canHeal, empty: hud.hotfixes === 0 }"
+      >
         <FlaskIcon /><b>{{ hud.hotfixes }}</b>
       </button>
-      <button v-if="nitroReady" type="button" tabindex="-1" data-quiet data-action="nitro" class="nitro" aria-label="Nitro" :class="{ held: held.has('nitro') }"><TouchIcon name="bolt" /></button>
-      <button v-if="hud.action.visible" type="button" tabindex="-1" data-quiet data-action="interact" class="interact" :aria-label="DEED_NAMES[hud.action.deed]" :class="{ held: held.has('interact') }"><TouchIcon :name="hud.action.deed" /></button>
+      <button
+        v-if="nitroReady"
+        type="button"
+        tabindex="-1"
+        data-quiet
+        data-action="nitro"
+        class="nitro"
+        aria-label="Nitro"
+        :class="{ held: held.has('nitro') }"
+      >
+        <TouchIcon name="bolt" />
+      </button>
+      <button
+        v-if="hud.action.visible"
+        type="button"
+        tabindex="-1"
+        data-quiet
+        data-action="interact"
+        class="interact"
+        :aria-label="DEED_NAMES[hud.action.deed]"
+        :class="{ held: held.has('interact') }"
+      >
+        <TouchIcon :name="hud.action.deed" />
+      </button>
     </div>
   </div>
 </template>
@@ -90,7 +176,9 @@ button {
   border-radius: 6px;
   background: #0a050799;
   color: #f4ead6cc;
-  font: 20px/1 VT323, monospace;
+  font:
+    20px/1 VT323,
+    monospace;
   pointer-events: auto;
   touch-action: none;
 }

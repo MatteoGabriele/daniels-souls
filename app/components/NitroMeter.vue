@@ -2,6 +2,7 @@
 const props = defineProps<{ value: number; goal: number }>()
 
 const DRAIN_TIME = 900
+
 const EMBERS = [
   { left: 8, delay: 0, color: '#d8ffe9' },
   { left: 27, delay: 0.4, color: '#00dc82' },
@@ -17,20 +18,31 @@ const fillPercent = computed(() => Math.min(100, Math.max(0, (props.value / prop
 const draining = ref(false)
 let drainTimer: ReturnType<typeof setTimeout> | undefined
 
-watch(() => props.value, (now, before) => {
-  if (now >= before) return
-  draining.value = true
-  clearTimeout(drainTimer)
-  drainTimer = setTimeout(() => {
-    draining.value = false
-  }, DRAIN_TIME)
-})
+watch(
+  () => props.value,
+  (now, before) => {
+    if (now >= before) {
+      return
+    }
+
+    draining.value = true
+    clearTimeout(drainTimer)
+
+    drainTimer = setTimeout(() => {
+      draining.value = false
+    }, DRAIN_TIME)
+  },
+)
 
 onBeforeUnmount(() => clearTimeout(drainTimer))
 </script>
 
 <template>
-  <div class="nitro" :class="{ ready, draining }" :aria-label="ready ? 'Nitro is full. Press F.' : 'Nitro'">
+  <div
+    class="nitro"
+    :class="{ ready, draining }"
+    :aria-label="ready ? 'Nitro is full. Press F.' : 'Nitro'"
+  >
     <span>Nitro</span>
     <div class="track">
       <b>
@@ -42,7 +54,11 @@ onBeforeUnmount(() => clearTimeout(drainTimer))
           v-for="ember in EMBERS"
           :key="ember.left"
           aria-hidden="true"
-          :style="{ left: `${ember.left}%`, background: ember.color, animationDelay: `${ember.delay}s` }"
+          :style="{
+            left: `${ember.left}%`,
+            background: ember.color,
+            animationDelay: `${ember.delay}s`,
+          }"
         />
       </template>
     </div>
@@ -162,11 +178,15 @@ kbd {
 @keyframes hum {
   0%,
   100% {
-    box-shadow: 0 0 0 max(1px, calc(0.2 * var(--unit))) #00dc82, 0 0 calc(0.5 * var(--unit)) #00dc8266;
+    box-shadow:
+      0 0 0 max(1px, calc(0.2 * var(--unit))) #00dc82,
+      0 0 calc(0.5 * var(--unit)) #00dc8266;
   }
 
   50% {
-    box-shadow: 0 0 0 max(1px, calc(0.2 * var(--unit))) #fff, 0 0 calc(1.5 * var(--unit)) #5cffb8;
+    box-shadow:
+      0 0 0 max(1px, calc(0.2 * var(--unit))) #fff,
+      0 0 calc(1.5 * var(--unit)) #5cffb8;
   }
 }
 
@@ -184,7 +204,9 @@ kbd {
 
 @keyframes discharge {
   0% {
-    box-shadow: 0 0 0 max(1px, calc(0.2 * var(--unit))) #fff, 0 0 calc(6 * var(--unit)) #fff;
+    box-shadow:
+      0 0 0 max(1px, calc(0.2 * var(--unit))) #fff,
+      0 0 calc(6 * var(--unit)) #fff;
   }
 
   100% {

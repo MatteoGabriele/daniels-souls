@@ -19,16 +19,33 @@ export function openDoor(world: World, x: number): void {
 
 export function updateDoorSwing(world: World, dt: number): void {
   const swing = world.doorSwing
-  if (!swing) return
+
+  if (!swing) {
+    return
+  }
+
   swing.time += dt
-  if (swing.time > OPEN_TIME * 2 + HOLD_TIME) world.doorSwing = null
+
+  if (swing.time > OPEN_TIME * 2 + HOLD_TIME) {
+    world.doorSwing = null
+  }
 }
 
 export function doorOpening(world: World, x: number): number {
   const { crossing, doorSwing } = world
-  if (crossing?.door?.x === x) return share(crossing.time / OPEN_TIME)
-  if (doorSwing?.x !== x) return 0
-  return Math.min(share(doorSwing.time / OPEN_TIME), share(2 + (HOLD_TIME - doorSwing.time) / OPEN_TIME))
+
+  if (crossing?.door?.x === x) {
+    return share(crossing.time / OPEN_TIME)
+  }
+
+  if (doorSwing?.x !== x) {
+    return 0
+  }
+
+  return Math.min(
+    share(doorSwing.time / OPEN_TIME),
+    share(2 + (HOLD_TIME - doorSwing.time) / OPEN_TIME),
+  )
 }
 
 export function stepInShade(world: World): number {

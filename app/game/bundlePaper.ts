@@ -1,7 +1,8 @@
+import type { Blocked } from '#engine/physics'
 import { sounds } from './audio/sounds'
 import { TILE } from './constants'
 import type { Enemy, Shot } from './entities'
-import { isSolid, type Blocked } from './physics'
+import { isSolid } from './physics'
 import { burst, type World } from './world'
 
 const MOUTH = { x: 26, y: 36 }
@@ -16,17 +17,28 @@ export const isPaper = ({ paper }: Shot) => paper !== undefined
 export function spitPaper(world: World, { x, y, facing }: Enemy, count: number): void {
   for (let i = 0; i < count; i++) {
     world.shots.push({
-      x: x + facing * MOUTH.x, y: y - MOUTH.y, vx: facing * (SPEED.least + ((i + Math.random()) / count) * SPEED.spread), vy: -RISE.least - Math.random() * RISE.spread,
-      gravity: GRAVITY, time: 0, paper: i % 2 ? 'page' : 'wad',
+      x: x + facing * MOUTH.x,
+      y: y - MOUTH.y,
+      vx: facing * (SPEED.least + ((i + Math.random()) / count) * SPEED.spread),
+      vy: -RISE.least - Math.random() * RISE.spread,
+      gravity: GRAVITY,
+      time: 0,
+      paper: i % 2 ? 'page' : 'wad',
     })
   }
+
   sounds.paperSpit()
 }
 
 export function layPaper(shot: Shot, blocked: Blocked): boolean {
   const row = Math.floor(shot.y / TILE)
-  if (isSolid(Math.floor(shot.x / TILE), row - 1, blocked)) return false
+
+  if (isSolid(Math.floor(shot.x / TILE), row - 1, blocked)) {
+    return false
+  }
+
   Object.assign(shot, { y: row * TILE, vx: 0, vy: 0, gravity: 0, liesUntil: shot.time + LIE_TIME })
+
   return true
 }
 

@@ -1,7 +1,7 @@
+import { drawSprite, fillRect, type Palette, type SpriteRows } from '#engine/pixel'
 import type { Climb } from '../climb'
 import type { Player } from '../entities'
 import { TILE, WORLD_HEIGHT } from '../constants'
-import { drawSprite, fillRect, type Palette, type SpriteRows } from '../pixel'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -36,17 +36,27 @@ const BACK_LEGS: SpriteRows = [
   '.......oO...',
 ]
 
-export function drawClimbingDaniel(ctx: Ctx, player: Player, { ladder }: Climb, palette: Palette): void {
+export function drawClimbingDaniel(
+  ctx: Ctx,
+  player: Player,
+  { ladder }: Climb,
+  palette: Palette,
+): void {
   const { top: hole, bottom, ceiling } = ladder
   const below = Math.abs(player.x - bottom.x) < TILE
   const roof = below ? ceiling : 0
   const left = Math.round(player.x - WIDTH / 2)
   const top = Math.round(player.y - HEIGHT)
   const step = Math.floor(player.y / RUNG) % 2 === 0
+
   ctx.save()
   ctx.beginPath()
   ctx.rect(player.x - TILE, roof, 2 * TILE, hole.y - roof)
-  if (!below) ctx.rect(hole.x - TILE / 2, hole.y, TILE, WORLD_HEIGHT - hole.y)
+
+  if (!below) {
+    ctx.rect(hole.x - TILE / 2, hole.y, TILE, WORLD_HEIGHT - hole.y)
+  }
+
   ctx.clip()
   drawSprite(ctx, BACK_TOP, palette, left, top)
   drawSprite(ctx, BACK_LEGS, palette, left, top + BACK_TOP.length, !step)
@@ -59,12 +69,22 @@ function drawArm(ctx: Ctx, palette: Palette, x: number, top: number, raised: boo
   const stripe = palette.K ?? sleeve
   const skin = palette.s ?? '#fff'
   const dot = (row: number, color: string) => fillRect(ctx, color, x, top + row, 1, 1)
+
   dot(9, stripe)
+
   if (raised) {
     dot(8, sleeve)
-    for (let row = 4; row <= 7; row++) dot(row, skin)
+
+    for (let row = 4; row <= 7; row++) {
+      dot(row, skin)
+    }
+
     return
   }
+
   dot(10, sleeve)
-  for (let row = 11; row <= 13; row++) dot(row, skin)
+
+  for (let row = 11; row <= 13; row++) {
+    dot(row, skin)
+  }
 }

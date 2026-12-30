@@ -6,7 +6,9 @@ const props = defineProps<{ name: TouchIconName }>()
 const canvas = ref<HTMLCanvasElement | null>(null)
 
 function draw(): void {
-  if (canvas.value) drawTouchIcon(canvas.value, props.name)
+  if (canvas.value) {
+    drawTouchIcon(canvas.value, props.name)
+  }
 }
 
 onMounted(draw)

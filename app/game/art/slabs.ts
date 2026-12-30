@@ -1,5 +1,5 @@
+import { addGlow, fillRect } from '#engine/pixel'
 import { LAVA_Y } from '../level'
-import { addGlow, fillRect } from '../pixel'
 import type { LavaSlab } from '../slabs'
 
 type Ctx = CanvasRenderingContext2D
@@ -16,19 +16,38 @@ function drawSlab(ctx: Ctx, slab: LavaSlab, index: number, clock: number): void 
   const top = Math.round(slab.y)
   const half = Math.round(slab.width / 2)
   const heat = slab.sunk > 0 ? 2 : 4
-  addGlow(ctx, 'rgba(255,110,30,.35)', x, LAVA_Y + 2, half + 4, slab.sunk > 0 ? 0.8 : 0.5)
+
+  const glowPower = slab.sunk > 0 ? 0.8 : 0.5
+
+  addGlow(ctx, 'rgba(255,110,30,.35)', x, LAVA_Y + 2, half + 4, glowPower)
+
   if (top <= LAVA_Y) {
     fillRect(ctx, STONE.dark, x - half, top + 1, half * 2, LAVA_Y + 3 - top)
     fillRect(ctx, STONE.body, x - half + 1, top + 1, half * 2 - 2, Math.max(0, LAVA_Y + 1 - top))
   }
-  fillRect(ctx, top > LAVA_Y ? STONE.dark : STONE.top, x - half + 1, Math.min(top, LAVA_Y + 1), half * 2 - 2, 1)
+
+  const stoneColor = top > LAVA_Y ? STONE.dark : STONE.top
+
+  fillRect(ctx, stoneColor, x - half + 1, Math.min(top, LAVA_Y + 1), half * 2 - 2, 1)
+
   for (let k = 0; k < 3; k++) {
-    const crackX = x - half + 4 + ((k * 11 + index * 5) % (half * 2 - 8))
+    const room = half * 2 - 8
+    const along = (k * 11 + index * 5) % room
+    const crackX = x - half + 4 + along
     const hot = Math.floor(clock * 3 + k + index) % heat === 0
-    fillRect(ctx, CRACK[hot ? 1 : 0] ?? '#ff9a2a', crackX, Math.min(top + 2, LAVA_Y + 1), 2, 1)
+
+    const crackHeat = hot ? 1 : 0
+
+    fillRect(ctx, CRACK[crackHeat] ?? '#ff9a2a', crackX, Math.min(top + 2, LAVA_Y + 1), 2, 1)
   }
-  for (const side of [-1, 1]) {
+
+  const sides = [-1, 1]
+
+  for (const side of sides) {
     const lap = Math.floor(clock * 4 + index + side) % 2
-    fillRect(ctx, '#ffe08a', x + side * (half + lap) - (side > 0 ? 0 : 1), LAVA_Y, 1, 1)
+
+    const edgeShift = side > 0 ? 0 : 1
+
+    fillRect(ctx, '#ffe08a', x + side * (half + lap) - edgeShift, LAVA_Y, 1, 1)
   }
 }

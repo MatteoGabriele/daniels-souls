@@ -3,6 +3,7 @@ import type { HudState } from '~/game/hud'
 import type { RunKind } from '~/game/runs'
 
 defineProps<{ hud: HudState; best: number | null; newBest: boolean }>()
+
 const emit = defineEmits<{ run: [kind: RunKind] }>()
 
 const { parts, done, finish } = useTypewriter([
@@ -13,7 +14,9 @@ const { parts, done, finish } = useTypewriter([
 ])
 
 function advance(): void {
-  if (!done.value) finish()
+  if (!done.value) {
+    finish()
+  }
 }
 
 defineExpose({ advance })
@@ -31,8 +34,12 @@ defineExpose({ advance })
       <p class="stats">{{ hud.endStats }}</p>
       <div class="buttons">
         <ShareButton v-if="hud.speedrun" :time="hud.runTime" />
-        <button type="button" :class="{ quiet: hud.speedrun }" @click.stop="emit('run', 'next')">Game+ {{ hud.cycle + 1 }}</button>
-        <button type="button" class="quiet" @click.stop="emit('run', 'speedrun')">{{ hud.speedrun ? 'Run again' : 'Speedrun' }}</button>
+        <button type="button" :class="{ quiet: hud.speedrun }" @click.stop="emit('run', 'next')">
+          Game+ {{ hud.cycle + 1 }}
+        </button>
+        <button type="button" class="quiet" @click.stop="emit('run', 'speedrun')">
+          {{ hud.speedrun ? 'Run again' : 'Speedrun' }}
+        </button>
         <button type="button" class="quiet" @click.stop="emit('run', 'new')">New game</button>
       </div>
     </div>
@@ -52,7 +59,9 @@ defineExpose({ advance })
   gap: calc(1.6 * var(--unit));
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.8s, visibility 0.8s;
+  transition:
+    opacity 0.8s,
+    visibility 0.8s;
 }
 
 .after.on {
@@ -63,7 +72,9 @@ defineExpose({ advance })
 .ending .stats,
 .ending .time {
   max-width: calc(70 * var(--unit));
-  font: max(12px, calc(1.8 * var(--unit)))/1.3 VT323, monospace;
+  font:
+    max(12px, calc(1.8 * var(--unit)))/1.3 VT323,
+    monospace;
   font-style: normal;
   color: #c9b48f;
 }

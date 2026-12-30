@@ -47,48 +47,91 @@ const SMALL_TALK: Line[] = [
 ]
 
 export function createDisguise(save: SaveState): Disguise | null {
-  if (save.unmaskedAgent) return null
-  return { x: DISGUISE_COL * TILE + 8, y: floorY(DISGUISE_COL), facing: -1, phase: 'wait', time: 0, agent: null }
+  if (save.unmaskedAgent) {
+    return null
+  }
+
+  return {
+    x: DISGUISE_COL * TILE + 8,
+    y: floorY(DISGUISE_COL),
+    facing: -1,
+    phase: 'wait',
+    time: 0,
+    agent: null,
+  }
 }
 
 export const isScanning = (world: World) => world.disguise?.phase === 'scan'
 
 export const isAmbushed = (world: World) => world.disguise?.phase === 'ambush'
 
-export const isHoldingDaniel = (world: World) => world.disguise?.phase === 'approach' || isScanning(world) || isAmbushed(world)
+export const isHoldingDaniel = (world: World) =>
+  world.disguise?.phase === 'approach' || isScanning(world) || isAmbushed(world)
 
 export function disguiseShot({ disguise }: World): number | null {
-  return disguise && disguise.phase !== 'wait' ? disguise.x + SHOT_CENTER - viewport.width / 2 : null
+  if (disguise && disguise.phase !== 'wait') {
+    return disguise.x + SHOT_CENTER - viewport.width / 2
+  }
+
+  return null
 }
 
 const talkSpot = (disguise: Disguise) => disguise.x - TALK_SPOT
 
 export function approachInput(world: World): HeldActions {
   const disguise = world.disguise
-  return disguise?.phase === 'approach' ? walkTowards(world.player, talkSpot(disguise)) : STAND_STILL
+
+  if (disguise?.phase === 'approach') {
+    return walkTowards(world.player, talkSpot(disguise))
+  }
+
+  return STAND_STILL
 }
 
 export function updateDisguise(world: World, dt: number): void {
   const disguise = world.disguise
-  if (!disguise) return
+
+  if (!disguise) {
+    return
+  }
+
   disguise.time += dt
-  if (disguise.phase === 'wait') waitForDaniel(world, disguise)
-  else if (disguise.phase === 'approach') approach(world, disguise)
-  else if (disguise.phase === 'scan') scan(world, disguise, dt)
-  else if (disguise.agent && disguise.phase === 'ambush') ambush(world, disguise.agent, dt)
+
+  if (disguise.phase === 'wait') {
+    waitForDaniel(world, disguise)
+  } else if (disguise.phase === 'approach') {
+    approach(world, disguise)
+  } else if (disguise.phase === 'scan') {
+    scan(world, disguise, dt)
+  } else if (disguise.agent && disguise.phase === 'ambush') {
+    ambush(world, disguise.agent, dt)
+  }
 }
 
 function ambush(world: World, agent: Enemy, dt: number): void {
   updateEnemy(world, agent, dt)
-  if (agent.struckPlayer) world.disguise = null
+
+  if (agent.struckPlayer) {
+    world.disguise = null
+  }
 }
 
 function waitForDaniel(world: World, disguise: Disguise): void {
   const player = world.player
   const dx = player.x - disguise.x
-  if (Math.abs(player.y - disguise.y) > 60) return
-  if (Math.abs(dx) < NOTICE_RANGE) disguise.facing = Math.sign(dx) || disguise.facing
-  if (dx < -TALK_RANGE || dx > PASS_RANGE) return
+
+  if (Math.abs(player.y - disguise.y) > 60) {
+    return
+  }
+
+  if (Math.abs(dx) < NOTICE_RANGE) {
+    disguise.facing = Math.sign(dx) || disguise.facing
+  }
+
+  if (dx < -TALK_RANGE || dx > PASS_RANGE) {
+    return
+  }
+
   player.attack = null
   player.dashTime = 0
   player.trail = []
@@ -98,9 +141,15 @@ function waitForDaniel(world: World, disguise: Disguise): void {
 
 function approach(world: World, disguise: Disguise): void {
   const player = world.player
+
   disguise.facing = Math.sign(player.x - disguise.x) || disguise.facing
+
   const arrived = hasArrived(player, talkSpot(disguise))
-  if (!arrived && disguise.time < APPROACH_TIMEOUT) return
+
+  if (!arrived && disguise.time < APPROACH_TIMEOUT) {
+    return
+  }
+
   player.x = talkSpot(disguise)
   player.vx = 0
   player.facing = 1
@@ -111,7 +160,11 @@ function approach(world: World, disguise: Disguise): void {
 
 function startScan(world: World): void {
   const disguise = world.disguise
-  if (!disguise) return
+
+  if (!disguise) {
+    return
+  }
+
   disguise.phase = 'scan'
   disguise.time = 0
   sounds.scan()
@@ -123,8 +176,13 @@ function scan(world: World, disguise: Disguise, dt: number): void {
     world.shake = Math.max(world.shake, 1.5)
     queueHymn()
   }
-  if (disguise.time < SCAN_TIME) return
+
+  if (disguise.time < SCAN_TIME) {
+    return
+  }
+
   const agent = createAgent({ col: DISGUISE_COL, model: 'autocompleter' }, world.save.cycle)
+
   agent.x = disguise.x
   agent.facing = disguise.facing
   agent.state = 'rise'

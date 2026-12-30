@@ -8,14 +8,20 @@ const counter = ref<HTMLElement | null>(null)
 const icon = ref<HTMLCanvasElement | null>(null)
 
 onMounted(() => {
-  if (icon.value) drawSoulIcon(icon.value)
+  if (icon.value) {
+    drawSoulIcon(icon.value)
+  }
 })
 
 watch(
   () => props.pulse,
   () => {
     const element = counter.value
-    if (!element) return
+
+    if (!element) {
+      return
+    }
+
     element.classList.remove('pop')
     void element.offsetWidth
     element.classList.add('pop')
@@ -63,7 +69,9 @@ canvas {
 b {
   min-width: calc(2 * var(--unit));
   text-align: right;
-  font: max(12px, calc(2.8 * var(--unit)))/1 VT323, monospace;
+  font:
+    max(12px, calc(2.8 * var(--unit)))/1 VT323,
+    monospace;
   color: #ffe9a8;
 }
 

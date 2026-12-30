@@ -10,7 +10,9 @@ let layer: [HTMLCanvasElement, Ctx] | null = null
 
 export function drawShaded(ctx: Ctx, draw: (layer: Ctx) => void): void {
   layer ??= createCanvas(WIDTH, VIEW_HEIGHT)
+
   const [canvas, inner] = layer
+
   inner.globalCompositeOperation = 'source-over'
   inner.clearRect(0, 0, canvas.width, canvas.height)
   draw(inner)

@@ -15,7 +15,20 @@ export function drawUnderDuct(ctx: CanvasRenderingContext2D, spot: Point): void 
 
 function bakeLitWall(): HTMLCanvasElement {
   const layer = createLitLayer(WALL)
+
   layer.ctx.drawImage(bakeDeadVents(), 0, 0)
-  lightLayer(layer, [{ map: bakeLamp(WALL, GRATE_LIGHT, GRATE_LIGHT.radius), power: GRATE_LIGHT.power, tint: TINT }], DUCT_DARK)
+
+  lightLayer(
+    layer,
+    [
+      {
+        map: bakeLamp(WALL, GRATE_LIGHT, GRATE_LIGHT.radius),
+        power: GRATE_LIGHT.power,
+        tint: TINT,
+      },
+    ],
+    DUCT_DARK,
+  )
+
   return layer.canvas
 }

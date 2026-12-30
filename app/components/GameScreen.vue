@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import type { Component } from 'vue'
+import { initAudio } from '#engine/audio'
 import { sounds } from '~/game/audio/sounds'
-import { initAudio } from '~/game/audio/synth'
 import { createGame, type Game } from '~/game/game'
 import type { DevGift } from '~/game/devGrant'
 import type { DevRoom } from '~/game/devRooms'
@@ -33,15 +34,31 @@ const isPortrait = useMediaQuery('(orientation: portrait)')
 const mustTurn = computed(() => props.touch && isPortrait.value === true)
 const sizeObserver = new ResizeObserver(fitView)
 let resumeAfterControls = false
-const DevMenu = import.meta.dev ? defineAsyncComponent(() => import('~/components/DevMenu.vue')) : null
+
+const DevMenu = loadDevMenu()
+
+function loadDevMenu(): Component | null {
+  if (import.meta.dev) {
+    return defineAsyncComponent(() => import('~/components/DevMenu.vue'))
+  }
+
+  return null
+}
 
 onMounted(() => {
-  if (canvas.value && fxCanvas.value) game.value = createGame(canvas.value, fxCanvas.value, hud)
+  if (canvas.value && fxCanvas.value) {
+    game.value = createGame(canvas.value, fxCanvas.value, hud)
+  }
+
   canContinue.value = game.value?.canContinue() ?? false
   nextCycle.value = game.value?.nextCycle() ?? null
   window.addEventListener('keydown', onPageKeyDown)
   document.addEventListener('visibilitychange', pauseWhenHidden)
-  if (screen.value) sizeObserver.observe(screen.value)
+
+  if (screen.value) {
+    sizeObserver.observe(screen.value)
+  }
+
   focusScreen()
 })
 
@@ -52,21 +69,33 @@ onBeforeUnmount(() => {
   game.value?.destroy()
 })
 
-watch(() => hud.mode, (mode) => {
-  if (mode === 'end') newBest.value = hud.speedrun && recordTime(hud.runTime)
-})
+watch(
+  () => hud.mode,
+  (mode) => {
+    if (mode === 'end') {
+      newBest.value = hud.speedrun && recordTime(hud.runTime)
+    }
+  },
+)
 
 watch(mustTurn, (turn) => {
-  if (turn) game.value?.pause()
+  if (turn) {
+    game.value?.pause()
+  }
 })
 
 function fitView(): void {
   const element = screen.value
-  if (element?.clientHeight) game.value?.resize(element.clientWidth / element.clientHeight)
+
+  if (element?.clientHeight) {
+    game.value?.resize(element.clientWidth / element.clientHeight)
+  }
 }
 
 function pauseWhenHidden(): void {
-  if (document.hidden) game.value?.pause()
+  if (document.hidden) {
+    game.value?.pause()
+  }
 }
 
 function focusScreen(): void {
@@ -110,27 +139,46 @@ function startRun(kind: RunKind): void {
 }
 
 function togglePause(): void {
-  if (hud.mode === 'pause') begin()
-  else game.value?.pause()
+  if (hud.mode === 'pause') {
+    begin()
+  } else {
+    game.value?.pause()
+  }
+
   focusScreen()
 }
 
 function visitRoom(room: DevRoom): void {
-  if (hud.mode === 'pause') begin()
+  if (hud.mode === 'pause') {
+    begin()
+  }
+
   game.value?.devVisit(room)
   focusScreen()
 }
 
 function grantGift(gift: DevGift): void {
-  if (hud.mode === 'pause') begin()
+  if (hud.mode === 'pause') {
+    begin()
+  }
+
   game.value?.devGrant(gift)
   focusScreen()
 }
 
 function handlePauseKey(event: KeyboardEvent): boolean {
-  if (event.code !== 'KeyP' && event.code !== 'Escape') return false
-  if (event.metaKey || event.ctrlKey || event.altKey || !canPause.value) return false
-  if (!event.repeat) togglePause()
+  if (event.code !== 'KeyP' && event.code !== 'Escape') {
+    return false
+  }
+
+  if (event.metaKey || event.ctrlKey || event.altKey || !canPause.value) {
+    return false
+  }
+
+  if (!event.repeat) {
+    togglePause()
+  }
+
   return true
 }
 
@@ -142,74 +190,124 @@ function openControls(): void {
 
 function closeControls(): void {
   controlsOpen.value = false
-  if (resumeAfterControls && hud.mode === 'pause') begin()
+
+  if (resumeAfterControls && hud.mode === 'pause') {
+    begin()
+  }
+
   resumeAfterControls = false
   focusScreen()
 }
 
 function toggleControls(): void {
-  if (controlsOpen.value) closeControls()
-  else openControls()
+  if (controlsOpen.value) {
+    closeControls()
+  } else {
+    openControls()
+  }
 }
 
 function handleControlsKey(event: KeyboardEvent): boolean {
-  if (event.code === 'KeyH' && !event.repeat) toggleControls()
-  else if (controlsOpen.value && !event.repeat && (event.code === 'Escape' || isEnter(event))) closeControls()
-  else if (controlsOpen.value && event.code !== 'KeyM') controls.value?.handleKey(event)
-  else return false
+  if (event.code === 'KeyH' && !event.repeat) {
+    toggleControls()
+  } else if (controlsOpen.value && !event.repeat && (event.code === 'Escape' || isEnter(event))) {
+    closeControls()
+  } else if (controlsOpen.value && event.code !== 'KeyM') {
+    controls.value?.handleKey(event)
+  } else {
+    return false
+  }
+
   return true
 }
 
 const usesPad = computed(() => hud.mode === 'play' && hud.pad.visible)
 
 function handlePadKey(event: KeyboardEvent): boolean {
-  if (!usesPad.value || event.metaKey || event.ctrlKey || event.altKey) return false
+  if (!usesPad.value || event.metaKey || event.ctrlKey || event.altKey) {
+    return false
+  }
+
   const digit = /^(?:Digit|Numpad)(\d)$/.exec(event.code)?.[1]
-  const leaves = event.code === 'Escape' || event.code === 'KeyE' || (isEnter(event) && hud.pad.status === 'right')
-  if (!digit && !leaves && event.code !== 'Backspace') return false
-  if (event.repeat) return true
-  if (digit) game.value?.padDigit(digit)
-  else if (leaves) game.value?.padClose()
-  else game.value?.padErase()
+
+  const leaves =
+    event.code === 'Escape' ||
+    event.code === 'KeyE' ||
+    (isEnter(event) && hud.pad.status === 'right')
+
+  if (!digit && !leaves && event.code !== 'Backspace') {
+    return false
+  }
+
+  if (event.repeat) {
+    return true
+  }
+
+  if (digit) {
+    game.value?.padDigit(digit)
+  } else if (leaves) {
+    game.value?.padClose()
+  } else {
+    game.value?.padErase()
+  }
+
   return true
 }
 
 function onKeyDown(event: KeyboardEvent): void {
   if (handlePadKey(event) || handleControlsKey(event) || handlePauseKey(event)) {
     event.preventDefault()
+
     return
   }
+
   if (event.code === 'KeyM') {
     game.value?.toggleSound()
+
     return
   }
+
   if (hud.skippable && event.code === 'KeyS') {
     event.preventDefault()
     game.value?.skipIntro()
+
     return
   }
+
   if (hud.mode === 'rest' && event.code === 'Escape') {
     event.preventDefault()
     cancelRest()
+
     return
   }
+
   if (hud.mode === 'rest' && event.code === 'KeyE' && !event.repeat) {
     event.preventDefault()
     sounds.confirm()
     rest()
+
     return
   }
+
   if (hud.mode === 'menu' && (event.code === 'Escape' || event.code === 'KeyE')) {
     event.preventDefault()
     closeMenu()
+
     return
   }
+
   if (event.target === screen.value && advanceScreen(event)) {
     event.preventDefault()
+
     return
   }
+
   const action = KEY_ACTIONS[event.code]
-  if (!action || hud.mode !== 'play') return
+
+  if (!action || hud.mode !== 'play') {
+    return
+  }
+
   event.preventDefault()
   game.value?.press(action)
 }
@@ -221,54 +319,96 @@ function isEnter(event: KeyboardEvent): boolean {
 const IGNORED_KEYS = new Set(['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock'])
 
 function isAnyKey(event: KeyboardEvent): boolean {
-  return !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey && !IGNORED_KEYS.has(event.key)
+  return (
+    !event.repeat &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.altKey &&
+    !IGNORED_KEYS.has(event.key)
+  )
 }
 
 function advanceScreen(event: KeyboardEvent): boolean {
-  if (hud.mode === 'start' && introStep.value === 'title') return title.value?.handleKey(event) ?? false
-  if (hud.mode === 'start' && isAnyKey(event)) story.value?.advance()
-  else if (hud.mode === 'end' && isAnyKey(event)) ending.value?.advance()
-  else if (hud.mode === 'pause' && isEnter(event)) begin()
-  else return false
+  if (hud.mode === 'start' && introStep.value === 'title') {
+    return title.value?.handleKey(event) ?? false
+  }
+
+  if (hud.mode === 'start' && isAnyKey(event)) {
+    story.value?.advance()
+  } else if (hud.mode === 'end' && isAnyKey(event)) {
+    ending.value?.advance()
+  } else if (hud.mode === 'pause' && isEnter(event)) {
+    begin()
+  } else {
+    return false
+  }
+
   return true
 }
 
 function onPageKeyDown(event: KeyboardEvent): void {
-  if (event.target !== document.body || event.code === 'KeyM') return
-  if (handleControlsKey(event) || handlePauseKey(event) || advanceScreen(event)) event.preventDefault()
+  if (event.target !== document.body || event.code === 'KeyM') {
+    return
+  }
+
+  if (handleControlsKey(event) || handlePauseKey(event) || advanceScreen(event)) {
+    event.preventDefault()
+  }
 }
 
 function onKeyUp(event: KeyboardEvent): void {
   const action = KEY_ACTIONS[event.code]
-  if (action) game.value?.release(action)
+
+  if (action) {
+    game.value?.release(action)
+  }
 }
 
 function onBlur(): void {
-  if (!props.touch) game.value?.pause()
+  if (!props.touch) {
+    game.value?.pause()
+  }
 }
 
 function onButtonClick(event: MouseEvent): void {
   const button = event.target instanceof Element ? event.target.closest('button') : null
-  if (!button || button.getAttribute('aria-disabled') === 'true') return
+
+  if (!button || button.getAttribute('aria-disabled') === 'true') {
+    return
+  }
+
   initAudio()
-  if (!button.hasAttribute('data-quiet')) sounds.confirm()
+
+  if (!button.hasAttribute('data-quiet')) {
+    sounds.confirm()
+  }
 }
 
 function tapDialogue(): void {
-  if (!hud.dialogue.visible) return
+  if (!hud.dialogue.visible) {
+    return
+  }
+
   game.value?.press('advance')
   game.value?.release('advance')
 }
 
 function onPointerDown(event: PointerEvent): void {
-  if (hud.mode !== 'play' || !canvas.value) return
-  event.preventDefault()
-  focusScreen()
-  if (event.pointerType !== 'mouse') {
-    tapDialogue()
+  if (hud.mode !== 'play' || !canvas.value) {
     return
   }
+
+  event.preventDefault()
+  focusScreen()
+
+  if (event.pointerType !== 'mouse') {
+    tapDialogue()
+
+    return
+  }
+
   const bounds = canvas.value.getBoundingClientRect()
+
   game.value?.pointerPunch((event.clientX - bounds.left) / bounds.width)
 }
 </script>
@@ -279,7 +419,9 @@ function onPointerDown(event: PointerEvent): void {
       ref="screen"
       class="screen"
       tabindex="0"
-      :aria-label="touch ? `Daniel's Souls` : `Daniel's Souls. Click to focus, then use the keyboard.`"
+      :aria-label="
+        touch ? `Daniel's Souls` : `Daniel's Souls. Click to focus, then use the keyboard.`
+      "
       @keydown="onKeyDown"
       @keyup="onKeyUp"
       @click.capture="onButtonClick"
@@ -288,9 +430,20 @@ function onPointerDown(event: PointerEvent): void {
       <canvas ref="canvas" @pointerdown="onPointerDown" />
       <canvas ref="fxCanvas" class="fx" aria-hidden="true" />
       <GameHud :hud="hud" @skip="game?.skipIntro()" />
-      <TouchControls v-if="touch && hud.mode === 'play' && !usesPad" :hud="hud" @press="game?.press($event)" @release="game?.release($event)" />
+      <TouchControls
+        v-if="touch && hud.mode === 'play' && !usesPad"
+        :hud="hud"
+        @press="game?.press($event)"
+        @release="game?.release($event)"
+      />
 
-      <KeyPad v-if="usesPad" :pad="hud.pad" @digit="game?.padDigit($event)" @erase="game?.padErase()" @close="game?.padClose()" />
+      <KeyPad
+        v-if="usesPad"
+        :pad="hud.pad"
+        @digit="game?.padDigit($event)"
+        @erase="game?.padErase()"
+        @close="game?.padClose()"
+      />
 
       <TitleScreen
         v-if="hud.mode === 'start' && introStep === 'title'"
@@ -315,7 +468,12 @@ function onPointerDown(event: PointerEvent): void {
         <p>{{ hud.deathLine }}</p>
       </ScreenOverlay>
 
-      <RestPrompt v-else-if="hud.mode === 'rest'" :has-duck="hud.hasDuck" @rest="rest" @cancel="cancelRest" />
+      <RestPrompt
+        v-else-if="hud.mode === 'rest'"
+        :has-duck="hud.hasDuck"
+        @rest="rest"
+        @cancel="cancelRest"
+      />
 
       <UpgradeMenu
         v-else-if="hud.mode === 'menu'"
@@ -325,7 +483,14 @@ function onPointerDown(event: PointerEvent): void {
         @close="closeMenu"
       />
 
-      <EndScreen v-else-if="hud.mode === 'end'" ref="ending" :hud="hud" :best="best" :new-best="newBest" @run="startRun" />
+      <EndScreen
+        v-else-if="hud.mode === 'end'"
+        ref="ending"
+        :hud="hud"
+        :best="best"
+        :new-best="newBest"
+        @run="startRun"
+      />
 
       <div v-if="!touch" class="edge-fade" aria-hidden="true" />
 

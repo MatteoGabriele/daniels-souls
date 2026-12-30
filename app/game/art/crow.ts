@@ -1,5 +1,6 @@
+import { noise } from '#engine/math'
+import { drawSprite, type SpriteRows } from '#engine/pixel'
 import type { Crow } from '../crows'
-import { drawSprite, noise, type SpriteRows } from '../pixel'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -10,13 +11,21 @@ const WINGS_UP: SpriteRows = ['.k..k...', '.kk.kk..', '..kbkk..', 'kkkbkkey', '.
 const WINGS_DOWN: SpriteRows = ['........', '...kkk..', 'kkkbkkey', '..kbkk..', '.kk.k...']
 
 function pose(crow: Crow, clock: number): SpriteRows {
-  if (crow.flight !== null) return Math.floor(crow.flight * 11) % 2 ? WINGS_UP : WINGS_DOWN
-  return noise(Math.floor(clock * 1.6) + crow.x) > 0.72 ? PECKING : PERCHED
+  if (crow.flight !== null) {
+    return Math.floor(crow.flight * 11) % 2 ? WINGS_UP : WINGS_DOWN
+  }
+
+  if (noise(Math.floor(clock * 1.6) + crow.x) > 0.72) {
+    return PECKING
+  }
+
+  return PERCHED
 }
 
 export function drawCrows(ctx: Ctx, crows: Crow[], clock: number): void {
   for (const crow of crows) {
     const rows = pose(crow, clock)
+
     drawSprite(ctx, rows, COLORS, crow.x - 3, crow.y - rows.length, crow.facing < 0)
   }
 }

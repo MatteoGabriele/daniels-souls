@@ -1,6 +1,5 @@
-import { fillRect } from '../pixel'
-import { layCourses } from './materials/courses'
-import { drawStreaks } from './materials/wear'
+import { drawStreaks, layCourses } from '#engine/materials'
+import { fillRect } from '#engine/pixel'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -21,10 +20,26 @@ const COURSE = { width: 18, height: 10, shift: 9, joint: 0.8 }
 const PLINTH = 4
 const CORNICE = 3
 
-export function drawStairTower(ctx: Ctx, { left, right, top, bottom }: Tower, stone: Masonry): void {
+export function drawStairTower(
+  ctx: Ctx,
+  { left, right, top, bottom }: Tower,
+  stone: Masonry,
+): void {
   const width = right - left
-  layCourses(ctx, { left, top, width, height: bottom - top }, { ...COURSE, color: stone.fill, seed: left })
-  drawStreaks(ctx, { left, top: top + CORNICE, width, height: bottom - top - CORNICE - PLINTH }, Math.round(width / 9), left)
+
+  layCourses(
+    ctx,
+    { left, top, width, height: bottom - top },
+    { ...COURSE, color: stone.fill, seed: left },
+  )
+
+  drawStreaks(
+    ctx,
+    { left, top: top + CORNICE, width, height: bottom - top - CORNICE - PLINTH },
+    Math.round(width / 9),
+    left,
+  )
+
   fillRect(ctx, stone.light, left, top, 2, bottom - top)
   fillRect(ctx, stone.dark, right - 3, top, 3, bottom - top)
   fillRect(ctx, stone.dark, left, top, width, CORNICE)

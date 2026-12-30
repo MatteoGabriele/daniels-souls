@@ -11,7 +11,8 @@ const touch = useTouch()
     <p class="chapter">{{ title }}</p>
     <div class="lines">
       <p v-for="(part, i) in parts" :key="i" :class="{ last: i === parts.length - 1 }">
-        {{ part.typed }}<span v-if="part.next" class="next">{{ part.next }}</span><span class="rest">{{ part.rest }}</span>
+        {{ part.typed }}<span v-if="part.next" class="next">{{ part.next }}</span
+        ><span class="rest">{{ part.rest }}</span>
       </p>
     </div>
   </div>
@@ -26,7 +27,9 @@ const touch = useTouch()
 
 .typed .chapter {
   margin: 0;
-  font: 600 max(13px, calc(2.2 * var(--unit))) Cinzel, serif;
+  font:
+    600 max(13px, calc(2.2 * var(--unit))) Cinzel,
+    serif;
   font-style: normal;
   letter-spacing: 0.35em;
   text-transform: uppercase;
@@ -42,7 +45,9 @@ const touch = useTouch()
 .typed .lines p {
   margin: 0;
   max-width: none;
-  font: max(14px, calc(2.3 * var(--unit)))/1.2 VT323, monospace;
+  font:
+    max(14px, calc(2.3 * var(--unit)))/1.2 VT323,
+    monospace;
   font-style: normal;
   letter-spacing: 0.04em;
   --ink-color: #e9dcc4;

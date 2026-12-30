@@ -3,6 +3,7 @@ import type { UpgradeOption } from '~/game/hud'
 import type { UpgradeId } from '~/game/state'
 
 defineProps<{ souls: number; upgrades: UpgradeOption[] }>()
+
 const emit = defineEmits<{ buy: [id: UpgradeId]; close: [] }>()
 
 function levelMarks(option: UpgradeOption): string {
@@ -14,7 +15,9 @@ function costLabel(option: UpgradeOption): string {
 }
 
 function buy(option: UpgradeOption): void {
-  if (option.affordable) emit('buy', option.id)
+  if (option.affordable) {
+    emit('buy', option.id)
+  }
 }
 </script>
 

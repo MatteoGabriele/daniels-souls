@@ -4,6 +4,7 @@ import { burst, type World } from './world'
 
 export function fallBackToSafety(world: World): void {
   const player = world.player
+
   player.health -= 1
   player.lockedDirection = Math.sign(player.vx) || player.facing
   player.x = player.safeSpot.x
@@ -15,6 +16,12 @@ export function fallBackToSafety(world: World): void {
   player.dashTime = 0
   world.shake = 4
   sounds.hurt()
-  if (player.health <= 0) losePlayer(world)
-  if (!player.dead) burst(world, player.x, player.y - 9, '#d8d0e8', 14, 50)
+
+  if (player.health <= 0) {
+    losePlayer(world)
+  }
+
+  if (!player.dead) {
+    burst(world, player.x, player.y - 9, '#d8d0e8', 14, 50)
+  }
 }

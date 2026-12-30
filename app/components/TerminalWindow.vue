@@ -11,11 +11,14 @@ function buttons(): HTMLButtonElement[] {
 function move(step: number): void {
   const list = buttons()
   const index = list.findIndex((button) => button === document.activeElement)
+
   list[(index + step + list.length) % list.length]?.focus()
 }
 
 function focusHovered(event: MouseEvent): void {
-  if (event.target instanceof Element) event.target.closest('button')?.focus()
+  if (event.target instanceof Element) {
+    event.target.closest('button')?.focus()
+  }
 }
 
 onMounted(() => buttons()[0]?.focus())
@@ -47,7 +50,9 @@ onMounted(() => buttons()[0]?.focus())
   border: 2px solid #3a4a3a;
   border-radius: 4px;
   box-shadow: 0 0 calc(2 * var(--unit)) #7cf27c22;
-  font: max(12px, calc(2.1 * var(--unit)))/1.25 VT323, monospace;
+  font:
+    max(12px, calc(2.1 * var(--unit)))/1.25 VT323,
+    monospace;
   color: var(--green);
   text-shadow: 0 0 calc(0.4 * var(--unit)) #7cf27c88;
 }

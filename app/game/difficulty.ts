@@ -23,5 +23,6 @@ export const hitStrength = (cycle: number) => Math.min(HIT_LIMIT, 1 + Math.ceil(
 
 export function hordeWaves(cycle: number): HordeWave[] {
   const extra = Math.min(HORDE.countCycles, cycle) * HORDE.countStep
+
   return HORDE_WAVES.map((wave) => ({ ...wave, count: wave.count + extra }))
 }

@@ -28,31 +28,47 @@ const TONE: Tint = [0.96, 0.98, 1.06]
 export function lightHeap(ctx: Ctx, strength: number, bulbs: Point[] = JAMES_STRING.bulbs): void {
   const { width } = HEAP
   const image = ctx.getImageData(0, 0, width, WORLD_HEIGHT)
+
   for (let i = 0; i < width * WORLD_HEIGHT; i++) {
     const at = i * 4
-    if (!image.data[at + 3]) continue
-    const [x, y] = [i % width, Math.floor(i / width)]
+
+    if (!image.data[at + 3]) {
+      continue
+    }
+
+    const x = i % width
+    const y = Math.floor(i / width)
     const cold = levelAt(x, y, strength)
     const warm = Math.min(1 - cold, stepped(bulbLightAt(bulbs, x, y) * strength, x, y))
+
     TONE.forEach((tone, channel) => {
       const light = cold * tone + warm * (CANDLE[channel] ?? 1)
-      image.data[at + channel] = (image.data[at + channel] ?? 0) * light + (NIGHT[channel] ?? 0) * (1 - cold - warm)
+
+      const lit = (image.data[at + channel] ?? 0) * light
+      const unlit = (NIGHT[channel] ?? 0) * (1 - cold - warm)
+
+      image.data[at + channel] = lit + unlit
     })
   }
+
   ctx.putImageData(image, 0, 0)
 }
 
 function levelAt(x: number, y: number, strength: number): number {
   const distance = Math.hypot(x + DEN.left - HOVER.x, (y - HOVER.y) * 0.8)
+
   return stepped(DARK + TUBE_POWER * strength * Math.max(0, 1 - distance / REACH) ** 1.25, x, y)
 }
 
 function bulbLightAt(bulbs: Point[], x: number, y: number): number {
-  const nearest = Math.min(...bulbs.map((bulb) => Math.hypot(x + DEN.left - bulb.x, y - bulb.y)))
+  const distances = bulbs.map((bulb) => Math.hypot(x + DEN.left - bulb.x, y - bulb.y))
+  const nearest = Math.min(...distances)
+
   return BULB.power * Math.max(0, 1 - nearest / BULB.reach)
 }
 
 function stepped(light: number, x: number, y: number): number {
   const dither = (BAYER[(y & 3) * 4 + (x & 3)] ?? 0) / 16 - 0.5
+
   return Math.max(0, Math.min(1, Math.round(light * STEPS + dither) / STEPS))
 }

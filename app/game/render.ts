@@ -1,3 +1,5 @@
+import type { View } from '#engine/camera'
+import { beginFineLayer, drawText, fillRect, type FineLayer } from '#engine/pixel'
 import { drawEnemy, drawPlayer, drawSmoke, drawStash, drawWarningGlow, lookOf } from './art/actors'
 import { LOOK_COLORS, wearShoes } from './sprites'
 import type { Wind } from './blownHair'
@@ -10,15 +12,12 @@ import { drawSubAgent } from './art/subAgent'
 import { drawEssence } from './art/soul'
 import { bakeCoast, bakeSky, COAST_WIDTH } from './art/backdrop'
 import { drawNitroFocus } from './art/nitroStrike'
-import { beginFx, type FxLayer } from './fx/layer'
 import { drawNitroFx } from './fx/nitro'
 import { drawSlabs } from './art/slabs'
 import { drawTrapdoor } from './art/trapdoor'
 import { drawCablePulses } from './art/cableRoute'
 import { bakeCampusDepth, drawCampusDepth, type CampusDepth } from './art/campus/depth'
-import { drawEntryDoor } from './art/campus/entrance'
 import { drawCampusLife } from './art/campus/life'
-import { drawCrows } from './art/crow'
 import { drawDetailLife } from './art/details/index'
 import { drawServerLights } from './art/serverHall'
 import { drawTorches } from './art/underforge'
@@ -58,8 +57,6 @@ import { drawSoulGlow, drawSoulGuide } from './art/soulGuide'
 import { drawStudent } from './art/student'
 import { drawBushes } from './art/campus/bushes'
 import { drawMatteo } from './art/matteo'
-import { drawTrash } from './art/trash/trash'
-import { drawPassersby } from './art/passersby'
 import { drawVent } from './art/vent'
 import { catColors, drawCat } from './art/cat'
 import { drawTappingCat } from './art/catTap'
@@ -78,11 +75,9 @@ import { bakeDataHall, drawDataHall, type DataHall } from './art/dataHall/depth'
 import { drawGates } from './art/gates'
 import { bakeFog, drawFog, type FogArt } from './art/fog'
 import { drawSlidingDoors, drawStepInShade } from './art/slidingDoor'
-import type { View } from './camera'
 import { isBigCat } from './catGait'
 import { LATE_COLS, TILE, VIEW_HEIGHT, VIEW_WIDTH } from './constants'
 import { areaAt, RETURN_DUCT, terminals, UNDERGROUND_X, zoneAt } from './level'
-import { drawText, fillRect } from './pixel'
 import { isRising } from './rise'
 import { darkness, PLUGGED, unplugPose, type UnplugPose } from './unplug'
 import { drawUnplugDaniel, drawUnplugSword } from './art/unplugScene'
@@ -97,6 +92,7 @@ import { bakeJamesHeap, type JamesHeap } from './art/jamesHeap'
 import { drawJames } from './art/james'
 import { bakeServiceStore, drawServiceStore, type StoreRow } from './art/serviceStore'
 import { isCrawling } from './crawl'
+import { gameFeatures } from './gameFeatures'
 import { drawLift } from './art/lift'
 import { drawReturnDuctFront } from './art/returnDuct'
 import { drawCordPull } from './art/cordPull'
@@ -137,7 +133,23 @@ export interface Scenery {
 
 export function bakeScenery(): Scenery {
   const { canvas, sewerLamps } = bakeWorld()
-  return { sky: bakeSky(), volcano: bakeVolcano(), coast: bakeCoast(), world: canvas, sewerLamps, fog: bakeFog(), campus: bakeCampusDepth(), office: bakeOfficeDepth(), servers: bakeServerDepth(), foundry: bakeFoundry(), dataHall: bakeDataHall(), serviceStore: bakeServiceStore(), jamesHeap: bakeJamesHeap(), warcat: bakeWarcat() }
+
+  return {
+    sky: bakeSky(),
+    volcano: bakeVolcano(),
+    coast: bakeCoast(),
+    world: canvas,
+    sewerLamps,
+    fog: bakeFog(),
+    campus: bakeCampusDepth(),
+    office: bakeOfficeDepth(),
+    servers: bakeServerDepth(),
+    foundry: bakeFoundry(),
+    dataHall: bakeDataHall(),
+    serviceStore: bakeServiceStore(),
+    jamesHeap: bakeJamesHeap(),
+    warcat: bakeWarcat(),
+  }
 }
 
 export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View): void {
@@ -150,152 +162,331 @@ export function renderWorld(ctx: Ctx, scenery: Scenery, world: World, view: View
   drawFoundry(ctx, scenery.foundry, view.x, world.clock)
   drawDataHall(ctx, scenery.dataHall, world, view.x)
   drawServiceStore(ctx, scenery.serviceStore, view.x)
-  ctx.drawImage(scenery.world, view.x, view.y, viewport.width, VIEW_HEIGHT, view.x, view.y, viewport.width, VIEW_HEIGHT)
+
+  ctx.drawImage(
+    scenery.world,
+    view.x,
+    view.y,
+    viewport.width,
+    VIEW_HEIGHT,
+    view.x,
+    view.y,
+    viewport.width,
+    VIEW_HEIGHT,
+  )
+
   drawSewerLamps(ctx, scenery.sewerLamps, world.clock, view.x)
+
   const unplug = world.unplug === null ? null : unplugPose(world.unplug, world.save.hasSword)
+
   drawPropsAndLights(ctx, world, unplug, view)
-  if (areaAt(world.player.x) === 'service') drawJames(ctx, world, scenery.jamesHeap)
+
+  if (areaAt(world.player.x) === 'service') {
+    drawJames(ctx, world, scenery.jamesHeap)
+  }
+
   drawSlidingDoors(ctx, world, view.x, viewport.width)
-  drawEntryDoor(ctx, world.entryDoor)
-  drawCrows(ctx, world.crows, world.clock)
+  gameFeatures.draw('doors', ctx, world, view)
   drawFog(ctx, scenery.fog, world, view.x, 'back')
   drawGates(ctx, world)
   drawTrapdoor(ctx, world.save.trapdoorOpen)
   drawCablePulses(ctx, world.clock, view.x)
   drawLava(ctx, world.clock)
   drawSlabs(ctx, world.slabs, world.clock)
-  for (const dent of world.dents) drawDent(ctx, dent)
-  if (world.save.stash) drawStash(ctx, world.save.stash, world.clock)
-  for (const particle of world.particles) {
-    if (particle.floor !== null) fillRect(ctx, particle.color, particle.x, particle.y - particle.size + 1, particle.size, particle.size)
+
+  for (const dent of world.dents) {
+    drawDent(ctx, dent)
   }
-  for (const essence of world.essences) drawEssence(ctx, essence)
+
+  if (world.save.stash) {
+    drawStash(ctx, world.save.stash, world.clock)
+  }
+
+  for (const particle of world.particles) {
+    if (particle.floor !== null) {
+      fillRect(
+        ctx,
+        particle.color,
+        particle.x,
+        particle.y - particle.size + 1,
+        particle.size,
+        particle.size,
+      )
+    }
+  }
+
+  for (const essence of world.essences) {
+    drawEssence(ctx, essence)
+  }
+
   drawRelics(ctx, world)
   drawVent(ctx, world.vent, world.save.ventOpen, world.save.hasCat, world.clock)
-  drawPassersby(ctx, world, view.x)
+  gameFeatures.draw('street', ctx, world, view)
   drawMatteo(ctx, world)
   drawBushes(ctx, world, view.x)
-  drawTrash(ctx, world, view.x)
+  gameFeatures.draw('streetFront', ctx, world, view)
+
   const area = areaAt(world.player.x)
+
   if (area === 'archive') {
     drawLaunchParty(ctx, world)
     drawPitLife(ctx, world)
     drawBundleHeap(ctx, world)
     drawHookBox(ctx, world)
   }
-  if (area === 'servers') drawFrontRacks(ctx, world.clock, panelTime(world))
-  const visibleEnemies = world.enemies.filter((enemy) => enemy.x > view.x - OFFSCREEN_MARGIN && enemy.x < view.x + viewport.width + OFFSCREEN_MARGIN)
-  for (const enemy of visibleEnemies) drawEnemy(ctx, enemy, world.clock)
+
+  if (area === 'servers') {
+    drawFrontRacks(ctx, world.clock, panelTime(world))
+  }
+
+  const visibleEnemies = world.enemies.filter(
+    (enemy) =>
+      enemy.x > view.x - OFFSCREEN_MARGIN && enemy.x < view.x + viewport.width + OFFSCREEN_MARGIN,
+  )
+
+  for (const enemy of visibleEnemies) {
+    drawEnemy(ctx, enemy, world.clock)
+  }
+
   drawDisguise(ctx, world)
+
   const drop = world.save.swordDrop
-  if (drop) drawDroppedSword(ctx, drop, world.clock)
+
+  if (drop) {
+    drawDroppedSword(ctx, drop, world.clock)
+  }
+
   drawGrave(ctx, world.rise)
+
   const hugged = isHuggingPlush(world.cat)
-  if (area === 'watchRoom' && !hugged) drawCrabPlush(ctx, world.plush, world.save.foundPlush)
-  if (!world.heroScene) drawCompanion(ctx, scenery, world)
+
+  if (area === 'watchRoom' && !hugged) {
+    drawCrabPlush(ctx, world.plush, world.save.foundPlush)
+  }
+
+  if (!world.heroScene) {
+    drawCompanion(ctx, scenery, world)
+  }
+
   if (area === 'watchRoom' && world.cat && hugged) {
     drawCrabPlush(ctx, world.plush, world.save.foundPlush)
     drawHugPaws(ctx, world.cat, catColors(world.cat, world.clock))
   }
+
   drawHookGlove(ctx, world, 'back')
+
   const look = lookOf(world.save)
+
   wearShoes(hasRedShoes(world.save))
-  if (unplug) drawUnplugSword(ctx, unplug)
-  if (world.heroScene) drawHeroScene(ctx, world.heroScene, world.player, world.cat, scenery.warcat, world.clock, view)
-  else if (unplug && !unplug.armed) drawUnplugDaniel(ctx, unplug, look)
-  else if (world.rise?.story && isRising(world)) drawEntrance(ctx, world.rise, look)
-  else if (world.rise && isRising(world)) drawRisingDaniel(ctx, world.rise, look)
-  else if (world.sink) drawSinkingDaniel(ctx, world.sink, look, world.clock)
-  else if (world.climb?.onLadder) drawClimbingDaniel(ctx, world.player, world.climb, LOOK_COLORS[look])
-  else if (world.cordPull !== null && isStandingAtCord(world)) drawCordPull(ctx, world.player, world.cordPull, look)
-  else if (world.valveTime !== null) drawValvePush(ctx, world.player, world.valveTime, look)
-  else if (isCrawling(world.player) || isClimbingOut(world)) drawCrawlingDaniel(ctx, world.player, look)
-  else if (world.terminalFx && isLightingTerminal(world) && !world.save.hasSword) drawTerminalPunch(ctx, world.player, world.terminalFx)
-  else if (!isInsideRack(world)) drawPlayer(ctx, world.player, world.clock, look, isScanning(world), world.blast?.time ?? null, windOn(world))
-  if (hasForcePush(world.save)) drawForcePunch(ctx, world.player, world.save.hasSword)
+
+  if (unplug) {
+    drawUnplugSword(ctx, unplug)
+  }
+
+  if (world.heroScene) {
+    drawHeroScene(ctx, world.heroScene, world.player, world.cat, scenery.warcat, world.clock, view)
+  } else if (unplug && !unplug.armed) {
+    drawUnplugDaniel(ctx, unplug, look)
+  } else if (world.rise?.story && isRising(world)) {
+    drawEntrance(ctx, world.rise, look)
+  } else if (world.rise && isRising(world)) {
+    drawRisingDaniel(ctx, world.rise, look)
+  } else if (world.sink) {
+    drawSinkingDaniel(ctx, world.sink, look, world.clock)
+  } else if (world.climb?.onLadder) {
+    drawClimbingDaniel(ctx, world.player, world.climb, LOOK_COLORS[look])
+  } else if (world.cordPull !== null && isStandingAtCord(world)) {
+    drawCordPull(ctx, world.player, world.cordPull, look)
+  } else if (world.valveTime !== null) {
+    drawValvePush(ctx, world.player, world.valveTime, look)
+  } else if (isCrawling(world.player) || isClimbingOut(world)) {
+    drawCrawlingDaniel(ctx, world.player, look)
+  } else if (world.terminalFx && isLightingTerminal(world) && !world.save.hasSword) {
+    drawTerminalPunch(ctx, world.player, world.terminalFx)
+  } else if (!isInsideRack(world)) {
+    drawPlayer(
+      ctx,
+      world.player,
+      world.clock,
+      look,
+      isScanning(world),
+      world.blast?.time ?? null,
+      windOn(world),
+    )
+  }
+
+  if (hasForcePush(world.save)) {
+    drawForcePunch(ctx, world.player, world.save.hasSword)
+  }
+
   drawHookGlove(ctx, world, 'front')
   drawStepInShade(ctx, world)
-  if (world.guide) drawSoulGuide(ctx, world.guide, world.clock)
+
+  if (world.guide) {
+    drawSoulGuide(ctx, world.guide, world.clock)
+  }
+
   drawSoulGlow(ctx, world.player, world.clock)
+
   if (world.disguise && isScanning(world)) {
     drawScanner(ctx, world.player, world.clock)
     drawScanBeam(ctx, world.player, world.disguise)
   }
-  for (const meltdown of world.meltdowns) drawMeltdown(ctx, meltdown)
-  for (const agent of world.subAgents) drawSubAgent(ctx, agent)
-  for (const shot of world.shots) drawShot(ctx, shot)
-  for (const wave of world.waves) drawShockwave(ctx, wave, world.clock)
-  for (const enemy of visibleEnemies) drawWarningGlow(ctx, enemy)
-  for (const smoke of world.smokes) drawSmoke(ctx, smoke)
-  for (const particle of world.particles) {
-    if (particle.floor === null) fillRect(ctx, particle.color, particle.x, particle.y, 1, 1)
+
+  for (const meltdown of world.meltdowns) {
+    drawMeltdown(ctx, meltdown)
   }
+
+  for (const agent of world.subAgents) {
+    drawSubAgent(ctx, agent)
+  }
+
+  for (const shot of world.shots) {
+    drawShot(ctx, shot)
+  }
+
+  for (const wave of world.waves) {
+    drawShockwave(ctx, wave, world.clock)
+  }
+
+  for (const enemy of visibleEnemies) {
+    drawWarningGlow(ctx, enemy)
+  }
+
+  for (const smoke of world.smokes) {
+    drawSmoke(ctx, smoke)
+  }
+
+  for (const particle of world.particles) {
+    if (particle.floor === null) {
+      fillRect(ctx, particle.color, particle.x, particle.y, 1, 1)
+    }
+  }
+
   drawCrabEnd(ctx, world, view.x)
   drawFog(ctx, scenery.fog, world, view.x, 'front')
-  if (isCrawling(world.player)) drawTubeFront(ctx, world, view)
-  if (world.recovery) drawRecovery(ctx, world.recovery, world.player)
-  if (world.rescue !== null) drawRescue(ctx, world.rescue, world.player)
-  for (const floater of world.floaters) drawText(ctx, floater.text, floater.x - 3, floater.y - floater.time * 14, '#ffe27a')
-  if (world.blast) drawNitroFocus(ctx, world.blast, view)
+
+  if (isCrawling(world.player)) {
+    drawTubeFront(ctx, world, view)
+  }
+
+  if (world.recovery) {
+    drawRecovery(ctx, world.recovery, world.player)
+  }
+
+  if (world.rescue !== null) {
+    drawRescue(ctx, world.rescue, world.player)
+  }
+
+  for (const floater of world.floaters) {
+    drawText(ctx, floater.text, floater.x - 3, floater.y - floater.time * 14, '#ffe27a')
+  }
+
+  if (world.blast) {
+    drawNitroFocus(ctx, world.blast, view)
+  }
+
   drawRoomSides(ctx, world, view)
   ctx.setTransform(1, 0, 0, 1, 0, 0)
-  if (world.rise?.story) drawFade(ctx, world.rise.time)
+
+  if (world.rise?.story) {
+    drawFade(ctx, world.rise.time)
+  }
+
   drawBlack(ctx, world.fade)
   drawPowerCut(ctx, darkness(world))
 }
 
 function drawRoomSides(ctx: Ctx, world: World, view: View): void {
   const { left, right } = zoneAt(world.player.x)
-  if (right - left >= viewport.width) return
+
+  if (right - left >= viewport.width) {
+    return
+  }
+
   fillRect(ctx, '#000', view.x, view.y, left - view.x, VIEW_HEIGHT)
   fillRect(ctx, '#000', right, view.y, view.x + viewport.width - right, VIEW_HEIGHT)
 }
 
 function drawTubeFront(ctx: Ctx, world: World, view: View): void {
-  if (world.player.x < RETURN_DUCT.right * TILE) drawReturnDuctFront(ctx, world, view)
-  else drawDuctFront(ctx, world, view)
+  if (world.player.x < RETURN_DUCT.right * TILE) {
+    drawReturnDuctFront(ctx, world, view)
+  } else {
+    drawDuctFront(ctx, world, view)
+  }
 }
 
 function windOn(world: World): Wind | null {
   const strength = draughtStrength(world)
+
   return strength > 0 ? { strength, clock: world.clock } : null
 }
 
 function drawCompanion(ctx: Ctx, scenery: Scenery, world: World): void {
-  if (!world.cat || world.rackExit !== null || (isBigCat(world) && isCrawling(world.player))) return
+  if (!world.cat || world.rackExit !== null || (isBigCat(world) && isCrawling(world.player))) {
+    return
+  }
+
   const { scene } = world.tankGlass
+
   if (scene?.phase === 'tap') {
-    if (isBigCat(world)) drawTappingWarcat(ctx, scenery.warcat, world.cat, scene, world.clock)
-    else drawTappingCat(ctx, world.cat, scene, world.clock)
-  } else if (isBigCat(world)) drawWarcat(ctx, scenery.warcat, world.cat, world.clock)
-  else if (isSpinning(world)) drawSpinningCat(ctx, world.cat, world.vacuum.turn, world.clock)
-  else drawCat(ctx, world.cat, world.clock)
+    if (isBigCat(world)) {
+      drawTappingWarcat(ctx, scenery.warcat, world.cat, scene, world.clock)
+    } else {
+      drawTappingCat(ctx, world.cat, scene, world.clock)
+    }
+  } else if (isBigCat(world)) {
+    drawWarcat(ctx, scenery.warcat, world.cat, world.clock)
+  } else if (isSpinning(world)) {
+    drawSpinningCat(ctx, world.cat, world.vacuum.turn, world.clock)
+  } else {
+    drawCat(ctx, world.cat, world.clock)
+  }
 }
 
-export function renderFx(layer: FxLayer, world: World, view: View): void {
-  if (!world.blast && !layer.dirty) return
-  beginFx(layer, view)
+export function renderFx(layer: FineLayer, world: World, view: View): void {
+  if (!world.blast && !layer.dirty) {
+    return
+  }
+
+  beginFineLayer(layer, view)
   layer.dirty = world.blast !== null
-  if (world.blast) drawNitroFx(layer.ctx, world.blast, world.player, view)
+
+  if (world.blast) {
+    drawNitroFx(layer.ctx, world.blast, world.player, view)
+  }
 }
 
 function drawDisguise(ctx: Ctx, world: World): void {
   const disguise = world.disguise
-  if (!disguise) return
+
+  if (!disguise) {
+    return
+  }
+
   const revealing = isAmbushed(world)
   const detected = disguise.phase === 'scan' && disguise.time >= DETECT_TIME
+
+  const scanGlitch = isScanning(world) ? 0.35 : 0
+
+  const isRevealed = revealing || detected
+  const glitch = isRevealed ? 1 : scanGlitch
+
   drawStudent(ctx, {
     x: disguise.x,
     y: disguise.y,
     facing: disguise.facing,
     time: world.clock,
-    glitch: revealing || detected ? 1 : isScanning(world) ? 0.35 : 0,
+    glitch,
     rise: revealing ? Math.min(1, disguise.time / BOOT_TIME) : 0,
   })
 }
 
 function drawPowerCut(ctx: Ctx, amount: number): void {
-  if (amount <= 0) return
+  if (amount <= 0) {
+    return
+  }
+
   ctx.globalAlpha = amount * 0.8
   fillRect(ctx, '#000', 0, 0, viewport.width, VIEW_HEIGHT)
   ctx.globalAlpha = 1
@@ -306,26 +497,63 @@ function drawFade(ctx: Ctx, time: number): void {
 }
 
 function drawBlack(ctx: Ctx, amount: number): void {
-  if (amount <= 0) return
+  if (amount <= 0) {
+    return
+  }
+
   ctx.globalAlpha = Math.min(1, amount)
   fillRect(ctx, '#000', 0, 0, viewport.width, VIEW_HEIGHT)
   ctx.globalAlpha = 1
 }
 
 function drawBackdrop(ctx: Ctx, scenery: Scenery, view: View, world: World): void {
-  const skyX = view.x < UNDERGROUND_X ? view.x : view.x - LATE_COLS * TILE
-  for (let x = 0; x < viewport.width; x += VIEW_WIDTH) ctx.drawImage(scenery.sky, 0, view.y, VIEW_WIDTH, VIEW_HEIGHT, x, 0, VIEW_WIDTH, VIEW_HEIGHT)
+  let skyX: number
+
+  if (view.x < UNDERGROUND_X) {
+    skyX = view.x
+  } else {
+    skyX = view.x - LATE_COLS * TILE
+  }
+
+  for (let x = 0; x < viewport.width; x += VIEW_WIDTH) {
+    ctx.drawImage(scenery.sky, 0, view.y, VIEW_WIDTH, VIEW_HEIGHT, x, 0, VIEW_WIDTH, VIEW_HEIGHT)
+  }
+
   drawVolcano(ctx, scenery.volcano, skyX, view.y, world.clock, eruptionAge(world))
+
   const offset = Math.round(skyX * 0.25 + COAST_START) % COAST_WIDTH
   const firstWidth = Math.min(COAST_WIDTH - offset, viewport.width)
-  ctx.drawImage(scenery.coast, offset, view.y, firstWidth, VIEW_HEIGHT, 0, 0, firstWidth, VIEW_HEIGHT)
+
+  ctx.drawImage(
+    scenery.coast,
+    offset,
+    view.y,
+    firstWidth,
+    VIEW_HEIGHT,
+    0,
+    0,
+    firstWidth,
+    VIEW_HEIGHT,
+  )
+
   if (firstWidth < viewport.width) {
-    ctx.drawImage(scenery.coast, 0, view.y, viewport.width - firstWidth, VIEW_HEIGHT, firstWidth, 0, viewport.width - firstWidth, VIEW_HEIGHT)
+    ctx.drawImage(
+      scenery.coast,
+      0,
+      view.y,
+      viewport.width - firstWidth,
+      VIEW_HEIGHT,
+      firstWidth,
+      0,
+      viewport.width - firstWidth,
+      VIEW_HEIGHT,
+    )
   }
 }
 
 function drawPropsAndLights(ctx: Ctx, world: World, unplug: UnplugPose | null, view: View): void {
   const clock = world.clock
+
   drawForgeSign(ctx, clock)
   drawCampusLife(ctx, clock, view.x)
   drawDetailLife(ctx, world, view.x)
@@ -342,13 +570,23 @@ function drawPropsAndLights(ctx: Ctx, world: World, unplug: UnplugPose | null, v
   drawAtticLife(ctx, clock, view.x)
   drawRooftopLife(ctx, clock, view.x)
   drawDropLadder(ctx, world)
-  if (areaAt(world.player.x) === 'loft') drawLoftLife(ctx, world)
-  if (isCrawling(world.player)) drawDuctLife(ctx, world.player, world.ductLife, clock)
+
+  if (areaAt(world.player.x) === 'loft') {
+    drawLoftLife(ctx, world)
+  }
+
+  if (isCrawling(world.player)) {
+    drawDuctLife(ctx, world.player, world.ductLife, clock)
+  }
+
   drawLoosePackages(ctx, world.packages, clock)
   drawForgeLife(ctx, clock)
   drawDataCenterLights(ctx, clock, world.unplug, unplug?.plug ?? PLUGGED)
   drawGroundMessages(ctx, world.messageGlows, clock)
+
   terminals.forEach((box, i) => {
-    drawTerminalState(ctx, box, isLit(world.save, i), clock, world.terminalFx?.index === i ? world.terminalFx : null)
+    const wakingFx = world.terminalFx?.index === i ? world.terminalFx : null
+
+    drawTerminalState(ctx, box, isLit(world.save, i), clock, wakingFx)
   })
 }

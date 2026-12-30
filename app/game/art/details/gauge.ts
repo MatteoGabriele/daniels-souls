@@ -1,5 +1,5 @@
+import { fillEllipse, fillRect } from '#engine/pixel'
 import type { Point } from '../../level'
-import { fillEllipse, fillRect } from '../../pixel'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -13,5 +13,8 @@ export function drawGauge(ctx: Ctx, { x, y }: Point): void {
 
 export function drawNeedle(ctx: Ctx, { x, y }: Point, level: number): void {
   const angle = Math.PI * (1 + level)
-  for (let i = 0; i < RADIUS; i++) fillRect(ctx, '#14100e', x + Math.cos(angle) * i, y + Math.sin(angle) * i, 1, 1)
+
+  for (let i = 0; i < RADIUS; i++) {
+    fillRect(ctx, '#14100e', x + Math.cos(angle) * i, y + Math.sin(angle) * i, 1, 1)
+  }
 }

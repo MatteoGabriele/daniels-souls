@@ -19,28 +19,45 @@ export function useTypewriter(paragraphs: string[]) {
 
   const parts = computed<TypedParagraph[]>(() => {
     let offset = 0
-    return paragraphs.map((text) => {
+
+    const visibleParts = paragraphs.map((text) => {
       const count = Math.max(0, Math.min(text.length, shown.value - offset))
       const active = !done.value && shown.value >= offset && shown.value < offset + text.length
+
       offset += text.length
+
       const next = active ? text.slice(count, count + 1) : ''
+
       return { typed: text.slice(0, count), next, rest: text.slice(count + next.length) }
     })
+
+    return visibleParts
   })
 
   function delayAfter(index: number): number {
     let offset = 0
+
     for (const text of paragraphs) {
       offset += text.length
-      if (index === offset) return PARAGRAPH_DELAY
+
+      if (index === offset) {
+        return PARAGRAPH_DELAY
+      }
     }
+
     return paragraphs.join('')[index - 1] === '.' ? STOP_DELAY : CHAR_DELAY
   }
 
   function step(): void {
     shown.value++
-    if (shown.value % 2) sounds.typeKey()
-    if (!done.value) timer = window.setTimeout(step, delayAfter(shown.value))
+
+    if (shown.value % 2) {
+      sounds.typeKey()
+    }
+
+    if (!done.value) {
+      timer = window.setTimeout(step, delayAfter(shown.value))
+    }
   }
 
   function finish(): void {
@@ -49,9 +66,13 @@ export function useTypewriter(paragraphs: string[]) {
   }
 
   onMounted(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) finish()
-    else timer = window.setTimeout(step, START_DELAY)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finish()
+    } else {
+      timer = window.setTimeout(step, START_DELAY)
+    }
   })
+
   onBeforeUnmount(() => window.clearTimeout(timer))
 
   return { parts, done, finish }

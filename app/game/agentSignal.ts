@@ -10,10 +10,17 @@ const OFFLINE_TIME = 2.8
 export const isOutOfSignal = (x: number) => areaAt(x) === 'sewer' && x < MOUTH_X - SIGNAL_DEPTH
 
 export function stopAtSewer(enemy: Enemy, startX: number, isTargetGone: boolean): void {
-  if (startX < MOUTH_X || enemy.x >= MOUTH_X) return
+  if (startX < MOUTH_X || enemy.x >= MOUTH_X) {
+    return
+  }
+
   enemy.x = MOUTH_X
   enemy.vx = 0
-  if (!isTargetGone || enemy.state !== 'chase') return
+
+  if (!isTargetGone || enemy.state !== 'chase') {
+    return
+  }
+
   enemy.state = 'offline'
   enemy.timer = OFFLINE_TIME
   sounds.agentOffline()

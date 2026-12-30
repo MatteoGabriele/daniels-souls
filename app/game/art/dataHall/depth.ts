@@ -1,4 +1,4 @@
-import { fillRect } from '../../pixel'
+import { fillRect } from '#engine/pixel'
 import type { World } from '../../world'
 import { bakeTechnicians, type TechnicianArt } from '../serverRoom/technicianArt'
 import { drawCore } from './core'
@@ -13,7 +13,7 @@ type Ctx = CanvasRenderingContext2D
 
 export interface DataHall {
   wall: HTMLCanvasElement
-  racks: { near: RackRow, far: RackRow }
+  racks: { near: RackRow; far: RackRow }
   pods: PodArt
   technicians: TechnicianArt
 }
@@ -21,12 +21,26 @@ export interface DataHall {
 const HAZE = { far: 'rgba(30,60,84,.16)', near: 'rgba(16,30,46,.2)' }
 
 export function bakeDataHall(): DataHall {
-  return { wall: bakeFarWall(), racks: bakeRackRows(), pods: bakePods(), technicians: bakeTechnicians() }
+  return {
+    wall: bakeFarWall(),
+    racks: bakeRackRows(),
+    pods: bakePods(),
+    technicians: bakeTechnicians(),
+  }
 }
 
 export function drawDataHall(ctx: Ctx, art: DataHall, world: World, viewX: number): void {
-  if (viewX + viewport.width < HALL.left || viewX > HALL.right) return
-  const scene: HallScene = { eye: viewX + viewport.width / 2, clock: world.clock, unplug: world.unplug, alarm: world.gatesClosed }
+  if (viewX + viewport.width < HALL.left || viewX > HALL.right) {
+    return
+  }
+
+  const scene: HallScene = {
+    eye: viewX + viewport.width / 2,
+    clock: world.clock,
+    unplug: world.unplug,
+    alarm: world.gatesClosed,
+  }
+
   ctx.save()
   ctx.beginPath()
   ctx.rect(HALL.left, HALL.top, HALL.right - HALL.left, HALL.bottom - HALL.top)

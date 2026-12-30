@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lantern</title>
+    <style>
+      body {
+        display: grid;
+        place-content: center;
+        gap: 12px;
+        min-height: 100vh;
+        margin: 0;
+        background: #08070c;
+        color: #a89c8c;
+        font: 14px/1.5 monospace;
+        text-align: center;
+      }
+      canvas {
+        width: min(100vw, 177vh - 120px);
+        image-rendering: pixelated;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <p>Move with the arrow keys. Jump with Space. Light the three lamps. Jump on the slime.</p>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

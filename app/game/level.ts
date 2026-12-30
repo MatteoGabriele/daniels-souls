@@ -29,44 +29,63 @@ const grid: Tile[][] = Array.from({ length: ROWS }, () => Array<Tile>(COLS).fill
 
 function setTile(col: number, row: number, tile: Tile): void {
   const line = grid[row]
-  if (line && col >= 0 && col < COLS) line[col] = tile
+
+  if (line && col >= 0 && col < COLS) {
+    line[col] = tile
+  }
 }
 
 function ground(from: number, to: number, height: number): void {
   for (let col = from; col <= to; col++) {
-    for (let row = ROWS - height; row < ROWS; row++) setTile(col, row, '#')
+    for (let row = ROWS - height; row < ROWS; row++) {
+      setTile(col, row, '#')
+    }
   }
 }
 
 function ceiling(from: number, to: number, height: number): void {
   for (let col = from; col <= to; col++) {
-    for (let row = 0; row < height; row++) setTile(col, row, '#')
+    for (let row = 0; row < height; row++) {
+      setTile(col, row, '#')
+    }
   }
 }
 
 function wall(col: number, fromRow: number, toRow: number): void {
-  for (let row = fromRow; row <= toRow; row++) setTile(col, row, '#')
+  for (let row = fromRow; row <= toRow; row++) {
+    setTile(col, row, '#')
+  }
 }
 
 function hole(col: number): void {
-  for (let row = ROWS - 2; row < ROWS; row++) setTile(col, row, '.')
+  for (let row = ROWS - 2; row < ROWS; row++) {
+    setTile(col, row, '.')
+  }
 }
 
 function platform(from: number, to: number, row: number): void {
-  for (let col = from; col <= to; col++) setTile(col, row, '=')
+  for (let col = from; col <= to; col++) {
+    setTile(col, row, '=')
+  }
 }
 
 function tray(from: number, to: number, row: number): void {
-  for (let col = from; col <= to; col++) setTile(col, row, '-')
+  for (let col = from; col <= to; col++) {
+    setTile(col, row, '-')
+  }
 }
 
 function catwalk(from: number, to: number, row: number): void {
-  for (let col = from; col <= to; col++) setTile(col, row, '~')
+  for (let col = from; col <= to; col++) {
+    setTile(col, row, '~')
+  }
 }
 
 function lava(from: number, to: number): void {
   for (let col = from; col <= to; col++) {
-    for (let row = ROWS - 2; row < ROWS; row++) setTile(col, row, '*')
+    for (let row = ROWS - 2; row < ROWS; row++) {
+      setTile(col, row, '*')
+    }
   }
 }
 
@@ -165,28 +184,42 @@ catwalk(240, 244, 6)
 catwalk(247, 251, 6)
 catwalk(254, 258, 6)
 
-for (const room of [ARCHIVE, QUENCH, SERVICE, ATTIC, LOFT]) {
+const walledRooms = [ARCHIVE, QUENCH, SERVICE, ATTIC, LOFT]
+
+for (const room of walledRooms) {
   ground(room.left, room.right, 2)
   ceiling(room.left, room.right, 2)
   wall(room.left, 0, ROWS - 1)
   wall(room.right, 0, ROWS - 1)
 }
 
-
 ground(WATCH_ROOM.left, WATCH_ROOM.right, 2)
 ceiling(WATCH_ROOM.left, WATCH_ROOM.right, WATCH_ROOM.ceiling)
-for (const col of [WATCH_ROOM.left, WATCH_ROOM.right]) wall(col, 0, ROWS - 1)
+
+const watchRoomWalls = [WATCH_ROOM.left, WATCH_ROOM.right]
+
+for (const col of watchRoomWalls) {
+  wall(col, 0, ROWS - 1)
+}
 
 catwalk(ATTIC.left + 5, ATTIC.left + 8, 8)
 catwalk(ATTIC.left + 11, ATTIC.left + 15, 6)
 ground(ATTIC.left + 18, ATTIC.left + 23, 5)
 
 ground(ROOF.left, ROOF.right, 2)
-for (const col of [ROOF.left, ROOF.right]) wall(col, 9, ROWS - 1)
+
+const roofWalls = [ROOF.left, ROOF.right]
+
+for (const col of roofWalls) {
+  wall(col, 9, ROWS - 1)
+}
 
 for (const duct of DUCTS) {
   ceiling(duct.left, duct.right, ROWS)
-  for (let col = duct.left + 1; col < duct.exit; col++) setTile(col, duct.floorRow - 1, '.')
+
+  for (let col = duct.left + 1; col < duct.exit; col++) {
+    setTile(col, duct.floorRow - 1, '.')
+  }
 }
 
 ceiling(ARCHIVE_VIEW_COL, ARCHIVE.left, ROWS)
@@ -209,8 +242,11 @@ const isFloorTile = (tile: Tile) => tile === '#' || tile === '='
 
 export function floorY(col: number): number {
   for (let row = 1; row < ROWS; row++) {
-    if (isFloorTile(tileAt(col, row)) && tileAt(col, row - 1) === '.') return row * TILE
+    if (isFloorTile(tileAt(col, row)) && tileAt(col, row - 1) === '.') {
+      return row * TILE
+    }
   }
+
   return WORLD_HEIGHT
 }
 
@@ -220,7 +256,9 @@ const atColumn = (col: number): Point => ({ x: col * TILE + 8, y: floorY(col) })
 
 const serviceStation: Point = { x: (SERVICE.left + 1) * TILE + 178, y: floorY(SERVICE.left + 12) }
 
-export const terminals: Point[] = [...[102, 218, 293].map(atColumn), serviceStation]
+const terminalCols = [102, 218, 293]
+
+export const terminals: Point[] = [...terminalCols.map(atColumn), serviceStation]
 
 export const startSpot: Point = atColumn(YARD.left + 7)
 
@@ -235,16 +273,36 @@ export const tippedCan: Point = { x: warningCan.x - 89, y: warningCan.y }
 const spawn = (model: AgentModel, col: number, row?: number): AgentSpawn => ({ model, col, row })
 
 export const agentSpawns: AgentSpawn[] = [
-  spawn('autocompleter', 84), spawn('autocompleter', 96),
-  spawn('orchestrator', 112), spawn('orchestrator', 129), spawn('orchestrator', 140),
-  spawn('scraper', 123, 4), spawn('spammer', 128, 5),
-  spawn('spammer', 173), spawn('spammer', 180), spawn('spammer', 183),
-  spawn('refactorer', 224), spawn('raw', 234), spawn('raw', 240),
-  spawn('scraper', 242, 4), spawn('scraper', 253, 4), spawn('refactorer', 257, 6),
-  spawn('refactorer', 263), spawn('raw', 266),
-  spawn('orchestrator', 275), spawn('refactorer', 278), spawn('scraper', 282, 6), spawn('refactorer', 283), spawn('refactorer', 287),
-  spawn('raw', 412), spawn('scraper', 416, 5), spawn('raw', 420), spawn('raw', 428),
-  spawn('spammer', ATTIC.left + 13), spawn('scraper', ATTIC.left + 9, 4), spawn('refactorer', ATTIC.left + 19),
+  spawn('autocompleter', 84),
+  spawn('autocompleter', 96),
+  spawn('orchestrator', 112),
+  spawn('orchestrator', 129),
+  spawn('orchestrator', 140),
+  spawn('scraper', 123, 4),
+  spawn('spammer', 128, 5),
+  spawn('spammer', 173),
+  spawn('spammer', 180),
+  spawn('spammer', 183),
+  spawn('refactorer', 224),
+  spawn('raw', 234),
+  spawn('raw', 240),
+  spawn('scraper', 242, 4),
+  spawn('scraper', 253, 4),
+  spawn('refactorer', 257, 6),
+  spawn('refactorer', 263),
+  spawn('raw', 266),
+  spawn('orchestrator', 275),
+  spawn('refactorer', 278),
+  spawn('scraper', 282, 6),
+  spawn('refactorer', 283),
+  spawn('refactorer', 287),
+  spawn('raw', 412),
+  spawn('scraper', 416, 5),
+  spawn('raw', 420),
+  spawn('raw', 428),
+  spawn('spammer', ATTIC.left + 13),
+  spawn('scraper', ATTIC.left + 9, 4),
+  spawn('refactorer', ATTIC.left + 19),
 ]
 
 export const LAVA_Y = (ROWS - 2) * TILE + 8
@@ -258,12 +316,21 @@ export interface Span {
 
 export function tileSpans(test: (col: number) => boolean): Span[] {
   const spans: Span[] = []
+
   for (let col = 0; col < COLS; col++) {
-    if (!test(col)) continue
+    if (!test(col)) {
+      continue
+    }
+
     const last = spans[spans.length - 1]
-    if (last && last.right === col * TILE) last.right += TILE
-    else spans.push({ left: col * TILE, right: (col + 1) * TILE })
+
+    if (last && last.right === col * TILE) {
+      last.right += TILE
+    } else {
+      spans.push({ left: col * TILE, right: (col + 1) * TILE })
+    }
   }
+
   return spans
 }
 
@@ -282,21 +349,38 @@ export const lavaSlabs: SlabPath[] = [
 ]
 
 const HIDDEN_SOULS: Omit<SoulCache, 'id'>[] = [
-  { col: 93, count: 2 }, { col: 138, count: 2 }, { col: 247, row: 10, count: 1 }, { col: 284, count: 2 }, { col: 285, count: 2 }, { col: 286, count: 2 },
-  { col: 130, row: 5, count: 2 }, { col: 249, row: 6, count: 2 }, { col: 258, row: 6, count: 2 },
-  { col: 414, row: 7, count: 2 }, { col: 431, count: 1 },
+  { col: 93, count: 2 },
+  { col: 138, count: 2 },
+  { col: 247, row: 10, count: 1 },
+  { col: 284, count: 2 },
+  { col: 285, count: 2 },
+  { col: 286, count: 2 },
+  { col: 130, row: 5, count: 2 },
+  { col: 249, row: 6, count: 2 },
+  { col: 258, row: 6, count: 2 },
+  { col: 414, row: 7, count: 2 },
+  { col: 431, count: 1 },
   { col: 154, row: TAPE_SHELF.row, count: 2 },
 ]
 
 export const soulCaches: SoulCache[] = HIDDEN_SOULS.map((cache, id) => ({ ...cache, id }))
 
-export const groundMessages: GroundMessage[] = ([
-  [72, 'Punch with J or X.'],
-  [104, 'Tap a direction twice to dash. A dash goes through attacks.'],
-] satisfies [number, string][]).map(([col, text]) => ({ ...atColumn(col), text }))
+export const groundMessages: GroundMessage[] = (
+  [
+    [72, 'Punch with J or X.'],
+    [104, 'Tap a direction twice to dash. A dash goes through attacks.'],
+  ] satisfies [number, string][]
+).map(([col, text]) => ({ ...atColumn(col), text }))
 
 export function groundMessageNear(point: Point): GroundMessage | undefined {
-  return groundMessages.find((message) => Math.abs(point.x - message.x) < 15 && Math.abs(point.y - message.y) < 4)
+  const nearMessage = groundMessages.find((message) => {
+    const isBeside = Math.abs(point.x - message.x) < 15
+    const isLevel = Math.abs(point.y - message.y) < 4
+
+    return isBeside && isLevel
+  })
+
+  return nearMessage
 }
 
 export const trapdoor: Point = { x: TRAPDOOR_COL * TILE + 8, y: floorY(TRAPDOOR_COL - 1) }
@@ -380,14 +464,20 @@ export const mainDoors = {
   servers: { x: 2680, y: FLOOR_Y },
 }
 
+const closedRooms = [RETURN_DUCT, QUENCH, DUCT, SERVICE, ATTIC, ROOF]
+const upperRooms = [LOFT, WATCH_ROOM]
+
 const CAMERA_ZONES: Span[] = [
   { left: YARD.left * TILE, right: SERVER_HALL_COL * TILE },
   { left: SERVER_WALL_COL * TILE, right: UNDERGROUND_X },
   { left: UNDERGROUND_X, right: DATA_CENTER_WALL_COL * TILE },
   { left: DATA_CENTER_WALL_COL * TILE, right: MAIN_COLS * TILE },
-  ...[RETURN_DUCT, QUENCH, DUCT, SERVICE, ATTIC, ROOF].map((room) => ({ left: room.left * TILE, right: (room.right + 1) * TILE })),
+  ...closedRooms.map((room) => ({
+    left: room.left * TILE,
+    right: (room.right + 1) * TILE,
+  })),
   { left: ARCHIVE_VIEW_COL * TILE, right: LOFT.left * TILE },
-  ...[LOFT, WATCH_ROOM].map((room) => ({ left: room.left * TILE, right: (room.right + 1) * TILE })),
+  ...upperRooms.map((room) => ({ left: room.left * TILE, right: (room.right + 1) * TILE })),
 ]
 
 export function zoneAt(x: number): Span {
@@ -408,14 +498,52 @@ export const YARD_END = (YARD.right + 1) * TILE
 
 export const BACK_DOOR_X = YARD_LEFT + 36
 
-export type Area = 'yard' | 'campus' | 'office' | 'servers' | 'forge' | 'peaks' | 'dataCenter' | 'archive' | 'quench' | 'duct' | 'service' | 'attic' | 'roof' | 'loft' | 'sewer' | 'watchRoom'
+export type Area =
+  | 'yard'
+  | 'campus'
+  | 'office'
+  | 'servers'
+  | 'forge'
+  | 'peaks'
+  | 'dataCenter'
+  | 'archive'
+  | 'quench'
+  | 'duct'
+  | 'service'
+  | 'attic'
+  | 'roof'
+  | 'loft'
+  | 'sewer'
+  | 'watchRoom'
 
 const areaStarts: [Area, number][] = [
-  ['yard', 0], ['campus', YARD.right + 1], ['office', HQ_DOOR_COL + 1], ['servers', SERVER_HALL_COL], ['sewer', SEWER.left], ['forge', SEWER.right], ['peaks', CAVE_MOUTH_COL], ['dataCenter', DATA_CENTER_WALL_COL], ['duct', RETURN_DUCT.left], ['quench', QUENCH.left], ['duct', DUCT.left], ['service', SERVICE.left], ['attic', ATTIC.left], ['roof', ROOF.left], ['archive', ARCHIVE_VIEW_COL], ['loft', LOFT.left], ['watchRoom', WATCH_ROOM.left],
+  ['yard', 0],
+  ['campus', YARD.right + 1],
+  ['office', HQ_DOOR_COL + 1],
+  ['servers', SERVER_HALL_COL],
+  ['sewer', SEWER.left],
+  ['forge', SEWER.right],
+  ['peaks', CAVE_MOUTH_COL],
+  ['dataCenter', DATA_CENTER_WALL_COL],
+  ['duct', RETURN_DUCT.left],
+  ['quench', QUENCH.left],
+  ['duct', DUCT.left],
+  ['service', SERVICE.left],
+  ['attic', ATTIC.left],
+  ['roof', ROOF.left],
+  ['archive', ARCHIVE_VIEW_COL],
+  ['loft', LOFT.left],
+  ['watchRoom', WATCH_ROOM.left],
 ]
 
 export function areaAt(x: number): Area {
   let found: Area = 'yard'
-  for (const [area, col] of areaStarts) if (x >= col * TILE) found = area
+
+  for (const [area, col] of areaStarts) {
+    if (x >= col * TILE) {
+      found = area
+    }
+  }
+
   return found
 }

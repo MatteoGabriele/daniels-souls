@@ -26,26 +26,50 @@ export const twirlStrength = (world: World) => (isPadBare(world) ? 0 : calmingOf
 
 export function draughtStrength(world: World): number {
   const blowing = world.draught.time - FIRST_GUST
-  if (blowing < 0 || isPadBare(world)) return 0
+
+  if (blowing < 0 || isPadBare(world)) {
+    return 0
+  }
+
   const age = blowing % GUST.every
   const gust = Math.min(1, age / GUST.rise) * Math.exp(-Math.max(0, age - GUST.hold) / GUST.fade)
+
   return calmingOf(world) * Math.max(gust, Math.min(BREEZE, blowing))
 }
 
-const isInDraught = (x: number) => areaAt(x) === 'sewer' || (areaAt(x) === 'forge' && x < DRAUGHT_FROM + FEELS_WIND)
+const isInDraught = (x: number) =>
+  areaAt(x) === 'sewer' || (areaAt(x) === 'forge' && x < DRAUGHT_FROM + FEELS_WIND)
 
 export function updateDraught(world: World, dt: number): void {
   const { draught, bookcase, player } = world
+
   draught.twirls = updateTwirls(draught.twirls, dt)
-  if (isPadBare(world) || bookcase.time !== null) return
-  if (!isInDraught(player.x)) {
-    Object.assign(draught, createDraught())
+
+  if (isPadBare(world) || bookcase.time !== null) {
     return
   }
+
+  if (!isInDraught(player.x)) {
+    Object.assign(draught, createDraught())
+
+    return
+  }
+
   const gustsAt = (time: number) => Math.floor((time - FIRST_GUST) / GUST.every)
   const before = gustsAt(draught.time)
   const blownBefore = draught.time - FIRST_GUST
+
   draught.time += dt
-  draught.twirls.push(...createTwirls(blownBefore, draught.time - FIRST_GUST, Math.min(DRAUGHT_FROM, world.cameraX + viewport.width)))
-  if (gustsAt(draught.time) > before) sounds.hallGust()
+
+  draught.twirls.push(
+    ...createTwirls(
+      blownBefore,
+      draught.time - FIRST_GUST,
+      Math.min(DRAUGHT_FROM, world.cameraX + viewport.width),
+    ),
+  )
+
+  if (gustsAt(draught.time) > before) {
+    sounds.hallGust()
+  }
 }

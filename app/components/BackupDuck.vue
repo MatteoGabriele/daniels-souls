@@ -4,7 +4,9 @@ import { drawRelicIcon } from '~/game/art/relics'
 const canvas = ref<HTMLCanvasElement | null>(null)
 
 onMounted(() => {
-  if (canvas.value) drawRelicIcon(canvas.value, 'backupDuck')
+  if (canvas.value) {
+    drawRelicIcon(canvas.value, 'backupDuck')
+  }
 })
 </script>
 

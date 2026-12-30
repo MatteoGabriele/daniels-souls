@@ -18,12 +18,14 @@ type Timed = keyof typeof FRAME_TIMES
 export const LIE = { from: 6, to: 8 }
 const TELL_ENDS: Record<BundleMoveName, number> = { hook: 4, topple: 4, spit: 3 }
 
-export const startOf = (name: Timed, frame: number) => FRAME_TIMES[name].slice(0, frame).reduce((sum, time) => sum + time, 0)
+export const startOf = (name: Timed, frame: number) =>
+  FRAME_TIMES[name].slice(0, frame).reduce((sum, time) => sum + time, 0)
 
 export const lengthOf = (name: Timed) => startOf(name, FRAME_TIMES[name].length)
 
 export function frameAt(name: Timed, time: number): number {
   const index = FRAME_TIMES[name].findIndex((_, frame) => time < startOf(name, frame + 1))
+
   return index < 0 ? FRAME_TIMES[name].length - 1 : index
 }
 

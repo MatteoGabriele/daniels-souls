@@ -9,8 +9,11 @@ const { parts, done, finish } = useTypewriter([
 ])
 
 function advance(): void {
-  if (done.value) emit('wake')
-  else finish()
+  if (done.value) {
+    emit('wake')
+  } else {
+    finish()
+  }
 }
 
 defineExpose({ advance })

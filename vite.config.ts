@@ -1,0 +1,67 @@
+import { defineConfig } from 'vite-plus'
+
+export default defineConfig({
+  fmt: {
+    printWidth: 100,
+    semi: false,
+    singleQuote: true,
+  },
+  lint: {
+    jsPlugins: ['./tools/lint/index.ts'],
+    categories: { correctness: 'error', suspicious: 'error', perf: 'error' },
+    overrides: [
+      {
+        files: ['app/**', 'tools/**'],
+        rules: {
+          'oxc/no-accumulating-spread': 'off',
+          'oxc/no-map-spread': 'off',
+          'typescript/explicit-module-boundary-types': 'off',
+          'typescript/no-misused-spread': 'off',
+          'typescript/no-unsafe-type-assertion': 'off',
+          'typescript/restrict-template-expressions': 'off',
+          'unicorn/consistent-function-scoping': 'off',
+          'unicorn/no-array-reverse': 'off',
+          'unicorn/no-array-sort': 'off',
+          'unicorn/no-new-array': 'off',
+          'unicorn/no-thenable': 'off',
+          'unicorn/no-useless-spread': 'off',
+          'unicorn/prefer-add-event-listener': 'off',
+        },
+      },
+    ],
+    options: { typeAware: true, typeCheck: true },
+    rules: {
+      curly: ['error', 'all'],
+      'no-shadow': ['error', { allow: ['_'] }],
+      'readable/blank-lines': 'error',
+      'readable/blank-lines-in-objects': 'error',
+      'readable/crowded-line': 'error',
+      'readable/dense-expression': 'error',
+      'readable/long-arrow-body': 'error',
+      'readable/named-condition': 'error',
+      'readable/named-list': 'error',
+      'readable/nested-condition': 'error',
+      'readable/one-variable-per-line': 'error',
+      'readable/plain-loop': 'error',
+      'readable/plain-return': 'error',
+      'readable/simple-ternary': 'error',
+      'typescript/no-non-null-assertion': 'error',
+      'typescript/consistent-type-imports': 'error',
+      'typescript/explicit-module-boundary-types': 'error',
+      'typescript/no-unnecessary-type-parameters': 'off',
+      'unicorn/prefer-set-has': 'off',
+      'unicorn/require-post-message-target-origin': 'off',
+    },
+  },
+  test: {
+    include: ['{packages,examples,tests,tools}/**/*.test.ts'],
+  },
+  pack: {
+    entry: ['packages/*/index.ts', 'packages/baker/frameWorker.ts'],
+    outDir: 'packages/dist',
+    tsconfig: 'packages/tsconfig.json',
+    platform: 'neutral',
+    dts: true,
+    deps: { neverBundle: [/^node:/] },
+  },
+})

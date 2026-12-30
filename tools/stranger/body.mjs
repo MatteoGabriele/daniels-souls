@@ -12,6 +12,7 @@ export const BODY = {
 
 function blend(a, b, softness) {
   const overlap = Math.max(softness - Math.abs(a - b), 0) / softness
+
   return Math.min(a, b) - overlap * overlap * softness * 0.25
 }
 
@@ -19,45 +20,128 @@ function ellipsoid(point, center, size) {
   const offset = point.map((value, axis) => value - center[axis])
   const near = Math.hypot(...offset.map((value, axis) => value / size[axis]))
   const slope = Math.hypot(...offset.map((value, axis) => value / size[axis] ** 2))
-  return slope < 1e-6 ? -Math.min(...size) : (near * (near - 1)) / slope
+
+  if (slope < 1e-6) {
+    return -Math.min(...size)
+  }
+
+  return (near * (near - 1)) / slope
 }
 
 function limb(point, from, to, startWidth, endWidth) {
   const axis = to.map((value, i) => value - from[i])
   const offset = point.map((value, i) => value - from[i])
-  const along = clamp((offset[0] * axis[0] + offset[1] * axis[1] + offset[2] * axis[2]) / (axis[0] ** 2 + axis[1] ** 2 + axis[2] ** 2), 0, 1)
-  return Math.hypot(...offset.map((value, i) => value - axis[i] * along)) - (startWidth + (endWidth - startWidth) * along)
+
+  const dot = offset[0] * axis[0] + offset[1] * axis[1] + offset[2] * axis[2]
+  const squaredLength = axis[0] ** 2 + axis[1] ** 2 + axis[2] ** 2
+  const along = clamp(dot / squaredLength, 0, 1)
+
+  return (
+    Math.hypot(...offset.map((value, i) => value - axis[i] * along)) -
+    (startWidth + (endWidth - startWidth) * along)
+  )
 }
 
 function torso(point) {
   const { hip, belly, chest, shoulder } = BODY
   let distance = ellipsoid(point, [0, hip.y, -0.4], hip.size)
+
   distance = blend(distance, ellipsoid(point, [0, belly.y, belly.front], belly.size), 1.6)
   distance = blend(distance, ellipsoid(point, [0, chest.y, 0], chest.size), 1.6)
-  for (const side of [-1, 1]) distance = blend(distance, ellipsoid(point, [side * chest.size[0] * 0.45, chest.y - 0.7, chest.size[2] * 0.62], [2.1, 1.8, 1.7]), 0.9)
-  return blend(distance, limb(point, [-shoulder.half, shoulder.y, -0.3], [shoulder.half, shoulder.y, -0.3], 1.7, 1.7), 1.6)
+
+  const sides = [-1, 1]
+
+  for (const side of sides) {
+    distance = blend(
+      distance,
+      ellipsoid(
+        point,
+        [side * chest.size[0] * 0.45, chest.y - 0.7, chest.size[2] * 0.62],
+        [2.1, 1.8, 1.7],
+      ),
+      0.9,
+    )
+  }
+
+  return blend(
+    distance,
+    limb(point, [-shoulder.half, shoulder.y, -0.3], [shoulder.half, shoulder.y, -0.3], 1.7, 1.7),
+    1.6,
+  )
 }
 
-const legsOf = (legs) => (point) => {
-  const { thigh, calf, ankle } = BODY.leg
-  return Math.min(...legs.map(({ joints: [hip, knee, heel] }) => blend(limb(point, hip, knee, thigh, calf), limb(point, knee, heel, calf, ankle), 0.8)))
+const legsOf = (legs) => {
+  function distanceTo(point) {
+    const { thigh, calf, ankle } = BODY.leg
+
+    const distances = legs.map(({ joints: [hip, knee, heel] }) =>
+      blend(limb(point, hip, knee, thigh, calf), limb(point, knee, heel, calf, ankle), 0.8),
+    )
+
+    return Math.min(...distances)
+  }
+
+  return distanceTo
 }
 
-const shoesOf = (legs) => (point) => Math.min(...legs.map(({ foot: [side, up, front] }) => Math.max(ellipsoid(point, [side, up + 0.9, front + 0.9], [1.6, 1.25, 2.6]), up - point[1])))
+const shoesOf = (legs) => {
+  function distanceTo(point) {
+    const distances = legs.map(({ foot: [side, up, front] }) =>
+      Math.max(ellipsoid(point, [side, up + 0.9, front + 0.9], [1.6, 1.25, 2.6]), up - point[1]),
+    )
 
-const neck = (point) => blend(limb(point, [0, BODY.shoulder.y, 0], [0, 19.5, 0.4], 2.5, 2.3), ellipsoid(point, [0, 18.1, 1.3], [2.7, 1.5, 2.3]), 0.8)
+    return Math.min(...distances)
+  }
+
+  return distanceTo
+}
+
+const neck = (point) =>
+  blend(
+    limb(point, [0, BODY.shoulder.y, 0], [0, 19.5, 0.4], 2.5, 2.3),
+    ellipsoid(point, [0, 18.1, 1.3], [2.7, 1.5, 2.3]),
+    0.8,
+  )
 
 function arm([shoulder, elbow, wrist]) {
   const width = BODY.arm
-  return (point) => blend(limb(point, shoulder, elbow, width.upper, width.elbow), limb(point, elbow, wrist, width.elbow, width.wrist), 0.6)
+
+  function distanceTo(point) {
+    return blend(
+      limb(point, shoulder, elbow, width.upper, width.elbow),
+      limb(point, elbow, wrist, width.elbow, width.wrist),
+      0.6,
+    )
+  }
+
+  return distanceTo
 }
 
-const hand = ([, , wrist]) => (point) => ellipsoid(point, wrist, [1.55, 1.6, 1.55])
+const hand = ([, , wrist]) => {
+  function distanceTo(point) {
+    return ellipsoid(point, wrist, [1.55, 1.6, 1.55])
+  }
+
+  return distanceTo
+}
 
 export function bodyParts({ toLocal, legs, near, far }) {
-  const upper = (shape) => (point) => shape(toLocal(point))
+  const upper = (shape) => {
+    function distanceTo(point) {
+      return shape(toLocal(point))
+    }
+
+    return distanceTo
+  }
+
   return {
-    torso: upper(torso), neck: upper(neck), legs: legsOf(legs), shoes: shoesOf(legs),
-    nearArm: upper(arm(near)), farArm: upper(arm(far)), nearHand: upper(hand(near)), farHand: upper(hand(far)),
+    torso: upper(torso),
+    neck: upper(neck),
+    legs: legsOf(legs),
+    shoes: shoesOf(legs),
+    nearArm: upper(arm(near)),
+    farArm: upper(arm(far)),
+    nearHand: upper(hand(near)),
+    farHand: upper(hand(far)),
   }
 }

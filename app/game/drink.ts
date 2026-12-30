@@ -13,8 +13,15 @@ export const healElapsed = (player: Player) => HEAL_TIME - player.healTime
 export const crossed = (before: number, after: number, at: number) => before < at && after >= at
 
 export function playDrinkSounds(before: number, after: number): void {
-  if (crossed(before, after, POP_AT)) sounds.uncork()
-  if (GULPS.some((at) => crossed(before, after, at))) sounds.gulp()
+  if (crossed(before, after, POP_AT)) {
+    sounds.uncork()
+  }
+
+  const isGulping = GULPS.some((at) => crossed(before, after, at))
+
+  if (isGulping) {
+    sounds.gulp()
+  }
 }
 
 export function drinkProgress(elapsed: number): number {

@@ -9,6 +9,7 @@ let timer: ReturnType<typeof setTimeout> | undefined
 
 function shareText(): string {
   const url = siteUrl || window.location.origin
+
   return `I pulled the plug on the AI agents in ${formatRunTime(props.time)}. Can you beat my time?\nDaniel's Souls: Adventures in the Open Source\n${url}`
 }
 
@@ -19,7 +20,9 @@ async function share(): Promise<void> {
   } catch {
     label.value = 'Copy failed'
   }
+
   clearTimeout(timer)
+
   timer = setTimeout(() => {
     label.value = 'Share time'
   }, MESSAGE_TIME)

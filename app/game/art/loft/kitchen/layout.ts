@@ -9,6 +9,7 @@ export const PANTRY = { x: LOFT_X + 789 }
 export const BEER = { x: LOFT_X + 696 }
 
 type Tint = [number, number, number]
+
 const warm: Tint = [48, 26, 8]
 
 export const KITCHEN_LIGHTS = [

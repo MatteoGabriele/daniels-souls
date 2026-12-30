@@ -18,11 +18,26 @@ export function stumble(world: World, enemy: Enemy, dt: number): void {
   if (enemy.blind <= 0) {
     enemy.state = 'chase'
     enemy.cooldown = WAKE_COOLDOWN
+
     return
   }
-  if (!enemy.onGround) return
-  const turn = enemy.hitWall !== 0 || !pathClear(enemy, enemy.facing, world.blocked) || Math.random() < TURN_RATE * dt
-  if (turn) enemy.facing = -enemy.facing
+
+  if (!enemy.onGround) {
+    return
+  }
+
+  const turn =
+    enemy.hitWall !== 0 ||
+    !pathClear(enemy, enemy.facing, world.blocked) ||
+    Math.random() < TURN_RATE * dt
+
+  if (turn) {
+    enemy.facing = -enemy.facing
+  }
+
   const wobble = Math.abs(Math.sin(enemy.animTime * 3.1) + Math.sin(enemy.animTime * 7.3) * 0.5)
-  enemy.vx = pathClear(enemy, enemy.facing, world.blocked) ? enemy.facing * STUMBLE_SPEED * wobble : 0
+
+  const canStumble = pathClear(enemy, enemy.facing, world.blocked)
+
+  enemy.vx = canStumble ? enemy.facing * STUMBLE_SPEED * wobble : 0
 }

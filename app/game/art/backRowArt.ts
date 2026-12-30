@@ -1,4 +1,4 @@
-import { drawSprite, mixColor, shrinkSprite, type Palette, type SpriteRows } from '../pixel'
+import { drawSprite, mixColor, type Palette, shrinkSprite, type SpriteRows } from '#engine/pixel'
 import { createCanvas } from './backdrop'
 import type { RowLayout } from './backRowLayout'
 import { COURIER_FRAMES, COURIER_PALETTE } from './courier'
@@ -36,27 +36,44 @@ const litFog = (row: RowLayout) => 0.3 + row.haze * 0.55
 const litTone = (row: RowLayout) => mixColor(LIT_FOG, HAZE, row.haze)
 
 function fogged(palette: Palette, toward: string, amount: number): Palette {
-  return Object.fromEntries(Object.entries(palette).map(([key, color]) => [key, mixColor(color, toward, amount)]))
+  return Object.fromEntries(
+    Object.entries(palette).map(([key, color]) => [key, mixColor(color, toward, amount)]),
+  )
 }
 
-function bakeDesks(row: RowLayout, desk: SpriteRows, top: number, height: number, toward: string, amount: number): HTMLCanvasElement {
+function bakeDesks(
+  row: RowLayout,
+  desk: SpriteRows,
+  top: number,
+  height: number,
+  toward: string,
+  amount: number,
+): HTMLCanvasElement {
   const [canvas, ctx] = createCanvas(row.right - row.left, height)
   const palette = fogged({ ...WORKSTATION_PALETTE, t: BACK_TIE }, toward, amount)
-  for (const spot of row.desks) drawSprite(ctx, desk, palette, spot.x - row.left, row.floor - desk.length - top)
+
+  for (const spot of row.desks) {
+    drawSprite(ctx, desk, palette, spot.x - row.left, row.floor - desk.length - top)
+  }
+
   return canvas
 }
 
 function bakeReveal(lit: HTMLCanvasElement, row: RowLayout, x: number): HTMLCanvasElement {
   const width = row.reach * 2
   const [canvas, ctx] = createCanvas(width, lit.height)
+
   ctx.drawImage(lit, x - row.reach - row.left, 0, width, lit.height, 0, 0, width, lit.height)
+
   const fade = ctx.createLinearGradient(0, 0, width, 0)
+
   fade.addColorStop(0, 'rgba(0,0,0,0)')
   fade.addColorStop(0.5, 'rgba(0,0,0,1)')
   fade.addColorStop(1, 'rgba(0,0,0,0)')
   ctx.globalCompositeOperation = 'destination-in'
   ctx.fillStyle = fade
   ctx.fillRect(0, 0, width, lit.height)
+
   return canvas
 }
 
@@ -65,12 +82,15 @@ function bakeCone(row: RowLayout): HTMLCanvasElement {
   const height = row.floor - row.ceiling
   const [canvas, ctx] = createCanvas(width, height)
   const strength = 0.07 * row.light
+
   for (let y = 0; y < height; y++) {
     const t = y / height
     const span = Math.max(2, Math.round(row.reach * (0.25 + 1.75 * t)))
+
     ctx.fillStyle = `rgba(150,180,230,${(strength * (1 - t * 0.7)).toFixed(3)})`
     ctx.fillRect(Math.round((width - span) / 2), y, span, 1)
   }
+
   return canvas
 }
 
@@ -79,6 +99,7 @@ export function bakeRow(row: RowLayout): RowArt {
   const top = row.floor - desk.length - 2
   const height = desk.length + 5
   const lit = bakeDesks(row, desk, top, height, litTone(row), litFog(row))
+
   return {
     top,
     desk,

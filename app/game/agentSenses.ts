@@ -1,7 +1,8 @@
+import type { Blocked, Body } from '#engine/physics'
 import { TILE } from './constants'
 import { isOutOfSignal } from './agentSignal'
 import type { Enemy } from './entities'
-import { isSolid, type Blocked, type Body } from './physics'
+import { isSolid } from './physics'
 import type { World } from './world'
 
 export interface Reach {
@@ -23,24 +24,41 @@ export function hasLineOfSight(from: Body, to: Body, blocked: Blocked): boolean 
   const dx = to.x - from.x
   const dy = to.y - EYE_HEIGHT - startY
   const steps = Math.ceil(Math.hypot(dx, dy) / LOOK_STEP)
+
   for (let i = 1; i < steps; i++) {
     const x = from.x + (dx * i) / steps
     const y = startY + (dy * i) / steps
-    if (isSolid(Math.floor(x / TILE), Math.floor(y / TILE), blocked)) return false
+
+    if (isSolid(Math.floor(x / TILE), Math.floor(y / TILE), blocked)) {
+      return false
+    }
   }
+
   return true
 }
 
 export function canSee({ player, blocked }: World, enemy: Enemy, reach: Reach): boolean {
-  if (isOutOfSignal(player.x)) return false
+  if (isOutOfSignal(player.x)) {
+    return false
+  }
+
   const dy = player.y - enemy.y
-  if (Math.abs(player.x - enemy.x) > reach.range || dy < -reach.up || dy > reach.down) return false
+
+  if (Math.abs(player.x - enemy.x) > reach.range || dy < -reach.up || dy > reach.down) {
+    return false
+  }
+
   return hasLineOfSight(enemy, player, blocked)
 }
 
 export function trackPlayer(world: World, enemy: Enemy, dt: number): void {
-  enemy.unseenTime = enemy.hunting || canSee(world, enemy, CHASE) ? 0 : enemy.unseenTime + dt
-  if (remembersPlayer(enemy)) enemy.lastSeenX = world.player.x
+  const noticesPlayer = enemy.hunting || canSee(world, enemy, CHASE)
+
+  enemy.unseenTime = noticesPlayer ? 0 : enemy.unseenTime + dt
+
+  if (remembersPlayer(enemy)) {
+    enemy.lastSeenX = world.player.x
+  }
 }
 
 export function alertEnemy(world: World, enemy: Enemy): void {

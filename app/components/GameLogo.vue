@@ -2,6 +2,7 @@
 import { drawLogo } from '~/game/art/logo'
 
 const canvas = ref<HTMLCanvasElement | null>(null)
+
 const EMBERS = Array.from({ length: 14 }, (_, i) => ({
   left: `${(i * 37) % 100}%`,
   delay: `${-((i * 0.53) % 3.2)}s`,
@@ -9,13 +10,20 @@ const EMBERS = Array.from({ length: 14 }, (_, i) => ({
 }))
 
 onMounted(() => {
-  if (canvas.value) drawLogo(canvas.value, "DANIEL'S SOULS")
+  if (canvas.value) {
+    drawLogo(canvas.value, "DANIEL'S SOULS")
+  }
 })
 </script>
 
 <template>
   <div class="logo">
-    <span v-for="(ember, i) in EMBERS" :key="i" class="ember" :style="{ left: ember.left, animationDelay: ember.delay, animationDuration: ember.duration }" />
+    <span
+      v-for="(ember, i) in EMBERS"
+      :key="i"
+      class="ember"
+      :style="{ left: ember.left, animationDelay: ember.delay, animationDuration: ember.duration }"
+    />
     <h1>
       <canvas ref="canvas" aria-hidden="true" />
       <span class="label">Daniel's Souls</span>

@@ -2,6 +2,7 @@
 import type { HudState } from '~/game/hud'
 
 const props = defineProps<{ hud: HudState }>()
+
 defineEmits<{ skip: [] }>()
 
 const LOW_HEALTH = 2
@@ -14,27 +15,51 @@ const toast = computed(() => (touch.value ? touchTip(props.hud.toast) : props.hu
   <div class="hud" :class="{ cinematic: hud.cinematic, title: hud.mode === 'start', touch }">
     <i class="bar top" aria-hidden="true" />
     <i class="bar bottom" aria-hidden="true" />
-    <button v-if="touch" type="button" class="skip" :class="{ on: hud.skippable }" @click="$emit('skip')">Tap here to skip</button>
+    <button
+      v-if="touch"
+      type="button"
+      class="skip"
+      :class="{ on: hud.skippable }"
+      @click="$emit('skip')"
+    >
+      Tap here to skip
+    </button>
     <small v-else class="skip" :class="{ on: hud.skippable }">Press S to skip</small>
     <div class="hearts" :aria-label="`${hud.health} of ${hud.maxHealth} hearts`">
-      <span v-for="i in hud.maxHealth" :key="i" :class="{ empty: i > hud.health, half: i - hud.health === 0.5 }">♥</span>
+      <span
+        v-for="i in hud.maxHealth"
+        :key="i"
+        :class="{ empty: i > hud.health, half: i - hud.health === 0.5 }"
+        >♥</span
+      >
       <BackupDuck v-if="hud.duckReady" />
     </div>
     <RunClock v-if="hud.speedrun && hud.mode !== 'end'" :hud="hud" />
     <small v-if="hud.cycle > 0" class="cycle">Game+ {{ hud.cycle }}</small>
     <NitroMeter :value="hud.encore" :goal="hud.encoreGoal" />
-    <HealSlot v-if="!touch" :count="hud.hotfixes" :ready="hud.canHeal" :urgent="hud.health <= LOW_HEALTH" />
+    <HealSlot
+      v-if="!touch"
+      :count="hud.hotfixes"
+      :ready="hud.canHeal"
+      :urgent="hud.health <= LOW_HEALTH"
+    />
     <SoulCounter :souls="hud.souls" :pulse="hud.soulPulse" />
     <div class="toast" :class="{ on: hud.toastVisible, raised: hud.bossVisible }">{{ toast }}</div>
     <div v-if="hud.prompt && !hud.dialogue.visible" class="prompt">{{ hud.prompt }}</div>
-    <ActionKey :marker="hud.action" :on="hud.mode === 'play' && !hud.cinematic && !hud.dialogue.visible" />
+    <ActionKey
+      :marker="hud.action"
+      :on="hud.mode === 'play' && !hud.cinematic && !hud.dialogue.visible"
+    />
     <div v-if="hud.bossVisible" class="boss">
       {{ hud.bossName }}
       <i :style="{ '--health': `${hud.bossHealth * 100}%` }" />
     </div>
     <SpeechBubble :bubble="hud.bubble" loud />
     <DialogueBox :dialogue="hud.dialogue" />
-    <SoulKeys :marker="hud.guide" :on="hud.mode === 'play' && !hud.cinematic && !hud.dialogue.visible" />
+    <SoulKeys
+      :marker="hud.guide"
+      :on="hud.mode === 'play' && !hud.cinematic && !hud.dialogue.visible"
+    />
     <SpeechBubble :bubble="hud.chatterBubble" />
     <SpeechBubble :bubble="hud.bossBubble" :speaker="hud.bossName" />
   </div>
@@ -45,7 +70,9 @@ const toast = computed(() => (touch.value ? touchTip(props.hud.toast) : props.hu
   position: absolute;
   inset: 0;
   pointer-events: none;
-  font: max(11px, calc(2.4 * var(--unit)))/1 VT323, monospace;
+  font:
+    max(11px, calc(2.4 * var(--unit)))/1 VT323,
+    monospace;
   color: var(--ink);
   text-shadow: calc(0.3 * var(--unit)) calc(0.3 * var(--unit)) 0 #000;
 }
@@ -123,7 +150,9 @@ const toast = computed(() => (touch.value ? touchTip(props.hud.toast) : props.hu
   position: absolute;
   right: calc(4 * var(--unit));
   top: calc(3 * var(--unit));
-  font: max(11px, calc(2 * var(--unit)))/1 VT323, monospace;
+  font:
+    max(11px, calc(2 * var(--unit)))/1 VT323,
+    monospace;
   color: #c9b48f;
 }
 
@@ -140,7 +169,9 @@ const toast = computed(() => (touch.value ? touchTip(props.hud.toast) : props.hu
   position: absolute;
   left: calc(6 * var(--unit));
   bottom: 3.6%;
-  font: max(10px, calc(1.6 * var(--unit))) VT323, monospace;
+  font:
+    max(10px, calc(1.6 * var(--unit))) VT323,
+    monospace;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: #c9b48f;
@@ -176,11 +207,15 @@ button.skip {
   padding: 0.35em 3em;
   box-sizing: border-box;
   text-align: center;
-  font: max(11px, calc(2.2 * var(--unit)))/1.2 VT323, monospace;
+  font:
+    max(11px, calc(2.2 * var(--unit)))/1.2 VT323,
+    monospace;
   color: #f4ead6;
   background:
-    linear-gradient(90deg, #0000, #c9b48a99, #0000) top / 100% max(1px, calc(0.2 * var(--unit))) no-repeat,
-    linear-gradient(90deg, #0000, #c9b48a99, #0000) bottom / 100% max(1px, calc(0.2 * var(--unit))) no-repeat,
+    linear-gradient(90deg, #0000, #c9b48a99, #0000) top / 100% max(1px, calc(0.2 * var(--unit)))
+      no-repeat,
+    linear-gradient(90deg, #0000, #c9b48a99, #0000) bottom / 100% max(1px, calc(0.2 * var(--unit)))
+      no-repeat,
     linear-gradient(90deg, #0000, #000d 22%, #000d 78%, #0000);
   opacity: 0;
   transform: translate(-50%, calc(0.6 * var(--unit)));
@@ -216,7 +251,9 @@ button.skip {
   left: calc(18 * var(--unit));
   right: calc(18 * var(--unit));
   bottom: calc(5 * var(--unit));
-  font: max(12px, calc(2.6 * var(--unit)))/1.2 Cinzel, serif;
+  font:
+    max(12px, calc(2.6 * var(--unit)))/1.2 Cinzel,
+    serif;
   color: #efe4cf;
 }
 

@@ -9,8 +9,16 @@ export const createMessageGlows = (): number[] => groundMessages.map(() => 0)
 
 export function updateGroundMessages(world: World, dt: number): void {
   const near = world.player.onGround ? groundMessageNear(world.player) : undefined
+
   world.messageGlows = world.messageGlows.map((glow, i) => {
-    const step = groundMessages[i] === near ? BRIGHTEN_SPEED * dt : -DIM_SPEED * dt
+    let step: number
+
+    if (groundMessages[i] === near) {
+      step = BRIGHTEN_SPEED * dt
+    } else {
+      step = -DIM_SPEED * dt
+    }
+
     return Math.max(0, Math.min(1, glow + step))
   })
 }

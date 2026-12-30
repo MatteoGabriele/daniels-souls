@@ -1,5 +1,6 @@
+import { noise } from '#engine/math'
+import { drawText, fillEllipse, fillRect } from '#engine/pixel'
 import { denVent } from '../level'
-import { drawText, fillEllipse, fillRect, noise } from '../pixel'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -10,10 +11,17 @@ const ROOF = Y - 52
 
 export function drawTikiBar(ctx: Ctx): void {
   drawBackShelf(ctx)
-  for (const dx of [1, WIDTH - 4]) {
+
+  const postOffsets = [1, WIDTH - 4]
+
+  for (const dx of postOffsets) {
     fillRect(ctx, '#9a7040', X + dx, ROOF + 8, 3, 44)
-    for (let dy = 14; dy < 44; dy += 7) fillRect(ctx, '#6a4828', X + dx, ROOF + dy, 3, 1)
+
+    for (let dy = 14; dy < 44; dy += 7) {
+      fillRect(ctx, '#6a4828', X + dx, ROOF + dy, 3, 1)
+    }
   }
+
   drawCounter(ctx)
   drawRoof(ctx)
   drawGarland(ctx)
@@ -28,46 +36,76 @@ function drawWeb(ctx: Ctx, x: number, y: number, side: number): void {
   for (let step = 0; step < 11; step++) {
     fillRect(ctx, '#a8a0a0', x + side * step, y, 1, 1)
     fillRect(ctx, '#a8a0a0', x, y + step, 1, 1)
-    if (step < 8) fillRect(ctx, '#a8a0a0', x + side * step, y + step, 1, 1)
-    if (step <= 6) fillRect(ctx, '#8a8284', x + side * step, y + 6 - step + Math.floor(step / 3), 1, 1)
+
+    if (step < 8) {
+      fillRect(ctx, '#a8a0a0', x + side * step, y + step, 1, 1)
+    }
+
+    if (step <= 6) {
+      fillRect(ctx, '#8a8284', x + side * step, y + 6 - step + Math.floor(step / 3), 1, 1)
+    }
   }
 }
 
 function drawGarland(ctx: Ctx): void {
   const flowers = ['#f08ab0', '#f0d060', '#f07a5a', '#f4e8cc']
-  for (let dx = 0; dx < WIDTH + 4; dx += 3) fillRect(ctx, flowers[(dx / 3) % 4] ?? '#f08ab0', X - 2 + dx, ROOF + 11 + (dx % 2), 2, 2)
+
+  for (let dx = 0; dx < WIDTH + 4; dx += 3) {
+    fillRect(ctx, flowers[(dx / 3) % 4] ?? '#f08ab0', X - 2 + dx, ROOF + 11 + (dx % 2), 2, 2)
+  }
 }
 
 function drawRoof(ctx: Ctx): void {
   for (let row = 0; row < 12; row++) {
     const inset = Math.max(-5, 5 - row)
-    fillRect(ctx, row % 4 === 3 ? '#8a6a34' : '#c09a50', X + inset, ROOF + row, WIDTH - inset * 2, 1)
+
+    const roofColor = row % 4 === 3 ? '#8a6a34' : '#c09a50'
+
+    fillRect(ctx, roofColor, X + inset, ROOF + row, WIDTH - inset * 2, 1)
   }
+
   for (let dx = -5; dx < WIDTH + 5; dx++) {
     const long = Math.floor(noise(dx + 90) * 6)
-    if (dx > 38 && dx < 46) continue
-    fillRect(ctx, noise(dx) > 0.5 ? '#a88040' : '#d0aa60', X + dx, ROOF + 12, 1, long)
+
+    if (dx > 38 && dx < 46) {
+      continue
+    }
+
+    const strawColor = noise(dx) > 0.5 ? '#a88040' : '#d0aa60'
+
+    fillRect(ctx, strawColor, X + dx, ROOF + 12, 1, long)
   }
 }
 
 function drawBackShelf(ctx: Ctx): void {
   fillRect(ctx, '#2a1e1c', X + 4, ROOF + 10, WIDTH - 8, 34)
   fillRect(ctx, '#6a4828', X + 6, Y - 27, WIDTH - 12, 1)
+
   const bottles = ['#3a8a5a', '#a85a2a', '#c8c0a0', '#2a6a8a', '#8a2a3a', '#d8a83a', '#5a8a3a']
+
   bottles.forEach((color, i) => {
-    if (i === 3) return
+    if (i === 3) {
+      return
+    }
+
     const left = X + 9 + i * 6
+
     fillRect(ctx, color, left, Y - 32, 3, 5)
     fillRect(ctx, color, left + 1, Y - 34, 1, 2)
   })
+
   fillRect(ctx, '#2a6a8a', X + 25, Y - 29, 5, 2)
 }
 
 function drawCounter(ctx: Ctx): void {
   for (let dx = 0; dx < WIDTH; dx++) {
     const slat = dx % 5
-    fillRect(ctx, slat === 0 ? '#5a3e22' : slat === 1 ? '#c89a58' : '#a87c44', X + dx, Y - 17, 1, 17)
+    const woodColor = slat === 1 ? '#c89a58' : '#a87c44'
+    const slatColor = slat === 0 ? '#5a3e22' : woodColor
+
+    fillRect(ctx, slatColor, X + dx, Y - 17, 1, 17)
   }
+
   fillRect(ctx, '#6a4828', X, Y - 5, WIDTH, 1)
   fillRect(ctx, '#d8ac68', X - 3, Y - 19, WIDTH + 6, 1)
   fillRect(ctx, '#8a6236', X - 3, Y - 18, WIDTH + 6, 1)
@@ -79,6 +117,7 @@ function drawCounter(ctx: Ctx): void {
 
 function drawLeftovers(ctx: Ctx): void {
   const top = Y - 19
+
   fillRect(ctx, '#f8e8a8', X + 1, top - 5, 4, 4)
   fillRect(ctx, '#fffdf0', X + 1, top - 6, 4, 1)
   fillRect(ctx, '#e8e0d0', X + 2, top - 1, 2, 1)
@@ -94,8 +133,15 @@ function drawLeftovers(ctx: Ctx): void {
 
 function drawStools(ctx: Ctx): void {
   const seat = X + 68
+
   fillRect(ctx, '#a87c44', seat, Y - 2, 2, 2)
   fillRect(ctx, '#a87c44', seat, Y - 8, 2, 2)
-  for (const dy of [-7, -2]) fillRect(ctx, '#7a5630', seat + 2, Y + dy, 9, 1)
+
+  const seatRows = [-7, -2]
+
+  for (const dy of seatRows) {
+    fillRect(ctx, '#7a5630', seat + 2, Y + dy, 9, 1)
+  }
+
   fillRect(ctx, '#c84a5a', seat - 2, Y - 9, 2, 9)
 }

@@ -1,5 +1,5 @@
+import { fillRect } from '#engine/pixel'
 import { watchHatch } from '../../level'
-import { fillRect } from '../../pixel'
 import { drawAdminCorner } from '../adminCorner/index'
 import { drawHatch } from '../hatch'
 import { drawCables } from './cables'

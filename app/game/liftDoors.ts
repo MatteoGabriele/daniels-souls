@@ -12,14 +12,23 @@ export function shutLift(world: World): void {
   world.liftShutTime = 0
 }
 
-export const liftArriving = ({ liftShutTime }: World) => (liftShutTime === null ? 0 : share(SHUT_AT - liftShutTime))
+export const liftArriving = ({ liftShutTime }: World) =>
+  liftShutTime === null ? 0 : share(SHUT_AT - liftShutTime)
 
-export const liftLeaving = ({ crossing }: World) => (crossing?.door?.kind === 'lift' ? share(crossing.time + LIFT_CALL) : 0)
+export const liftLeaving = ({ crossing }: World) =>
+  crossing?.door?.kind === 'lift' ? share(crossing.time + LIFT_CALL) : 0
 
 export function updateLiftShut(world: World, dt: number): void {
-  if (world.liftShutTime === null) return
+  if (world.liftShutTime === null) {
+    return
+  }
+
   world.liftShutTime += dt
-  if (world.liftShutTime < SHUT_AT) return
+
+  if (world.liftShutTime < SHUT_AT) {
+    return
+  }
+
   world.liftShutTime = null
   world.shake = Math.max(world.shake, 2)
   sounds.doorSlam()

@@ -14,8 +14,15 @@ export const BUCKET_X = WATCH_ROOM_X + 314
 export const CONSOLE = { left: WATCH_ROOM_X + 11, width: 73, top: DESK.top }
 export const RACK_TOP = 110
 export const SCREEN = { width: 12, height: 9 }
-export const SCREENS = Array.from({ length: 8 }, (_, i) => ({ x: WATCH_ROOM_X + 14 + (i % 4) * 17, y: RACK_TOP + 3 + Math.floor(i / 4) * 13 }))
-export const REELS = [CONSOLE.left + 55, CONSOLE.left + 64].map((x) => ({ x, y: 155 }))
+
+export const SCREENS = Array.from({ length: 8 }, (_, i) => ({
+  x: WATCH_ROOM_X + 14 + (i % 4) * 17,
+  y: RACK_TOP + 3 + Math.floor(i / 4) * 13,
+}))
+
+const REEL_COLUMNS = [CONSOLE.left + 55, CONSOLE.left + 64]
+
+export const REELS = REEL_COLUMNS.map((x) => ({ x, y: 155 }))
 export const LOOM = ['#3a7ae0', '#c8962e', '#4aa060', '#c04a3a', '#8a8f9c', '#2c5cb0']
 export const strandX = (i: number) => RISER_X - 6 + i * 2
 export const strandY = (i: number) => TRAY_Y + 5 - i

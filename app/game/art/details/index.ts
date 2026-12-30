@@ -36,6 +36,7 @@ export function drawFloorDetails(ctx: Ctx): void {
 
 export function drawDetailLife(ctx: Ctx, world: World, viewX: number): void {
   const { clock, unplug } = world
+
   const life: Partial<Record<Area, () => void>> = {
     yard: () => drawYardLife(ctx, clock),
     office: () => drawOfficeDetailLife(ctx, world),
@@ -48,5 +49,12 @@ export function drawDetailLife(ctx: Ctx, world: World, viewX: number): void {
     dataCenter: () => drawDataCenterDetailLife(ctx, clock, unplug),
     archive: () => drawArchiveDetailLife(ctx, clock),
   }
-  for (const area of new Set([areaAt(viewX), areaAt(viewX + viewport.width / 2), areaAt(viewX + viewport.width)])) life[area]?.()
+
+  for (const area of new Set([
+    areaAt(viewX),
+    areaAt(viewX + viewport.width / 2),
+    areaAt(viewX + viewport.width),
+  ])) {
+    life[area]?.()
+  }
 }

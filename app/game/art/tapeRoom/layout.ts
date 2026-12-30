@@ -5,9 +5,17 @@ type Tint = [number, number, number]
 
 export const FLOOR = (ROWS - 2) * TILE
 export const ROOM = { left: SERVER_HALL_COL * TILE, right: TRAY_START_COL * TILE }
-export const SHELF = { left: TAPE_SHELF.from * TILE, right: (TAPE_SHELF.to + 1) * TILE, top: TAPE_SHELF.row * TILE }
+
+export const SHELF = {
+  left: TAPE_SHELF.from * TILE,
+  right: (TAPE_SHELF.to + 1) * TILE,
+  top: TAPE_SHELF.row * TILE,
+}
+
 export const MACHINE = { width: 15, height: 29, reel: 4 }
-export const MACHINES = [124, 140, 156].map((dx) => ROOM.left + dx)
+const MACHINE_OFFSETS = [124, 140, 156]
+
+export const MACHINES = MACHINE_OFFSETS.map((dx) => ROOM.left + dx)
 export const DESK = { left: ROOM.left + 178, width: 38, top: FLOOR - 12 }
 export const LAMP = { x: DESK.left + 30, y: DESK.top - 12 }
 export const TERMINAL = { x: DESK.left + 5, y: DESK.top - 10, width: 12, height: 9 }

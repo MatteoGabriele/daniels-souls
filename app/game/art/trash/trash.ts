@@ -1,5 +1,5 @@
 import { tippedCan, warningCan } from '../../level'
-import { isHidden } from '../../trashRats'
+import { isHidden, ratsOf } from '../../trashRats'
 import type { World } from '../../world'
 import { drawMatteoAtCan } from '../matteo'
 import { drawOutlinedRat } from '../rat'
@@ -18,21 +18,40 @@ const CLOSED = [warningCan.x, LAST_X]
 const RANGE = { left: tippedCan.x - 45, right: LAST_X + 10 }
 
 export function drawTrash(ctx: Ctx, world: World, viewX: number): void {
-  if (RANGE.right < viewX || RANGE.left > viewX + viewport.width) return
+  if (RANGE.right < viewX || RANGE.left > viewX + viewport.width) {
+    return
+  }
+
   drawMatteoAtCan(ctx, world)
   drawCanInside(ctx, FULL_X, FLOOR)
   drawBag(ctx, FULL_X, RIM + MOUTH_DEPTH + 1)
   drawCanFront(ctx, FULL_X, FLOOR)
+
   for (const x of CLOSED) {
     drawCanFront(ctx, x, FLOOR)
     drawLid(ctx, x, SHUT)
   }
+
   drawRatFeast(ctx, world)
 }
 
-function drawRatFeast(ctx: Ctx, { trashRats, clock }: World): void {
+function drawRatFeast(ctx: Ctx, world: World): void {
+  const { clock } = world
+  const trashRats = ratsOf(world)
+
   drawSpill(ctx)
-  if (trashRats.every(isHidden)) drawRatEyes(ctx, clock)
-  for (const rat of trashRats) if (!isHidden(rat)) drawOutlinedRat(ctx, { ...rat, floor: FLOOR, clock })
+
+  const isRatFree = trashRats.every(isHidden)
+
+  if (isRatFree) {
+    drawRatEyes(ctx, clock)
+  }
+
+  for (const rat of trashRats) {
+    if (!isHidden(rat)) {
+      drawOutlinedRat(ctx, { ...rat, floor: FLOOR, clock })
+    }
+  }
+
   drawTippedCan(ctx)
 }

@@ -1,9 +1,7 @@
+import { midiToFrequency, noiseLoop, type Space } from '#engine/audio'
 import { NODE_MODULES } from '../../belts'
-import { midiToFrequency } from '../synth'
 import { sway } from './beds'
 import { createNearSource } from './nearSource'
-import { noiseLoop } from './noiseLoop'
-import type { Space } from './space'
 
 interface Wind {
   frequency: number
@@ -32,18 +30,33 @@ const PAD = [
 ] as const
 
 export function createVortex(space: Space): (viewX: number) => void {
-  const { input, followView } = createNearSource(space, { x: NODE_MODULES.x, range: RANGE, volume: VOLUME, echo: ECHO })
-  for (const wind of WINDS) addWind(space, input, wind)
+  const { input, followView } = createNearSource(space, {
+    x: NODE_MODULES.x,
+    range: RANGE,
+    volume: VOLUME,
+    echo: ECHO,
+  })
+
+  for (const wind of WINDS) {
+    addWind(space, input, wind)
+  }
+
   addPad(space, input)
+
   return followView
 }
 
-function addWind(space: Space, output: AudioNode, { frequency, sweep, width, volume, rate, side }: Wind): void {
+function addWind(
+  space: Space,
+  output: AudioNode,
+  { frequency, sweep, width, volume, rate, side }: Wind,
+): void {
   const { context } = space
   const source = context.createBufferSource()
   const filter = context.createBiquadFilter()
   const gain = context.createGain()
   const panner = context.createStereoPanner()
+
   source.buffer = noiseLoop(context)
   source.loop = true
   filter.type = 'bandpass'
@@ -60,13 +73,19 @@ function addWind(space: Space, output: AudioNode, { frequency, sweep, width, vol
 
 function addPad(space: Space, output: AudioNode): void {
   const { context } = space
+
   for (const { note, volume, rate } of PAD) {
     const gain = context.createGain()
+
     gain.gain.value = volume
     gain.connect(output)
     sway(space, gain.gain, rate, volume * 0.7)
-    for (const detune of [0.998, 1.002]) {
+
+    const detunes = [0.998, 1.002]
+
+    for (const detune of detunes) {
       const oscillator = context.createOscillator()
+
       oscillator.type = 'sine'
       oscillator.frequency.value = midiToFrequency(note) * detune
       oscillator.connect(gain)

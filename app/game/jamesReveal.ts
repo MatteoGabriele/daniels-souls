@@ -11,20 +11,45 @@ const isLeadingToLift = ({ james }: World) => james.trick?.leadsToLift === true
 
 const isOpen = ({ save }: World) => save.liftOpen || save.speedrun
 
-export const isShowingHome = ({ james }: World) => james.reveal !== null && james.reveal >= HOME_SHOT
+export const isShowingHome = ({ james }: World) =>
+  james.reveal !== null && james.reveal >= HOME_SHOT
 
-export const isWayShut = (world: World) => (world.james.reveal !== null ? !isShowingHome(world) : isLeadingToLift(world) || !isOpen(world))
+export function isWayShut(world: World): boolean {
+  if (world.james.reveal !== null) {
+    return !isShowingHome(world)
+  }
 
-export const cameraEnd = (world: World) => (areaAt(world.player.x) === 'service' && isWayShut(world) ? BACK_X - viewport.width : Infinity)
+  return isLeadingToLift(world) || !isOpen(world)
+}
+
+export const cameraEnd = (world: World) => {
+  if (areaAt(world.player.x) === 'service' && isWayShut(world)) {
+    return BACK_X - viewport.width
+  }
+
+  return Infinity
+}
 
 export function lookFrame(reveal: number | null): number | null {
-  if (reveal === null) return null
+  if (reveal === null) {
+    return null
+  }
+
   const frame = (reveal - LOOK.start) * LOOK.rate
-  return frame >= 0 && frame < LOOK.frames ? frame : null
+
+  if (frame >= 0 && frame < LOOK.frames) {
+    return frame
+  }
+
+  return null
 }
 
 export function updateReveal({ james }: World, dt: number): void {
-  if (james.reveal === null) return
+  if (james.reveal === null) {
+    return
+  }
+
   const time = james.reveal + dt
+
   james.reveal = time < END ? time : null
 }

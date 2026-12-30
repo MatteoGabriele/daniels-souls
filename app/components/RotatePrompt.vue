@@ -1,7 +1,9 @@
 <template>
   <section class="rotate" role="alert">
     <GameLogo />
-    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 0h8v1H4zM4 15h8v1H4zM3 1h1v14H3zM12 1h1v14h-1zM5 2h6v10H5zM7 13h2v1H7z" /></svg>
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M4 0h8v1H4zM4 15h8v1H4zM3 1h1v14H3zM12 1h1v14h-1zM5 2h6v10H5zM7 13h2v1H7z" />
+    </svg>
     <p>Turn your phone to play</p>
   </section>
 </template>
@@ -32,7 +34,9 @@ svg {
 
 p {
   margin: 0;
-  font: max(24px, 6cqw)/1.2 VT323, monospace;
+  font:
+    max(24px, 6cqw)/1.2 VT323,
+    monospace;
   color: var(--gold);
 }
 

@@ -19,11 +19,22 @@ export function fitBody(player: Player): void {
 
 export function updateCrawl(world: World, direction: number, dt: number): void {
   const player = world.player
+
   player.vx = direction * CRAWL_SPEED
-  if (direction === 0) return
+
+  if (direction === 0) {
+    return
+  }
+
   player.facing = direction
+
   const before = crawlStep(player)
+
   player.walkTime += dt
+
   const step = crawlStep(player)
-  if (step !== before && step % 2 === 0) sounds.crawl()
+
+  if (step !== before && step % 2 === 0) {
+    sounds.crawl()
+  }
 }

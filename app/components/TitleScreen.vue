@@ -11,7 +11,9 @@ defineExpose({ handleKey: (event: KeyboardEvent) => menu.value?.handleKey(event)
 const scene = ref<HTMLCanvasElement | null>(null)
 
 onMounted(() => {
-  if (scene.value) drawTitleScene(scene.value)
+  if (scene.value) {
+    drawTitleScene(scene.value)
+  }
 })
 </script>
 
@@ -32,12 +34,13 @@ onMounted(() => {
       @speedrun="$emit('speedrun')"
       @controls="$emit('controls')"
     />
-    <a
-      class="credit"
-      href="https://github.com/MatteoGabriele"
-      target="_blank"
-      rel="noopener"
-    >made with <svg class="heart" viewBox="0 0 7 6" aria-label="love" role="img"><path d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z" /></svg> by <span class="name">MatteoGabriele</span></a>
+    <a class="credit" href="https://github.com/MatteoGabriele" target="_blank" rel="noopener"
+      >made with
+      <svg class="heart" viewBox="0 0 7 6" aria-label="love" role="img">
+        <path d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z" />
+      </svg>
+      by <span class="name">MatteoGabriele</span></a
+    >
   </ScreenOverlay>
 </template>
 
@@ -68,7 +71,9 @@ onMounted(() => {
 }
 
 .title .subtitle {
-  font: 600 max(12px, calc(2 * var(--unit))) Cinzel, serif;
+  font:
+    600 max(12px, calc(2 * var(--unit))) Cinzel,
+    serif;
   font-style: normal;
   letter-spacing: 0.4em;
   text-transform: uppercase;
@@ -86,7 +91,9 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 0.5em;
-  font: max(10px, calc(1.3 * var(--unit))) VT323, monospace;
+  font:
+    max(10px, calc(1.3 * var(--unit))) VT323,
+    monospace;
   letter-spacing: 0.1em;
   color: #c9b48f;
   opacity: 0.55;

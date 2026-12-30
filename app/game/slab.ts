@@ -8,4 +8,5 @@ export const SLAB_REACH = 9
 
 export const isSlab = ({ landing }: Shot) => landing !== undefined
 
-export const crumble = (world: World, { x, landing, y }: Shot) => groundImpact(world, x, landing?.y ?? y, CRUMBLE)
+export const crumble = (world: World, { x, landing, y }: Shot) =>
+  groundImpact(world, x, landing?.y ?? y, CRUMBLE)

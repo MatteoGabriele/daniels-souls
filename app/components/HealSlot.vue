@@ -1,11 +1,21 @@
 <script setup lang="ts">
 const props = defineProps<{ count: number; ready: boolean; urgent: boolean }>()
 
-const label = computed(() => (props.count > 0 ? `${props.count} heals left. Press Q to heal.` : 'No heals left. Rest at a SAVE station.'))
+const label = computed(() => {
+  if (props.count > 0) {
+    return `${props.count} heals left. Press Q to heal.`
+  }
+
+  return 'No heals left. Rest at a SAVE station.'
+})
 </script>
 
 <template>
-  <div class="heal" :class="{ ready, urgent: ready && urgent, empty: count === 0 }" :aria-label="label">
+  <div
+    class="heal"
+    :class="{ ready, urgent: ready && urgent, empty: count === 0 }"
+    :aria-label="label"
+  >
     <div class="slot">
       <FlaskIcon />
       <b>{{ count }}</b>
@@ -33,7 +43,9 @@ const label = computed(() => (props.count > 0 ? `${props.count} heals left. Pres
   box-sizing: border-box;
   background: radial-gradient(#1a2a24, #070a09);
   border: max(1px, 0.3cqw) solid #0c0608;
-  box-shadow: 0 0 0 max(1px, 0.25cqw) #8a7a5a, inset 0 0 1.2cqw #000;
+  box-shadow:
+    0 0 0 max(1px, 0.25cqw) #8a7a5a,
+    inset 0 0 1.2cqw #000;
 }
 
 .slot canvas {
@@ -45,7 +57,9 @@ b {
   position: absolute;
   right: 0.3cqw;
   bottom: -0.2cqw;
-  font: max(12px, 2.4cqw)/1 VT323, monospace;
+  font:
+    max(12px, 2.4cqw)/1 VT323,
+    monospace;
   color: #fff;
 }
 
@@ -67,7 +81,10 @@ kbd {
 }
 
 .ready .slot {
-  box-shadow: 0 0 0 max(1px, 0.25cqw) #00dc82, 0 0 1cqw #00dc8288, inset 0 0 1.2cqw #000;
+  box-shadow:
+    0 0 0 max(1px, 0.25cqw) #00dc82,
+    0 0 1cqw #00dc8288,
+    inset 0 0 1.2cqw #000;
   animation: ready 1.4s ease-in-out infinite;
 }
 
@@ -94,7 +111,10 @@ kbd {
 
 @keyframes ready {
   50% {
-    box-shadow: 0 0 0 max(1px, 0.3cqw) #b8ffd9, 0 0 3cqw #00dc82, inset 0 0 1.2cqw #000;
+    box-shadow:
+      0 0 0 max(1px, 0.3cqw) #b8ffd9,
+      0 0 3cqw #00dc82,
+      inset 0 0 1.2cqw #000;
   }
 }
 
@@ -109,6 +129,5 @@ kbd {
   .urgent span {
     animation: none;
   }
-
 }
 </style>

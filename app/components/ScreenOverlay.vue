@@ -21,13 +21,17 @@ defineProps<{ title?: string; variant?: 'death' }>()
   padding: calc(4 * var(--unit));
   text-align: center;
   background: #0b0507d9;
-  font: max(13px, calc(2.6 * var(--unit)))/1.3 VT323, monospace;
+  font:
+    max(13px, calc(2.6 * var(--unit)))/1.3 VT323,
+    monospace;
   color: var(--ink);
 }
 
 h2 {
   margin: 0;
-  font: 600 max(22px, calc(6 * var(--unit)))/1 Cinzel, serif;
+  font:
+    600 max(22px, calc(6 * var(--unit)))/1 Cinzel,
+    serif;
   color: #f4ead6;
 }
 
@@ -35,11 +39,15 @@ h2 {
   margin: 0;
   max-width: calc(62 * var(--unit));
   color: var(--dim);
-  font: italic max(13px, calc(2.4 * var(--unit)))/1.35 Spectral, serif;
+  font:
+    italic max(13px, calc(2.4 * var(--unit)))/1.35 Spectral,
+    serif;
 }
 
 .overlay :deep(button) {
-  font: max(16px, calc(2.6 * var(--unit)))/1 VT323, monospace;
+  font:
+    max(16px, calc(2.6 * var(--unit)))/1 VT323,
+    monospace;
   min-height: 44px;
   padding: 0.4em 1.1em;
   border-radius: 8px;

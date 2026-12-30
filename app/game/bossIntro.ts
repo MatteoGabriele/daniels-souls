@@ -5,4 +5,5 @@ const INTRO_STATES = new Set<EnemyState>(['drop', 'speak'])
 
 export const isIntroState = (state: EnemyState) => INTRO_STATES.has(state)
 
-export const isBossPresenting = (world: World) => !world.save.speedrun && world.enemies.some((enemy) => isIntroState(enemy.state))
+export const isBossPresenting = (world: World) =>
+  !world.save.speedrun && world.enemies.some((enemy) => isIntroState(enemy.state))

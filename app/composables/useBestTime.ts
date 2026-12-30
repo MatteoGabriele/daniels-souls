@@ -1,8 +1,15 @@
+import { readStored, writeStored } from '#engine/storage'
+
 const STORAGE_KEY = 'daniels-souls:best-time'
 
 function readBest(): number | null {
   const stored = readStored(STORAGE_KEY)
-  return typeof stored === 'number' && stored > 0 ? stored : null
+
+  if (typeof stored === 'number' && stored > 0) {
+    return stored
+  }
+
+  return null
 }
 
 export function useBestTime() {
@@ -13,9 +20,13 @@ export function useBestTime() {
   })
 
   function recordTime(time: number): boolean {
-    if (best.value !== null && best.value <= time) return false
+    if (best.value !== null && best.value <= time) {
+      return false
+    }
+
     best.value = time
     writeStored(STORAGE_KEY, String(time))
+
     return true
   }
 

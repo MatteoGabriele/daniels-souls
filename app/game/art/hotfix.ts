@@ -1,4 +1,4 @@
-import { context2d, drawSprite, type Palette, type SpriteRows } from '../pixel'
+import { context2d, drawSprite, type Palette, type SpriteRows } from '#engine/pixel'
 
 const FLASK: SpriteRows = [
   '...CCC...',
@@ -14,8 +14,14 @@ const FLASK: SpriteRows = [
 ]
 
 const FLASK_COLORS: Palette = {
-  C: '#d8a868', c: '#8a5a30', o: '#0c2a1e', a: '#3a5a52',
-  l: '#8affc8', g: '#00dc82', d: '#00a862', w: '#e8fff4',
+  C: '#d8a868',
+  c: '#8a5a30',
+  o: '#0c2a1e',
+  a: '#3a5a52',
+  l: '#8affc8',
+  g: '#00dc82',
+  d: '#00a862',
+  w: '#e8fff4',
 }
 
 const FLASK_WIDTH = FLASK[0]?.length ?? 0

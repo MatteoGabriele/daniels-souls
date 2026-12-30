@@ -4,7 +4,21 @@ import { centerCamera } from './camera'
 import { bringCat } from './cat'
 import { gatherFollowers } from './followers'
 import { LIFT_CALL, shutLift } from './liftDoors'
-import { archiveLift, atticDoor, atticHole, floorY, liftSpot, mainDoors, QUENCH_DOOR_COLS, roofDoor, ROOFTOP_OPEN, ropeSpot, sewerHatch, watchHatch, type Point } from './level'
+import {
+  archiveLift,
+  atticDoor,
+  atticHole,
+  floorY,
+  liftSpot,
+  mainDoors,
+  QUENCH_DOOR_COLS,
+  roofDoor,
+  ROOFTOP_OPEN,
+  ropeSpot,
+  sewerHatch,
+  watchHatch,
+  type Point,
+} from './level'
 import { TILE } from './constants'
 import { OPEN_TIME } from './doorSwing'
 import type { World } from './world'
@@ -57,7 +71,10 @@ export const DOORWAYS: Doorway[] = [
 export const isSliding = (door: Doorway) => door.kind === 'steel'
 
 function isShut(world: World, door: Doorway): boolean {
-  if (door.lock === 'panel') return !ROOFTOP_OPEN || !isBroken(world, 'ceilingPanel')
+  if (door.lock === 'panel') {
+    return !ROOFTOP_OPEN || !isBroken(world, 'ceilingPanel')
+  }
+
   return door.lock === 'oneWay'
 }
 
@@ -65,39 +82,90 @@ export const isCrossing = (world: World) => world.crossing !== null
 
 export function nearbyDoorway(world: World): Doorway | undefined {
   const player = world.player
-  if (!player.onGround) return undefined
-  return DOORWAYS.find((door) => Math.abs(player.x - door.x) < REACH && Math.abs(player.y - door.y) < 2 && !isShut(world, door))
+
+  if (!player.onGround) {
+    return undefined
+  }
+
+  const doorway = DOORWAYS.find((door) => {
+    const isInReach = Math.abs(player.x - door.x) < REACH
+    const isOnSameFloor = Math.abs(player.y - door.y) < 2
+
+    return isInReach && isOnSameFloor && !isShut(world, door)
+  })
+
+  return doorway
 }
 
 export function enterDoorway(world: World): void {
   const door = nearbyDoorway(world)
   const target = door && DOORWAYS[door.leadsTo]
-  if (!target || world.player.healTime > 0) return
-  world.crossing = { target, time: door.kind === 'lift' ? -LIFT_CALL : 0, door, onArrive: target.lock === 'oneWay' ? shutLift : undefined }
+
+  if (!target || world.player.healTime > 0) {
+    return
+  }
+
+  world.crossing = {
+    target,
+    time: door.kind === 'lift' ? -LIFT_CALL : 0,
+    door,
+    onArrive: target.lock === 'oneWay' ? shutLift : undefined,
+  }
+
   world.hud.prompt = ''
   Object.assign(world.player, { vx: 0, vy: 0, attack: null, dashTime: 0, trail: [] })
-  if (door.kind === 'rope') sounds.rung()
-  else if (isSliding(door)) sounds.slidingDoor()
-  else if (door.kind === 'lift') sounds.liftDoors()
-  else sounds.ironDoor()
+
+  if (door.kind === 'rope') {
+    sounds.rung()
+  } else if (isSliding(door)) {
+    sounds.slidingDoor()
+  } else if (door.kind === 'lift') {
+    sounds.liftDoors()
+  } else {
+    sounds.ironDoor()
+  }
 }
 
 export function updateCrossing(world: World, dt: number): void {
   const crossing = world.crossing
-  if (!crossing) return
+
+  if (!crossing) {
+    return
+  }
+
   crossing.time += dt
+
   const { door, target } = crossing
   const sliding = door !== undefined && isSliding(door)
   const dark = sliding ? SLIDING_DARK : DARK
-  if (sliding) walkIn(world, door, dt)
+
+  if (sliding) {
+    walkIn(world, door, dt)
+  }
+
   world.fade = Math.max(0, Math.min(1, (crossing.time - dark.from) / (dark.to - dark.from)))
-  if (crossing.time < dark.to) return
+
+  if (crossing.time < dark.to) {
+    return
+  }
+
   const { x, y } = target
+
   if (sliding) {
     gatherFollowers(world, door, target)
     world.doorSwing = { x, time: OPEN_TIME }
   }
-  Object.assign(world.player, { x, y, vx: 0, onGround: true, wasOnGround: true, safeSpot: { x, y }, invulnerable: ARRIVAL_SHIELD })
+
+  Object.assign(world.player, {
+    x,
+    y,
+    vx: 0,
+    onGround: true,
+    wasOnGround: true,
+    safeSpot: { x, y },
+    invulnerable: ARRIVAL_SHIELD,
+  })
+
   world.crossing = null
   bringCat(world)
   centerCamera(world)
@@ -108,8 +176,13 @@ function walkIn(world: World, door: Doorway, dt: number): void {
   const player = world.player
   const dx = door.x - player.x
   const step = Math.min(Math.abs(dx), WALK_IN_SPEED * dt)
+
   player.x += Math.sign(dx) * step
-  if (step > 0) player.facing = Math.sign(dx)
+
+  if (step > 0) {
+    player.facing = Math.sign(dx)
+  }
+
   player.vx = player.facing * WALK_IN_SPEED
   player.walkTime += dt
 }

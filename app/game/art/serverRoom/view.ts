@@ -4,7 +4,14 @@ import { CEILING_Y } from '../headquarters'
 import { viewport } from '../../viewport'
 
 export const FLOOR = (ROWS - 2) * TILE
-export const HALL = { left: SERVER_HALL_COL * TILE, right: UNDERGROUND_X - TILE, top: CEILING_Y, bottom: FLOOR }
+
+export const HALL = {
+  left: SERVER_HALL_COL * TILE,
+  right: UNDERGROUND_X - TILE,
+  top: CEILING_Y,
+  bottom: FLOOR,
+}
+
 export const HORIZON = 108
 export const FOCAL = 160
 export const DEPTH = { front: 1.3, end: 4, wall: 4.6 }
@@ -34,8 +41,20 @@ export function castToRacks(eye: Eye, screenX: number): RackHit {
   const slope = screenX + 0.5 - eye.x
   const x = eye.x + slope * DEPTH.front
   const aisle = aisleAt(x)
-  if (x - rowLeft(aisle) < ROW.width) return { depth: DEPTH.front, aisle }
-  const edge = slope > 0 ? rowLeft(aisle + 1) : rowLeft(aisle) + ROW.width
+
+  if (x - rowLeft(aisle) < ROW.width) {
+    return { depth: DEPTH.front, aisle }
+  }
+
+  let edge: number
+
+  if (slope > 0) {
+    edge = rowLeft(aisle + 1)
+  } else {
+    edge = rowLeft(aisle) + ROW.width
+  }
+
   const depth = (edge - eye.x) / slope
+
   return { depth: depth < DEPTH.end ? depth : DEPTH.wall, aisle }
 }

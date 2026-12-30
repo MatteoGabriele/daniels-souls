@@ -15,12 +15,23 @@ const SIGN_SHOWS_AT = 0.45
 export function drawLaunchParty(ctx: CanvasRenderingContext2D, world: World): void {
   const { clock, veilTime, player } = world
   const { x, y } = pineappleSpot
+
   drawDenDark(ctx)
   drawNeonRoute(ctx, clock, veilTime > SIGN_SHOWS_AT)
   drawVeil(ctx, veilTime, clock)
   drawParty(ctx, clock)
   drawVeilSpill(ctx, veilTime, clock)
   drawCord(ctx, cordDip(world))
-  drawHiddenGuest(ctx, { x, y, clock, turn: pineappleTurn(world), talking: isPineappleTalking(world), wiggle: isRustling(world), gaze: player.x < x ? -1 : 1 })
+
+  drawHiddenGuest(ctx, {
+    x,
+    y,
+    clock,
+    turn: pineappleTurn(world),
+    talking: isPineappleTalking(world),
+    wiggle: isRustling(world),
+    gaze: player.x < x ? -1 : 1,
+  })
+
   drawPartyMice(ctx, clock)
 }

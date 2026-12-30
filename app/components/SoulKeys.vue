@@ -9,7 +9,11 @@ const keys = computed(() => (touch.value ? touchGuideKeys(props.marker.keys) : p
 
 <template>
   <Transition name="fade">
-    <div v-if="on && marker.visible" class="keys" :style="{ left: `${marker.x}%`, top: `${marker.y}%` }">
+    <div
+      v-if="on && marker.visible"
+      class="keys"
+      :style="{ left: `${marker.x}%`, top: `${marker.y}%` }"
+    >
       <span>
         <kbd v-for="key in keys" :key="key">{{ key }}</kbd>
       </span>
@@ -31,7 +35,9 @@ span {
 
 kbd {
   padding: 0.1em 0.45em;
-  font: max(11px, calc(2.4 * var(--unit)))/1 VT323, monospace;
+  font:
+    max(11px, calc(2.4 * var(--unit)))/1 VT323,
+    monospace;
   color: #d8f6ff;
   text-shadow: none;
   background: #06122e;

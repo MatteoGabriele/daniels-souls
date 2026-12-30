@@ -15,14 +15,22 @@ const STEEL = '#cfd6e6'
 const GREEN = '#00dc82'
 
 export function grantGift(world: World, gift: DevGift): void {
-  if (gift === 'sword') grantSword(world)
-  else if (gift === 'cat') grantCat(world)
-  else grantBattleCat(world)
+  if (gift === 'sword') {
+    grantSword(world)
+  } else if (gift === 'cat') {
+    grantCat(world)
+  } else {
+    grantBattleCat(world)
+  }
 }
 
 function grantCat(world: World): void {
-  if (world.cat) return
+  if (world.cat) {
+    return
+  }
+
   const { x, y, facing } = world.player
+
   world.save.hasCat = true
   world.cat = { ...createCat({ x, y }), mode: 'leap', vy: -150, facing }
   burst(world, x, y - 4, FUR, 6, 40)
@@ -32,8 +40,13 @@ function grantCat(world: World): void {
 
 function grantBattleCat(world: World): void {
   grantCat(world)
+
   const cat = world.cat
-  if (!cat || world.save.heroForm) return
+
+  if (!cat || world.save.heroForm) {
+    return
+  }
+
   equipSword(world)
   world.save.heroForm = true
   Object.assign(cat, createCat(cat), { facing: cat.facing })
@@ -43,7 +56,10 @@ function grantBattleCat(world: World): void {
 }
 
 function grantSword(world: World): void {
-  if (world.save.hasSword) return
+  if (world.save.hasSword) {
+    return
+  }
+
   equipSword(world)
   burst(world, world.player.x, world.player.y - 12, STEEL, 12, 80)
   sounds.swordDraw()

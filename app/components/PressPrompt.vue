@@ -11,7 +11,9 @@ const touch = useTouch()
 
 <style scoped>
 .press {
-  font: max(14px, calc(2.4 * var(--unit))) VT323, monospace;
+  font:
+    max(14px, calc(2.4 * var(--unit))) VT323,
+    monospace;
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: #e9d7b7;

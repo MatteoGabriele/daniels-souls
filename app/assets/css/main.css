@@ -17,11 +17,16 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 17px/1.6 Spectral, Georgia, serif;
+  font:
+    17px/1.6 Spectral,
+    Georgia,
+    serif;
 }
 
 kbd {
-  font: 20px VT323, monospace;
+  font:
+    20px VT323,
+    monospace;
   color: var(--ink);
   background: #2a1218;
   border-radius: 5px;

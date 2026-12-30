@@ -1,4 +1,4 @@
-import type { SpriteRows } from '../pixel'
+import type { SpriteRows } from '#engine/pixel'
 
 export const GLYPH_HEIGHT = 15
 

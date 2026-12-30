@@ -5,8 +5,14 @@ import type { World } from './world'
 export type RunKind = 'new' | 'speedrun' | 'next'
 
 export function createRun(kind: RunKind, finished: SaveState): SaveState {
-  if (kind === 'next') return nextCycle(finished)
-  if (kind === 'speedrun') return { ...createSaveState(), speedrun: true, unmaskedAgent: true }
+  if (kind === 'next') {
+    return nextCycle(finished)
+  }
+
+  if (kind === 'speedrun') {
+    return { ...createSaveState(), speedrun: true, unmaskedAgent: true }
+  }
+
   return createSaveState()
 }
 
@@ -28,7 +34,14 @@ function nextCycle(save: SaveState): SaveState {
 
 export function tickRunClock(world: World, dt: number): void {
   const { save, hud } = world
-  if (!save.speedrun || hud.mode === 'start' || hud.mode === 'end') return
-  if (world.unplug !== null || isEntering(world)) return
+
+  if (!save.speedrun || hud.mode === 'start' || hud.mode === 'end') {
+    return
+  }
+
+  if (world.unplug !== null || isEntering(world)) {
+    return
+  }
+
   save.runTime += dt
 }

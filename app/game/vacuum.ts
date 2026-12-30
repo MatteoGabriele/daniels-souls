@@ -22,11 +22,22 @@ export const isSpinning = (world: World) => world.cat?.mode === 'spin'
 
 export function updateVacuum(world: World, dt: number): void {
   const vacuum = world.vacuum
+
   if (isSpinning(world)) {
     vacuum.turn = (vacuum.turn + dt * TURNS_PER_SECOND) % 1
+
     return
   }
+
   vacuum.routeTime = (vacuum.routeTime + dt) % (LEG * 2 + CHARGE_TIME)
-  const away = vacuum.routeTime < LEG ? vacuum.routeTime : Math.max(0, LEG * 2 - vacuum.routeTime)
+
+  let away: number
+
+  if (vacuum.routeTime < LEG) {
+    away = vacuum.routeTime
+  } else {
+    away = Math.max(0, LEG * 2 - vacuum.routeTime)
+  }
+
   vacuum.x = VACUUM_DOCK + away * SPEED
 }

@@ -8,6 +8,7 @@ const daniel = (text: string): Line => ({ speaker: 'Daniel', text })
 export const ARRIVAL = [daniel('What happened here?')]
 export const DEAD_END = [daniel('Dead end. Great.')]
 export const DISBELIEF = [daniel('...Did that pineapple just move?')]
+
 export const MEETING = [
   pineapple('Is npm install done yet?'),
   daniel('Still spinning.'),
@@ -17,6 +18,7 @@ export const MEETING = [
   daniel('What route?'),
   pineapple('Pull the cord.'),
 ]
+
 export const APPROVAL = [daniel('LGTM.')]
 export const CORD_REMINDER = [pineapple('Pull the cord.')]
 export const ROUTE_REMINDER = [pineapple('Best route. Trust me.')]

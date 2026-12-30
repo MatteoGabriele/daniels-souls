@@ -4,15 +4,24 @@ import type { World } from './world'
 
 const RUMBLE_TIME = 2.6
 
-export const eruptionAge = (world: World) => (world.save.eruptedAt === null ? null : world.clock - world.save.eruptedAt)
+export const eruptionAge = (world: World) =>
+  world.save.eruptedAt === null ? null : world.clock - world.save.eruptedAt
 
 export function updateEruption(world: World): void {
   const age = eruptionAge(world)
+
   if (age !== null) {
-    if (age < RUMBLE_TIME) world.shake = Math.max(world.shake, 2 * (1 - age / RUMBLE_TIME))
+    if (age < RUMBLE_TIME) {
+      world.shake = Math.max(world.shake, 2 * (1 - age / RUMBLE_TIME))
+    }
+
     return
   }
-  if (areaAt(world.player.x) !== 'peaks') return
+
+  if (areaAt(world.player.x) !== 'peaks') {
+    return
+  }
+
   world.save.eruptedAt = world.clock
   world.shake = Math.max(world.shake, 5)
   sounds.eruption()

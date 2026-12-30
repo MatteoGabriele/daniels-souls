@@ -17,7 +17,10 @@ export const isInsideRack = ({ rackExit }: World) => rackExit !== null && rackEx
 export const isClimbingOut = ({ rackExit }: World) => rackExit !== null && rackExit >= CRAWL_AT
 
 export function panelTime({ rackExit, save }: World): number | null {
-  if (!save.rackOpen) return null
+  if (!save.rackOpen) {
+    return null
+  }
+
   return rackExit === null ? LANDED : rackExit - FALL_AT
 }
 
@@ -28,22 +31,46 @@ export function climbOut(world: World): void {
 
 export function updateRackExit(world: World, dt: number): void {
   const before = world.rackExit
-  if (before === null) return
+
+  if (before === null) {
+    return
+  }
+
   const { player } = world
   const time = before + dt
   const passes = (at: number) => before < at && time >= at
+
   world.rackExit = time
   player.invulnerable = Math.max(player.invulnerable, 0.6)
-  if (SHAKES.some(passes)) bump(world)
-  if (passes(FALL_AT)) dropPanel(world)
-  if (time < CRAWL_AT) return
+
+  const isShaking = SHAKES.some(passes)
+
+  if (isShaking) {
+    bump(world)
+  }
+
+  if (passes(FALL_AT)) {
+    dropPanel(world)
+  }
+
+  if (time < CRAWL_AT) {
+    return
+  }
+
   player.vx = -CRAWL_SPEED
   player.x -= CRAWL_SPEED * dt
   player.walkTime += dt * STEP_RATE
-  if (time < CRAWL_AT + CRAWL_TIME) return
+
+  if (time < CRAWL_AT + CRAWL_TIME) {
+    return
+  }
+
   world.rackExit = null
   Object.assign(player, { vx: 0, safeSpot: { x: player.x, y: player.y } })
-  if (world.cat) world.cat.x = rackHatch.x
+
+  if (world.cat) {
+    world.cat.x = rackHatch.x
+  }
 }
 
 function bump(world: World): void {

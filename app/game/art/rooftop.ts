@@ -1,9 +1,8 @@
+import { BLOCK, closeTone, drawStreaks, layCourses } from '#engine/materials'
+import { noise } from '#engine/math'
+import { addGlow, fillEllipse, fillRect, scaleColor } from '#engine/pixel'
 import { ROWS, TILE } from '../constants'
 import { ROOF, roofDoor } from '../level'
-import { addGlow, fillEllipse, fillRect, noise } from '../pixel'
-import { BLOCK, layCourses } from './materials/courses'
-import { closeTone, scaleTone } from './materials/tone'
-import { drawStreaks } from './materials/wear'
 import { viewport } from '../viewport'
 
 type Ctx = CanvasRenderingContext2D
@@ -21,12 +20,33 @@ const BAG = { x: (ROOF.left + 17) * TILE + 1, top: FLOOR - 46, length: 22 }
 export const ROOF_LIGHTS = [...FLOODS, HUT_LAMP.x]
 
 export function drawRooftop(ctx: Ctx): void {
-  layCourses(ctx, { left: LEFT, top: FLOOR - PARAPET, width: RIGHT - LEFT, height: PARAPET }, { ...BLOCK, color: '#6a6e7a', joint: 0.78 })
-  drawStreaks(ctx, { left: LEFT, top: FLOOR - PARAPET, width: RIGHT - LEFT, height: PARAPET }, 40, 3)
+  layCourses(
+    ctx,
+    { left: LEFT, top: FLOOR - PARAPET, width: RIGHT - LEFT, height: PARAPET },
+    { ...BLOCK, color: '#6a6e7a', joint: 0.78 },
+  )
+
+  drawStreaks(
+    ctx,
+    { left: LEFT, top: FLOOR - PARAPET, width: RIGHT - LEFT, height: PARAPET },
+    40,
+    3,
+  )
+
   fillRect(ctx, '#9a9eaa', LEFT, FLOOR - PARAPET - 2, RIGHT - LEFT, 3)
-  for (let x = LEFT + 24; x < RIGHT; x += 40) fillRect(ctx, '#6e727e', x, FLOOR - PARAPET - 2, 1, 3)
-  for (const x of FANS) drawCooler(ctx, x)
-  for (const x of FLOODS) drawFloodlight(ctx, x)
+
+  for (let x = LEFT + 24; x < RIGHT; x += 40) {
+    fillRect(ctx, '#6e727e', x, FLOOR - PARAPET - 2, 1, 3)
+  }
+
+  for (const x of FANS) {
+    drawCooler(ctx, x)
+  }
+
+  for (const x of FLOODS) {
+    drawFloodlight(ctx, x)
+  }
+
   drawWaterTank(ctx, RIGHT - 34)
   drawAntenna(ctx, ANTENNA_X)
   drawHut(ctx)
@@ -36,6 +56,7 @@ export function drawRooftop(ctx: Ctx): void {
 function drawHut(ctx: Ctx): void {
   const { left, width, height } = HUT
   const top = FLOOR - height
+
   layCourses(ctx, { left, top, width, height }, { ...BLOCK, color: '#7e7a80', joint: 0.8, seed: 9 })
   drawStreaks(ctx, { left, top: top + 2, width, height: height - 6 }, 7, 40)
   fillRect(ctx, '#9a969a', left, top, 2, height)
@@ -58,7 +79,12 @@ function drawHutVent(ctx: Ctx, x: number, top: number): void {
 
 function drawDrainpipe(ctx: Ctx, x: number, top: number): void {
   fillRect(ctx, '#4a4652', x, top + 3, 2, HUT.height - 7)
-  for (const y of [top + 12, top + 32]) fillRect(ctx, '#38343e', x - 1, y, 4, 2)
+
+  const clampRows = [top + 12, top + 32]
+
+  for (const y of clampRows) {
+    fillRect(ctx, '#38343e', x - 1, y, 4, 2)
+  }
 }
 
 function drawCooler(ctx: Ctx, x: number): void {
@@ -67,7 +93,17 @@ function drawCooler(ctx: Ctx, x: number): void {
   fillRect(ctx, '#c8ccd6', x - 12, FLOOR - 26, 24, 1)
   fillRect(ctx, '#7e828e', x + 11, FLOOR - 25, 1, 24)
   fillRect(ctx, '#7e828e', x - 12, FLOOR - 2, 24, 1)
-  for (const dx of [-11, 9]) for (const dy of [24, 5]) fillRect(ctx, '#6a6e7a', x + dx, FLOOR - dy, 1, 1)
+
+  const cornerColumns = [-11, 9]
+
+  for (const dx of cornerColumns) {
+    const cornerHeights = [24, 5]
+
+    for (const dy of cornerHeights) {
+      fillRect(ctx, '#6a6e7a', x + dx, FLOOR - dy, 1, 1)
+    }
+  }
+
   fillEllipse(ctx, x, FLOOR - 14, 10, 10, '#80848f')
   fillEllipse(ctx, x, FLOOR - 14, 9, 9, '#2a2e38')
 }
@@ -76,23 +112,53 @@ function drawFloodlight(ctx: Ctx, x: number): void {
   fillRect(ctx, '#3a3e4a', x, FLOOR - 74, 2, 74)
   fillRect(ctx, '#5a606c', x, FLOOR - 74, 1, 74)
   fillRect(ctx, '#22262e', x - 7, FLOOR - 80, 16, 7)
-  for (const dx of [-5, 1, 6]) fillRect(ctx, '#fff4d8', x + dx - 1, FLOOR - 78, 3, 3)
+
+  const lampOffsets = [-5, 1, 6]
+
+  for (const dx of lampOffsets) {
+    fillRect(ctx, '#fff4d8', x + dx - 1, FLOOR - 78, 3, 3)
+  }
 }
 
 function drawWaterTank(ctx: Ctx, x: number): void {
-  for (const dx of [-14, 12]) fillRect(ctx, '#3a2e28', x + dx, FLOOR - 40, 3, 40)
+  const legOffsets = [-14, 12]
+
+  for (const dx of legOffsets) {
+    fillRect(ctx, '#3a2e28', x + dx, FLOOR - 40, 3, 40)
+  }
+
   for (let dx = -17; dx < 17; dx++) {
     const stave = Math.floor((dx + 17) / 5)
-    const tone = scaleTone(closeTone('#6a4e3a', noise(stave * 7)), 1.08 - Math.abs(dx + 6) * 0.018)
-    fillRect(ctx, (dx + 17) % 5 ? tone : '#4c3627', x + dx, FLOOR - 74, 1, 36)
+    const staveColor = closeTone('#6a4e3a', noise(stave * 7))
+    const brightness = 1.08 - Math.abs(dx + 6) * 0.018
+    const tone = scaleColor(staveColor, brightness)
+
+    const plankColor = (dx + 17) % 5 ? tone : '#4c3627'
+
+    fillRect(ctx, plankColor, x + dx, FLOOR - 74, 1, 36)
   }
-  for (const y of [FLOOR - 68, FLOOR - 46]) fillRect(ctx, '#2e2620', x - 18, y, 36, 2)
-  for (let row = 0; row < 9; row++) fillRect(ctx, '#4a3a30', x - 18 + row * 2, FLOOR - 75 - row, 36 - row * 4, 1)
+
+  const hoopRows = [FLOOR - 68, FLOOR - 46]
+
+  for (const y of hoopRows) {
+    fillRect(ctx, '#2e2620', x - 18, y, 36, 2)
+  }
+
+  for (let row = 0; row < 9; row++) {
+    fillRect(ctx, '#4a3a30', x - 18 + row * 2, FLOOR - 75 - row, 36 - row * 4, 1)
+  }
 }
 
 function drawAntenna(ctx: Ctx, x: number): void {
   fillRect(ctx, '#4a4e5a', x, FLOOR - 96, 2, 82)
-  for (const [y, half] of [[92, 9], [84, 13], [76, 9]] as const) fillRect(ctx, '#6a707e', x - half, FLOOR - y, half * 2 + 2, 1)
+
+  for (const [y, half] of [
+    [92, 9],
+    [84, 13],
+    [76, 9],
+  ] as const) {
+    fillRect(ctx, '#6a707e', x - half, FLOOR - y, half * 2 + 2, 1)
+  }
 }
 
 function drawBagFrame(ctx: Ctx): void {
@@ -102,30 +168,53 @@ function drawBagFrame(ctx: Ctx): void {
 }
 
 export function drawRooftopLife(ctx: Ctx, clock: number, viewX: number): void {
-  if (viewX + viewport.width < LEFT) return
-  for (const [i, x] of FANS.entries()) drawBlades(ctx, x, clock * 7 + i)
+  if (viewX + viewport.width < LEFT) {
+    return
+  }
+
+  for (const [i, x] of FANS.entries()) {
+    drawBlades(ctx, x, clock * 7 + i)
+  }
+
   addGlow(ctx, 'rgba(255,190,110,.5)', HUT_LAMP.x, HUT_LAMP.y + 3, 20, 0.9)
-  for (const x of FLOODS) addGlow(ctx, 'rgba(255,240,200,.45)', x + 1, FLOOR - 76, 26, 0.9)
+
+  for (const x of FLOODS) {
+    addGlow(ctx, 'rgba(255,240,200,.45)', x + 1, FLOOR - 76, 26, 0.9)
+  }
+
   if (Math.floor(clock * 0.8) % 2) {
     fillRect(ctx, '#ff3a3a', ANTENNA_X, FLOOR - 98, 2, 2)
     addGlow(ctx, 'rgba(255,40,40,.6)', ANTENNA_X + 1, FLOOR - 97, 10)
   }
+
   drawBag(ctx, clock)
 }
 
 function drawBlades(ctx: Ctx, x: number, angle: number): void {
   for (let blade = 0; blade < 4; blade++) {
     const turn = angle + (blade * Math.PI) / 2
-    for (let r = 2; r < 8; r++) fillRect(ctx, '#7a808e', x + Math.cos(turn) * r, FLOOR - 14 + Math.sin(turn) * r, 2, 2)
+
+    for (let r = 2; r < 8; r++) {
+      fillRect(ctx, '#7a808e', x + Math.cos(turn) * r, FLOOR - 14 + Math.sin(turn) * r, 2, 2)
+    }
   }
+
   fillRect(ctx, '#c8ccd6', x - 1, FLOOR - 15, 3, 3)
 }
 
 function drawBag(ctx: Ctx, clock: number): void {
   const swing = Math.sin(clock) * 0.6
+
   for (let row = 0; row < BAG.length + 6; row++) {
     const x = BAG.x + swing * (row / BAG.length)
-    if (row < 6) fillRect(ctx, '#8a909e', x, BAG.top - 3 + row, 1, 1)
-    else fillRect(ctx, row === 14 || row === 15 ? '#f2ead8' : '#7a2a24', x - 4, BAG.top - 3 + row, 9, 1)
+
+    if (row < 6) {
+      fillRect(ctx, '#8a909e', x, BAG.top - 3 + row, 1, 1)
+    } else {
+      const isLabel = row === 14 || row === 15
+      const bagColor = isLabel ? '#f2ead8' : '#7a2a24'
+
+      fillRect(ctx, bagColor, x - 4, BAG.top - 3 + row, 9, 1)
+    }
   }
 }

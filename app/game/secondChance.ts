@@ -8,12 +8,16 @@ const RESCUE_FREEZE = 0.3
 const GOLD = '#ffe27a'
 
 export function losePlayer(world: World): void {
-  if (world.player.duckReady) rescuePlayer(world)
-  else world.player.dead = true
+  if (world.player.duckReady) {
+    rescuePlayer(world)
+  } else {
+    world.player.dead = true
+  }
 }
 
 function rescuePlayer(world: World): void {
   const player = world.player
+
   player.duckReady = false
   player.health = Math.ceil(maxHealth(world.save) / 2)
   player.invulnerable = SHIELD_TIME
@@ -27,7 +31,13 @@ function rescuePlayer(world: World): void {
 }
 
 export function updateRescue(world: World, dt: number): void {
-  if (world.rescue === null) return
+  if (world.rescue === null) {
+    return
+  }
+
   world.rescue += dt
-  if (world.rescue >= RESCUE_TIME) world.rescue = null
+
+  if (world.rescue >= RESCUE_TIME) {
+    world.rescue = null
+  }
 }

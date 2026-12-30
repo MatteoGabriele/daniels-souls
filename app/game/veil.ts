@@ -16,5 +16,7 @@ export function dropVeil(world: World): void {
 }
 
 export function updateVeil(world: World, dt: number): void {
-  if (world.veilTime > 0) world.veilTime = Math.min(SETTLED, world.veilTime + dt)
+  if (world.veilTime > 0) {
+    world.veilTime = Math.min(SETTLED, world.veilTime + dt)
+  }
 }

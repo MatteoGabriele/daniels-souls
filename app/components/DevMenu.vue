@@ -19,11 +19,15 @@ function grant(gift: DevGift): void {
 
 <template>
   <div class="dev">
-    <button type="button" :aria-expanded="open" @pointerdown.prevent @click="open = !open">Dev</button>
+    <button type="button" :aria-expanded="open" @pointerdown.prevent @click="open = !open">
+      Dev
+    </button>
     <div v-if="open" class="panel">
       <ul class="gifts">
         <li v-for="gift in DEV_GIFTS" :key="gift.id">
-          <button type="button" @pointerdown.prevent @click="grant(gift.id)">{{ gift.name }}</button>
+          <button type="button" @pointerdown.prevent @click="grant(gift.id)">
+            {{ gift.name }}
+          </button>
         </li>
       </ul>
       <ul>
@@ -45,7 +49,9 @@ function grant(gift: DevGift): void {
   justify-items: center;
   gap: 0.6cqw;
   transform: translateX(-50%);
-  font: max(12px, 2cqw)/1 VT323, monospace;
+  font:
+    max(12px, 2cqw)/1 VT323,
+    monospace;
 }
 
 .panel {

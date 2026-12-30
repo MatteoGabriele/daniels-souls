@@ -10,8 +10,15 @@ When the owner asks for a change to the game, update `GAME.md` in the same chang
 
 ## Layout
 
+- `packages/` holds the engine: small modules that know nothing about this game. Read `packages/README.md` for the list and `packages/GUIDE.md` for the general rules.
+  - Import a module as `#engine/<name>`. A module never imports from `app/`.
+  - Put code that another game can use in a module, with a test. Put all other code in `app/game/`.
+- `examples/lantern/` holds a tiny second game. It shows that the engine works without Daniel.
+- `tests/` holds the tests for the art of this game.
+- `tools/lint/` holds our own lint rules for readable code.
 - `app/game/` holds the game. It is plain TypeScript and does not import Vue.
-- `app/game/audio/` holds the synth, the music and the sound effects.
+- `app/game/audio/` holds the songs, the ambience and the sound effects. The synth is in `#engine/audio`.
+- `app/game/gameFeatures.ts` lists the features that own their state, update and drawing. Make each new feature in this way.
 - `app/components/` holds the Vue screen, the HUD and the menus.
 - The game writes to one `HudState` object. Vue makes it reactive and draws it. The game never touches the DOM.
 
@@ -19,6 +26,20 @@ When the owner asks for a change to the game, update `GAME.md` in the same chang
 
 - Write modular code. One file has one job. Keep files short.
 - Write simple code that is easy to read. Prefer small pure functions and plain data.
+- Make the code easy to read. Short code is not a goal.
+  - Always use braces, also for one line.
+  - Put an empty line between declarations, actions, blocks and the `return`.
+  - Give a name to each part of a long calculation or condition.
+  - Do not put a condition inside a condition. Use `if` blocks or a function.
+  - Give a name to a list before you use it. Do not write `[x, y].every(...)`.
+  - Give a name to a condition that searches a list. Then use the name in the `if`.
+  - Use a ternary only for one short choice on one line. Give a name to its result. Use `if` blocks for all other choices.
+  - Keep each `return` easy to read. Create a function first, then return it by its name.
+  - Give a name to a result that needs a long callback. Then return the name.
+  - Calculate the start and the end of a loop before the loop.
+  - Write for a reader with little experience. A longer block with good names is better than a clever line.
+  - Declare each variable on its own line.
+  - Do not write dense one-liners. `tools/lint/` tests these rules, and `pnpm check:fix` repairs the layout.
 - Name every identifier in English.
 - Never use the TypeScript non-null assertion (`!`). Narrow the type with a guard, an early return or optional chaining.
 - Do not write comments unless they are strictly necessary.
@@ -36,7 +57,7 @@ When the owner asks for a change to the game, update `GAME.md` in the same chang
 - A body moves with its joints. To crouch, bend the hips and the knees and keep the feet on the floor. Never push a sprite below the floor line.
 - Draw limbs that move as separate parts. An attack moves the arm that is already there. It never adds a new limb.
 - One pixel size everywhere. Never draw a character or a thing with finer pixels than the rest.
-- No large surface is flat. Use `app/game/art/materials/` for walls, floors, pipes, rock and wood.
+- No large surface is flat. Use `#engine/materials` for walls, floors, pipes, rock and wood.
   - Keep the tones close to the main color of the surface. Do not make a room brighter or give it more contrast.
   - Far things, like the mountains and the far terraces, keep less detail.
 
@@ -79,7 +100,7 @@ The world is invented, but every place must make sense. This applies to each cha
 Each thing on a floor, a shelf or a belt rests properly on its surface. Check this for each new or changed thing.
 
 - The whole bottom edge touches the surface. No corner hangs in the air, and nothing goes below the line.
-- Most floors show no depth. There, the bottom of a side face is flat. Use `isGrounded` for a package.
+- Most floors show no depth. There, the bottom of a side face is flat. Test it with `checkFloorContact` from `#engine/checks`.
 - Only a floor that runs back to the wall can have a side face with a slanted bottom.
 - Zoom in on the contact line in the browser. Check the thing upright, fallen and stacked.
 
@@ -90,10 +111,11 @@ Each thing on a floor, a shelf or a belt rests properly on its surface. Check th
 - Nuxt and web dev words can be names of upgrades and moves. Daniel's lines are short open source riffs, at most 4 words, like "LGTM!".
 - The game is a tribute. The jokes are about open source life, never about Daniel himself.
 - Never use real song lyrics.
-- Make all audio in code with the 8-bit synth in `app/game/audio/synth.ts`.
+- Make all audio in code with the 8-bit synth in `#engine/audio`.
 
 ## Checks
 
 - Run `pnpm dev` and play the change in the browser.
+- Run `pnpm check` and `pnpm test`. They use Vite+. The check covers all the code. The tests cover `packages/`, `examples/`, `tests/` and `tools/`.
 - Run `pnpm build` before you say that a change is complete.
 - Do not commit or push unless the user asks.

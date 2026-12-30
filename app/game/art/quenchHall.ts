@@ -1,11 +1,11 @@
+import { drawRun } from '#engine/materials'
+import { drawSprite, mixColor, recolor, type SpriteRows } from '#engine/pixel'
 import { ROWS, TILE } from '../constants'
 import { QUENCH, QUENCH_DOOR_COLS } from '../level'
-import { drawSprite, fillRect, mixColor, recolor, type SpriteRows } from '../pixel'
 import { createCanvas } from './backdrop'
 import { drawTankWater } from './foundry/stages'
 import { MODEL_LOOKS } from './agentModels'
 import { drawStairTower, type Masonry } from './stairTower'
-import { drawRun } from './materials/pipes'
 import { viewport } from '../viewport'
 
 type Ctx = CanvasRenderingContext2D
@@ -26,23 +26,46 @@ let sleeper: HTMLCanvasElement | undefined
 export function drawQuenchHall(ctx: Ctx): void {
   const left = (QUENCH.left + 1) * TILE
   const right = QUENCH.right * TILE
+
   drawRun(ctx, { x: left, y: TOP + 6, length: right - left, size: 5, color: PIPE }, 72)
-  for (const x of QUENCH_TANKS) drawRun(ctx, { x: x - 2, y: TOP + 11, length: FLOOR - TOP - 60, size: 4, color: PIPE, upright: true }, 34)
+
+  for (const x of QUENCH_TANKS) {
+    drawRun(
+      ctx,
+      { x: x - 2, y: TOP + 11, length: FLOOR - TOP - 60, size: 4, color: PIPE, upright: true },
+      34,
+    )
+  }
+
   const leftDoor = QUENCH_DOOR_COLS.left * TILE + 8
   const rightDoor = QUENCH_DOOR_COLS.right * TILE + 8
+
   drawStairTower(ctx, { left, right: leftDoor + TOWER_REACH, top: TOP, bottom: FLOOR }, TOWER_STONE)
-  drawStairTower(ctx, { left: rightDoor - TOWER_REACH, right, top: TOP, bottom: FLOOR }, TOWER_STONE)
+
+  drawStairTower(
+    ctx,
+    { left: rightDoor - TOWER_REACH, right, top: TOP, bottom: FLOOR },
+    TOWER_STONE,
+  )
 }
 
 export function drawQuenchTanks(ctx: Ctx, clock: number, viewX: number): void {
-  if (viewX + viewport.width < QUENCH.left * TILE) return
+  if (viewX + viewport.width < QUENCH.left * TILE) {
+    return
+  }
+
   sleeper ??= bakeSleeper()
-  for (const [i, x] of QUENCH_TANKS.entries()) drawTankWater(ctx, { x, floor: FLOOR, scale: TANK_SCALE, phase: i * 2.3 }, sleeper, dim, clock)
+
+  for (const [i, x] of QUENCH_TANKS.entries()) {
+    drawTankWater(ctx, { x, floor: FLOOR, scale: TANK_SCALE, phase: i * 2.3 }, sleeper, dim, clock)
+  }
 }
 
 function bakeSleeper(): HTMLCanvasElement {
   const rows = [...MODEL_LOOKS.autocompleter.body, ...SLEEPING_LEGS]
   const [canvas, ctx] = createCanvas(rows[0]?.length ?? 1, rows.length)
+
   drawSprite(ctx, rows, recolor(SLEEPER_KEYS, '#7a98a0'), 0, 0)
+
   return canvas
 }

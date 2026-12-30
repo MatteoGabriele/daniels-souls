@@ -11,10 +11,21 @@ export function startAftermath(world: World): void {
 }
 
 export function updateAftermath(world: World, dt: number): void {
-  if (world.aftermath === null) return
+  if (world.aftermath === null) {
+    return
+  }
+
   world.aftermath -= dt
-  if (world.aftermath > 0 || !world.player.onGround) return
+
+  if (world.aftermath > 0 || !world.player.onGround) {
+    return
+  }
+
   world.aftermath = null
-  if (world.cat && !world.save.heroForm) startHeroScene(world, world.cat, world.player.y)
-  else startHorde(world)
+
+  if (world.cat && !world.save.heroForm) {
+    startHeroScene(world, world.cat, world.player.y)
+  } else {
+    startHorde(world)
+  }
 }

@@ -16,8 +16,15 @@ const PARTING_DAMAGE = 1
 const RIDE_REST = 1.6
 const THREATS = new Set<Enemy['state']>(['windup', 'charge'])
 
-export const canRide = (prey: Enemy) =>
-  prey.kind === 'agent' && !isRaw(prey.model) && !isScraper(prey.model) && !prey.dead && (THREATS.has(prey.state) || Math.random() < RIDE_CHANCE)
+export const canRide = (prey: Enemy) => {
+  return (
+    prey.kind === 'agent' &&
+    !isRaw(prey.model) &&
+    !isScraper(prey.model) &&
+    !prey.dead &&
+    (THREATS.has(prey.state) || Math.random() < RIDE_CHANCE)
+  )
+}
 
 export function startRide(cat: Cat, prey: Enemy): void {
   blindAgent(prey, RIDE_TIME)
@@ -28,14 +35,19 @@ export const isPatting = (clock: number) => Math.floor(clock * PAT_RATE) % 2 ===
 
 export function updateRide(world: World, cat: Cat): void {
   const mount = cat.mount
+
   if (!mount || mount.dead || !world.enemies.includes(mount)) {
     leapOff(cat, -cat.facing)
+
     return
   }
+
   if (mount.blind <= 0) {
     partingScratch(world, cat, mount)
+
     return
   }
+
   cat.facing = mount.facing
   cat.x = mount.x
   cat.y = mount.y - mount.height + FACE_DROP
@@ -43,6 +55,7 @@ export function updateRide(world: World, cat: Cat): void {
 
 function partingScratch(world: World, cat: Cat, mount: Enemy): void {
   const away = Math.sign(mount.x - world.player.x) || mount.facing
+
   sounds.catScratch()
   clawMarks(world, mount, cat.facing)
   damageEnemy(world, mount, PARTING_DAMAGE, away, 60, false)
@@ -51,7 +64,14 @@ function partingScratch(world: World, cat: Cat, mount: Enemy): void {
 
 function leapOff(cat: Cat, direction: number): void {
   Object.assign(cat, {
-    mode: 'leap', then: 'follow', mount: null, crouch: 0, facing: direction,
-    leapVx: direction * LEAP_OFF.x, vx: direction * LEAP_OFF.x, vy: -LEAP_OFF.y, cooldown: RIDE_REST,
+    mode: 'leap',
+    then: 'follow',
+    mount: null,
+    crouch: 0,
+    facing: direction,
+    leapVx: direction * LEAP_OFF.x,
+    vx: direction * LEAP_OFF.x,
+    vy: -LEAP_OFF.y,
+    cooldown: RIDE_REST,
   })
 }

@@ -20,18 +20,36 @@ const SHUTTER = { close: 0.4, open: 1.3 }
 const SCRAPS = ['#e6d4b4', '#94785a', '#d0a83c', '#5c8ecc', '#ece4d2']
 const PUFFS = [2, 4, 6]
 
-const bundleOf = ({ enemies }: World): Enemy | undefined => enemies.find(({ boss }) => boss === 'bundle')
+const bundleOf = ({ enemies }: World): Enemy | undefined =>
+  enemies.find(({ boss }) => boss === 'bundle')
 
-export const isBundleFight = (world: World) => world.enemies.some(({ boss, state }) => boss === 'bundle' && state !== 'burst')
+export const isBundleFight = (world: World) =>
+  world.enemies.some(({ boss, state }) => boss === 'bundle' && state !== 'burst')
 
-export const heapOf = (world: World): BundleHeap | null => (bundleOf(world) ? null : world.save.bundleHeap ?? HOME)
+export const heapOf = (world: World): BundleHeap | null =>
+  bundleOf(world) ? null : (world.save.bundleHeap ?? HOME)
 
-export const boxSpot = ({ x, facing }: BundleHeap): Point => ({ x: x + facing * BOX_AHEAD, y: PIT_FLOOR })
+export const boxSpot = ({ x, facing }: BundleHeap): Point => ({
+  x: x + facing * BOX_AHEAD,
+  y: PIT_FLOOR,
+})
 
 export function wakeBundle(world: World): void {
   const { player, save, hud } = world
-  if (save.bundleHeap || bundleOf(world) || player.dead || Math.abs(player.x - HOME.x) > WAKE_RANGE) return
-  world.enemies.push(createBundleBoss({ x: HOME.x, y: PIT_FLOOR }, HOME.facing, save.cycle, WAKE_TIME))
+
+  if (
+    save.bundleHeap ||
+    bundleOf(world) ||
+    player.dead ||
+    Math.abs(player.x - HOME.x) > WAKE_RANGE
+  ) {
+    return
+  }
+
+  world.enemies.push(
+    createBundleBoss({ x: HOME.x, y: PIT_FLOOR }, HOME.facing, save.cycle, WAKE_TIME),
+  )
+
   hud.bossName = BOSSES.bundle.name
   hud.bossVisible = true
   hud.bossBubble.text = BOSSES.bundle.line
@@ -48,14 +66,29 @@ export function startBundleEnd(world: World, enemy: Enemy): void {
 
 export function updateBundleFight(world: World, dt: number): void {
   moveShutters(world, dt)
+
   const enemy = bundleOf(world)
-  if (enemy?.state !== 'burst') return
+
+  if (enemy?.state !== 'burst') {
+    return
+  }
+
   const passes = (frame: number) => {
     const at = startOf('fall', frame)
+
     return enemy.animTime >= at && enemy.animTime - dt < at
   }
-  if (PUFFS.some(passes)) SCRAPS.forEach((color) => burst(world, enemy.x, enemy.y - 40, color, 7, 130, 300))
-  if (enemy.animTime < lengthOf('fall')) return
+
+  const isPuffing = PUFFS.some(passes)
+
+  if (isPuffing) {
+    SCRAPS.forEach((color) => burst(world, enemy.x, enemy.y - 40, color, 7, 130, 300))
+  }
+
+  if (enemy.animTime < lengthOf('fall')) {
+    return
+  }
+
   enemy.dead = true
   world.enemies = world.enemies.filter((other) => other !== enemy)
   world.restlessBox = createRestlessBox(boxSpot({ x: enemy.x, facing: enemy.facing }))
@@ -65,6 +98,12 @@ export function updateBundleFight(world: World, dt: number): void {
 function moveShutters(world: World, dt: number): void {
   const before = world.shutter
   const isShut = isBundleFight(world)
-  world.shutter = Math.max(0, Math.min(1, before + (isShut ? dt / SHUTTER.close : -dt / SHUTTER.open)))
-  if ((isShut && before === 0) || (!isShut && before === 1)) sounds.shutter()
+
+  const change = isShut ? dt / SHUTTER.close : -dt / SHUTTER.open
+
+  world.shutter = Math.max(0, Math.min(1, before + change))
+
+  if ((isShut && before === 0) || (!isShut && before === 1)) {
+    sounds.shutter()
+  }
 }

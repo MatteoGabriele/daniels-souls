@@ -18,12 +18,26 @@ export interface Stance extends Point {
 
 export function sneakProgress(phase: string, time: number, duration: number): number {
   const sneaked = Math.min(1, time / duration)
-  return phase === 'sneakOut' ? sneaked : phase === 'sneakBack' ? 1 - sneaked : 1
+
+  if (phase === 'sneakOut') {
+    return sneaked
+  }
+
+  if (phase === 'sneakBack') {
+    return 1 - sneaked
+  }
+
+  return 1
 }
 
 export function reaches({ player }: World, hideout: Hideout): boolean {
   const dx = player.x - hideout.x
-  return Math.abs(player.y - hideout.y) <= NOTICE.height && dx >= NOTICE.late - hideout.talkDistance && dx <= NOTICE.after
+
+  return (
+    Math.abs(player.y - hideout.y) <= NOTICE.height &&
+    dx >= NOTICE.late - hideout.talkDistance &&
+    dx <= NOTICE.after
+  )
 }
 
 export function stopDaniel({ player }: World): void {
@@ -32,7 +46,12 @@ export function stopDaniel({ player }: World): void {
 
 export function arrivesAt({ player }: World, hideout: Hideout, time: number): boolean {
   const x = talkSpot(hideout)
-  if (!hasArrived(player, x) && time < APPROACH_TIMEOUT) return false
+
+  if (!hasArrived(player, x) && time < APPROACH_TIMEOUT) {
+    return false
+  }
+
   Object.assign(player, { x, vx: 0, facing: 1 })
+
   return true
 }
